@@ -95,6 +95,15 @@ figcaption{font-family:Arial,sans-serif;font-size:13px;color:#555;padding-top:6p
 .support-slot a.btn{display:inline-block;background:#8b1a1a;color:#fff;font-weight:bold;padding:12px 20px;margin-top:10px;border-radius:3px;min-height:44px}
 .amounts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-family:Arial,sans-serif;margin:14px 0}
 .amounts span{border:1px solid #d8c98a;background:#fff;padding:10px 16px;font-weight:bold;color:#14213d}
+.pay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0;font-family:Arial,sans-serif}
+.pay-card{border:1px solid #e3dcc4;border-top:4px solid #14213d;background:#fff;padding:16px;border-radius:6px;box-shadow:0 2px 8px rgba(20,33,61,.06)}
+.pay-card h3{margin:0 0 4px;font-size:19px;color:#14213d}
+.pay-card .pay-name{font-size:13px;color:#666;margin:0 0 10px}
+.pay-field{margin:10px 0}
+.pay-field .pay-label{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#8b1a1a;font-weight:bold;margin-bottom:4px}
+.pay-value{display:block;font-family:'Courier New',monospace;font-size:14px;font-weight:bold;word-break:break-all;user-select:all;background:#fffaf0;border:1px solid #e3dcc4;padding:9px 10px;border-radius:4px}
+.pay-card .copy-btn{min-width:0;width:100%;padding:10px 12px;font-size:14px;margin-top:6px;border-radius:4px}
+.pay-card .copy-status{margin:6px 0 0;min-height:1em}
 table{display:block;max-width:100%;overflow-x:auto}
 pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
 /* Language selector: ONE tiny globe icon; tap opens native-name panel.
