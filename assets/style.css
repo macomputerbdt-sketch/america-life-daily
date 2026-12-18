@@ -1,7 +1,7 @@
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;padding-bottom:82px;font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#1a1a1a;background:#fdfcf8;line-height:1.55;overflow-wrap:break-word}
+body{margin:0;padding-bottom:56px;font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#1a1a1a;background:#fdfcf8;line-height:1.55;overflow-wrap:break-word}
 a{color:#8b1a1a;text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto}
 .wrap{max-width:1080px;margin:0 auto;padding:0 16px}
@@ -62,16 +62,25 @@ figcaption{font-family:Arial,sans-serif;font-size:13px;color:#555;padding-top:6p
 .amounts span{border:1px solid #d8c98a;background:#fff;padding:10px 16px;font-weight:bold;color:#14213d}
 table{display:block;max-width:100%;overflow-x:auto}
 pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
-/* Google Translate language picker: fixed corner pill, compact on phones */
-.language-picker{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:1000;display:flex;align-items:center;gap:6px;max-width:calc(100vw - 20px);padding:5px 7px 5px 10px;background:#14213d;color:#fff;border:2px solid #8b1a1a;border-radius:999px;box-shadow:0 6px 22px rgba(20,33,61,.32);font-family:Arial,sans-serif}
-.language-picker .language-label{font-size:13px;font-weight:bold;white-space:nowrap}
-#google_translate_element{display:flex;align-items:center;min-height:32px}
-#google_translate_element .goog-te-gadget{font-family:Arial,sans-serif!important;color:#fff!important;font-size:0!important;line-height:1!important}
-#google_translate_element .goog-te-gadget img{display:none!important}
-#google_translate_element .goog-te-combo{margin:0!important;min-height:32px;max-width:150px;padding:4px 24px 4px 9px;border:0;border-radius:999px;background:#fff;color:#14213d;font:600 13px Arial,sans-serif;cursor:pointer}
-#google_translate_element .goog-te-combo:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
-[dir=rtl] .language-picker{right:auto;left:14px}
-@media print{.language-picker{display:none!important}}
+/* Language selector: ONE tiny globe icon; tap opens native-name panel.
+   Google Translate widget itself stays hidden/offscreen. */
+.ald-lang{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:1000;font-family:Arial,sans-serif}
+.ald-lang-btn{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;background:#14213d;color:#fff;border:2px solid #8b1a1a;font-size:18px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(20,33,61,.35);opacity:.94;transition:opacity .4s,transform .4s}
+.ald-lang-btn.ald-lang-dim{opacity:.45;transform:scale(.88)}
+.ald-lang-btn:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+.ald-lang-panel{display:none;position:absolute;right:0;bottom:46px;width:min(220px,calc(100vw - 20px));max-height:min(62vh,430px);overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff;color:#14213d;border:2px solid #14213d;border-radius:12px;box-shadow:0 10px 30px rgba(20,33,61,.35);padding:6px}
+.ald-lang.open .ald-lang-panel{display:block}
+.ald-lang-head{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 6px;font-size:15px}
+.ald-lang-close{width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:50%;background:#f4f2ea;color:#14213d;font-size:16px;line-height:1;cursor:pointer}
+.ald-lang-item{display:block;width:100%;min-height:40px;padding:8px 10px;border:0;border-radius:8px;background:#fff;color:#14213d;text-align:left;font:16px Arial,sans-serif;cursor:pointer}
+.ald-lang-item:hover,.ald-lang-item:active{background:#f4f2ea}
+.ald-lang-item[aria-checked="true"]{background:#eef0f6;font-weight:bold}
+#google_translate_element{position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+.goog-te-banner-frame{display:none!important}
+body{top:0!important}
+[dir=rtl] .ald-lang{right:auto;left:10px}
+[dir=rtl] .ald-lang-panel{right:auto;left:0}
+@media print{.ald-lang{display:none!important}}
 /* Tablet */
 @media(max-width:900px){
  .grid{grid-template-columns:1fr;gap:20px;padding:18px 0}
@@ -109,12 +118,11 @@ pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
  footer{padding:22px 0}
  footer .cols{flex-direction:column;gap:14px}
  footer a{display:inline-block;padding:5px 0}
- .language-picker{right:8px;bottom:calc(8px + env(safe-area-inset-bottom));gap:3px;max-width:120px;padding:3px 4px;border-width:1.5px}
- [dir=rtl] .language-picker{right:auto;left:8px}
- .language-picker .language-label{font-size:14px;line-height:1}
- .language-picker .language-label .language-name,.language-picker .language-label .language-word{display:none}
- #google_translate_element{min-height:28px}
- #google_translate_element .goog-te-combo{min-height:28px;max-width:88px;padding:2px 18px 2px 7px;font-size:12px}
+ .ald-lang{right:8px;bottom:calc(8px + env(safe-area-inset-bottom))}
+ [dir=rtl] .ald-lang{right:auto;left:8px}
+ .ald-lang-btn{width:36px;height:36px;min-height:36px;font-size:17px}
+ .ald-lang-panel{bottom:44px;width:min(210px,calc(100vw - 16px))}
+ .ald-lang-item{min-height:38px;font-size:15.5px}
 }
 @media(max-width:380px){
  .wrap{padding:0 12px}
@@ -125,5 +133,4 @@ pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
  .lead h2{font-size:23px}
  article.body h1{font-size:25px}
  .topbar .wrap span:last-child{display:none}
- #google_translate_element .goog-te-combo{max-width:80px;font-size:11.5px}
 }
