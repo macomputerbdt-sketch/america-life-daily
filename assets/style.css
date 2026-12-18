@@ -5,8 +5,8 @@ a{color:#8b1a1a;text-decoration:none}a:hover{text-decoration:underline}
 .topbar{background:#14213d;color:#fff;font-family:Arial,sans-serif;font-size:13px;padding:6px 0}
 .topbar .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .masthead{text-align:center;padding:26px 16px 14px;border-bottom:4px double #14213d}
-.masthead h1{font-size:clamp(34px,7vw,58px);margin:0;letter-spacing:.5px;color:#14213d}
-.masthead h1 a{color:#14213d}.tagline{font-style:italic;color:#555;margin:4px 0 0}
+.masthead h1,.masthead .sitename{font-size:clamp(34px,7vw,58px);margin:0;letter-spacing:.5px;color:#14213d;font-weight:bold}
+.masthead h1 a,.masthead .sitename a{color:#14213d}.tagline{font-style:italic;color:#555;margin:4px 0 0}
 nav.cats{border-bottom:1px solid #ccc;font-family:Arial,sans-serif}
 nav.cats .wrap{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;padding-top:10px;padding-bottom:10px}
 nav.cats a{color:#14213d;font-weight:bold;font-size:14px;text-transform:uppercase;letter-spacing:.4px}
@@ -36,3 +36,11 @@ footer a{color:#fff}footer .cols{display:flex;flex-wrap:wrap;gap:16px 40px}
 input[type=email]{padding:9px;width:100%;margin:8px 0;border:1px solid #bbb;font-size:15px}
 button{background:#8b1a1a;color:#fff;border:0;padding:10px 16px;font-size:15px;cursor:pointer;width:100%}
 .small{font-size:12px;color:#666;font-family:Arial,sans-serif}
+figure.hero{margin:16px 0}figure.hero img{width:100%;height:auto;display:block;border-radius:4px}
+figcaption{font-family:Arial,sans-serif;font-size:13px;color:#555;padding-top:6px}
+.card img.thumb{width:100%;height:auto;display:block;border-radius:4px;margin-bottom:8px}
+.lead img.heroimg{width:100%;height:auto;display:block;border-radius:4px;margin:10px 0}
+.mostread li{display:flex;gap:10px;align-items:flex-start}
+.mostread img{width:72px;height:42px;object-fit:cover;border-radius:3px;flex:none}
+.breadcrumb{font-family:Arial,sans-serif;font-size:13px;color:#666;margin-bottom:4px}
+.breadcrumb a{color:#8b1a1a}
