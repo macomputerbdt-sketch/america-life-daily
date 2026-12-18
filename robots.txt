@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://macomputerbdt-sketch.github.io/america-life-daily/sitemap.xml
