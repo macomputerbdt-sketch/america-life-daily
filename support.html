@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support America Life Daily | Bitcoin Donations</title>
+<meta name="description" content="Support independent everyday-life news: donate Bitcoin to America Life Daily. Free to read, no paywall. Bitcoin network only — address and QR code inside.">
+<link rel="canonical" href="https://macomputerbdt-sketch.github.io/america-life-daily/support.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#14213d">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="America Life Daily">
+<meta property="og:title" content="Support America Life Daily | Bitcoin Donations">
+<meta property="og:description" content="Support independent everyday-life news: donate Bitcoin to America Life Daily. Free to read, no paywall. Bitcoin network only — address and QR code inside.">
+<meta property="og:url" content="https://macomputerbdt-sketch.github.io/america-life-daily/support.html">
+<meta property="og:image" content="https://macomputerbdt-sketch.github.io/america-life-daily/assets/images/us-capitol-congress-veto-override.svg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Support America Life Daily | Bitcoin Donations">
+<meta name="twitter:description" content="Support independent everyday-life news: donate Bitcoin to America Life Daily. Free to read, no paywall. Bitcoin network only — address and QR code inside.">
+<meta name="twitter:image" content="https://macomputerbdt-sketch.github.io/america-life-daily/assets/images/us-capitol-congress-veto-override.svg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="favicon.svg">
+<link rel="alternate" type="application/rss+xml" title="America Life Daily RSS" href="feed.xml">
+<link rel="stylesheet" href="assets/style.css?v=20261218-support">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "Support America Life Daily", "description": "Support independent everyday-life news with a voluntary Bitcoin donation. Bitcoin network only; address and QR code on this page.", "url": "https://macomputerbdt-sketch.github.io/america-life-daily/support.html", "isPartOf": {"@id": "https://macomputerbdt-sketch.github.io/america-life-daily/#website"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://macomputerbdt-sketch.github.io/america-life-daily/"}, {"@type": "ListItem", "position": 2, "name": "Support Us"}]}]}</script>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><span>December 18, 2026</span><span>News That Matters to Your Everyday Life</span></div></div>
+<header class="masthead"><div class="sitename"><a href="index.html">America Life Daily</a></div>
+<p class="tagline">News That Matters to Your Everyday Life</p></header>
+<nav class="cats"><div class="wrap"><a href="index.html">Home</a><a href="categories/money-benefits.html">Money &amp; Benefits</a><a href="categories/jobs-immigration.html">Jobs &amp; Immigration</a><a href="categories/weather-health.html">Weather &amp; Health</a><a href="categories/consumer-alerts.html">Consumer Alerts</a><a href="categories/top-headlines.html">Top U.S. Headlines</a><a href="support.html">Support Us</a></div></nav>
+<main><article class="body">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a> &rsaquo; Support Us</nav>
+<h1>Support America Life Daily</h1>
+<p>America Life Daily brings you the news that matters to your everyday life — Social Security and benefits, jobs and immigration, weather and health, consumer alerts and top U.S. headlines — written in our own words, with sources cited, and <strong>free for everyone to read</strong>. There is no paywall and no subscription.</p>
+<p>Keeping independent news free still costs money. Your voluntary donation helps us cover our future custom domain, hosting and running costs, so we can keep publishing every day and keep the site free for readers who cannot pay.</p>
+<p>If our reporting has helped you, please consider giving the equivalent of:</p>
+<div class="amounts"><span>$3</span><span>$5</span><span>$10</span><span>or any amount</span></div>
+<p>We accept <strong>Bitcoin (BTC)</strong> donations. Scan the QR code with your Bitcoin wallet, or copy the address below:</p>
+<div class="donate-box">
+<img class="qr" src="assets/btc-qr.svg" alt="QR code for America Life Daily Bitcoin donation address" width="330" height="330">
+<p class="meta">Bitcoin (BTC) — Bitcoin network only</p>
+<div class="btc-address" id="btc-address">16QRZgy8nLoERpMoBui8THuYds4Bwfm5Z1</div>
+<button type="button" class="copy-btn" id="copy-btc">Copy Bitcoin Address</button>
+<p class="small" id="copy-status" role="status"></p>
+</div>
+<div class="warn"><strong>Please read before sending:</strong>
+<ul>
+<li>Send <strong>only Bitcoin (BTC) on the Bitcoin network</strong> to this address. Do <strong>not</strong> send coins or tokens on other networks (such as BSC/BEP20 or ERC20) — they may be lost permanently.</li>
+<li>Always double-check the address character by character before confirming. Bitcoin transactions are <strong>irreversible</strong> and cannot be refunded.</li>
+<li>Bitcoin network fees apply, so very small donations may cost more in fees than they are worth. We suggest giving at least the equivalent of about $3.</li>
+<li>Donations are voluntary gifts to support our work. They are <strong>not tax-deductible</strong>, and they do not buy influence over our reporting.</li>
+</ul></div>
+<p>Thank you for reading, for sharing our stories, and for helping independent everyday-life news stay free for everyone.</p>
+<p>Questions about supporting us? Email <a href="mailto:macomputerbdt@gmail.com">macomputerbdt@gmail.com</a>.</p>
+<script>
+(function() {
+  var btn = document.getElementById('copy-btc');
+  var status = document.getElementById('copy-status');
+  var addr = document.getElementById('btc-address').textContent.trim();
+  function done() { btn.textContent = 'Address Copied'; status.textContent = 'Copied — please double-check it in your wallet before sending.'; }
+  btn.addEventListener('click', function() {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(addr).then(done, function() { fallback(); });
+    } else { fallback(); }
+  });
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = addr; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); }
+    catch (e) { status.textContent = 'Copy failed — please select the address above and copy it manually.'; }
+    document.body.removeChild(ta);
+  }
+})();
+</script>
+</article></main><footer><div class="wrap"><div class="cols">
+<div><strong>America Life Daily</strong><br>News That Matters to Your Everyday Life<br>
+<a href="mailto:macomputerbdt@gmail.com">macomputerbdt@gmail.com</a></div>
+<div><a href="categories/money-benefits.html">Money &amp; Benefits</a><br><a href="categories/jobs-immigration.html">Jobs &amp; Immigration</a><br><a href="categories/weather-health.html">Weather &amp; Health</a><br><a href="categories/consumer-alerts.html">Consumer Alerts</a><br><a href="categories/top-headlines.html">Top U.S. Headlines</a><br></div>
+<div><a href="support.html">Support Us</a><br><a href="about.html">About Us</a><br><a href="contact.html">Contact</a><br>
+<a href="privacy.html">Privacy Policy</a><br>
+<a href="disclosure.html">Advertising &amp; Affiliate Disclosure</a><br>
+<a href="feed.xml">RSS Feed</a></div>
+</div><p class="small" style="color:#aaa">© 2026 America Life Daily. Articles are written in our own words with sources cited. Always confirm important decisions with the official source linked in each story.</p>
+</div></footer><script data-goatcounter="https://americalifedaily.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>
