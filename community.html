@@ -107,6 +107,17 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
     act.appendChild(ap);act.appendChild(rj);c.appendChild(act);list.appendChild(c);});
   }).catch(function(e){list.textContent="";st2.className="form-status err";st2.textContent="Wrong admin password, or setup not finished yet. ("+e.message+")";pw="";});}
  login.addEventListener("submit",function(ev){ev.preventDefault();pw=login.password.value;login.password.value="";load();});}
+/* Admin password reset (one-time code from Muse) */
+var resetForm=document.getElementById("admin-reset");
+if(resetForm){resetForm.addEventListener("submit",function(ev){ev.preventDefault();
+ var rst=document.getElementById("reset-status");var rbtn=resetForm.querySelector("button[type=submit]");
+ if(resetForm.new_password.value!==resetForm.confirm_password.value){rst.className="form-status err";rst.textContent="New passwords do not match. Please type the same password twice.";return;}
+ if(resetForm.new_password.value.length<8){rst.className="form-status err";rst.textContent="New password must be at least 8 characters.";return;}
+ rbtn.disabled=true;rst.className="form-status";rst.textContent="Resetting…";
+ rpc("ald_reset_admin",{p_code:resetForm.reset_code.value.trim(),p_new_password:resetForm.new_password.value})
+ .then(function(){rst.className="form-status ok";rst.textContent="Password changed successfully! Now login above with your new admin password.";resetForm.reset();})
+ .catch(function(e){rst.className="form-status err";rst.textContent="Could not reset: "+e.message;})
+ .then(function(){rbtn.disabled=false;});});}
 })();
 </script><footer><div class="wrap"><div class="cols">
 <div><img class="ald" src="assets/ald-logo.svg" alt="ALD — America Life Daily" width="440" height="140"><strong>America Life Daily (ALD)</strong><br>News That Matters to Your Everyday Life<br>
