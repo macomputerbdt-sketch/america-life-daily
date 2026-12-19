@@ -173,8 +173,8 @@ function fmtDate(v){try{return new Date(v).toLocaleDateString("en-US",{year:"num
 var CATS={"top-headlines":"Top Headlines","money-benefits":"Money & Benefits","jobs-immigration":"Jobs & Immigration","weather-health":"Weather & Health","consumer-alerts":"Consumer Alerts","world":"World","others":"Others"};
 /* Homepage unified newest-first feed (Tanvir 2026-12-20): approved
    community posts merge with site articles in ONE chronological feed;
-   whichever post is newest overall sits at the very top. Community
-   cards keep their Community Post badge. No separate community section. */
+   whichever post is newest overall sits at the very top. No per-card
+   community badge (Tanvir 2026-12-20). No separate community section. */
 var feed=document.getElementById("unified-feed");
 function sortFeed(){
  if(!feed)return;
