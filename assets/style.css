@@ -135,8 +135,10 @@ pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
 .ald-lang-item:hover,.ald-lang-item:active{background:#f4f2ea}
 .ald-lang-item[aria-checked="true"]{background:#eef0f6;font-weight:bold}
 #google_translate_element{position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
-.goog-te-banner-frame{display:none!important}
-body{top:0!important}
+.goog-te-banner-frame,.goog-te-banner-frame.skiptranslate,iframe.goog-te-banner-frame,.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf{display:none!important;visibility:hidden!important;height:0!important}
+body{top:0!important;position:static!important}
+.ald-download-btn{display:inline-block;margin-top:8px;padding:9px 16px;border:2px solid #fff;border-radius:999px;background:#8b1a1a;color:#fff;font:700 14px Arial,sans-serif;cursor:pointer}
+.ald-download-btn:hover{background:#a52121}
 [dir=rtl] .ald-lang{right:auto;left:10px}
 [dir=rtl] .ald-lang-panel{right:auto;left:0}
 @media print{.ald-lang{display:none!important}}
