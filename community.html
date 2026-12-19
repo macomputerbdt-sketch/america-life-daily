@@ -188,7 +188,6 @@ if(feed){sortFeed();rpc("ald_approved_news",{}).then(function(rows){
    c.setAttribute("data-ts",r.approved_at||r.created_at||"");
    var badges=el("div","badges feed-badges");
    badges.appendChild(el("span","community-badge new feed-newest","★ Newest"));
-   badges.appendChild(el("span","community-badge","● Community Post"));
    c.appendChild(badges);
    c.appendChild(el("div","kicker",CATS[r.category]||"Community"));
    var im=photoImg(r);if(im)c.appendChild(im);
@@ -207,7 +206,6 @@ if(art){var id=new URLSearchParams(location.search).get("id")||"";
   art.textContent="";
   if(!rows||!rows.length){art.appendChild(el("h1",null,"Story Not Found"));art.appendChild(el("p",null,"This story is not published. It may still be under review."));retranslate();return;}
   var r=rows[0];document.title=r.title+" | America Life Daily";translateText(r.title,targetLang()).then(function(t){if(t)document.title=t+" | America Life Daily";});
-  art.appendChild(el("span","community-badge","● Community Post"));
   art.appendChild(el("div","kicker",CATS[r.category]||"Community News"));
   art.appendChild(trNode(el("h1",null,r.title)));
   art.appendChild(el("p","meta",fmtDate(r.approved_at||r.created_at)+" · Community submission by "+(r.name||"Reader")+" · Reviewed by America Life Daily"));
