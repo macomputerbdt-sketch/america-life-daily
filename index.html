@@ -57,7 +57,7 @@ function rpc(name,body){return fetch(SB_URL+"/rest/v1/rpc/"+name,{method:"POST",
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function photoImg(r,cls){if(!r.photo_data||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo_data))return null;var i=document.createElement("img");i.className=cls||"";i.src=r.photo_data;i.alt=r.title||"Reader photo";i.loading="lazy";return i;}
 function fmtDate(v){try{return new Date(v).toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});}catch(e){return "";}}
-var CATS={"top-headlines":"Top Headlines","money-benefits":"Money & Benefits","jobs-immigration":"Jobs & Immigration","weather-health":"Weather & Health","consumer-alerts":"Consumer Alerts","world":"World"};
+var CATS={"top-headlines":"Top Headlines","money-benefits":"Money & Benefits","jobs-immigration":"Jobs & Immigration","weather-health":"Weather & Health","consumer-alerts":"Consumer Alerts","world":"World","others":"Others"};
 /* Homepage Community News */
 var homeBox=document.getElementById("community-news");
 if(homeBox){rpc("ald_approved_news",{}).then(function(rows){

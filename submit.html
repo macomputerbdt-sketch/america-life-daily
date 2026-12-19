@@ -40,7 +40,7 @@
 <label for="f-title">Headline / Title *</label>
 <input id="f-title" name="title" maxlength="160" required placeholder="Write a clear headline">
 <label for="f-cat">Category *</label>
-<select id="f-cat" name="category" required><option value="money-benefits">Money &amp; Benefits</option><option value="jobs-immigration">Jobs &amp; Immigration</option><option value="weather-health">Weather &amp; Health</option><option value="consumer-alerts">Consumer Alerts</option><option value="top-headlines">Top U.S. Headlines</option><option value="world">World</option></select>
+<select id="f-cat" name="category" required><option value="money-benefits">Money &amp; Benefits</option><option value="jobs-immigration">Jobs &amp; Immigration</option><option value="weather-health">Weather &amp; Health</option><option value="consumer-alerts">Consumer Alerts</option><option value="top-headlines">Top U.S. Headlines</option><option value="world">World</option><option value="others">Others</option></select>
 <label for="f-story">Your news story *</label>
 <textarea id="f-story" name="story" maxlength="6000" required placeholder="Write the full story here, in your own words. What happened, where, when, and why it matters."></textarea>
 <label for="f-photo">Photo (optional, JPG/PNG/WebP, max 3 MB)</label>
@@ -63,7 +63,7 @@ function rpc(name,body){return fetch(SB_URL+"/rest/v1/rpc/"+name,{method:"POST",
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function photoImg(r,cls){if(!r.photo_data||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo_data))return null;var i=document.createElement("img");i.className=cls||"";i.src=r.photo_data;i.alt=r.title||"Reader photo";i.loading="lazy";return i;}
 function fmtDate(v){try{return new Date(v).toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});}catch(e){return "";}}
-var CATS={"top-headlines":"Top Headlines","money-benefits":"Money & Benefits","jobs-immigration":"Jobs & Immigration","weather-health":"Weather & Health","consumer-alerts":"Consumer Alerts","world":"World"};
+var CATS={"top-headlines":"Top Headlines","money-benefits":"Money & Benefits","jobs-immigration":"Jobs & Immigration","weather-health":"Weather & Health","consumer-alerts":"Consumer Alerts","world":"World","others":"Others"};
 /* Homepage Community News */
 var homeBox=document.getElementById("community-news");
 if(homeBox){rpc("ald_approved_news",{}).then(function(rows){
