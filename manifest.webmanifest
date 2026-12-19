@@ -1,0 +1,37 @@
+{
+ "name": "America Life Daily",
+ "short_name": "ALD",
+ "description": "News That Matters to Your Everyday Life",
+ "id": "/",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#14213d",
+ "theme_color": "#14213d",
+ "lang": "en",
+ "dir": "ltr",
+ "categories": [
+  "news"
+ ],
+ "icons": [
+  {
+   "src": "/assets/icon-192.svg",
+   "sizes": "192x192",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "src": "/assets/icon-512.svg",
+   "sizes": "512x512",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "src": "/assets/icon-maskable.svg",
+   "sizes": "512x512",
+   "type": "image/svg+xml",
+   "purpose": "maskable"
+  }
+ ]
+}
