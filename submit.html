@@ -6,9 +6,28 @@
 <title>Submit News | America Life Daily</title>
 <meta name="description" content="Submit a news story to America Life Daily. Reader submissions are reviewed by our admin and published only after approval. Share your story and source.">
 <link rel="canonical" href="https://americalifedaily.online/submit.html">
+<link rel="alternate" hreflang="en" href="https://americalifedaily.online/submit.html">
+<link rel="alternate" hreflang="bn" href="https://americalifedaily.online/submit.html?lang=bn">
+<link rel="alternate" hreflang="ar" href="https://americalifedaily.online/submit.html?lang=ar">
+<link rel="alternate" hreflang="hi" href="https://americalifedaily.online/submit.html?lang=hi">
+<link rel="alternate" hreflang="ur" href="https://americalifedaily.online/submit.html?lang=ur">
+<link rel="alternate" hreflang="es" href="https://americalifedaily.online/submit.html?lang=es">
+<link rel="alternate" hreflang="fr" href="https://americalifedaily.online/submit.html?lang=fr">
+<link rel="alternate" hreflang="de" href="https://americalifedaily.online/submit.html?lang=de">
+<link rel="alternate" hreflang="ru" href="https://americalifedaily.online/submit.html?lang=ru">
+<link rel="alternate" hreflang="zh-CN" href="https://americalifedaily.online/submit.html?lang=zh-CN">
+<link rel="alternate" hreflang="pt" href="https://americalifedaily.online/submit.html?lang=pt">
+<link rel="alternate" hreflang="ja" href="https://americalifedaily.online/submit.html?lang=ja">
+<link rel="alternate" hreflang="ko" href="https://americalifedaily.online/submit.html?lang=ko">
+<link rel="alternate" hreflang="tr" href="https://americalifedaily.online/submit.html?lang=tr">
+<link rel="alternate" hreflang="id" href="https://americalifedaily.online/submit.html?lang=id">
+<link rel="alternate" hreflang="x-default" href="https://americalifedaily.online/submit.html">
+<script>(function(){try{var q=new URLSearchParams(location.search).get('lang');if(!q)return;q=q.trim();var low=q.toLowerCase();if(low==='he')q='iw';else if(low==='zh'||low==='zh-cn')q='zh-CN';else if(low==='zh-tw'||low==='zh-hk')q='zh-TW';else if(low==='fil')q='tl';else q=low;var supported='en,bn,hi,ur,ar,es,fr,de,ru,zh-CN,zh-TW,pt,ja,ko,tr,id,ms,ta,te,ml,pa,gu,mr,ne,si,my,th,vi,fa,ps,sw,ha,yo,am,iw,el,nl,it,pl,uk,ro,cs,sv,da,fi,no,hu,bg,hr,sk,sl,lt,lv,et,sr,ka,hy,az,kk,uz,mn,km,lo,tl,af,sq,as,be,bs,ca,ceb,co,eo,eu,gl,ht,ig,ga,kn,ku,ky,lb,mk,mg,mt,or,sm,gd,sd,so,st,su,tg,tt,cy,xh,yi,zu'.split(',');if(supported.indexOf(q)<0)return;try{localStorage.setItem('ald-lang-manual','1');}catch(e){}var secure=location.protocol==='https:'?';Secure':'';document.cookie='ald-lang-manual=1;path=/;max-age=31536000;SameSite=Lax'+secure;var domains=['',';domain='+location.hostname,';domain=.'+location.hostname];for(var i=0;i<domains.length;i++)document.cookie='googtrans=;path=/'+domains[i]+';max-age=0'+secure;if(q!=='en')for(var j=0;j<domains.length;j++)document.cookie='googtrans=/en/'+q+';path=/'+domains[j]+';max-age=31536000;SameSite=Lax'+secure;document.documentElement.lang=q;}catch(e){}})();</script>
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0066ff">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="bn_BD"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:site_name" content="America Life Daily">
 <meta property="og:title" content="Submit News | America Life Daily">
 <meta property="og:description" content="Submit a news story to America Life Daily. Reader submissions are reviewed by our admin and published only after approval. Share your story and source.">
@@ -29,7 +48,7 @@
 <meta name="apple-mobile-web-app-title" content="ALD">
 <link rel="alternate" type="application/rss+xml" title="America Life Daily RSS" href="feed.xml">
 <link rel="preconnect" href="https://translate.google.com"><link rel="preconnect" href="https://translate.googleapis.com">
-<link rel="stylesheet" href="assets/style.css?v=20261219-admin1">
+<link rel="stylesheet" href="assets/style.css?v=20261219-adminseo1">
 
 </head>
 <body>
@@ -92,6 +111,7 @@ function photoImg(r,cls){if(!r.photo_data||!/^data:image\/(jpeg|png|webp);base64
 var trRegistry=[],trForced=null;
 function targetLang(){
  if(trForced)return trForced;
+ try{var q=new URLSearchParams(location.search).get("lang");if(q){q=q.trim().toLowerCase();if(q==="he")q="iw";else if(q==="zh"||q==="zh-cn")q="zh-CN";else if(q==="zh-tw"||q==="zh-hk")q="zh-TW";else if(q==="fil")q="tl";return q;}}catch(e){}
  var m=document.cookie.match(/(?:^|; *)googtrans=\/en\/([^;]+)/);
  if(m)return decodeURIComponent(m[1]);
  try{
@@ -223,27 +243,59 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
  var pub=document.getElementById("published-list");
  var loginCard=document.getElementById("admin-login-card"),bar=document.getElementById("admin-bar"),panel=document.getElementById("admin-panel");
  function showLogged(on){if(loginCard)loginCard.style.display=on?"none":"";if(bar)bar.className="admin-bar"+(on?" on":"");if(panel)panel.style.display=on?"":"none";}
- var lo=document.getElementById("admin-logout");if(lo)lo.addEventListener("click",function(){pw="";list.textContent="";if(pub)pub.textContent="";st2.className="form-status";st2.textContent="";showLogged(false);});
+ var tabPending=document.getElementById("tab-pending"),tabPublished=document.getElementById("tab-published");
+ var secPending=document.getElementById("admin-sec-pending"),secPublished=document.getElementById("admin-sec-published");
+ var search=document.getElementById("admin-search");
+ function setTab(which){
+  var pend=which!=="published";
+  if(tabPending)tabPending.setAttribute("aria-selected",pend?"true":"false");
+  if(tabPublished)tabPublished.setAttribute("aria-selected",pend?"false":"true");
+  if(secPending)secPending.style.display=pend?"":"none";
+  if(secPublished)secPublished.style.display=pend?"none":"";
+  applySearch();
+ }
+ if(tabPending)tabPending.addEventListener("click",function(){setTab("pending");});
+ if(tabPublished)tabPublished.addEventListener("click",function(){setTab("published");});
+ function setCount(id,n){var e=document.getElementById(id);if(e)e.textContent=n;}
+ function applySearch(){
+  var q=search?search.value.trim().toLowerCase():"";
+  [list,pub].forEach(function(box){if(!box)return;
+   var cards=box.querySelectorAll(".review-card"),shown=0;
+   cards.forEach(function(c){var hit=!q||(c.getAttribute("data-search")||"").indexOf(q)>-1;c.style.display=hit?"":"none";if(hit)shown++;});
+   var empty=box.querySelector(".admin-empty");
+   if(cards.length&&!shown){if(!empty){empty=el("p","admin-empty","No posts match your search.");box.appendChild(empty);}empty.style.display="";}
+   else if(empty)empty.style.display="none";
+  });
+ }
+ if(search)search.addEventListener("input",applySearch);
+ function stampSearch(card,r){card.setAttribute("data-search",((r.title||"")+" "+(r.name||"")+" "+(CATS[r.category]||r.category||"")+" "+(r.story||"")).toLowerCase());}
+ var lo=document.getElementById("admin-logout");if(lo)lo.addEventListener("click",function(){pw="";list.textContent="";if(pub)pub.textContent="";if(search)search.value="";setCount("count-pending",0);setCount("count-published",0);setTab("pending");st2.className="form-status";st2.textContent="";showLogged(false);});
  var rf=document.getElementById("admin-refresh");if(rf)rf.addEventListener("click",function(){if(pw)load();});
  function loadApproved(){if(!pub)return;pub.textContent="Loading…";
   rpc("ald_admin_approved",{p_password:pw}).then(function(rows){
-   pub.textContent="";
-   if(!rows.length){pub.appendChild(el("p",null,"No published community news yet."));retranslate();return;}
-   rows.forEach(function(r){var c=el("div","review-card");
-    c.appendChild(el("div","kicker",CATS[r.category]||r.category));
-    c.appendChild(trNode(el("h3",null,r.title)));
-    c.appendChild(el("p","meta","By "+r.name+" · Published "+fmtDate(r.approved_at||r.created_at)));
+   pub.textContent="";setCount("count-published",rows.length);
+   if(!rows.length){pub.appendChild(el("p","admin-empty","No published community news yet."));retranslate();return;}
+   rows.forEach(function(r){var c=el("div","review-card pub-card");stampSearch(c,r);
+    var pim=photoImg(r,"photo");if(pim)c.appendChild(pim);
+    var main=el("div","pub-main");
+    main.appendChild(el("div","kicker",CATS[r.category]||r.category));
+    main.appendChild(trNode(el("h3",null,r.title)));
+    main.appendChild(el("p","meta","By "+(r.name||"Reader")+" · Published "+fmtDate(r.approved_at||r.created_at)));
+    if(r.story)main.appendChild(trNode(el("p","excerpt",(r.story||"").slice(0,200)+((r.story||"").length>200?"…":""))));
     var act=el("div","review-actions");
-    var del=el("button","reject","🗑 Delete Published News");del.type="button";
+    var view=el("a","view","👁 View Post");view.href="community.html?id="+encodeURIComponent(r.id);view.target="_blank";view.rel="noopener";
+    act.appendChild(view);
+    var del=el("button","reject","🗑 Delete");del.type="button";
     del.addEventListener("click",function(){if(!confirm("Delete this published news from the site? This cannot be undone."))return;del.disabled=true;
      rpc("ald_admin_delete_approved",{p_password:pw,p_id:r.id}).then(function(){loadApproved();}).catch(function(e){alert(e.message);del.disabled=false;});});
-    act.appendChild(del);c.appendChild(act);pub.appendChild(c);});retranslate();
+    act.appendChild(del);main.appendChild(act);c.appendChild(main);pub.appendChild(c);});applySearch();retranslate();
   }).catch(function(e){pub.textContent="";pub.appendChild(el("p",null,"Published list unavailable yet. ("+e.message+")"));});}
  function load(){list.textContent="Loading…";
   rpc("ald_admin_pending",{p_password:pw}).then(function(rows){
    showLogged(true);loadApproved();
-   list.textContent="";st2.className="form-status ok";st2.textContent=rows.length?rows.length+" submission(s) waiting for review.":"No submissions waiting. All clear!";
-   rows.forEach(function(r){var c=el("div","review-card");
+   list.textContent="";setCount("count-pending",rows.length);st2.className="form-status ok";st2.textContent=rows.length?rows.length+" submission(s) waiting for review.":"No submissions waiting. All clear!";
+   if(!rows.length)list.appendChild(el("p","admin-empty","🎉 No submissions waiting. All clear!"));
+   rows.forEach(function(r){var c=el("div","review-card");stampSearch(c,r);
     c.appendChild(el("div","kicker",CATS[r.category]||r.category));
     c.appendChild(trNode(el("h3",null,r.title)));
     c.appendChild(el("p","meta","By "+r.name+" <"+r.email+"> · "+fmtDate(r.created_at)));
@@ -256,7 +308,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
      rpc("ald_admin_decide",{p_password:pw,p_id:r.id,p_approve:true}).then(load).catch(function(e){alert(e.message);ap.disabled=rj.disabled=false;});});
     rj.addEventListener("click",function(){if(!confirm("Reject and delete this submission?"))return;ap.disabled=rj.disabled=true;
      rpc("ald_admin_decide",{p_password:pw,p_id:r.id,p_approve:false}).then(load).catch(function(e){alert(e.message);ap.disabled=rj.disabled=false;});});
-    act.appendChild(ap);act.appendChild(rj);c.appendChild(act);list.appendChild(c);});retranslate();
+    act.appendChild(ap);act.appendChild(rj);c.appendChild(act);list.appendChild(c);});applySearch();retranslate();
   }).catch(function(e){list.textContent="";showLogged(false);st2.className="form-status err";st2.textContent="Wrong admin password, or setup not finished yet. ("+e.message+")";pw="";});}
  login.addEventListener("submit",function(ev){ev.preventDefault();pw=login.password.value;login.password.value="";load();});}
 })();

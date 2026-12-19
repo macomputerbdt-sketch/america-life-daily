@@ -236,4 +236,17 @@ body{top:0!important;position:static!important}
 .review-card{box-shadow:0 2px 10px rgba(20,33,61,.07);border-radius:12px}
 .review-actions button{cursor:pointer;flex:1;min-width:150px}
 @media(max-width:640px){.admin-login-card,.admin-section{padding:16px}.review-actions button{width:100%}}
+.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}
+.admin-tab{flex:1;min-width:170px;width:auto;border:2px solid #14213d;background:#fff;color:#14213d;border-radius:999px;padding:13px 18px;font:700 15px Arial,sans-serif;cursor:pointer;transition:background .18s,color .18s}
+.admin-tab .count{display:inline-block;min-width:26px;padding:1px 7px;margin-left:6px;border-radius:999px;background:#e8112d;color:#fff;font-size:13px}
+.admin-tab[aria-selected="true"]{background:linear-gradient(90deg,#0066ff,#14213d);color:#fff;border-color:#0066ff;box-shadow:0 4px 14px rgba(0,102,255,.3)}
+.admin-search{width:100%;padding:13px 16px;margin:12px 0 2px;border:2px solid #d8dce2;border-radius:999px;font:16px Arial,sans-serif;background:#fff}
+.admin-search:focus{outline:3px solid #f2c14e;border-color:#0066ff}
+.admin-empty{text-align:center;color:#555;padding:22px 10px;font-family:Arial,sans-serif}
+.pub-card{display:flex;gap:16px;align-items:flex-start}
+.pub-card img.photo{width:150px;height:96px;object-fit:cover;flex:none;margin:0;border-radius:10px}
+.pub-card .pub-main{flex:1;min-width:0}
+.pub-card .excerpt{color:#444;font-family:Georgia,serif;line-height:1.55;margin:6px 0}
+.review-actions .view{background:#0066ff;color:#fff;text-decoration:none;border-radius:999px;padding:12px 24px;font-weight:bold;flex:1;min-width:150px;text-align:center;display:inline-flex;align-items:center;justify-content:center;min-height:48px}
+@media(max-width:640px){.pub-card{flex-direction:column}.pub-card img.photo{width:100%;height:auto;aspect-ratio:16/9}.admin-tab{min-width:140px;font-size:14px;padding:12px 10px}}
 .community-card{border-top:3px solid #8b1a1a;padding-top:10px}.community-card img,.review-card img.photo,.community-photo{width:100%;height:auto;border-radius:6px;margin:10px 0;display:block}.photo-preview{max-width:320px}.community-card h3{margin:6px 0;font-size:20px}.community-card h3 a{color:#1a1a1a}
