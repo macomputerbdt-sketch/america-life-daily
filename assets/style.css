@@ -233,6 +233,20 @@ body{top:0!important;position:static!important}
 .admin-bar .refresh{background:#0066ff;color:#fff;border:0}.admin-bar .logout{background:#fff;color:#8b1a1a;border:2px solid #8b1a1a}
 .admin-section{background:#f7f9fc;border:1px solid #e2e6ef;border-radius:14px;padding:18px;margin:20px 0}
 .admin-section h2{margin:0 0 6px;color:#14213d;font-family:Arial,sans-serif}
+.submit-hero{background:linear-gradient(135deg,#0066ff,#14213d);color:#fff;border-radius:16px;padding:24px 22px;margin:14px 0 18px;box-shadow:0 6px 20px rgba(20,33,61,.18)}
+.submit-hero h1{color:#fff;margin:0 0 8px}.submit-hero p{color:#eaf1ff;font-size:17px;margin:0}
+.submit-steps{display:grid;gap:10px;margin:0 0 18px;font-family:Arial,sans-serif}
+.submit-step{display:flex;gap:12px;background:#f7f9fc;border:1px solid #e2e6ef;border-radius:12px;padding:13px 15px;font-size:15.5px;line-height:1.5}
+.submit-step b.num{flex:none;width:30px;height:30px;border-radius:50%;background:#e8112d;color:#fff;display:flex;align-items:center;justify-content:center}
+.submit-card{background:#fff;border:1px solid #e2e6ef;border-top:5px solid #0066ff;border-radius:16px;padding:8px 22px 24px;box-shadow:0 4px 18px rgba(20,33,61,.08)}
+.submit-card .news-form label{font-size:16px}.submit-card .news-form input,.submit-card .news-form select,.submit-card .news-form textarea{border:1.5px solid #c9d4e6;border-radius:10px;background:#fbfcfe}
+.submit-card .news-form input:focus,.submit-card .news-form select:focus,.submit-card .news-form textarea:focus{outline:3px solid #bcd4ff;border-color:#0066ff;background:#fff}
+.field-hint{font-family:Arial,sans-serif;font-size:13.5px;color:#666;margin:5px 0 0}
+.upload-box{border:2px dashed #0066ff;background:#f2f7ff;border-radius:14px;padding:18px;text-align:center;font-family:Arial,sans-serif}
+.upload-box input{border:0!important;background:transparent!important;padding:8px 0!important}
+.photo-preview{max-width:100%;border-radius:12px;margin-top:10px}
+.submit-card .news-form button[type=submit]{width:100%;background:#e8112d;font-size:18px;padding:16px;border-radius:999px;box-shadow:0 4px 14px rgba(232,17,45,.3)}
+.install-safe{font-family:Arial,sans-serif;font-size:13px;color:#cfe0ff;max-width:340px;margin-top:8px;line-height:1.5}
 .review-card{box-shadow:0 2px 10px rgba(20,33,61,.07);border-radius:12px}
 .review-actions button{cursor:pointer;flex:1;min-width:150px}
 @media(max-width:640px){.admin-login-card,.admin-section{padding:16px}.review-actions button{width:100%}}
