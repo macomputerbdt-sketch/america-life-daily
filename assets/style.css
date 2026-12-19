@@ -264,3 +264,51 @@ body{top:0!important;position:static!important}
 .review-actions .view{background:#0066ff;color:#fff;text-decoration:none;border-radius:999px;padding:12px 24px;font-weight:bold;flex:1;min-width:150px;text-align:center;display:inline-flex;align-items:center;justify-content:center;min-height:48px}
 @media(max-width:640px){.pub-card{flex-direction:column}.pub-card img.photo{width:100%;height:auto;aspect-ratio:16/9}.admin-tab{min-width:140px;font-size:14px;padding:12px 10px}}
 .community-card{border-top:3px solid #8b1a1a;padding-top:10px}.community-card img,.review-card img.photo,.community-photo{width:100%;height:auto;border-radius:6px;margin:10px 0;display:block}.photo-preview{max-width:320px}.community-card h3{margin:6px 0;font-size:20px}.community-card h3 a{color:#1a1a1a}
+/* Footer + buttons + community-first (2026-12-20, Tanvir) */
+footer{background:linear-gradient(180deg,#18294d,#0e1a33);border-top:4px solid #e8112d;padding:38px 0 0;margin-top:34px}
+.footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:30px;padding-bottom:28px}
+.footer-brand img.ald{height:42px;margin-bottom:12px}
+.footer-brand .fname{font-size:21px;font-weight:bold;color:#fff;line-height:1.25}
+.footer-brand p{color:#c7d2e6;line-height:1.6;margin:8px 0}
+.footer-col h4{margin:2px 0 12px;color:#fff;font-size:13px;text-transform:uppercase;letter-spacing:1.2px}
+.footer-col h4::after{content:"";display:block;width:34px;height:3px;border-radius:3px;background:#e8112d;margin-top:7px}
+.footer-col ul{list-style:none;margin:0;padding:0}
+.footer-col li{margin:0 0 4px}
+.footer-col a{display:inline-block;padding:5px 0;color:#dbe4f5;transition:color .15s,transform .15s}
+.footer-col a:hover{color:#fff;text-decoration:none;transform:translateX(3px)}
+.footer-cta{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.16);padding:16px 0 20px;display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;color:#aebbd2;font-size:13px;line-height:1.6}
+.footer-bottom p{margin:0;max-width:760px}
+.btn,.ald-download-btn,.support-slot a.btn,.news-form button,.review-actions button,.review-actions .view,.admin-tab,.subscribe-form button{border-radius:999px;font-family:Arial,Helvetica,sans-serif;font-weight:bold;box-shadow:0 3px 10px rgba(20,33,61,.18);transition:transform .15s ease,box-shadow .15s ease,background .15s ease,color .15s ease}
+.btn:hover,.ald-download-btn:hover,.support-slot a.btn:hover,.news-form button:hover,.review-actions button:hover,.review-actions .view:hover,.subscribe-form button:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(20,33,61,.25);text-decoration:none}
+.btn:active,.ald-download-btn:active,.support-slot a.btn:active,.news-form button:active{transform:scale(.97)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;background:#e8112d;color:#fff}
+.btn.blue{background:#0066ff}.btn.blue:hover{background:#0052cc}
+.btn.ghost{background:rgba(255,255,255,.08);color:#fff;border:2px solid rgba(255,255,255,.55);box-shadow:none}
+.btn.ghost:hover{background:rgba(255,255,255,.18)}
+.support-slot a.btn{background:linear-gradient(90deg,#e8112d,#b30d22);padding:12px 24px}
+.ald-download-btn{background:linear-gradient(90deg,#0066ff,#004fc4);border:2px solid #fff;padding:11px 18px;min-height:44px;margin-top:0}
+.ald-download-btn:hover{background:linear-gradient(90deg,#1a77ff,#0066ff)}
+nav.cats a.submit-link{background:#0066ff;color:#fff;margin-left:5px;padding-left:13px;padding-right:13px;box-shadow:0 2px 8px rgba(0,102,255,.32)}
+nav.cats a.submit-link::after{display:none}
+nav.cats a.submit-link:hover{background:#0052cc;color:#fff}
+nav.cats a.support-link{background:linear-gradient(90deg,#e8112d,#b30d22)}
+#community-news:empty{display:none}
+.community-first{background:linear-gradient(180deg,#f2f7ff,#fff);border:1px solid #d5e3fb;border-top:5px solid #0066ff;border-radius:16px;padding:18px 18px 8px;margin:0 0 24px;box-shadow:0 5px 18px rgba(20,33,61,.08)}
+.community-first h2.section{border-bottom:0;margin:4px 0 6px;padding:0}
+.community-first .community-sub{font-family:Arial,sans-serif;color:#445;font-size:14.5px;margin:0 0 12px}
+.community-badge{display:inline-flex;align-items:center;gap:6px;background:#e8112d;color:#fff;font:700 11.5px Arial,sans-serif;letter-spacing:.8px;text-transform:uppercase;padding:5px 11px;border-radius:999px;box-shadow:0 2px 8px rgba(232,17,45,.35)}
+.community-badge.new{background:#1e7a34;box-shadow:0 2px 8px rgba(30,122,52,.35)}
+.community-card{background:#fff;border:1px solid #e2e6ef;border-top:4px solid #0066ff;border-radius:12px;padding:14px;box-shadow:0 3px 12px rgba(20,33,61,.07)}
+.community-card:first-child{border-top-color:#1e7a34}
+.community-card img{border-radius:9px;margin:8px 0}
+.community-card .badges{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+@media(max-width:900px){.footer-grid{grid-template-columns:1fr 1fr;gap:24px}}
+@media(max-width:640px){
+ footer{padding:30px 0 0}
+ .footer-grid{grid-template-columns:1fr;gap:22px;padding-bottom:22px}
+ .footer-col a{padding:6px 0}
+ .footer-bottom{flex-direction:column}
+ .community-first{padding:15px 14px 4px;border-radius:14px}
+ .btn,.ald-download-btn{padding:10px 16px;font-size:14px}
+}
