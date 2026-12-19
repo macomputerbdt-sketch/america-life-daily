@@ -1,5 +1,5 @@
 // America Life Daily service worker (2026-12-19)
-var CACHE = 'ald-v10';
+var CACHE = 'ald-v11';
 var SHELL = ['/', '/index.html', '/offline.html', '/manifest.webmanifest',
   '/assets/style.css', '/favicon.svg', '/assets/ald-logo.svg',
   '/assets/icon-192.svg', '/assets/icon-512.svg'];
@@ -23,7 +23,7 @@ self.addEventListener('fetch', function(e) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(function(res) {
+    e.respondWith(fetch(req.url, {cache: 'no-store', credentials: 'same-origin'}).then(function(res) {
       var copy = res.clone();
       caches.open(CACHE).then(function(c) { c.put(req, copy); });
       return res;
@@ -34,14 +34,15 @@ self.addEventListener('fetch', function(e) {
     }));
     return;
   }
+  var freshFirst = /\.(css|js)$/.test(url.pathname);
   e.respondWith(caches.match(req).then(function(hit) {
-    var net = fetch(req).then(function(res) {
+    var net = fetch(req, freshFirst ? {cache: 'no-store'} : undefined).then(function(res) {
       if (res && res.status === 200) {
         var copy = res.clone();
         caches.open(CACHE).then(function(c) { c.put(req, copy); });
       }
       return res;
     }).catch(function() { return hit; });
-    return hit || net;
+    return freshFirst ? net.catch(function() { return hit; }) : (hit || net);
   }));
 });

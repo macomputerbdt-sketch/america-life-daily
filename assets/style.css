@@ -44,7 +44,9 @@ nav.cats a.subscribe-link.active{background:#14213d;color:#fff}
 footer .subscribe-box{background:rgba(255,255,255,.06);border-color:#d8c98a;box-shadow:none;margin:0 0 22px}
 footer .subscribe-box h3,footer .subscribe-box p{color:#fff}
 footer .subscribe-box .small{color:#ccc}
-.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;padding:24px 0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px;padding:24px 0;align-items:start}
+.grid>section.lead{min-width:0}
+.grid>aside{min-width:0;width:340px;position:sticky;top:64px}
 .kicker{font-family:Arial,sans-serif;font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#8b1a1a}
 .lead h2{font-size:clamp(24px,6vw,38px);line-height:1.18;margin:6px 0}
 .lead p,.card p{color:#333}
@@ -163,6 +165,7 @@ body{top:0!important;position:static!important}
  .grid,.article-grid{grid-template-columns:1fr;gap:20px;padding:18px 0}
  .article-grid article.body{max-width:720px;margin:0 auto;padding:8px 0}
  .article-grid aside{position:static;padding-top:0}
+ .grid>aside{width:auto;position:static}
  aside .box{margin-bottom:16px}
 }
 /* Mobile: most readers are on phones — compact, single column, no overflow */
