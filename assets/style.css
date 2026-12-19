@@ -303,6 +303,17 @@ nav.cats a.support-link{background:linear-gradient(90deg,#e8112d,#b30d22)}
 .community-card:first-child{border-top-color:#1e7a34}
 .community-card img{border-radius:9px;margin:8px 0}
 .community-card .badges{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+/* Unified newest-first homepage feed (Tanvir 2026-12-20): site articles +
+   approved community posts mixed chronologically, newest overall on top. */
+.unified-feed{display:flex;flex-direction:column;gap:18px}
+.unified-feed>.card,.unified-feed>.community-card{margin:0}
+.unified-feed>.card{background:#fff;border:1px solid #e2e6ef;border-top:4px solid #14213d;border-radius:12px;padding:14px;box-shadow:0 3px 12px rgba(20,33,61,.07)}
+.unified-feed>.card .thumb{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:9px;display:block}
+.unified-feed>.feed-top{border-top:5px solid #1e7a34;box-shadow:0 6px 20px rgba(20,33,61,.12)}
+.unified-feed>.feed-top h3{font-size:clamp(23px,5vw,34px);line-height:1.2}
+.feed-badges{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:6px}
+.feed-newest{display:none}
+.unified-feed>.feed-top .feed-newest{display:inline-flex}
 @media(max-width:900px){.footer-grid{grid-template-columns:1fr 1fr;gap:24px}}
 @media(max-width:640px){
  footer{padding:30px 0 0}

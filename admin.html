@@ -32,7 +32,7 @@
 <meta name="apple-mobile-web-app-title" content="ALD">
 <link rel="alternate" type="application/rss+xml" title="America Life Daily RSS" href="feed.xml">
 <link rel="preconnect" href="https://translate.google.com"><link rel="preconnect" href="https://translate.googleapis.com">
-<link rel="stylesheet" href="assets/style.css?v=20261220-footer1">
+<link rel="stylesheet" href="assets/style.css?v=20261220-unified1">
 
 </head>
 <body>
@@ -171,27 +171,36 @@ function retranslate(){
 }
 function fmtDate(v){try{return new Date(v).toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});}catch(e){return "";}}
 var CATS={"top-headlines":"Top Headlines","money-benefits":"Money & Benefits","jobs-immigration":"Jobs & Immigration","weather-health":"Weather & Health","consumer-alerts":"Consumer Alerts","world":"World","others":"Others"};
-/* Homepage Community News */
-var homeBox=document.getElementById("community-news");
-if(homeBox){rpc("ald_approved_news",{}).then(function(rows){
- if(!rows||!rows.length)return;
- rows=rows.slice().sort(function(a,b){return new Date(b.approved_at||b.created_at||0)-new Date(a.approved_at||a.created_at||0);});
- homeBox.className="community-first";
- homeBox.appendChild(el("span","community-badge","● Community Post"));
- homeBox.appendChild(el("h2","section","Latest Community News"));
- homeBox.appendChild(el("p","community-sub","Fresh stories from our readers — newest first, reviewed before publishing."));
- var grid=el("div","cards");
- rows.forEach(function(r,idx){var c=el("div","community-card");
-  var badges=el("div","badges");badges.appendChild(el("span","community-badge","Community Post"));
-  if(idx===0)badges.appendChild(el("span","community-badge new","★ Newest"));
-  c.appendChild(badges);
-  c.appendChild(el("div","kicker",CATS[r.category]||"Community"));
-  var im=photoImg(r);if(im)c.appendChild(im);var h=el("h3");var a=el("a",null,r.title);a.href="community.html?id="+encodeURIComponent(r.id);trNode(a);h.appendChild(a);c.appendChild(h);
-  c.appendChild(trNode(el("p",null,(r.story||"").slice(0,180)+((r.story||"").length>180?"…":""))));
-  c.appendChild(el("p","meta",fmtDate(r.approved_at||r.created_at)+" · By "+(r.name||"Reader")));grid.appendChild(c);});
- homeBox.appendChild(grid);
- var more=el("p");var ma=el("a","btn blue","✎ Submit your news");ma.href="submit.html";more.appendChild(ma);homeBox.appendChild(more);retranslate();
-}).catch(function(){});}
+/* Homepage unified newest-first feed (Tanvir 2026-12-20): approved
+   community posts merge with site articles in ONE chronological feed;
+   whichever post is newest overall sits at the very top. Community
+   cards keep their Community Post badge. No separate community section. */
+var feed=document.getElementById("unified-feed");
+function sortFeed(){
+ if(!feed)return;
+ var items=Array.prototype.slice.call(feed.querySelectorAll("[data-feed-item]"));
+ items.sort(function(x,y){return new Date(y.getAttribute("data-ts")||0)-new Date(x.getAttribute("data-ts")||0);});
+ items.forEach(function(it,idx){it.classList.toggle("feed-top",idx===0);feed.appendChild(it);});
+}
+if(feed){sortFeed();rpc("ald_approved_news",{}).then(function(rows){
+ if(rows&&rows.length){
+  rows.forEach(function(r){var c=el("div","community-card");
+   c.setAttribute("data-feed-item","");c.setAttribute("data-type","community");
+   c.setAttribute("data-ts",r.approved_at||r.created_at||"");
+   var badges=el("div","badges feed-badges");
+   badges.appendChild(el("span","community-badge new feed-newest","★ Newest"));
+   badges.appendChild(el("span","community-badge","● Community Post"));
+   c.appendChild(badges);
+   c.appendChild(el("div","kicker",CATS[r.category]||"Community"));
+   var im=photoImg(r);if(im)c.appendChild(im);
+   var h=el("h3");var a=el("a",null,r.title);a.href="community.html?id="+encodeURIComponent(r.id);trNode(a);h.appendChild(a);c.appendChild(h);
+   c.appendChild(trNode(el("p",null,(r.story||"").slice(0,180)+((r.story||"").length>180?"…":""))));
+   c.appendChild(el("p","meta",fmtDate(r.approved_at||r.created_at)+" · By "+(r.name||"Reader")));
+   feed.appendChild(c);});
+  sortFeed();
+ }
+ retranslate();
+}).catch(function(){sortFeed();});}
 /* Community article view */
 var art=document.getElementById("community-article");
 if(art){var id=new URLSearchParams(location.search).get("id")||"";
