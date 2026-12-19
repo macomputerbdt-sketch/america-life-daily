@@ -64,6 +64,35 @@ var SB_URL="https://rvbtvnmmztkggtbamxsh.supabase.co",SB_KEY="sb_publishable_ELr
 function rpc(name,body){return fetch(SB_URL+"/rest/v1/rpc/"+name,{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body||{})}).then(function(r){return r.text().then(function(t){var d=null;try{d=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((d&&(d.message||d.hint))||("HTTP "+r.status));return d;});});}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function photoImg(r,cls){if(!r.photo_data||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo_data))return null;var i=document.createElement("img");i.className=cls||"";i.src=r.photo_data;i.alt=r.title||"Reader photo";i.loading="lazy";return i;}
+/* Community/admin content loads async from Supabase, often AFTER Google
+   Translate already translated the static page, so new nodes stay in the
+   submitter's language. After each render, re-trigger translation to the
+   visitor's current target (googtrans cookie): set the widget combo, or
+   toggle it off/on when it already shows the target (same-value change is
+   a no-op in the widget). Coalesced so admin pending+published renders
+   cause one re-translation. No-op for English/no target. Story text has
+   no notranslate class, so it translates like the rest of the page. */
+var retranslateTimer=null;
+function retranslate(){
+ if(retranslateTimer)clearTimeout(retranslateTimer);
+ retranslateTimer=setTimeout(function(){
+  retranslateTimer=null;
+  var m=document.cookie.match(/(?:^|; *)googtrans=\/en\/([^;]+)/);
+  var target=m?decodeURIComponent(m[1]):"";
+  if(!target||target==="en")return;
+  var tries=0;
+  (function attempt(){
+   var combo=document.querySelector("select.goog-te-combo");
+   if(!combo){if(++tries<24)setTimeout(attempt,500);return;}
+   var has=false;
+   for(var i=0;i<combo.options.length;i++)if(combo.options[i].value===target)has=true;
+   if(!has)return;
+   if(combo.value!==target){combo.value=target;combo.dispatchEvent(new Event("change"));return;}
+   combo.value="";combo.dispatchEvent(new Event("change"));
+   setTimeout(function(){combo.value=target;combo.dispatchEvent(new Event("change"));},350);
+  })();
+ },150);
+}
 function fmtDate(v){try{return new Date(v).toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});}catch(e){return "";}}
 var CATS={"top-headlines":"Top Headlines","money-benefits":"Money & Benefits","jobs-immigration":"Jobs & Immigration","weather-health":"Weather & Health","consumer-alerts":"Consumer Alerts","world":"World","others":"Others"};
 /* Homepage Community News */
@@ -77,20 +106,20 @@ if(homeBox){rpc("ald_approved_news",{}).then(function(rows){
   c.appendChild(el("p",null,(r.story||"").slice(0,180)+((r.story||"").length>180?"…":"")));
   c.appendChild(el("p","meta",fmtDate(r.approved_at||r.created_at)+" · By "+(r.name||"Reader")));grid.appendChild(c);});
  homeBox.appendChild(grid);
- var more=el("p");var ma=el("a",null,"Submit your news ›");ma.href="submit.html";more.appendChild(ma);homeBox.appendChild(more);
+ var more=el("p");var ma=el("a",null,"Submit your news ›");ma.href="submit.html";more.appendChild(ma);homeBox.appendChild(more);retranslate();
 }).catch(function(){});}
 /* Community article view */
 var art=document.getElementById("community-article");
 if(art){var id=new URLSearchParams(location.search).get("id")||"";
  rpc("ald_community_article",{p_id:id}).then(function(rows){
   art.textContent="";
-  if(!rows||!rows.length){art.appendChild(el("h1",null,"Story Not Found"));art.appendChild(el("p",null,"This story is not published. It may still be under review."));return;}
+  if(!rows||!rows.length){art.appendChild(el("h1",null,"Story Not Found"));art.appendChild(el("p",null,"This story is not published. It may still be under review."));retranslate();return;}
   var r=rows[0];document.title=r.title+" | America Life Daily";
   art.appendChild(el("div","kicker",CATS[r.category]||"Community News"));
   art.appendChild(el("h1",null,r.title));
   art.appendChild(el("p","meta",fmtDate(r.approved_at||r.created_at)+" · Community submission by "+(r.name||"Reader")+" · Reviewed by America Life Daily"));
   var aim=photoImg(r,"community-photo");if(aim)art.appendChild(aim);(r.story||"").split(/\n\s*\n/).forEach(function(par){if(par.trim())art.appendChild(el("p",null,par.trim()));});
-  if(r.source_url&&/^https:\/\//i.test(r.source_url)){var sp=el("p");sp.appendChild(el("strong",null,"Source: "));var sa=el("a",null,r.source_url);sa.href=r.source_url;sa.rel="noopener nofollow";sp.appendChild(sa);art.appendChild(sp);}
+  if(r.source_url&&/^https:\/\//i.test(r.source_url)){var sp=el("p");sp.appendChild(el("strong",null,"Source: "));var sa=el("a",null,r.source_url);sa.href=r.source_url;sa.rel="noopener nofollow";sp.appendChild(sa);art.appendChild(sp);}retranslate();
  }).catch(function(){art.textContent="";art.appendChild(el("h1",null,"Story Unavailable"));art.appendChild(el("p",null,"Please try again later."));});}
 /* Submit form */
 var form=document.getElementById("submit-news-form");
@@ -117,7 +146,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
  function loadApproved(){if(!pub)return;pub.textContent="Loading…";
   rpc("ald_admin_approved",{p_password:pw}).then(function(rows){
    pub.textContent="";
-   if(!rows.length){pub.appendChild(el("p",null,"No published community news yet."));return;}
+   if(!rows.length){pub.appendChild(el("p",null,"No published community news yet."));retranslate();return;}
    rows.forEach(function(r){var c=el("div","review-card");
     c.appendChild(el("div","kicker",CATS[r.category]||r.category));
     c.appendChild(el("h3",null,r.title));
@@ -126,7 +155,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
     var del=el("button","reject","🗑 Delete Published News");del.type="button";
     del.addEventListener("click",function(){if(!confirm("Delete this published news from the site? This cannot be undone."))return;del.disabled=true;
      rpc("ald_admin_delete_approved",{p_password:pw,p_id:r.id}).then(function(){loadApproved();}).catch(function(e){alert(e.message);del.disabled=false;});});
-    act.appendChild(del);c.appendChild(act);pub.appendChild(c);});
+    act.appendChild(del);c.appendChild(act);pub.appendChild(c);});retranslate();
   }).catch(function(e){pub.textContent="";pub.appendChild(el("p",null,"Published list unavailable yet. ("+e.message+")"));});}
  function load(){list.textContent="Loading…";loadApproved();
   rpc("ald_admin_pending",{p_password:pw}).then(function(rows){
@@ -144,7 +173,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
      rpc("ald_admin_decide",{p_password:pw,p_id:r.id,p_approve:true}).then(load).catch(function(e){alert(e.message);ap.disabled=rj.disabled=false;});});
     rj.addEventListener("click",function(){if(!confirm("Reject and delete this submission?"))return;ap.disabled=rj.disabled=true;
      rpc("ald_admin_decide",{p_password:pw,p_id:r.id,p_approve:false}).then(load).catch(function(e){alert(e.message);ap.disabled=rj.disabled=false;});});
-    act.appendChild(ap);act.appendChild(rj);c.appendChild(act);list.appendChild(c);});
+    act.appendChild(ap);act.appendChild(rj);c.appendChild(act);list.appendChild(c);});retranslate();
   }).catch(function(e){list.textContent="";st2.className="form-status err";st2.textContent="Wrong admin password, or setup not finished yet. ("+e.message+")";pw="";});}
  login.addEventListener("submit",function(ev){ev.preventDefault();pw=login.password.value;login.password.value="";load();});}
 })();
