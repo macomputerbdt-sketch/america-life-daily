@@ -1,9 +1,13 @@
 
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;padding-bottom:56px;font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#1a1a1a;background:#fdfcf8;line-height:1.55;overflow-wrap:break-word}
-a{color:#8b1a1a;text-decoration:none}a:hover{text-decoration:underline}
-img{max-width:100%;height:auto}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}
+body{margin:0;padding-bottom:56px;font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#1a1a1a;background:#fdfcf8;line-height:1.55;overflow-wrap:break-word;overflow-x:hidden;max-width:100%}
+a{color:#8b1a1a;text-decoration:none;overflow-wrap:anywhere}a:hover{text-decoration:underline}
+img,video,iframe,svg{max-width:100%;height:auto}
+p,h1,h2,h3,h4,li,td,th,figcaption,.card,.community-card,.review-card,article.body,.sources{overflow-wrap:anywhere;min-width:0}
+input,select,textarea,button{max-width:100%}
+.grid>*,.article-grid>*,.footer-grid>*,.cards>*,.pay-grid>*{min-width:0}
+.side-list li>div,.yt-list li>div,.mostread li>div{min-width:0;flex:1}
 .wrap{max-width:1200px;margin:0 auto;padding:0 16px}
 .topbar{background:#14213d;color:#fff;font-family:Arial,sans-serif;font-size:13px;padding:6px 0}
 .topbar .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -77,7 +81,7 @@ article.body{max-width:720px;margin:0 auto;padding:24px 16px}
 /* Article/community: wide two-column like homepage (Tanvir 2026-12-19: sides looked empty) */
 .article-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px;padding:8px 0 28px;align-items:start}
 .article-grid article.body{max-width:760px;margin:0;padding:24px 0}
-.article-grid aside{padding-top:24px;position:sticky;top:64px}
+.article-grid aside{padding-top:24px;position:sticky;top:64px;min-width:0}
 article.body h1{font-size:clamp(26px,7vw,40px);line-height:1.18;margin:8px 0}
 article.body p{font-size:18px;line-height:1.65}
 .sources{border-top:1px solid #ccc;margin-top:28px;padding-top:12px;font-family:Arial,sans-serif;font-size:14px;overflow-wrap:anywhere}
@@ -105,7 +109,7 @@ figcaption{font-family:Arial,sans-serif;font-size:13px;color:#555;padding-top:6p
 .support-slot a.btn{display:inline-block;background:#8b1a1a;color:#fff;font-weight:bold;padding:12px 20px;margin-top:10px;border-radius:3px;min-height:44px}
 .amounts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-family:Arial,sans-serif;margin:14px 0}
 .amounts span{border:1px solid #d8c98a;background:#fff;padding:10px 16px;font-weight:bold;color:#14213d}
-.pay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0;font-family:Arial,sans-serif}
+.pay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:18px 0;font-family:Arial,sans-serif}
 .pay-card{border:1px solid #e3dcc4;border-top:4px solid #14213d;background:#fff;padding:16px;border-radius:6px;box-shadow:0 2px 8px rgba(20,33,61,.06)}
 .pay-card h3{margin:0 0 4px;font-size:19px;color:#14213d}
 .pay-card .pay-name{font-size:13px;color:#666;margin:0 0 10px}
@@ -269,7 +273,7 @@ body{top:0!important;position:static!important}
 .community-card{border-top:3px solid #8b1a1a;padding-top:10px}.community-card img,.review-card img.photo,.community-photo{width:100%;height:auto;border-radius:6px;margin:10px 0;display:block}.photo-preview{max-width:320px}.community-card h3{margin:6px 0;font-size:20px}.community-card h3 a{color:#1a1a1a}
 /* Footer + buttons + community-first (2026-12-20, Tanvir) */
 footer{background:linear-gradient(180deg,#18294d,#0e1a33);border-top:4px solid #e8112d;padding:38px 0 0;margin-top:34px}
-.footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:30px;padding-bottom:28px}
+.footer-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:30px;padding-bottom:28px}
 .footer-brand img.ald{height:42px;margin-bottom:12px}
 .footer-brand .fname{font-size:21px;font-weight:bold;color:#fff;line-height:1.25}
 .footer-brand p{color:#c7d2e6;line-height:1.6;margin:8px 0}
@@ -320,7 +324,7 @@ nav.cats a.support-link{background:linear-gradient(90deg,#e8112d,#b30d22)}
 .feed-badges{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:6px}
 .feed-newest{display:none}
 .unified-feed>.feed-top .feed-newest{display:inline-flex}
-@media(max-width:900px){.footer-grid{grid-template-columns:1fr 1fr;gap:24px}}
+@media(max-width:900px){.footer-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}}
 @media(max-width:640px){
  footer{padding:30px 0 0}
  .footer-grid{grid-template-columns:1fr;gap:22px;padding-bottom:22px}
