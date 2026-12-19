@@ -29,7 +29,7 @@
 <meta name="apple-mobile-web-app-title" content="ALD">
 <link rel="alternate" type="application/rss+xml" title="America Life Daily RSS" href="feed.xml">
 <link rel="preconnect" href="https://translate.google.com"><link rel="preconnect" href="https://translate.googleapis.com">
-<link rel="stylesheet" href="assets/style.css?v=20261219-langtop1">
+<link rel="stylesheet" href="assets/style.css?v=20261219-admin1">
 
 </head>
 <body>
@@ -198,6 +198,10 @@ if(form){form.addEventListener("submit",function(ev){ev.preventDefault();
 var login=document.getElementById("admin-login");
 if(login){var pw="";var list=document.getElementById("pending-list");var st2=document.getElementById("admin-status");
  var pub=document.getElementById("published-list");
+ var loginCard=document.getElementById("admin-login-card"),bar=document.getElementById("admin-bar"),panel=document.getElementById("admin-panel");
+ function showLogged(on){if(loginCard)loginCard.style.display=on?"none":"";if(bar)bar.className="admin-bar"+(on?" on":"");if(panel)panel.style.display=on?"":"none";}
+ var lo=document.getElementById("admin-logout");if(lo)lo.addEventListener("click",function(){pw="";list.textContent="";if(pub)pub.textContent="";st2.className="form-status";st2.textContent="";showLogged(false);});
+ var rf=document.getElementById("admin-refresh");if(rf)rf.addEventListener("click",function(){if(pw)load();});
  function loadApproved(){if(!pub)return;pub.textContent="Loading…";
   rpc("ald_admin_approved",{p_password:pw}).then(function(rows){
    pub.textContent="";
@@ -212,8 +216,9 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
      rpc("ald_admin_delete_approved",{p_password:pw,p_id:r.id}).then(function(){loadApproved();}).catch(function(e){alert(e.message);del.disabled=false;});});
     act.appendChild(del);c.appendChild(act);pub.appendChild(c);});retranslate();
   }).catch(function(e){pub.textContent="";pub.appendChild(el("p",null,"Published list unavailable yet. ("+e.message+")"));});}
- function load(){list.textContent="Loading…";loadApproved();
+ function load(){list.textContent="Loading…";
   rpc("ald_admin_pending",{p_password:pw}).then(function(rows){
+   showLogged(true);loadApproved();
    list.textContent="";st2.className="form-status ok";st2.textContent=rows.length?rows.length+" submission(s) waiting for review.":"No submissions waiting. All clear!";
    rows.forEach(function(r){var c=el("div","review-card");
     c.appendChild(el("div","kicker",CATS[r.category]||r.category));
@@ -229,7 +234,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
     rj.addEventListener("click",function(){if(!confirm("Reject and delete this submission?"))return;ap.disabled=rj.disabled=true;
      rpc("ald_admin_decide",{p_password:pw,p_id:r.id,p_approve:false}).then(load).catch(function(e){alert(e.message);ap.disabled=rj.disabled=false;});});
     act.appendChild(ap);act.appendChild(rj);c.appendChild(act);list.appendChild(c);});retranslate();
-  }).catch(function(e){list.textContent="";st2.className="form-status err";st2.textContent="Wrong admin password, or setup not finished yet. ("+e.message+")";pw="";});}
+  }).catch(function(e){list.textContent="";showLogged(false);st2.className="form-status err";st2.textContent="Wrong admin password, or setup not finished yet. ("+e.message+")";pw="";});}
  login.addEventListener("submit",function(ev){ev.preventDefault();pw=login.password.value;login.password.value="";load();});}
 })();
 </script><script>

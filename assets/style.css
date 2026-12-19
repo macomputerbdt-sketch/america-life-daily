@@ -225,4 +225,15 @@ body{top:0!important;position:static!important}
 .review-card h3{margin:6px 0;color:#14213d}.review-card .story{white-space:pre-wrap;font-family:Georgia,serif;font-size:16px;line-height:1.6}
 .review-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.review-actions button{width:auto;border-radius:999px;padding:12px 24px;font-weight:bold}
 .review-actions .approve{background:#1e7a34}.review-actions .reject{background:#fff;color:#8b1a1a;border:2px solid #8b1a1a}
+.admin-panel{font-family:Arial,sans-serif}.admin-login-card{background:#fff;border:1px solid #e2e6ef;border-top:5px solid #0066ff;border-radius:14px;padding:22px;margin:20px 0;box-shadow:0 4px 18px rgba(20,33,61,.08)}
+.admin-login-card .news-form button{background:#e8112d;color:#fff;border:0;cursor:pointer;width:100%}
+.admin-bar{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#eaf6ec;border:1px solid #7bb98a;border-radius:12px;padding:12px 16px;margin:18px 0;font-family:Arial,sans-serif}
+.admin-bar.on{display:flex}.admin-bar strong{color:#1e7a34}
+.admin-bar .btns{display:flex;gap:8px;flex-wrap:wrap}.admin-bar button{width:auto;border-radius:999px;padding:10px 20px;font-weight:bold;cursor:pointer}
+.admin-bar .refresh{background:#0066ff;color:#fff;border:0}.admin-bar .logout{background:#fff;color:#8b1a1a;border:2px solid #8b1a1a}
+.admin-section{background:#f7f9fc;border:1px solid #e2e6ef;border-radius:14px;padding:18px;margin:20px 0}
+.admin-section h2{margin:0 0 6px;color:#14213d;font-family:Arial,sans-serif}
+.review-card{box-shadow:0 2px 10px rgba(20,33,61,.07);border-radius:12px}
+.review-actions button{cursor:pointer;flex:1;min-width:150px}
+@media(max-width:640px){.admin-login-card,.admin-section{padding:16px}.review-actions button{width:100%}}
 .community-card{border-top:3px solid #8b1a1a;padding-top:10px}.community-card img,.review-card img.photo,.community-photo{width:100%;height:auto;border-radius:6px;margin:10px 0;display:block}.photo-preview{max-width:320px}.community-card h3{margin:6px 0;font-size:20px}.community-card h3 a{color:#1a1a1a}
