@@ -23,7 +23,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="favicon.svg">
 <link rel="alternate" type="application/rss+xml" title="America Life Daily RSS" href="feed.xml">
-<link rel="stylesheet" href="assets/style.css?v=20261219-community1">
+<link rel="stylesheet" href="assets/style.css?v=20261219-community2">
 
 </head>
 <body>
@@ -38,6 +38,7 @@
 var SB_URL="https://ufrtcffrmbcgtpnzkjkl.supabase.co",SB_KEY="sb_publishable__dSiFh-P6XZ66OBPxwyi5w_CYdtkAhj";
 function rpc(name,body){return fetch(SB_URL+"/rest/v1/rpc/"+name,{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body||{})}).then(function(r){return r.text().then(function(t){var d=null;try{d=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((d&&(d.message||d.hint))||("HTTP "+r.status));return d;});});}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function photoImg(r,cls){if(!r.photo_data||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo_data))return null;var i=document.createElement("img");i.className=cls||"";i.src=r.photo_data;i.alt=r.title||"Reader photo";i.loading="lazy";return i;}
 function fmtDate(v){try{return new Date(v).toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});}catch(e){return "";}}
 var CATS={"top-headlines":"Top Headlines","money-benefits":"Money & Benefits","jobs-immigration":"Jobs & Immigration","weather-health":"Weather & Health","consumer-alerts":"Consumer Alerts","world":"World"};
 /* Homepage Community News */
@@ -47,7 +48,7 @@ if(homeBox){rpc("ald_approved_news",{}).then(function(rows){
  homeBox.appendChild(el("h2","section","Community News"));
  var grid=el("div","cards");
  rows.forEach(function(r){var c=el("div","community-card");c.appendChild(el("div","kicker",CATS[r.category]||"Community"));
-  var h=el("h3");var a=el("a",null,r.title);a.href="community.html?id="+encodeURIComponent(r.id);h.appendChild(a);c.appendChild(h);
+  var im=photoImg(r);if(im)c.appendChild(im);var h=el("h3");var a=el("a",null,r.title);a.href="community.html?id="+encodeURIComponent(r.id);h.appendChild(a);c.appendChild(h);
   c.appendChild(el("p",null,(r.story||"").slice(0,180)+((r.story||"").length>180?"…":"")));
   c.appendChild(el("p","meta",fmtDate(r.approved_at||r.created_at)+" · By "+(r.name||"Reader")));grid.appendChild(c);});
  homeBox.appendChild(grid);
@@ -63,7 +64,7 @@ if(art){var id=new URLSearchParams(location.search).get("id")||"";
   art.appendChild(el("div","kicker",CATS[r.category]||"Community News"));
   art.appendChild(el("h1",null,r.title));
   art.appendChild(el("p","meta",fmtDate(r.approved_at||r.created_at)+" · Community submission by "+(r.name||"Reader")+" · Reviewed by America Life Daily"));
-  (r.story||"").split(/\n\s*\n/).forEach(function(par){if(par.trim())art.appendChild(el("p",null,par.trim()));});
+  var aim=photoImg(r,"community-photo");if(aim)art.appendChild(aim);(r.story||"").split(/\n\s*\n/).forEach(function(par){if(par.trim())art.appendChild(el("p",null,par.trim()));});
   if(r.source_url&&/^https:\/\//i.test(r.source_url)){var sp=el("p");sp.appendChild(el("strong",null,"Source: "));var sa=el("a",null,r.source_url);sa.href=r.source_url;sa.rel="noopener nofollow";sp.appendChild(sa);art.appendChild(sp);}
  }).catch(function(){art.textContent="";art.appendChild(el("h1",null,"Story Unavailable"));art.appendChild(el("p",null,"Please try again later."));});}
 /* Submit form */
@@ -72,10 +73,18 @@ if(form){form.addEventListener("submit",function(ev){ev.preventDefault();
  var st=document.getElementById("submit-status");var btn=form.querySelector("button[type=submit]");
  if(form.website.value){st.className="form-status ok";st.textContent="Thank you! Your news was received for review.";form.reset();return;}
  btn.disabled=true;st.className="form-status";st.textContent="";
- rpc("ald_submit_news",{p_title:form.title.value.trim(),p_category:form.category.value,p_story:form.story.value.trim(),p_name:form.name.value.trim(),p_email:form.email.value.trim(),p_source_url:form.source_url.value.trim()||null,p_website:""})
- .then(function(){st.className="form-status ok";st.textContent="Thank you! Your news was received and is now in review. It will appear on the site only if the admin approves it.";form.reset();})
+ function send(photo){rpc("ald_submit_news",{p_title:form.title.value.trim(),p_category:form.category.value,p_story:form.story.value.trim(),p_name:form.name.value.trim(),p_email:form.email.value.trim(),p_source_url:form.source_url.value.trim()||null,p_website:"",p_photo_data:photo||null})
+ .then(function(){st.className="form-status ok";st.textContent="Thank you! Your news was received and is now in review. It will appear on the site only if the admin approves it.";form.reset();var pv=document.getElementById("photo-preview");if(pv)pv.removeAttribute("src");})
  .catch(function(e){st.className="form-status err";st.textContent="Could not submit: "+e.message+" Please check the form and try again.";})
- .then(function(){btn.disabled=false;});});}
+ .then(function(){btn.disabled=false;});}
+ var file=form.photo.files&&form.photo.files[0];
+ if(!file){send(null);return;}
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>3*1024*1024){st.className="form-status err";st.textContent="Photo must be JPG, PNG or WebP, maximum 3 MB.";btn.disabled=false;return;}
+ var url=URL.createObjectURL(file);var img=new Image();
+ img.onload=function(){var scale=Math.min(1,1200/Math.max(img.width,img.height));var cv=document.createElement("canvas");cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);var data=cv.toDataURL("image/jpeg",0.8);if(data.length>450000)data=cv.toDataURL("image/jpeg",0.6);if(data.length>450000){st.className="form-status err";st.textContent="Photo is too large after compression. Please choose a smaller photo.";btn.disabled=false;return;}send(data);};
+ img.onerror=function(){URL.revokeObjectURL(url);st.className="form-status err";st.textContent="Could not read that photo. Please choose another.";btn.disabled=false;};
+ img.src=url;});
+ var photoInput=form.photo;if(photoInput)photoInput.addEventListener("change",function(){var f=photoInput.files[0];var pv=document.getElementById("photo-preview");if(f&&pv)pv.src=URL.createObjectURL(f);});}
 /* Admin review */
 var login=document.getElementById("admin-login");
 if(login){var pw="";var list=document.getElementById("pending-list");var st2=document.getElementById("admin-status");
@@ -86,7 +95,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
     c.appendChild(el("div","kicker",CATS[r.category]||r.category));
     c.appendChild(el("h3",null,r.title));
     c.appendChild(el("p","meta","By "+r.name+" <"+r.email+"> · "+fmtDate(r.created_at)));
-    c.appendChild(el("div","story",r.story));
+    var rim=photoImg(r,"photo");if(rim)c.appendChild(rim);c.appendChild(el("div","story",r.story));
     if(r.source_url){var sp=el("p");sp.appendChild(el("strong",null,"Source: "));var sa=el("a",null,r.source_url);sa.href=r.source_url;sa.rel="noopener nofollow";sp.appendChild(sa);c.appendChild(sp);}
     var act=el("div","review-actions");
     var ap=el("button","approve","✓ Approve & Publish");ap.type="button";

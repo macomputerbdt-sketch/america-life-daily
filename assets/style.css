@@ -199,4 +199,4 @@ body{top:0!important}
 .review-card h3{margin:6px 0;color:#14213d}.review-card .story{white-space:pre-wrap;font-family:Georgia,serif;font-size:16px;line-height:1.6}
 .review-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.review-actions button{width:auto;border-radius:999px;padding:12px 24px;font-weight:bold}
 .review-actions .approve{background:#1e7a34}.review-actions .reject{background:#fff;color:#8b1a1a;border:2px solid #8b1a1a}
-.community-card{border-top:3px solid #8b1a1a;padding-top:10px}.community-card h3{margin:6px 0;font-size:20px}.community-card h3 a{color:#1a1a1a}
+.community-card{border-top:3px solid #8b1a1a;padding-top:10px}.community-card img,.review-card img.photo,.community-photo{width:100%;height:auto;border-radius:6px;margin:10px 0;display:block}.photo-preview{max-width:320px}.community-card h3{margin:6px 0;font-size:20px}.community-card h3 a{color:#1a1a1a}
