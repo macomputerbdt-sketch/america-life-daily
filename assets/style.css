@@ -280,6 +280,9 @@ footer{background:linear-gradient(180deg,#18294d,#0e1a33);border-top:4px solid #
 .footer-col a{display:inline-block;padding:5px 0;color:#dbe4f5;transition:color .15s,transform .15s}
 .footer-col a:hover{color:#fff;text-decoration:none;transform:translateX(3px)}
 .footer-cta{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.footer-cta .btn,.footer-cta .ald-download-btn{box-sizing:border-box;max-width:100%;padding:10px 20px;text-align:center}
+.footer-col a.btn{padding:10px 20px;color:#fff}
+.footer-col a.btn:hover{transform:translateY(-1px)}
 .footer-bottom{border-top:1px solid rgba(255,255,255,.16);padding:16px 0 20px;display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;color:#aebbd2;font-size:13px;line-height:1.6}
 .footer-bottom p{margin:0;max-width:760px}
 .btn,.ald-download-btn,.support-slot a.btn,.news-form button,.review-actions button,.review-actions .view,.admin-tab,.subscribe-form button{border-radius:999px;font-family:Arial,Helvetica,sans-serif;font-weight:bold;box-shadow:0 3px 10px rgba(20,33,61,.18);transition:transform .15s ease,box-shadow .15s ease,background .15s ease,color .15s ease}
