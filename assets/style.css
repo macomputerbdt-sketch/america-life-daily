@@ -189,3 +189,14 @@ body{top:0!important}
  article.body h1{font-size:25px}
  .topbar .wrap span:last-child{display:none}
 }
+.news-form{font-family:Arial,sans-serif}.news-form label{display:block;font-weight:bold;color:#14213d;margin:16px 0 6px}
+.news-form input,.news-form select,.news-form textarea{width:100%;padding:12px;border:1px solid #bbb;border-radius:6px;font-size:16px;font-family:Arial,sans-serif;background:#fff}
+.news-form textarea{min-height:180px;line-height:1.5}.news-form button{width:auto;padding:13px 28px;border-radius:999px;font-weight:bold;margin-top:18px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form-status{font-family:Arial,sans-serif;padding:12px 14px;border-radius:6px;margin:16px 0;display:none}
+.form-status.ok{display:block;background:#eaf6ec;border:1px solid #7bb98a}.form-status.err{display:block;background:#fdf0f0;border:1px solid #d99}
+.review-card{border:1px solid #ddd;border-top:4px solid #14213d;background:#fff;padding:18px;margin:18px 0;font-family:Arial,sans-serif;border-radius:6px}
+.review-card h3{margin:6px 0;color:#14213d}.review-card .story{white-space:pre-wrap;font-family:Georgia,serif;font-size:16px;line-height:1.6}
+.review-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.review-actions button{width:auto;border-radius:999px;padding:12px 24px;font-weight:bold}
+.review-actions .approve{background:#1e7a34}.review-actions .reject{background:#fff;color:#8b1a1a;border:2px solid #8b1a1a}
+.community-card{border-top:3px solid #8b1a1a;padding-top:10px}.community-card h3{margin:6px 0;font-size:20px}.community-card h3 a{color:#1a1a1a}
