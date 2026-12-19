@@ -118,15 +118,10 @@ pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
    Google Translate widget itself stays hidden/offscreen. */
 .ald-lang{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:1000;font-family:Arial,sans-serif}
 .ald-lang-btn{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;background:#14213d;color:#fff;border:2px solid #8b1a1a;font-size:18px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(20,33,61,.35);opacity:.94;transition:opacity .4s,transform .4s}
-.ald-install-wrap{position:fixed;left:10px;bottom:10px;z-index:60;display:flex;align-items:center;gap:2px;transition:opacity .45s ease,transform .45s ease}
+.ald-install-wrap{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;transition:opacity .45s ease,transform .45s ease}
 .ald-install-wrap[hidden]{display:none}
-.ald-install{background:#8b1a1a;color:#fff;border:1.5px solid #fff;border-radius:999px;padding:5px 11px;font:600 12px Arial,Helvetica,sans-serif;line-height:1.3;cursor:pointer;box-shadow:0 3px 10px rgba(20,33,61,.3);display:flex;align-items:center;gap:5px;transition:padding .35s ease,opacity .35s ease}
-.ald-install-label{display:inline-block;max-width:70px;overflow:hidden;white-space:nowrap;transition:max-width .35s ease,opacity .3s ease}
-.ald-install-close{background:#14213d;color:#fff;border:1.5px solid #fff;border-radius:50%;width:20px;height:20px;padding:0;font:600 12px/1 Arial,Helvetica,sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(20,33,61,.3);transition:opacity .3s ease,transform .3s ease}
-.ald-install-wrap.ald-install-mini{opacity:.55;transform:translateY(4px)}
-.ald-install-wrap.ald-install-mini .ald-install{padding:5px 7px}
-.ald-install-wrap.ald-install-mini .ald-install-label{max-width:0;opacity:0}
-.ald-install-wrap.ald-install-mini .ald-install-close{opacity:0;pointer-events:none;transform:scale(.6)}
+.ald-install{width:44px;height:44px;min-height:44px;padding:0;background:#8b1a1a;color:#fff;border:2px solid #fff;border-radius:50%;font:700 20px/1 Arial,Helvetica,sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(20,33,61,.35);display:flex;align-items:center;justify-content:center}
+.ald-install-wrap.ald-install-mini{opacity:.45;transform:translateY(4px) scale(.82)}
 .ald-install-wrap:hover,.ald-install-wrap:focus-within{opacity:1}
 .ald-ios-note{position:fixed;left:10px;bottom:46px;z-index:60;max-width:250px;background:#14213d;color:#fff;border-radius:12px;padding:10px 12px;font:13px/1.45 Arial,Helvetica,sans-serif;box-shadow:0 4px 14px rgba(20,33,61,.4)}
 .ald-ios-note[hidden]{display:none}
