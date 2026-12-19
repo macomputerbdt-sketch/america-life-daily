@@ -4,7 +4,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;padding-bottom:56px;font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#1a1a1a;background:#fdfcf8;line-height:1.55;overflow-wrap:break-word}
 a{color:#8b1a1a;text-decoration:none}a:hover{text-decoration:underline}
 img{max-width:100%;height:auto}
-.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
 .topbar{background:#14213d;color:#fff;font-family:Arial,sans-serif;font-size:13px;padding:6px 0}
 .topbar .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .masthead{text-align:center;padding:26px 16px 14px;border-bottom:4px double #14213d}
@@ -72,6 +72,10 @@ aside h3{margin-top:0;font-family:Arial,sans-serif;font-size:15px;text-transform
 .ad-slot .ad-label{display:block;font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
 .support-slot{border:1px solid #d8c98a;background:#fffaf0;padding:18px;margin:20px 0;font-family:Arial,sans-serif;font-size:14px;max-width:100%}
 article.body{max-width:720px;margin:0 auto;padding:24px 16px}
+/* Article/community: wide two-column like homepage (Tanvir 2026-12-19: sides looked empty) */
+.article-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px;padding:8px 0 28px;align-items:start}
+.article-grid article.body{max-width:760px;margin:0;padding:24px 0}
+.article-grid aside{padding-top:24px;position:sticky;top:64px}
 article.body h1{font-size:clamp(26px,7vw,40px);line-height:1.18;margin:8px 0}
 article.body p{font-size:18px;line-height:1.65}
 .sources{border-top:1px solid #ccc;margin-top:28px;padding-top:12px;font-family:Arial,sans-serif;font-size:14px;overflow-wrap:anywhere}
@@ -142,7 +146,9 @@ body{top:0!important}
 }
 /* Tablet */
 @media(max-width:900px){
- .grid{grid-template-columns:1fr;gap:20px;padding:18px 0}
+ .grid,.article-grid{grid-template-columns:1fr;gap:20px;padding:18px 0}
+ .article-grid article.body{max-width:720px;margin:0 auto;padding:8px 0}
+ .article-grid aside{position:static;padding-top:0}
  aside .box{margin-bottom:16px}
 }
 /* Mobile: most readers are on phones — compact, single column, no overflow */
