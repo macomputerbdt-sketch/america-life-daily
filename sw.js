@@ -3,7 +3,7 @@
 // revalidate) so the phone shows saved data with no buffering, while new
 // community news still arrives live from Supabase on every visit.
 // Images/CSS/JS = cache-first + background refresh. Admin/submit = fresh.
-var VERSION = 'ald-v66';
+var VERSION = 'ald-v67';
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var SHELL = ['/', '/offline.html', '/manifest.webmanifest',
@@ -45,6 +45,26 @@ self.addEventListener('fetch', function(e) {
     if (/\/admin\.html$/.test(path)) {
       e.respondWith(fetch(req.url, {cache: 'no-store', credentials: 'same-origin'})
         .catch(function() { return caches.match('/offline.html'); }));
+      return;
+    }
+    if (path === '/' || path === '/index.html') {
+      // Latest News must be fresh: network first, cache only if slow/offline.
+      e.respondWith(Promise.race([
+        fetch(req.url, {cache: 'no-store', credentials: 'same-origin'}).then(function(res) {
+          return put(PAGES, req, res);
+        }),
+        new Promise(function(resolve) {
+          setTimeout(function() { resolve(caches.match(req)); }, 2500);
+        })
+      ]).then(function(res) {
+        return res || caches.match(req).then(function(hit) {
+          return hit || caches.match('/offline.html');
+        });
+      }).catch(function() {
+        return caches.match(req).then(function(hit) {
+          return hit || caches.match('/offline.html');
+        });
+      }));
       return;
     }
     e.respondWith(caches.match(req, {ignoreSearch: path === '/community.html'}).then(function(hit) {

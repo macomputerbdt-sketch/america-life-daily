@@ -623,6 +623,70 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
   inp.type=inp.type==="password"?"text":"password";eye.textContent=inp.type==="password"?"👁":"🙈";inp.focus();});}
 })();
 </script>
+<script>
+(function(){
+/* Independent Latest News loader (2026-12-20): if the main community
+   script is stale/cached or its heavy fetch fails, today's approved
+   community news must still appear at the very top. Light RPC only. */
+var feed=document.getElementById("unified-feed");if(!feed)return;
+var SB_URL="https://rvbtvnmmztkggtbamxsh.supabase.co",SB_KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo";
+var CATS={"top-headlines":"Top Headlines","money-benefits":"Money & Benefits","jobs-immigration":"Jobs & Immigration","weather-health":"Weather & Health","consumer-alerts":"Consumer Alerts","world":"World","others":"Others"};
+function ts(v){var t=new Date(v||0).getTime();return isNaN(t)?0:t;}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function sortFeed(){
+ var items=Array.prototype.slice.call(feed.querySelectorAll("[data-feed-item]"));
+ items.sort(function(x,y){return ts(y.getAttribute("data-ts"))-ts(x.getAttribute("data-ts"));});
+ items.forEach(function(it,idx){it.classList.toggle("feed-top",idx===0);feed.appendChild(it);});
+}
+function card(r,photo){
+ var c=el("div","community-card");
+ c.setAttribute("data-feed-item","");c.setAttribute("data-type","community");
+ c.setAttribute("data-ts",r.approved_at||r.created_at||"");
+ var b=el("div","badges feed-badges");b.appendChild(el("span","community-badge new feed-newest","★ Newest"));c.appendChild(b);
+ c.appendChild(el("div","kicker",CATS[r.category]||"Community"));
+ if(photo&&/^data:image\/(jpeg|png|webp);base64,/.test(photo)){
+  var im=document.createElement("img");im.src=photo;im.alt=r.title||"";im.loading="lazy";im.decoding="async";c.appendChild(im);}
+ var h=el("h3");var a=el("a",null,r.title);a.href="community.html?id="+encodeURIComponent(r.id);h.appendChild(a);c.appendChild(h);
+ c.appendChild(el("p",null,(r.story||"").slice(0,180)+((r.story||"").length>180?"…":"")));
+ var d="";try{d=new Date(r.approved_at||r.created_at).toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});}catch(e){}
+ c.appendChild(el("p","meta",d+" · By "+(r.name||"Reader")));
+ return c;
+}
+function render(rows){
+ if(!rows||!rows.length)return;
+ var newest=ts(rows[0].approved_at||rows[0].created_at);
+ var top=feed.querySelector("[data-feed-item]");
+ /* Main script already put this (or newer) community news on top: leave it. */
+ if(top&&top.getAttribute("data-type")==="community"&&ts(top.getAttribute("data-ts"))>=newest)return;
+ var photos={};
+ try{JSON.parse(localStorage.getItem("ald-community-cache-v1")||"[]").forEach(function(r){
+  if(r&&r.id&&r.photo_data)photos[r.id]=r.photo_data;});}catch(e){}
+ Array.prototype.slice.call(feed.querySelectorAll('[data-type="community"]')).forEach(function(n){n.remove();});
+ var sk=feed.querySelector(".feed-skeleton");if(sk)sk.remove();
+ rows.forEach(function(r){if(r&&r.id&&r.title)feed.appendChild(card(r,photos[r.id]));});
+ sortFeed();
+}
+function load(tries){
+ var ctl=window.AbortController?new AbortController():null;
+ var timer=ctl?setTimeout(function(){ctl.abort();},15000):null;
+ var opts={method:"POST",cache:"no-store",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_limit:20})};
+ if(ctl)opts.signal=ctl.signal;
+ fetch(SB_URL+"/rest/v1/rpc/ald_approved_light",opts).then(function(r){
+  if(timer)clearTimeout(timer);if(!r.ok)throw new Error(r.status);return r.json();
+ }).then(function(rows){
+  rows=Array.isArray(rows)?rows:[];
+  rows.sort(function(x,y){return ts(y.approved_at||y.created_at)-ts(x.approved_at||x.created_at);});
+  setTimeout(function(){render(rows);},3500);
+  setTimeout(function(){render(rows);},9000);
+ }).catch(function(){
+  if(timer)clearTimeout(timer);
+  if(tries>0)setTimeout(function(){load(tries-1);},1500);
+ });
+}
+load(2);
+})();
+</script>
+
 <div class="all-news-btn"><a href="all-news.html">Load More News</a></div>
 <div class="ad-slot" aria-label="Advertisement"><span class="ad-label">Advertisement</span>Advertisement space — reserved for future sponsors.</div>
 <p>America Life Daily puts <strong>U.S. news first</strong> — the benefits, jobs, weather and consumer stories that touch everyday life — and now also brings you the <strong>biggest world news</strong> from Russia, China, Canada, Germany, Europe, Asia and the Middle East, in our own words with sources cited.</p>
