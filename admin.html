@@ -146,11 +146,55 @@ function go(){
   else{
    var card=document.getElementById("admin-login-card"),bar=document.getElementById("admin-bar"),panel=document.getElementById("admin-panel");
    if(card)card.style.display="none";if(bar)bar.className="admin-bar on";if(panel)panel.style.display="";
-   var list=document.getElementById("pending-list");
-   if(list){list.textContent="";var h=document.createElement("p");h.className="admin-empty";
-    h.textContent=(rows&&rows.length)?rows.length+" submission(s) waiting. Please refresh the page to review them.":"🎉 No submissions waiting. All clear!";
-    list.appendChild(h);}
-   var cp=document.getElementById("count-pending");if(cp)cp.textContent=(rows||[]).length;
+   /* Independent pending cards (2026-12-20): if the main script failed,
+      Approve/Reject must still appear here — never a "refresh" message. */
+   var CATS2={"top-headlines":"Top Headlines","money-benefits":"Money & Benefits","jobs-immigration":"Jobs & Immigration","weather-health":"Weather & Health","consumer-alerts":"Consumer Alerts","world":"World","others":"Others"};
+   function rpcP(name,args){var b={p_password:pw};for(var k in args)b[k]=args[k];
+    return fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/"+name,{method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify(b)})
+    .then(function(r){return r.text().then(function(t){var d=null;try{d=t?JSON.parse(t):null}catch(e){}
+     if(!r.ok)throw new Error((d&&(d.message||d.hint))||("HTTP "+r.status));return d;});});}
+   function el2(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+   function renderPending(rows2){
+    var list=document.getElementById("pending-list");if(!list)return;
+    rows2=rows2||[];list.textContent="";
+    var cp=document.getElementById("count-pending");if(cp)cp.textContent=rows2.length;
+    if(!rows2.length){list.appendChild(el2("p","admin-empty","🎉 No submissions waiting. All clear!"));return;}
+    rows2.forEach(function(r){
+     var c=el2("div","review-card");
+     c.setAttribute("data-search",((r.title||"")+" "+(r.name||"")+" "+(CATS2[r.category]||r.category||"")+" "+(r.story||"")).toLowerCase());
+     c.appendChild(el2("div","kicker",CATS2[r.category]||r.category||""));
+     c.appendChild(el2("h3",null,r.title||"Untitled"));
+     var dt="";try{dt=new Date(r.created_at).toLocaleString();}catch(e){}
+     c.appendChild(el2("p","meta","By "+(r.name||"Reader")+(dt?" · "+dt:"")));
+     if(r.photo_data&&/^data:image\/(jpeg|png|webp);base64,/.test(r.photo_data)){
+      var im=document.createElement("img");im.src=r.photo_data;im.alt=r.title||"";im.className="photo";c.appendChild(im);}
+     c.appendChild(el2("div","story",r.story||""));
+     if(r.source_url&&/^https:\/\//i.test(r.source_url)){
+      var sp=el2("p","ald-source");sp.appendChild(el2("strong",null,"Source: "));
+      var sa=el2("a",null,r.source_url);sa.href=r.source_url;sa.rel="noopener noreferrer nofollow";sp.appendChild(sa);c.appendChild(sp);}
+     var act=el2("div","review-actions");
+     var ap=el2("button","approve","✓ Approve & Publish");ap.type="button";
+     var rj=el2("button","reject","✕ Reject");rj.type="button";
+     function decide(approve){
+      if(!confirm(approve?"Approve and publish this news on the site?":"Reject and delete this submission?"))return;
+      ap.disabled=rj.disabled=true;ap.textContent=approve?"Publishing…":"✓ Approve & Publish";rj.textContent=approve?"✕ Reject":"Deleting…";
+      rpcP("ald_admin_decide",{p_id:r.id,p_approve:approve})
+      .then(function(){return rpcP("ald_admin_pending",{});})
+      .then(function(fresh){renderPending(fresh);})
+      .catch(function(e){alert(e.message);ap.disabled=rj.disabled=false;ap.textContent="✓ Approve & Publish";rj.textContent="✕ Reject";});
+     }
+     ap.addEventListener("click",function(){decide(true);});
+     rj.addEventListener("click",function(){decide(false);});
+     act.appendChild(ap);act.appendChild(rj);c.appendChild(act);list.appendChild(c);
+    });
+   }
+   renderPending(rows);
+   var rf2=document.getElementById("admin-refresh");
+   if(rf2)rf2.addEventListener("click",function(){
+    var list=document.getElementById("pending-list");if(list)list.textContent="Loading…";
+    rpcP("ald_admin_pending",{}).then(renderPending)
+    .catch(function(e){if(list)list.textContent="Could not load pending news. ("+e.message+") Tap Refresh again.";});
+   });
    /* Fallback data load: Published/Contacts must not stay at 0 just
       because the main script failed. Fetch counts + simple lists here. */
    function rpc2(name){return fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/"+name,{method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_password:pw})}).then(function(r){return r.json();});}
