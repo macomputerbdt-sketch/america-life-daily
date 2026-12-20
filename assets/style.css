@@ -584,4 +584,14 @@ body.ald-fabs-hidden .ald-install-wrap{opacity:0!important;visibility:hidden!imp
 html[data-theme="dark"] .ald-share button,html[data-theme="dark"] .ald-share a{border-color:rgba(255,255,255,.25)}
 @media(prefers-color-scheme:dark){html:not([data-theme="light"]) .ald-share button:not(.ald-share-main),html:not([data-theme="light"]) .ald-share a{border-color:rgba(255,255,255,.25)}}
 @media print{.ald-share{display:none!important}}
+
+/* Bookmark/save, search, related (Tanvir 2026-12-20) */
+.ald-share .ald-save-btn.saved{background:#f2c14e;color:#14213d;border-color:transparent}
+.ald-search-box{display:flex;gap:8px;margin:16px 0}
+.ald-search-box input{flex:1;min-height:46px;padding:10px 14px;border-radius:999px;border:1.5px solid rgba(20,33,61,.35);font-size:16px;background:transparent;color:inherit}
+.ald-search-box button{min-height:46px;padding:10px 18px;border-radius:999px;border:0;background:linear-gradient(135deg,#0066ff,#003d99);color:#fff;font-weight:700;cursor:pointer}
+.ald-result{display:block;padding:14px 16px;margin:10px 0;border:1px solid rgba(20,33,61,.18);border-radius:14px;text-decoration:none;color:inherit}
+.ald-result h3{margin:4px 0 6px;font-size:19px;line-height:1.35}
+.ald-result p{margin:0;opacity:.85;font-size:14.5px}
+.ald-related{margin-top:26px}
 @media print{body{background:#fff!important;color:#000!important}}
