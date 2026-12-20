@@ -223,6 +223,8 @@ if(cached&&cached.length)render(cached);
  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}))
  .then(function(rows){
   rows=rows||[];
+  try{var _cp={};JSON.parse(localStorage.getItem("ald-community-cache-v1")||"[]").forEach(function(r){if(r&&r.id&&r.photo_data)_cp[r.id]=r.photo_data;});
+   rows.forEach(function(r){if(r&&!r.photo_data&&_cp[r.id])r.photo_data=_cp[r.id];});}catch(e){}
   try{var budget=900000,out=[];
    rows.slice(0,12).forEach(function(r){if(!r||!r.id||!r.title)return;
     var row={id:r.id,title:r.title,category:r.category,story:(r.story||"").slice(0,500),
@@ -231,6 +233,12 @@ if(cached&&cached.length)render(cached);
     out.push(row);});
    localStorage.setItem("ald-community-cache-v1",JSON.stringify(out));}catch(e){}
   render(rows);
+  if(rows.length&&!rows.some(function(r){return r&&r.photo_data;})){
+   fetch(SB_URL+"/rest/v1/rpc/ald_approved_news",{method:"POST",
+    headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},body:"{}"})
+   .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+   .then(function(full){if(Array.isArray(full)&&full.length)render(full);}).catch(function(){});
+  }
  }).catch(function(){/* keep cached/server-rendered lists */});
 })();
 </script>
