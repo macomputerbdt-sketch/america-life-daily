@@ -51,7 +51,7 @@
 <input id="a-pw" name="password" type="password" required autocomplete="current-password" placeholder="Admin password">
 <button type="submit">Login &amp; Review</button>
 </form>
-<p class="small">Forgot the admin password? Contact the site administrator at <a href="mailto:americalifedaily@gmail.com">americalifedaily@gmail.com</a> — a one-time reset can be arranged privately.</p>
+<p class="small">Forgot the admin password? A one-time reset can be arranged privately by the site owner.</p>
 </div>
 <div id="admin-bar" class="admin-bar"><strong>✓ Logged in as Admin</strong><span class="btns"><button type="button" class="refresh" id="admin-refresh">↻ Refresh</button><button type="button" class="logout" id="admin-logout">Logout</button></span></div>
 <div id="admin-status" class="form-status" role="status"></div>
@@ -341,7 +341,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
    rows.forEach(function(r){var c=el("div","review-card");stampSearch(c,r);
     c.appendChild(el("div","kicker",CATS[r.category]||r.category));
     c.appendChild(trNode(el("h3",null,r.title)));
-    c.appendChild(el("p","meta","By "+r.name+" <"+r.email+"> · "+fmtDate(r.created_at)));
+    c.appendChild(el("p","meta","By "+(r.name||"Reader")+" · "+fmtDate(r.created_at)));
     var rim=photoImg(r,"photo");if(rim)c.appendChild(rim);c.appendChild(trNode(el("div","story",r.story)));
     if(r.source_url&&/^https:\/\//i.test(r.source_url)){var sp=el("p");sp.appendChild(el("strong",null,"Source: "));var sa=el("a",null,r.source_url);sa.href=r.source_url;sa.rel="noopener noreferrer nofollow";sp.appendChild(sa);c.appendChild(sp);}
     var act=el("div","review-actions");
@@ -359,7 +359,6 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
 <div class="footer-brand"><img class="ald" src="assets/ald-logo.svg" alt="ALD — America Life Daily" width="440" height="140">
 <div class="fname">America Life Daily (ALD)</div>
 <p>News That Matters to Your Everyday Life — U.S. news first, plus the biggest world stories, in our own words with sources cited.</p>
-<p><a href="mailto:americalifedaily@gmail.com">americalifedaily@gmail.com</a></p>
 <div class="footer-cta"><a class="btn blue" href="https://www.youtube.com/@SeekingInsaf" target="_blank" rel="noopener">▶ Seeking Insaf on YouTube</a></div></div>
 <nav class="footer-col" aria-label="Sections"><h4>Sections</h4><ul><li><a href="categories/money-benefits.html">Money &amp; Benefits</a></li><li><a href="categories/jobs-immigration.html">Jobs &amp; Immigration</a></li><li><a href="categories/weather-health.html">Weather &amp; Health</a></li><li><a href="categories/consumer-alerts.html">Consumer Alerts</a></li><li><a href="categories/top-headlines.html">Top U.S. Headlines</a></li><li><a href="categories/world.html">World</a></li></ul></nav>
 <nav class="footer-col" aria-label="Company"><h4>Company</h4><ul>
