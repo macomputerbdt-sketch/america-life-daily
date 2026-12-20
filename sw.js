@@ -1,5 +1,5 @@
 // America Life Daily service worker (2026-12-19)
-var CACHE = 'ald-v21';
+var CACHE = 'ald-v22';
 var SHELL = ['/', '/index.html', '/offline.html', '/manifest.webmanifest',
   '/assets/style.css', '/favicon.svg', '/assets/ald-logo.svg',
   '/assets/icon-192.svg', '/assets/icon-512.svg'];
