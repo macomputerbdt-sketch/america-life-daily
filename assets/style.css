@@ -20,7 +20,7 @@ footer img.ald{height:34px;width:auto;display:block;margin-bottom:10px}
 /* Modern sticky section nav (patterns inspired by major news sites:
    slim sticky bar, sans labels, red active underline, accent CTA) */
 nav.cats{position:sticky;top:0;z-index:900;background:rgba(253,252,248,.97);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid #e6e8ea;border-bottom:1px solid #d8dce2;box-shadow:0 2px 10px rgba(20,33,61,.08);font-family:Arial,Helvetica,sans-serif}
-nav.cats .wrap{max-width:1320px;display:flex;flex-wrap:nowrap;gap:1px;justify-content:safe center;align-items:center;padding-top:4px;padding-bottom:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+nav.cats .wrap{max-width:1320px;display:flex;flex-wrap:wrap;gap:2px;justify-content:center;align-items:center;padding-top:4px;padding-bottom:4px;overflow:visible}
 nav.cats .wrap::-webkit-scrollbar{display:none}
 nav.cats a{position:relative;flex:none;color:#14213d;font-weight:bold;font-size:12.5px;text-transform:uppercase;letter-spacing:.2px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;border-radius:999px;white-space:nowrap;transition:background .18s ease,color .18s ease,transform .18s ease}
 nav.cats a::after{content:none;display:none}
@@ -619,4 +619,24 @@ html[data-theme="dark"] .ald-suggest a:hover{background:#1c2a44}
 @media(prefers-color-scheme:dark){html:not([data-theme="light"]) .ald-top-search input{background:#131c2e;color:#f2f6ff;border-color:#3a4f78}html:not([data-theme="light"]) .ald-suggest{background:#131c2e;color:#f2f6ff;border-color:#2a3a57}html:not([data-theme="light"]) .ald-suggest a{color:#f2f6ff;border-top-color:#26334d}html:not([data-theme="light"]) .ald-suggest a:hover{background:#1c2a44}}
 @media(max-width:640px){.ald-top-search{margin:10px 0 0}.ald-top-search button{padding:10px 14px}}
 .ald-related{margin-top:26px}
+.ald-cat-menu{position:relative;flex:none}
+.ald-cat-btn{font:700 12.5px Arial,sans-serif;text-transform:uppercase;letter-spacing:.2px;color:#14213d;background:#eef3ff;border:1.5px solid rgba(0,102,255,.35);border-radius:999px;min-height:44px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+.ald-cat-btn:hover{background:#dbe8ff}
+.ald-cat-panel{position:absolute;top:calc(100% + 8px);left:0;z-index:1000;min-width:250px;background:#fff;color:#14213d;border:1px solid #d8e2f2;border-radius:16px;box-shadow:0 18px 45px rgba(20,33,61,.25);padding:8px}
+.ald-cat-panel[hidden]{display:none!important}
+nav.cats .ald-cat-panel a{display:flex;justify-content:flex-start;width:100%;min-height:44px;padding:10px 14px;border-radius:11px;text-transform:none;font-size:15px;letter-spacing:0}
+nav.cats .ald-cat-panel a:hover{background:#eef3ff}
+html[data-theme="dark"] .ald-cat-btn{background:#16263f;color:#dbe6f7;border-color:#31527f}
+html[data-theme="dark"] .ald-cat-panel{background:#131c2e;color:#f2f6ff;border-color:#2a3a57}
+html[data-theme="dark"] nav.cats .ald-cat-panel a{color:#f2f6ff}
+html[data-theme="dark"] nav.cats .ald-cat-panel a:hover{background:#1c2a44}
+@media(prefers-color-scheme:dark){html:not([data-theme="light"]) .ald-cat-btn{background:#16263f;color:#dbe6f7;border-color:#31527f}html:not([data-theme="light"]) .ald-cat-panel{background:#131c2e;color:#f2f6ff;border-color:#2a3a57}html:not([data-theme="light"]) nav.cats .ald-cat-panel a{color:#f2f6ff}}
+.contact-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:20px 0;font-family:Arial,sans-serif}
+.contact-actions a{display:block;padding:18px;border-radius:16px;background:linear-gradient(135deg,#0066ff,#003d99);color:#fff!important;font-weight:700;text-align:center;box-shadow:0 8px 22px rgba(0,102,255,.25)}
+.contact-actions a:nth-child(2){background:linear-gradient(135deg,#e8112d,#8b1a1a)}
+.contact-actions a:nth-child(3){background:linear-gradient(135deg,#14213d,#31527f)}
+.contact-actions span{display:block;font-weight:400;font-size:13px;margin-top:6px;opacity:.92}
+.pw-wrap{position:relative}.pw-wrap input{padding-right:52px!important}
+.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px!important;min-height:42px!important;padding:0!important;border-radius:50%!important;background:transparent!important;color:inherit!important;font-size:19px}
+.side-small-news{margin-top:16px}
 @media print{body{background:#fff!important;color:#000!important}}
