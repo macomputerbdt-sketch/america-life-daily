@@ -323,6 +323,14 @@ nav.cats a.support-link{background:linear-gradient(90deg,#e8112d,#b30d22)}
 .unified-feed>.feed-top h3{font-size:clamp(23px,5vw,34px);line-height:1.2}
 .feed-badges{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:6px}
 .feed-newest{display:none}
+.community-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.feed-skeleton{background:#fff;border:1px solid #e2e6ef;border-top:5px solid #1e7a34;border-radius:12px;padding:14px;box-shadow:0 3px 12px rgba(20,33,61,.07)}
+.feed-skeleton .sk{border-radius:8px;background:linear-gradient(90deg,#e8edf5 25%,#f5f8fc 50%,#e8edf5 75%);background-size:200% 100%;animation:ald-sk 1.2s infinite}
+.feed-skeleton .sk-img{aspect-ratio:16/9;margin-bottom:12px}
+.feed-skeleton .sk-line{height:20px;margin:10px 0}
+.feed-skeleton .sk-short{width:55%}
+@keyframes ald-sk{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.feed-skeleton .sk{animation:none}}
 .unified-feed>.feed-top .feed-newest{display:inline-flex}
 @media(max-width:900px){.footer-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}}
 @media(max-width:640px){
