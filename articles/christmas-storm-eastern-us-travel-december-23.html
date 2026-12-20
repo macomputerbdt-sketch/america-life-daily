@@ -277,7 +277,26 @@ setInterval(function(){
  if(lastLang&&l!==lastLang){lastLang=l;if(playing){stopAll();setNote("Language changed — tap the 🔊 button to hear it in the new language.");}}
  else if(!lastLang)lastLang=l;
 },800);
-window.addEventListener("pagehide",function(){if(window.speechSynthesis)speechSynthesis.cancel();});
+/* Auto-stop (Tanvir 2026-12-20): leaving the site, switching to another
+   story/tab/app, or changing language must silence the voice at once.
+   Android Chrome can keep queued TTS alive across navigation, so cancel
+   on every exit path AND as soon as any link is tapped (before the next
+   page even loads). stopAll() also resets the button/highlight. */
+function autoStop(){if(playing||(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending)))stopAll();}
+window.addEventListener("pagehide",autoStop);
+window.addEventListener("beforeunload",autoStop);
+window.addEventListener("unload",autoStop);
+window.addEventListener("popstate",autoStop);
+document.addEventListener("freeze",autoStop);
+document.addEventListener("visibilitychange",function(){if(document.hidden||document.visibilityState==="hidden")autoStop();});
+document.addEventListener("click",function(e){
+ var t=e.target;
+ var link=t&&t.closest?t.closest("a[href]"):null;
+ var langItem=t&&t.closest?t.closest(".ald-lang-item"):null;
+ if(langItem){autoStop();return;}
+ if(link&&!link.hasAttribute("download"))autoStop();
+},true);
+window.addEventListener("pageshow",function(){if(window.speechSynthesis)speechSynthesis.cancel();resetUI();});
 })();
 </script><script>
 (function(){
