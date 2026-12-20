@@ -36,7 +36,7 @@
 <meta name="apple-mobile-web-app-title" content="ALD">
 <link rel="alternate" type="application/rss+xml" title="America Life Daily RSS" href="feed.xml">
 <link rel="preconnect" href="https://rvbtvnmmztkggtbamxsh.supabase.co"><link rel="preconnect" href="https://translate.google.com"><link rel="preconnect" href="https://translate.googleapis.com">
-<link rel="stylesheet" href="assets/style.css?v=20261220-feed2col1">
+<link rel="stylesheet" href="assets/style.css?v=20261220-feed1col1">
 <style>.ald-share{display:flex!important;visibility:visible!important;opacity:1!important;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:center;margin:14px 0 18px;box-sizing:border-box;max-width:100%}.ald-share-label{display:none!important}.ald-share button,.ald-share a{display:inline-flex!important;align-items:center;justify-content:center;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;max-height:36px!important;box-sizing:border-box;padding:0!important;white-space:nowrap;flex:none!important;border-radius:50%!important;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer;overflow:hidden}.ald-share-end{flex-wrap:nowrap!important;overflow:hidden;padding:10px 8px;border:1.5px solid rgba(0,102,255,.45);border-radius:16px;background:rgba(0,102,255,.07)}.ald-share svg{width:19px;height:19px;display:block}.ald-voice-gender-fab{width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;min-height:38px!important;max-height:38px!important;padding:0!important;border-radius:50%!important;aspect-ratio:1/1!important;overflow:hidden!important;line-height:1!important}.ald-top-search{max-width:720px;margin:12px auto 2px}.ald-top-search form{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px;align-items:center;width:100%}.ald-top-search input{flex:1 1 auto!important;width:auto!important;min-width:0!important;min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid rgba(120,140,180,.6);font-size:16px;box-sizing:border-box}.ald-top-search button{flex:0 0 auto!important;width:auto!important;white-space:nowrap;min-height:44px;padding:10px 16px;border-radius:999px;border:0;background:linear-gradient(135deg,#e8112d,#b3001b);color:#fff;font-weight:700;cursor:pointer}.ald-search-box{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px}.ald-search-box input{flex:1 1 auto!important;width:auto!important;min-width:0!important}.ald-search-box button{flex:0 0 auto!important;width:auto!important;white-space:nowrap}</style>
 
 </head>
@@ -167,8 +167,22 @@ function go(){
     var c=document.getElementById("count-contacts");if(c)c.textContent=n;
     var box=document.getElementById("contacts-list");if(!box)return;box.textContent="";
     if(!conRows.length){box.textContent="No contributor contacts saved yet.";return;}
-    conRows.forEach(function(r){var d=document.createElement("div");d.className="review-card";
-     d.textContent=(r.name||"Reader")+" — "+(r.email||"")+" — "+(r.title||"");box.appendChild(d);});
+    var groups={},order=[];conRows.forEach(function(r){var k=(r.email||"").trim().toLowerCase();if(!groups[k]){groups[k]={email:r.email,items:[]};order.push(k);}groups[k].items.push(r);});
+    order.forEach(function(k){var g=groups[k];var names=[];g.items.forEach(function(r){var nm=(r.name||"Reader").trim();if(names.indexOf(nm)<0)names.push(nm);});
+     var d=document.createElement("div");d.className="review-card contact-card";
+     var head=document.createElement("div");head.className="contact-head";
+     var av=document.createElement("div");av.className="contact-avatar";av.textContent=(names[0]||"?").charAt(0).toUpperCase();head.appendChild(av);
+     var who=document.createElement("div");who.className="contact-who";
+     var h=document.createElement("h3");h.textContent=names.join(", ");who.appendChild(h);
+     var ma=document.createElement("a");ma.className="contact-email";ma.href="mailto:"+g.email;ma.textContent=g.email;who.appendChild(ma);head.appendChild(who);
+     var badge=document.createElement("div");badge.className="contact-badge";
+     var bb=document.createElement("b");bb.textContent=g.items.length;badge.appendChild(bb);
+     var bs=document.createElement("span");bs.textContent="NEWS";badge.appendChild(bs);head.appendChild(badge);d.appendChild(head);
+     var meta=document.createElement("div");meta.className="contact-meta";
+     var chip=document.createElement("span");chip.className="contact-chip";chip.textContent="📰 "+g.items.length+(g.items.length===1?" story from this Gmail":" stories from this Gmail");meta.appendChild(chip);d.appendChild(meta);
+     var det=document.createElement("details");var sum=document.createElement("summary");sum.textContent="Show "+g.items.length+(g.items.length===1?" story":" stories");det.appendChild(sum);
+     var ul=document.createElement("ul");g.items.forEach(function(r){var li=document.createElement("li");li.className="contact-story";li.textContent=(r.title||"Untitled")+" — "+(r.name||"Reader");ul.appendChild(li);});
+     det.appendChild(ul);d.appendChild(det);box.appendChild(d);});
    }).catch(function(){});
    [["tab-pending","admin-sec-pending"],["tab-published","admin-sec-published"],["tab-contacts","admin-sec-contacts"]].forEach(function(pair,idx,all){
     var tab=document.getElementById(pair[0]);if(!tab)return;
@@ -518,13 +532,13 @@ if(form){try{var _ct=new URLSearchParams(location.search).get("contact");
   if(form.story&&!form.story.value)form.story.placeholder="Write your message here. For a correction, include the article title and what should be fixed.";}}catch(e){}
  form.addEventListener("submit",function(ev){ev.preventDefault();
  var st=document.getElementById("submit-status");var btn=form.querySelector("button[type=submit]");
- if(form.website.value){st.className="form-status ok";st.textContent="Thank you! Your news was received for review.";form.reset();return;}
+ if(form.elements.namedItem("website").value){st.className="form-status ok";st.textContent="Thank you! Your news was received for review.";form.reset();return;}
  btn.disabled=true;st.className="form-status";st.textContent="";
- function send(photo){rpc("ald_submit_news",{p_title:form.title.value.trim(),p_category:form.category.value,p_story:form.story.value.trim(),p_name:form.name.value.trim(),p_email:form.email.value.trim(),p_source_url:form.source_url.value.trim()||null,p_website:"",p_photo_data:photo||null})
+ function send(photo){rpc("ald_submit_news",{p_title:form.elements.namedItem("title").value.trim(),p_category:form.elements.namedItem("category").value,p_story:form.elements.namedItem("story").value.trim(),p_name:form.elements.namedItem("name").value.trim(),p_email:form.elements.namedItem("email").value.trim(),p_source_url:form.elements.namedItem("source_url").value.trim()||null,p_website:"",p_photo_data:photo||null})
  .then(function(){st.className="form-status ok";st.textContent="Thank you! Your news was received and is now in review. It will appear on the site only if the admin approves it.";form.reset();var pv=document.getElementById("photo-preview");if(pv)pv.removeAttribute("src");})
  .catch(function(e){st.className="form-status err";st.textContent="Could not submit: "+e.message+" Please check the form and try again.";})
  .then(function(){btn.disabled=false;});}
- var file=form.photo.files&&form.photo.files[0];
+ var file=form.elements.namedItem("photo").files&&form.photo.files[0];
  if(!file){send(null);return;}
  if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>3*1024*1024){st.className="form-status err";st.textContent="Photo must be JPG, PNG or WebP, maximum 3 MB.";btn.disabled=false;return;}
  var url=URL.createObjectURL(file);var img=new Image();
@@ -544,7 +558,7 @@ if(form){try{var _ct=new URLSearchParams(location.search).get("contact");
   send(data);};
  img.onerror=function(){URL.revokeObjectURL(url);st.className="form-status err";st.textContent="Could not read that photo. Please choose another.";btn.disabled=false;};
  img.src=url;});
- var photoInput=form.photo;if(photoInput)photoInput.addEventListener("change",function(){var f=photoInput.files[0];var pv=document.getElementById("photo-preview");if(f&&pv)pv.src=URL.createObjectURL(f);});}
+ var photoInput=form.elements.namedItem("photo");if(photoInput)photoInput.addEventListener("change",function(){var f=photoInput.files[0];var pv=document.getElementById("photo-preview");if(f&&pv)pv.src=URL.createObjectURL(f);});}
 /* Admin review */
 var login=document.getElementById("admin-login");
 if(login){var pw="";var list=document.getElementById("pending-list");var st2=document.getElementById("admin-status");
