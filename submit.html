@@ -49,7 +49,7 @@
 <meta name="apple-mobile-web-app-title" content="ALD">
 <link rel="alternate" type="application/rss+xml" title="America Life Daily RSS" href="feed.xml">
 <link rel="preconnect" href="https://rvbtvnmmztkggtbamxsh.supabase.co"><link rel="preconnect" href="https://translate.google.com"><link rel="preconnect" href="https://translate.googleapis.com">
-<link rel="stylesheet" href="assets/style.css?v=20261220-feedcache1">
+<link rel="stylesheet" href="assets/style.css?v=20261220-photokb1">
 
 </head>
 <body>
@@ -76,7 +76,7 @@
 <label for="f-story">Your news story *</label>
 <textarea id="f-story" name="story" maxlength="6000" required placeholder="Write the full story here, in your own words. What happened? Where and when? Why does it matter?"></textarea><p class="field-hint">Write in your own language — readers will see it in theirs.</p>
 <label for="f-photo">📷 Add a photo (optional)</label>
-<div class="upload-box"><strong>Tap to choose a photo</strong><br><span class="field-hint">JPG, PNG or WebP, up to 3 MB. Only upload a photo you have the right to share.</span>
+<div class="upload-box"><strong>Tap to choose a photo</strong><br><span class="field-hint">JPG, PNG or WebP, up to 3 MB — we automatically shrink it to a small size (about 100 KB) so the site stays fast. Only upload a photo you have the right to share.</span>
 <input id="f-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
 <img id="photo-preview" class="photo-preview" alt=""></div>
 <label for="f-name">Your name *</label>
@@ -103,7 +103,7 @@
 var SB_URL="https://rvbtvnmmztkggtbamxsh.supabase.co",SB_KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo";
 function rpc(name,body){return fetch(SB_URL+"/rest/v1/rpc/"+name,{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body||{})}).then(function(r){return r.text().then(function(t){var d=null;try{d=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((d&&(d.message||d.hint))||("HTTP "+r.status));return d;});});}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
-function photoImg(r,cls){if(!r.photo_data||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo_data))return null;var i=document.createElement("img");i.className=cls||"";i.src=r.photo_data;i.alt=r.title||"Reader photo";i.loading="lazy";return i;}
+function photoImg(r,cls){if(!r.photo_data||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo_data))return null;var i=document.createElement("img");i.className=cls||"";i.src=r.photo_data;i.alt=r.title||"Reader photo";i.loading="lazy";i.decoding="async";return i;}
 /* Community/admin content loads async from Supabase, often AFTER Google
    Translate already translated the static page, so new nodes stay in the
    submitter's language. After each render, re-trigger translation to the
@@ -243,8 +243,8 @@ function renderCommunity(rows){
 }
 function saveFeedCache(rows){
  try{
-  var budget=2500000,out=[];
-  (rows||[]).slice(0,20).forEach(function(r){
+  var budget=900000,out=[];
+  (rows||[]).slice(0,12).forEach(function(r){
    if(!r||!r.id||!r.title)return;
    var row={id:r.id,title:r.title,category:r.category,story:(r.story||"").slice(0,500),
     name:r.name,approved_at:r.approved_at,created_at:r.created_at};
@@ -292,7 +292,20 @@ if(form){form.addEventListener("submit",function(ev){ev.preventDefault();
  if(!file){send(null);return;}
  if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>3*1024*1024){st.className="form-status err";st.textContent="Photo must be JPG, PNG or WebP, maximum 3 MB.";btn.disabled=false;return;}
  var url=URL.createObjectURL(file);var img=new Image();
- img.onload=function(){var scale=Math.min(1,1200/Math.max(img.width,img.height));var cv=document.createElement("canvas");cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);var data=cv.toDataURL("image/jpeg",0.8);if(data.length>450000)data=cv.toDataURL("image/jpeg",0.6);if(data.length>450000){st.className="form-status err";st.textContent="Photo is too large after compression. Please choose a smaller photo.";btn.disabled=false;return;}send(data);};
+ img.onload=function(){URL.revokeObjectURL(url);st.className="form-status";st.textContent="Compressing photo…";
+  /* Photo compression (Tanvir 2026-12-20): a 3 MB photo must become small KB
+     so the site stays fast for years. Max 1000px, then step JPEG quality
+     down, then shrink dimensions, until base64 <=150000 chars (~112 KB). */
+  var TARGET=150000,data=null;
+  var dims=[1000,850,700,550,450],quals=[0.78,0.68,0.58,0.48,0.38];
+  outer:for(var d=0;d<dims.length;d++){
+   var scale=Math.min(1,dims[d]/Math.max(img.width,img.height));
+   var cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(img.width*scale));cv.height=Math.max(1,Math.round(img.height*scale));
+   var cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(img,0,0,cv.width,cv.height);
+   for(var q=0;q<quals.length;q++){data=cv.toDataURL("image/jpeg",quals[q]);if(data.length<=TARGET)break outer;}
+  }
+  if(!data||data.length>TARGET){st.className="form-status err";st.textContent="Photo is too large after compression. Please choose a smaller photo.";btn.disabled=false;return;}
+  send(data);};
  img.onerror=function(){URL.revokeObjectURL(url);st.className="form-status err";st.textContent="Could not read that photo. Please choose another.";btn.disabled=false;};
  img.src=url;});
  var photoInput=form.photo;if(photoInput)photoInput.addEventListener("change",function(){var f=photoInput.files[0];var pv=document.getElementById("photo-preview");if(f&&pv)pv.src=URL.createObjectURL(f);});}
