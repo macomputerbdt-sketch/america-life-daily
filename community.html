@@ -52,7 +52,7 @@
 <meta name="apple-mobile-web-app-title" content="ALD">
 <link rel="alternate" type="application/rss+xml" title="America Life Daily RSS" href="feed.xml">
 <link rel="preconnect" href="https://rvbtvnmmztkggtbamxsh.supabase.co"><link rel="preconnect" href="https://translate.google.com"><link rel="preconnect" href="https://translate.googleapis.com">
-<link rel="stylesheet" href="assets/style.css?v=20261220-voiceclear1">
+<link rel="stylesheet" href="assets/style.css?v=20261220-genderround1">
 
 </head>
 <body>
@@ -628,7 +628,7 @@ function build(){
  document.body.appendChild(fab);
  var gfab=document.createElement("button");gfab.type="button";gfab.className="ald-voice-gender-fab notranslate";
  function gender(){try{return localStorage.getItem("ald-voice-gender")==="male"?"male":"female";}catch(e){return "female";}}
- function showGender(){var g=gender();gfab.textContent=g==="male"?"\u2642 Male":"\u2640 Female";gfab.title=g==="male"?"Voice: Male — tap to change to Female":"Voice: Female (soft) — tap to change to Male";gfab.setAttribute("aria-label",gfab.title);}
+ function showGender(){var g=gender();gfab.textContent=g==="male"?"\u2642":"\u2640";gfab.title=g==="male"?"Voice: Male — tap to change to Female":"Voice: Female (soft) — tap to change to Male";gfab.setAttribute("aria-label",gfab.title);}
  showGender();document.body.appendChild(gfab);
  gfab.addEventListener("click",function(){var next=gender()==="male"?"female":"male";try{localStorage.setItem("ald-voice-gender",next);}catch(e){}showGender();fabShow();if(playing){var keep=idx;speechSynthesis.cancel();idx=keep;setTimeout(function(){if(playing)speakNext();},120);}});
  function fabShow(){fab.classList.remove("ald-voice-mini");if(gfab)gfab.classList.remove("ald-voice-mini");clearTimeout(fabTimer);fabTimer=setTimeout(function(){if(!playing){fab.classList.add("ald-voice-mini");if(gfab)gfab.classList.add("ald-voice-mini");}},6000);}
