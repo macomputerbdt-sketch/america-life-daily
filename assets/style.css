@@ -570,4 +570,18 @@ html:not([data-theme="light"]) .yt-play{color:#ff8a8a}
 body.ald-fabs-hidden .ald-submit-fab,body.ald-fabs-hidden .ald-scroll-fab,body.ald-fabs-hidden .ald-voice-fab,body.ald-fabs-hidden .ald-voice-gender-fab{opacity:0!important;visibility:hidden!important;transform:translateX(76px)!important;pointer-events:none!important}
 body.ald-fabs-hidden .ald-install-wrap{opacity:0!important;visibility:hidden!important;transform:translateX(-76px)!important;pointer-events:none!important}
 [dir=rtl] body.ald-fabs-hidden .ald-submit-fab,[dir=rtl] body.ald-fabs-hidden .ald-scroll-fab,[dir=rtl] body.ald-fabs-hidden .ald-voice-fab,[dir=rtl] body.ald-fabs-hidden .ald-voice-gender-fab{transform:translateX(-76px)!important}
+
+/* Share bar (Tanvir 2026-12-20): small pills under headline + end of story */
+.ald-share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 18px}
+.ald-share .ald-share-label{font-weight:700;font-size:14px;margin-right:2px}
+.ald-share button,.ald-share a{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:7px 13px;border-radius:999px;border:1px solid rgba(20,33,61,.25);background:#fff;color:#14213d;font-size:13.5px;font-weight:600;text-decoration:none;cursor:pointer;box-shadow:0 1px 4px rgba(20,33,61,.12)}
+.ald-share button:hover,.ald-share a:hover{transform:translateY(-1px)}
+.ald-share .ald-share-main{background:linear-gradient(135deg,#0066ff,#003d99);color:#fff;border-color:transparent}
+.ald-share .ald-share-wa{background:#25d366;color:#fff;border-color:transparent}
+.ald-share .ald-share-fb{background:#1877f2;color:#fff;border-color:transparent}
+.ald-share .ald-share-x{background:#000;color:#fff;border-color:transparent}
+.ald-share .ald-share-tg{background:#229ed9;color:#fff;border-color:transparent}
+html[data-theme="dark"] .ald-share button,html[data-theme="dark"] .ald-share a{border-color:rgba(255,255,255,.25)}
+@media(prefers-color-scheme:dark){html:not([data-theme="light"]) .ald-share button:not(.ald-share-main),html:not([data-theme="light"]) .ald-share a{border-color:rgba(255,255,255,.25)}}
+@media print{.ald-share{display:none!important}}
 @media print{body{background:#fff!important;color:#000!important}}

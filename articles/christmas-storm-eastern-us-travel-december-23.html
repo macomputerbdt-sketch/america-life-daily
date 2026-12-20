@@ -52,7 +52,7 @@
 <meta name="apple-mobile-web-app-title" content="ALD">
 <link rel="alternate" type="application/rss+xml" title="America Life Daily RSS" href="../feed.xml">
 <link rel="preconnect" href="https://rvbtvnmmztkggtbamxsh.supabase.co"><link rel="preconnect" href="https://translate.google.com"><link rel="preconnect" href="https://translate.googleapis.com">
-<link rel="stylesheet" href="../assets/style.css?v=20261220-fabhide1">
+<link rel="stylesheet" href="../assets/style.css?v=20261220-share1">
 <style>.ald-voice-gender-fab{width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;min-height:38px!important;max-height:38px!important;padding:0!important;border-radius:50%!important;aspect-ratio:1/1!important;overflow:hidden!important;line-height:1!important}</style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "NewsArticle", "headline": "Christmas Storm Could Snarl Travel Across Eastern Half of U.S. on Dec. 23", "description": "A Christmas storm may bring snow, heavy rain and gusty winds across the eastern U.S. on Dec. 23, with 49,000+ flights scheduled. What travelers should do.", "image": ["https://commons.wikimedia.org/wiki/Special:FilePath/WestJet_Snow_Calgary.jpg?width=1200"], "datePublished": "2026-12-19T12:00:00Z", "dateModified": "2026-12-19T12:00:00Z", "inLanguage": "en-US", "articleSection": "Weather & Health", "author": {"@type": "Organization", "name": "America Life Daily", "url": "https://americalifedaily.online/"}, "publisher": {"@type": "Organization", "name": "America Life Daily", "url": "https://americalifedaily.online/", "logo": {"@type": "ImageObject", "url": "https://americalifedaily.online/assets/logo.svg"}}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://americalifedaily.online/articles/christmas-storm-eastern-us-travel-december-23.html"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://americalifedaily.online/"}, {"@type": "ListItem", "position": 2, "name": "Weather & Health", "item": "https://americalifedaily.online/categories/weather-health.html"}, {"@type": "ListItem", "position": 3, "name": "Christmas Storm Could Snarl Travel Across Eastern Half of U.S. on Dec. 23"}]}]}</script>
 </head>
@@ -186,6 +186,53 @@ fetch(SB_URL+"/rest/v1/rpc/ald_approved_news",{method:"POST",
 })();
 </script>
 </aside></div></main><script>
+(function(){
+function ready(fn){if(document.readyState!=="loading")fn();else document.addEventListener("DOMContentLoaded",fn);}
+function storyUrl(){try{var c=document.querySelector('link[rel="canonical"]');if(c&&c.href&&!/community\.html$/.test(c.href))return c.href;}catch(e){}return location.href.split("#")[0];}
+function storyTitle(){var h=document.querySelector("article.body h1");return (h?h.textContent.trim():"")||document.title.replace(/\s*\|.*$/,"");}
+function buildBar(){
+ var bar=document.createElement("div");bar.className="ald-share notranslate";bar.setAttribute("aria-label","Share this story");
+ var label=document.createElement("span");label.className="ald-share-label";label.textContent="Share:";bar.appendChild(label);
+ function btn(cls,text,fn){var b=document.createElement("button");b.type="button";b.className=cls;b.textContent=text;b.addEventListener("click",fn);bar.appendChild(b);return b;}
+ function link(cls,text,href){var a=document.createElement("a");a.className=cls;a.textContent=text;a.href=href;a.target="_blank";a.rel="noopener";bar.appendChild(a);return a;}
+ var url=storyUrl(),title=storyTitle(),text=title+" — America Life Daily";
+ var eu=encodeURIComponent(url),et=encodeURIComponent(text);
+ btn("ald-share-main","\u{1F517} Share",function(){
+   if(navigator.share){navigator.share({title:title,text:text,url:url}).catch(function(){});}
+   else copyLink(this);
+ });
+ link("ald-share-wa","WhatsApp","https://wa.me/?text="+encodeURIComponent(text+" "+url));
+ link("ald-share-fb","Facebook","https://www.facebook.com/sharer/sharer.php?u="+eu);
+ link("ald-share-x","X","https://twitter.com/intent/tweet?text="+et+"&url="+eu);
+ link("ald-share-tg","Telegram","https://t.me/share/url?url="+eu+"&text="+et);
+ btn("ald-share-copy","\u{1F4CB} Copy link",function(){copyLink(this);});
+ function copyLink(b){
+   function done(){var old=b.textContent;b.textContent="\u2713 Copied!";setTimeout(function(){b.textContent=old;},2000);}
+   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done).catch(function(){fallback();});}
+   else fallback();
+   function fallback(){var ta=document.createElement("textarea");ta.value=url;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){}ta.remove();}
+ }
+ return bar;
+}
+function place(){
+ var art=document.querySelector("article.body");if(!art)return false;
+ if(art.querySelector(".ald-share"))return true;
+ var h1=art.querySelector("h1");if(!h1||/Loading story/.test(art.textContent))return false;
+ var meta=art.querySelector(".meta");
+ var bar=buildBar();
+ if(meta&&meta.parentNode===art)meta.insertAdjacentElement("afterend",bar);
+ else h1.insertAdjacentElement("afterend",bar);
+ var end=buildBar();end.className+=" ald-share-end";
+ var anchor=art.querySelector(".sources")||art.querySelector("h2.section");
+ if(anchor)anchor.insertAdjacentElement("beforebegin",end);else art.appendChild(end);
+ return true;
+}
+ready(function(){
+ if(place())return;
+ var tries=0;var iv=setInterval(function(){tries++;if(place()||tries>40)clearInterval(iv);},500);
+});
+})();
+</script><script>
 (function(){
 var art=document.querySelector("article.body");
 if(!art)return;
