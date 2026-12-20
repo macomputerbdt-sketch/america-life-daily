@@ -468,11 +468,7 @@ rpc("ald_admin_contacts",{p_password:pw}).then(function(rows){
      li.appendChild(el("span","contact-story-text",(r.title||"Untitled")+" — "+(r.name||"Reader")+" · "+fmtDate(r.created_at)));
      var sdel=el("button","reject contact-story-del","🗑 Delete story");sdel.type="button";
      sdel.addEventListener("click",function(){
-      if(!confirm("Delete this story from the site?
-
-"+(r.title||"Untitled")+"
-
-This cannot be undone. The contributor contact for this story will also be removed; other stories from this Gmail will stay."))return;
+      if(!confirm("Delete this story from the site?\n\n"+(r.title||"Untitled")+"\n\nThis cannot be undone. The contributor contact for this story will also be removed; other stories from this Gmail will stay."))return;
       sdel.disabled=true;sdel.textContent="Deleting…";
       var storyId=r.submission_id||r.id;
       rpc("ald_admin_delete_approved",{p_password:pw,p_id:storyId})
