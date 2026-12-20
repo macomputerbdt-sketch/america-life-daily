@@ -3,11 +3,11 @@
 // revalidate) so the phone shows saved data with no buffering, while new
 // community news still arrives live from Supabase on every visit.
 // Images/CSS/JS = cache-first + background refresh. Admin/submit = fresh.
-var VERSION = 'ald-v47';
+var VERSION = 'ald-v48';
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var SHELL = ['/', '/offline.html', '/manifest.webmanifest',
-  '/assets/style.css', '/favicon.svg', '/assets/ald-logo.svg',
+  '/assets/style.css', '/assets/style.css?v=20261220-share3', '/favicon.svg', '/assets/ald-logo.svg',
   '/assets/icon-192.svg', '/assets/icon-512.svg',
   '/categories/money-benefits.html', '/categories/jobs-immigration.html',
   '/categories/weather-health.html', '/categories/consumer-alerts.html',
@@ -61,7 +61,7 @@ self.addEventListener('fetch', function(e) {
   }
   var isStatic = /\.(css|js|svg|png|jpg|jpeg|webp|gif|ico|woff2?|webmanifest)$/.test(path);
   if (isStatic) {
-    e.respondWith(caches.match(req).then(function(hit) {
+    e.respondWith(caches.match(req,{ignoreSearch:true}).then(function(hit) {
       var net = fetch(req).then(function(res) { return put(STATIC, req, res); })
         .catch(function() { return hit; });
       if (hit) { e.waitUntil(net.catch(function() {})); return hit; }
