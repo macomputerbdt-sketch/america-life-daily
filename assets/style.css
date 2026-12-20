@@ -121,12 +121,12 @@ pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
 /* Language selector: ONE tiny globe icon; tap opens native-name panel.
    Google Translate widget itself stays hidden/offscreen. */
 .ald-lang{position:absolute;right:12px;top:12px;z-index:1000;font-family:Arial,sans-serif}
-.ald-submit-fab{position:fixed;right:10px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:60;width:44px;height:44px;min-height:44px;border-radius:50%;background:#14213d;color:#fff;border:2px solid #8b1a1a;font:700 20px/1 Arial,Helvetica,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(20,33,61,.35);transition:opacity .45s ease,transform .45s ease}
+.ald-submit-fab{position:fixed;right:10px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:60;width:44px;height:44px;min-height:44px;border-radius:50%;background:#14213d;color:#fff;border:2px solid #8b1a1a;font:700 20px/1 Arial,Helvetica,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(20,33,61,.35);transition:opacity .18s ease,transform .18s ease}
 .ald-submit-fab:hover,.ald-submit-fab:focus-visible{opacity:1;text-decoration:none;outline:3px solid #f2c14e;outline-offset:2px}
 .ald-submit-fab.ald-submit-mini{opacity:.45;transform:translateY(4px) scale(.82)}
 @media print{.ald-submit-fab{display:none!important}}
 .ald-lang-btn{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;background:#14213d;color:#fff;border:2px solid #8b1a1a;font-size:18px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(20,33,61,.35);opacity:.94;transition:opacity .4s,transform .4s}
-.ald-install-wrap{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;transition:opacity .45s ease,transform .45s ease}
+.ald-install-wrap{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;transition:opacity .18s ease,transform .18s ease}
 .ald-install-wrap[hidden]{display:none}
 .ald-install{width:44px;height:44px;min-height:44px;padding:0;background:#8b1a1a;color:#fff;border:2px solid #fff;border-radius:50%;font:700 20px/1 Arial,Helvetica,sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(20,33,61,.35);display:flex;align-items:center;justify-content:center}
 .ald-install-wrap.ald-install-mini{opacity:.45;transform:translateY(4px) scale(.82)}
@@ -366,14 +366,14 @@ nav.cats a.support-link{background:linear-gradient(90deg,#e8112d,#b30d22)}
 .unified-feed>.feed-top .feed-newest{display:inline-flex}
 @media(max-width:900px){.footer-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}}
 .ald-listen-reading{background:#fff3cd!important;border-radius:6px;box-shadow:0 0 0 4px #fff3cd}
-.ald-scroll-fab{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:59;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(20,33,61,.88);color:#fff;border:2px solid #fff;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(20,33,61,.35);cursor:pointer;transition:opacity .45s ease,transform .45s ease}
+.ald-scroll-fab{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:59;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(20,33,61,.88);color:#fff;border:2px solid #fff;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(20,33,61,.35);cursor:pointer;transition:opacity .18s ease,transform .18s ease}
 .ald-scroll-fab.ald-scroll-mini{opacity:.5;transform:scale(.88)}
 [dir=rtl] .ald-scroll-fab{right:auto;left:10px}
 @media print{.ald-scroll-fab{display:none!important}}
-.ald-voice-fab{position:fixed;right:10px;bottom:calc(118px + env(safe-area-inset-bottom));z-index:60;width:44px;height:44px;min-height:44px;border-radius:50%;background:linear-gradient(135deg,#0066ff,#003d99);color:#fff;border:2px solid #e8112d;font-size:19px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(20,33,61,.35);cursor:pointer;transition:opacity .45s ease,transform .45s ease}
+.ald-voice-fab{position:fixed;right:10px;bottom:calc(118px + env(safe-area-inset-bottom));z-index:60;width:44px;height:44px;min-height:44px;border-radius:50%;background:linear-gradient(135deg,#0066ff,#003d99);color:#fff;border:2px solid #e8112d;font-size:19px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(20,33,61,.35);cursor:pointer;transition:opacity .18s ease,transform .18s ease}
 .ald-voice-fab.ald-voice-mini{opacity:.55;transform:scale(.88)}
 [dir=rtl] .ald-voice-fab{right:auto;left:10px}
-.ald-voice-gender-fab{position:fixed;right:12px;bottom:calc(168px + env(safe-area-inset-bottom));z-index:60;width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:#fff;color:#14213d;border:2px solid #e8112d;font-size:19px;font-weight:700;white-space:nowrap;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(20,33,61,.3);cursor:pointer;transition:opacity .45s ease,transform .45s ease}
+.ald-voice-gender-fab{position:fixed;right:13px;bottom:calc(168px + env(safe-area-inset-bottom));z-index:60;width:38px;min-width:38px;max-width:38px;height:38px;min-height:38px;max-height:38px;aspect-ratio:1/1;flex:none;padding:0;border-radius:50%;background:#fff;color:#14213d;border:2px solid #e8112d;font-size:19px;font-weight:700;white-space:nowrap;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(20,33,61,.3);cursor:pointer;transition:opacity .18s ease,transform .18s ease}
 .ald-voice-gender-fab.ald-voice-mini{opacity:.55;transform:scale(.88)}
 [dir=rtl] .ald-voice-gender-fab{right:auto;left:10px}
 html[data-theme="dark"] .ald-voice-gender-fab{background:#131c2e;color:#f2f6ff}
