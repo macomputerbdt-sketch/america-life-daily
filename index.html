@@ -346,13 +346,27 @@ if(feed){
     slow phone timed out and only Dec 19 site articles showed. Retry with a
     longer timeout, share ONE fetch with sidebar (window.__aldApproved). */
  function fetchApproved(tries){
-  return rpc("ald_approved_news",{},30000).catch(function(e){
+  return rpc("ald_approved_news",{},120000).catch(function(e){
    if(tries>0)return new Promise(function(res){setTimeout(res,1200);}).then(function(){return fetchApproved(tries-1);});
    throw e;});
  }
- window.__aldApproved=fetchApproved(2);
+ /* Latest News fix (2026-12-20): full approved payload is ~2.3 MB of
+    photos; on a slow phone it timed out and only Dec 19 site articles
+    showed. Load the lightweight title/excerpt list first (a few KB, via
+    ald_approved_light — approved-light.sql), render today's community
+    news immediately, then fetch photos in the background and enrich.
+    Falls back to the full RPC if the light one is not installed yet. */
+ window.__aldApproved=rpc("ald_approved_light",{p_limit:20},20000)
+  .catch(function(){return fetchApproved(1);});
  window.__aldApproved.then(function(rows){
-  rows=rows||[];saveFeedCache(rows);cacheStories(rows);renderCommunity(rows);retranslate();
+  rows=rows||[];renderCommunity(rows);retranslate();
+  var hasPhoto=rows.some(function(r){return r&&r.photo_data;});
+  if(!hasPhoto&&rows.length){
+   fetchApproved(1).then(function(full){
+    full=full||[];if(!full.length)return;
+    saveFeedCache(full);cacheStories(full);renderCommunity(full);retranslate();
+   }).catch(function(){});
+  }else{saveFeedCache(rows);cacheStories(rows);}
  }).catch(function(){
   var sk=feed.querySelector(".feed-skeleton");if(sk)sk.remove();sortFeed();
  });
@@ -460,8 +474,8 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
   applySearch();
  }
  if(tabPending)tabPending.addEventListener("click",function(){setTab("pending");});
- if(tabPublished)tabPublished.addEventListener("click",function(){setTab("published");});
- if(tabContacts)tabContacts.addEventListener("click",function(){setTab("contacts");});
+ if(tabPublished)tabPublished.addEventListener("click",function(){setTab("published");if(pw&&pub&&!pub.querySelector(".review-card"))loadApproved();});
+ if(tabContacts)tabContacts.addEventListener("click",function(){setTab("contacts");if(pw&&contacts&&!contacts.querySelector(".review-card"))loadContacts();});
  function setCount(id,n){var e=document.getElementById(id);if(e)e.textContent=n;}
  function applySearch(){
   var q=search?search.value.trim().toLowerCase():"";
@@ -477,8 +491,11 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
  function stampSearch(card,r){card.setAttribute("data-search",((r.title||"")+" "+(r.name||"")+" "+(CATS[r.category]||r.category||"")+" "+(r.story||"")).toLowerCase());}
  var lo=document.getElementById("admin-logout");if(lo)lo.addEventListener("click",function(){pw="";list.textContent="";if(pub)pub.textContent="";if(contacts)contacts.textContent="";if(search)search.value="";setCount("count-pending",0);setCount("count-published",0);setCount("count-contacts",0);setTab("pending");st2.className="form-status";st2.textContent="";showLogged(false);});
  var rf=document.getElementById("admin-refresh");if(rf)rf.addEventListener("click",function(){if(pw)load();});
- function loadApproved(){if(!pub)return;pub.textContent="Loading…";
-  rpc("ald_admin_approved",{p_password:pw}).then(function(rows){
+ function loadApproved(tries){if(!pub)return;pub.textContent="Loading published posts… please wait";setCount("count-published","…");
+  /* Published payload includes photos and can be several MB: the default
+     20s timeout aborted it, leaving the count stuck at 0. Give it 60s and
+     retry, and reload when the tab is opened if it is still empty. */
+  rpc("ald_admin_approved",{p_password:pw},60000).then(function(rows){rows=rows||[];
    pub.textContent="";setCount("count-published",rows.length);
    if(!rows.length){pub.appendChild(el("p","admin-empty","No published community news yet."));retranslate();return;}
    rows.forEach(function(r){var c=el("div","review-card pub-card");stampSearch(c,r);
@@ -495,9 +512,12 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
     del.addEventListener("click",function(){if(!confirm("Delete this published news from the site? This cannot be undone."))return;del.disabled=true;
      rpc("ald_admin_delete_approved",{p_password:pw,p_id:r.id}).then(function(){loadApproved();}).catch(function(e){alert(e.message);del.disabled=false;});});
     act.appendChild(del);main.appendChild(act);c.appendChild(main);pub.appendChild(c);});applySearch();retranslate();
-  }).catch(function(e){pub.textContent="";pub.appendChild(el("p",null,"Published list unavailable yet. ("+e.message+")"));});}
- function loadContacts(){if(!contacts)return;contacts.textContent="Loading…";
-rpc("ald_admin_contacts",{p_password:pw}).then(function(rows){
+  }).catch(function(e){
+   if((tries||0)<2){pub.textContent="Connection slow — loading published posts again…";setTimeout(function(){loadApproved((tries||0)+1);},1500);return;}
+   pub.textContent="";setCount("count-published",0);
+   pub.appendChild(el("p",null,"Published posts could not load. Check internet and tap Refresh above. ("+e.message+")"));});}
+ function loadContacts(tries){if(!contacts)return;contacts.textContent="Loading contacts… please wait";setCount("count-contacts","…");
+rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[];
    contacts.textContent="";
    if(!rows.length){setCount("count-contacts",0);contacts.appendChild(el("p","admin-empty","No contributor contacts saved yet."));return;}
    var groups={},order=[];
@@ -555,7 +575,10 @@ rpc("ald_admin_contacts",{p_password:pw}).then(function(rows){
      g.items.forEach(function(r){chain=chain.then(function(){return rpc("ald_admin_delete_contact",{p_password:pw,p_id:r.id});});});
      chain.then(loadContacts).catch(function(e){alert(e.message);del.disabled=false;});});
     act.appendChild(del);c.appendChild(act);contacts.appendChild(c);});applySearch();
-  }).catch(function(e){contacts.textContent="";contacts.appendChild(el("p",null,"Contacts unavailable yet — setup may not be finished. ("+e.message+")"));});}
+  }).catch(function(e){
+   if((tries||0)<2){contacts.textContent="Connection slow — loading contacts again…";setTimeout(function(){loadContacts((tries||0)+1);},1500);return;}
+   contacts.textContent="";setCount("count-contacts",0);
+   contacts.appendChild(el("p",null,"Contacts could not load. Check internet and tap Refresh above. ("+e.message+")"));});}
  function load(){list.textContent="Loading…";
   rpc("ald_admin_pending",{p_password:pw}).then(function(rows){
    showLogged(true);var _lb=document.querySelector("#admin-login button[type=submit]");if(_lb){_lb.disabled=false;_lb.textContent="Login & Review";}var _li=document.getElementById("a-pw");if(_li)_li.value="";loadApproved();loadContacts();
