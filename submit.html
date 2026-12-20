@@ -82,12 +82,12 @@
 <label for="f-name">Your name or pen name *</label>
 <input id="f-name" name="name" maxlength="80" required autocomplete="off" placeholder="Name or pen name shown with your story"><p class="field-hint">You may use a pen name. Never put your home address, phone number or exact location in the name or story.</p>
 <label for="f-email">Your email * (not published)</label>
-<input id="f-email" name="email" type="email" maxlength="120" required autocomplete="email" placeholder="you@example.com">
+<input id="f-email" name="email" type="email" maxlength="120" required autocomplete="email" placeholder="you@example.com"><p class="field-hint">Never published. Kept privately by the admin only, so we can contact you about your story. Ask us via this page anytime to delete it.</p>
 <label for="f-source">Source link (optional)</label>
 <input id="f-source" name="source_url" type="url" maxlength="500" placeholder="https://...">
 <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <button type="submit">✎ Submit for Review</button>
-<p class="small">By submitting, you confirm this is your own writing and you allow America Life Daily to publish it, including your photo, after review. Only upload a photo you have the right to share. Your email is never published, is not shown to readers, and is deleted after the review decision. Do not copy text or photos from other news sites — write in your own words and credit your source link.</p>
+<p class="small">By submitting, you confirm this is your own writing and you allow America Life Daily to publish it, including your photo, after review. Only upload a photo you have the right to share. Your email is never published and is not shown to readers; the admin keeps it privately only to contact you about your story, and will delete it if you ask through this page. Do not copy text or photos from other news sites — write in your own words and credit your source link.</p>
 </form></div>
 </article><aside>
 <div class="box"><h3>Most Read</h3><ol class="mostread"><li><a href="articles/christmas-storm-eastern-us-travel-december-23.html"><img src="assets/images/christmas-storm-airport-snow-thumb.svg" alt="A passenger jet at a snow-covered airport during winter weather" width="400" height="225" loading="lazy" decoding="async"></a><a href="articles/christmas-storm-eastern-us-travel-december-23.html">Christmas Storm Could Snarl Travel Across Eastern Half of U.S. on Dec. 23</a></li><li><a href="articles/senate-farm-bill-year-round-e15-gasoline.html"><img src="assets/images/e15-ethanol-gasoline-pump-thumb.svg" alt="An E15 warning sticker on a blender fuel pump offering higher-ethanol gasoline" width="400" height="225" loading="lazy" decoding="async"></a><a href="articles/senate-farm-bill-year-round-e15-gasoline.html">Senate Passes Farm Bill With Year-Round E15 Gasoline, 88-9</a></li><li><a href="articles/canada-tariff-russian-steel-aluminum-inputs.html"><img src="assets/images/canada-russian-steel-coils-thumb.svg" alt="Large coils of flat steel stacked at a steel plant, as Canada taxes goods made with Russian metal" width="400" height="225" loading="lazy" decoding="async"></a><a href="articles/canada-tariff-russian-steel-aluminum-inputs.html">Canada Adds 25% Tariff on Goods Made With Russian Steel and Aluminum</a></li><li><a href="articles/congress-overrides-veto-epstein-files-law.html"><img src="assets/images/us-capitol-congress-veto-override-thumb.svg" alt="The United States Capitol building in Washington, D.C., seat of Congress" width="400" height="225" loading="lazy" decoding="async"></a><a href="articles/congress-overrides-veto-epstein-files-law.html">Congress Overrides Presidential Veto, Enacting Epstein Files Law</a></li><li><a href="articles/berlin-eight-nations-shipping-security-talks.html"><img src="assets/images/berlin-shipping-security-talks-thumb.svg" alt="A container ship at the Port of Hamburg in Germany, as eight nations meet in Berlin on shipping security" width="400" height="225" loading="lazy" decoding="async"></a><a href="articles/berlin-eight-nations-shipping-security-talks.html">Eight Nations Meet in Berlin to Protect World Shipping Routes</a></li></ol></div>
@@ -312,26 +312,28 @@ if(form){form.addEventListener("submit",function(ev){ev.preventDefault();
 /* Admin review */
 var login=document.getElementById("admin-login");
 if(login){var pw="";var list=document.getElementById("pending-list");var st2=document.getElementById("admin-status");
- var pub=document.getElementById("published-list");
+ var pub=document.getElementById("published-list");var contacts=document.getElementById("contacts-list");
  var loginCard=document.getElementById("admin-login-card"),bar=document.getElementById("admin-bar"),panel=document.getElementById("admin-panel");
  function showLogged(on){if(loginCard)loginCard.style.display=on?"none":"";if(bar)bar.className="admin-bar"+(on?" on":"");if(panel)panel.style.display=on?"":"none";}
- var tabPending=document.getElementById("tab-pending"),tabPublished=document.getElementById("tab-published");
- var secPending=document.getElementById("admin-sec-pending"),secPublished=document.getElementById("admin-sec-published");
+ var tabPending=document.getElementById("tab-pending"),tabPublished=document.getElementById("tab-published"),tabContacts=document.getElementById("tab-contacts");
+ var secPending=document.getElementById("admin-sec-pending"),secPublished=document.getElementById("admin-sec-published"),secContacts=document.getElementById("admin-sec-contacts");
  var search=document.getElementById("admin-search");
  function setTab(which){
-  var pend=which!=="published";
-  if(tabPending)tabPending.setAttribute("aria-selected",pend?"true":"false");
-  if(tabPublished)tabPublished.setAttribute("aria-selected",pend?"false":"true");
-  if(secPending)secPending.style.display=pend?"":"none";
-  if(secPublished)secPublished.style.display=pend?"none":"";
+  if(tabPending)tabPending.setAttribute("aria-selected",which==="pending"?"true":"false");
+  if(tabPublished)tabPublished.setAttribute("aria-selected",which==="published"?"true":"false");
+  if(tabContacts)tabContacts.setAttribute("aria-selected",which==="contacts"?"true":"false");
+  if(secPending)secPending.style.display=which==="pending"?"":"none";
+  if(secPublished)secPublished.style.display=which==="published"?"":"none";
+  if(secContacts)secContacts.style.display=which==="contacts"?"":"none";
   applySearch();
  }
  if(tabPending)tabPending.addEventListener("click",function(){setTab("pending");});
  if(tabPublished)tabPublished.addEventListener("click",function(){setTab("published");});
+ if(tabContacts)tabContacts.addEventListener("click",function(){setTab("contacts");});
  function setCount(id,n){var e=document.getElementById(id);if(e)e.textContent=n;}
  function applySearch(){
   var q=search?search.value.trim().toLowerCase():"";
-  [list,pub].forEach(function(box){if(!box)return;
+  [list,pub,contacts].forEach(function(box){if(!box)return;
    var cards=box.querySelectorAll(".review-card"),shown=0;
    cards.forEach(function(c){var hit=!q||(c.getAttribute("data-search")||"").indexOf(q)>-1;c.style.display=hit?"":"none";if(hit)shown++;});
    var empty=box.querySelector(".admin-empty");
@@ -341,7 +343,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
  }
  if(search)search.addEventListener("input",applySearch);
  function stampSearch(card,r){card.setAttribute("data-search",((r.title||"")+" "+(r.name||"")+" "+(CATS[r.category]||r.category||"")+" "+(r.story||"")).toLowerCase());}
- var lo=document.getElementById("admin-logout");if(lo)lo.addEventListener("click",function(){pw="";list.textContent="";if(pub)pub.textContent="";if(search)search.value="";setCount("count-pending",0);setCount("count-published",0);setTab("pending");st2.className="form-status";st2.textContent="";showLogged(false);});
+ var lo=document.getElementById("admin-logout");if(lo)lo.addEventListener("click",function(){pw="";list.textContent="";if(pub)pub.textContent="";if(contacts)contacts.textContent="";if(search)search.value="";setCount("count-pending",0);setCount("count-published",0);setCount("count-contacts",0);setTab("pending");st2.className="form-status";st2.textContent="";showLogged(false);});
  var rf=document.getElementById("admin-refresh");if(rf)rf.addEventListener("click",function(){if(pw)load();});
  function loadApproved(){if(!pub)return;pub.textContent="Loading…";
   rpc("ald_admin_approved",{p_password:pw}).then(function(rows){
@@ -362,9 +364,22 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
      rpc("ald_admin_delete_approved",{p_password:pw,p_id:r.id}).then(function(){loadApproved();}).catch(function(e){alert(e.message);del.disabled=false;});});
     act.appendChild(del);main.appendChild(act);c.appendChild(main);pub.appendChild(c);});applySearch();retranslate();
   }).catch(function(e){pub.textContent="";pub.appendChild(el("p",null,"Published list unavailable yet. ("+e.message+")"));});}
+ function loadContacts(){if(!contacts)return;contacts.textContent="Loading…";
+rpc("ald_admin_contacts",{p_password:pw}).then(function(rows){
+   contacts.textContent="";setCount("count-contacts",rows.length);
+   if(!rows.length){contacts.appendChild(el("p","admin-empty","No contributor contacts saved yet."));return;}
+   rows.forEach(function(r){var c=el("div","review-card");c.setAttribute("data-search",((r.name||"")+" "+(r.email||"")+" "+(r.title||"")).toLowerCase());
+    c.appendChild(el("h3",null,r.name||"Reader"));
+    var mp=el("p","meta");var ma=el("a",null,r.email);ma.href="mailto:"+r.email;mp.appendChild(ma);mp.appendChild(document.createTextNode(" · "+fmtDate(r.created_at)));c.appendChild(mp);
+    if(r.title)c.appendChild(el("p","excerpt","Story: "+r.title));
+    var act=el("div","review-actions");var del=el("button","reject","🗑 Delete contact");del.type="button";
+    del.addEventListener("click",function(){if(!confirm("Delete this contributor contact?"))return;del.disabled=true;
+rpc("ald_admin_delete_contact",{p_password:pw,p_id:r.id}).then(loadContacts).catch(function(e){alert(e.message);del.disabled=false;});});
+    act.appendChild(del);c.appendChild(act);contacts.appendChild(c);});applySearch();
+  }).catch(function(e){contacts.textContent="";contacts.appendChild(el("p",null,"Contacts unavailable yet — setup may not be finished. ("+e.message+")"));});}
  function load(){list.textContent="Loading…";
   rpc("ald_admin_pending",{p_password:pw}).then(function(rows){
-   showLogged(true);loadApproved();
+   showLogged(true);loadApproved();loadContacts();
    list.textContent="";setCount("count-pending",rows.length);st2.className="form-status ok";st2.textContent=rows.length?rows.length+" submission(s) waiting for review.":"No submissions waiting. All clear!";
    if(!rows.length)list.appendChild(el("p","admin-empty","🎉 No submissions waiting. All clear!"));
    rows.forEach(function(r){var c=el("div","review-card");stampSearch(c,r);

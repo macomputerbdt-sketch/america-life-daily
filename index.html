@@ -273,26 +273,28 @@ if(form){form.addEventListener("submit",function(ev){ev.preventDefault();
 /* Admin review */
 var login=document.getElementById("admin-login");
 if(login){var pw="";var list=document.getElementById("pending-list");var st2=document.getElementById("admin-status");
- var pub=document.getElementById("published-list");
+ var pub=document.getElementById("published-list");var contacts=document.getElementById("contacts-list");
  var loginCard=document.getElementById("admin-login-card"),bar=document.getElementById("admin-bar"),panel=document.getElementById("admin-panel");
  function showLogged(on){if(loginCard)loginCard.style.display=on?"none":"";if(bar)bar.className="admin-bar"+(on?" on":"");if(panel)panel.style.display=on?"":"none";}
- var tabPending=document.getElementById("tab-pending"),tabPublished=document.getElementById("tab-published");
- var secPending=document.getElementById("admin-sec-pending"),secPublished=document.getElementById("admin-sec-published");
+ var tabPending=document.getElementById("tab-pending"),tabPublished=document.getElementById("tab-published"),tabContacts=document.getElementById("tab-contacts");
+ var secPending=document.getElementById("admin-sec-pending"),secPublished=document.getElementById("admin-sec-published"),secContacts=document.getElementById("admin-sec-contacts");
  var search=document.getElementById("admin-search");
  function setTab(which){
-  var pend=which!=="published";
-  if(tabPending)tabPending.setAttribute("aria-selected",pend?"true":"false");
-  if(tabPublished)tabPublished.setAttribute("aria-selected",pend?"false":"true");
-  if(secPending)secPending.style.display=pend?"":"none";
-  if(secPublished)secPublished.style.display=pend?"none":"";
+  if(tabPending)tabPending.setAttribute("aria-selected",which==="pending"?"true":"false");
+  if(tabPublished)tabPublished.setAttribute("aria-selected",which==="published"?"true":"false");
+  if(tabContacts)tabContacts.setAttribute("aria-selected",which==="contacts"?"true":"false");
+  if(secPending)secPending.style.display=which==="pending"?"":"none";
+  if(secPublished)secPublished.style.display=which==="published"?"":"none";
+  if(secContacts)secContacts.style.display=which==="contacts"?"":"none";
   applySearch();
  }
  if(tabPending)tabPending.addEventListener("click",function(){setTab("pending");});
  if(tabPublished)tabPublished.addEventListener("click",function(){setTab("published");});
+ if(tabContacts)tabContacts.addEventListener("click",function(){setTab("contacts");});
  function setCount(id,n){var e=document.getElementById(id);if(e)e.textContent=n;}
  function applySearch(){
   var q=search?search.value.trim().toLowerCase():"";
-  [list,pub].forEach(function(box){if(!box)return;
+  [list,pub,contacts].forEach(function(box){if(!box)return;
    var cards=box.querySelectorAll(".review-card"),shown=0;
    cards.forEach(function(c){var hit=!q||(c.getAttribute("data-search")||"").indexOf(q)>-1;c.style.display=hit?"":"none";if(hit)shown++;});
    var empty=box.querySelector(".admin-empty");
@@ -302,7 +304,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
  }
  if(search)search.addEventListener("input",applySearch);
  function stampSearch(card,r){card.setAttribute("data-search",((r.title||"")+" "+(r.name||"")+" "+(CATS[r.category]||r.category||"")+" "+(r.story||"")).toLowerCase());}
- var lo=document.getElementById("admin-logout");if(lo)lo.addEventListener("click",function(){pw="";list.textContent="";if(pub)pub.textContent="";if(search)search.value="";setCount("count-pending",0);setCount("count-published",0);setTab("pending");st2.className="form-status";st2.textContent="";showLogged(false);});
+ var lo=document.getElementById("admin-logout");if(lo)lo.addEventListener("click",function(){pw="";list.textContent="";if(pub)pub.textContent="";if(contacts)contacts.textContent="";if(search)search.value="";setCount("count-pending",0);setCount("count-published",0);setCount("count-contacts",0);setTab("pending");st2.className="form-status";st2.textContent="";showLogged(false);});
  var rf=document.getElementById("admin-refresh");if(rf)rf.addEventListener("click",function(){if(pw)load();});
  function loadApproved(){if(!pub)return;pub.textContent="Loading…";
   rpc("ald_admin_approved",{p_password:pw}).then(function(rows){
@@ -323,9 +325,22 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
      rpc("ald_admin_delete_approved",{p_password:pw,p_id:r.id}).then(function(){loadApproved();}).catch(function(e){alert(e.message);del.disabled=false;});});
     act.appendChild(del);main.appendChild(act);c.appendChild(main);pub.appendChild(c);});applySearch();retranslate();
   }).catch(function(e){pub.textContent="";pub.appendChild(el("p",null,"Published list unavailable yet. ("+e.message+")"));});}
+ function loadContacts(){if(!contacts)return;contacts.textContent="Loading…";
+rpc("ald_admin_contacts",{p_password:pw}).then(function(rows){
+   contacts.textContent="";setCount("count-contacts",rows.length);
+   if(!rows.length){contacts.appendChild(el("p","admin-empty","No contributor contacts saved yet."));return;}
+   rows.forEach(function(r){var c=el("div","review-card");c.setAttribute("data-search",((r.name||"")+" "+(r.email||"")+" "+(r.title||"")).toLowerCase());
+    c.appendChild(el("h3",null,r.name||"Reader"));
+    var mp=el("p","meta");var ma=el("a",null,r.email);ma.href="mailto:"+r.email;mp.appendChild(ma);mp.appendChild(document.createTextNode(" · "+fmtDate(r.created_at)));c.appendChild(mp);
+    if(r.title)c.appendChild(el("p","excerpt","Story: "+r.title));
+    var act=el("div","review-actions");var del=el("button","reject","🗑 Delete contact");del.type="button";
+    del.addEventListener("click",function(){if(!confirm("Delete this contributor contact?"))return;del.disabled=true;
+rpc("ald_admin_delete_contact",{p_password:pw,p_id:r.id}).then(loadContacts).catch(function(e){alert(e.message);del.disabled=false;});});
+    act.appendChild(del);c.appendChild(act);contacts.appendChild(c);});applySearch();
+  }).catch(function(e){contacts.textContent="";contacts.appendChild(el("p",null,"Contacts unavailable yet — setup may not be finished. ("+e.message+")"));});}
  function load(){list.textContent="Loading…";
   rpc("ald_admin_pending",{p_password:pw}).then(function(rows){
-   showLogged(true);loadApproved();
+   showLogged(true);loadApproved();loadContacts();
    list.textContent="";setCount("count-pending",rows.length);st2.className="form-status ok";st2.textContent=rows.length?rows.length+" submission(s) waiting for review.":"No submissions waiting. All clear!";
    if(!rows.length)list.appendChild(el("p","admin-empty","🎉 No submissions waiting. All clear!"));
    rows.forEach(function(r){var c=el("div","review-card");stampSearch(c,r);
