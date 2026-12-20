@@ -348,6 +348,9 @@ nav.cats a.support-link{background:linear-gradient(90deg,#e8112d,#b30d22)}
 /* Unified newest-first homepage feed (Tanvir 2026-12-20): site articles +
    approved community posts mixed chronologically, newest overall on top. */
 .unified-feed{display:flex;flex-direction:column;gap:18px}
+/* No old-post flash: static feed hidden until cached/fresh community merge */
+.unified-feed.feed-pending{display:none!important}
+#feed-top-skeleton{margin:0 0 18px}
 /* Homepage news 1 per row (Tanvir 2026-12-20 evening, supersedes 2 side by side) */
 .unified-feed>.card,.unified-feed>.community-card{margin:0}
 .unified-feed>.card{background:#fff;border:1px solid #e2e6ef;border-top:4px solid #14213d;border-radius:12px;padding:14px;box-shadow:0 3px 12px rgba(20,33,61,.07)}

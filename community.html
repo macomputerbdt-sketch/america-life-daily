@@ -52,7 +52,7 @@
 <meta name="apple-mobile-web-app-title" content="ALD">
 <link rel="alternate" type="application/rss+xml" title="America Life Daily RSS" href="feed.xml">
 <link rel="preconnect" href="https://rvbtvnmmztkggtbamxsh.supabase.co"><link rel="preconnect" href="https://translate.google.com"><link rel="preconnect" href="https://translate.googleapis.com">
-<link rel="stylesheet" href="assets/style.css?v=20261220-feed1col1">
+<link rel="stylesheet" href="assets/style.css?v=20261220-feedflash1">
 <style>.ald-share{display:flex!important;visibility:visible!important;opacity:1!important;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:center;margin:14px 0 18px;box-sizing:border-box;max-width:100%}.ald-share-label{display:none!important}.ald-share button,.ald-share a{display:inline-flex!important;align-items:center;justify-content:center;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;max-height:36px!important;box-sizing:border-box;padding:0!important;white-space:nowrap;flex:none!important;border-radius:50%!important;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer;overflow:hidden}.ald-share-end{flex-wrap:nowrap!important;overflow:hidden;padding:10px 8px;border:1.5px solid rgba(0,102,255,.45);border-radius:16px;background:rgba(0,102,255,.07)}.ald-share svg{width:19px;height:19px;display:block}.ald-voice-gender-fab{width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;min-height:38px!important;max-height:38px!important;padding:0!important;border-radius:50%!important;aspect-ratio:1/1!important;overflow:hidden!important;line-height:1!important}.ald-top-search{max-width:720px;margin:12px auto 2px}.ald-top-search form{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px;align-items:center;width:100%}.ald-top-search input{flex:1 1 auto!important;width:auto!important;min-width:0!important;min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid rgba(120,140,180,.6);font-size:16px;box-sizing:border-box}.ald-top-search button{flex:0 0 auto!important;width:auto!important;white-space:nowrap;min-height:44px;padding:10px 16px;border-radius:999px;border:0;background:linear-gradient(135deg,#e8112d,#b3001b);color:#fff;font-weight:700;cursor:pointer}.ald-search-box{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px}.ald-search-box input{flex:1 1 auto!important;width:auto!important;min-width:0!important}.ald-search-box button{flex:0 0 auto!important;width:auto!important;white-space:nowrap}</style>
 
 </head>
@@ -325,13 +325,18 @@ function feedCard(r){
  c.appendChild(el("p","meta",fmtDate(r.approved_at||r.created_at)+" · By "+(r.name||"Reader")));
  return c;
 }
+function revealFeed(){
+ if(!feed)return;
+ var sk=document.getElementById("feed-top-skeleton");if(sk)sk.remove();
+ feed.classList.remove("feed-pending");feed.style.display="";
+}
 function renderCommunity(rows){
  if(!feed)return;
  trRegistry=trRegistry.filter(function(e){return e.node.isConnected;});
  Array.prototype.slice.call(feed.querySelectorAll('[data-type="community"]')).forEach(function(n){n.remove();});
  var sk=feed.querySelector(".feed-skeleton");if(sk)sk.remove();
  (rows||[]).forEach(function(r){if(r&&r.id&&r.title)feed.appendChild(feedCard(r));});
- sortFeed();
+ sortFeed();revealFeed();
 }
 function saveFeedCache(rows){
  try{
@@ -349,8 +354,11 @@ function saveFeedCache(rows){
 if(feed){
  var cached=null;
  try{cached=JSON.parse(localStorage.getItem(FEED_CACHE_KEY)||"null");}catch(e){}
- if(cached&&cached.length)renderCommunity(cached);else sortFeed();
- setTimeout(function(){var sk=feed.querySelector(".feed-skeleton");if(sk){sk.remove();sortFeed();}},2500);
+ if(cached&&cached.length)renderCommunity(cached);
+ /* No cache: skeleton stays, static old lead stays hidden until the
+    light fetch merges (renderCommunity reveals) — no Christmas flash.
+    Safety reveal if the fetch hangs, so the feed never stays blank. */
+ setTimeout(function(){sortFeed();revealFeed();},6000);
  /* Latest News fix (2026-12-20): approved payload is large (photos), so a
     slow phone timed out and only Dec 19 site articles showed. Retry with a
     longer timeout, share ONE fetch with sidebar (window.__aldApproved). */
@@ -376,9 +384,7 @@ if(feed){
     saveFeedCache(full);cacheStories(full);renderCommunity(full);retranslate();
    }).catch(function(){});
   }else{saveFeedCache(rows);cacheStories(rows);}
- }).catch(function(){
-  var sk=feed.querySelector(".feed-skeleton");if(sk)sk.remove();sortFeed();
- });
+ }).catch(function(){sortFeed();revealFeed();});
 }
 /* Community article view */
 var art=document.getElementById("community-article");
