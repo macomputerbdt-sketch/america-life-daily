@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Community News | America Life Daily</title>
 <meta name="description" content="A reader-submitted story on America Life Daily, reviewed and approved by our admin before publishing.">
 <link rel="canonical" href="https://americalifedaily.online/community.html">
@@ -48,7 +49,7 @@
 <meta name="apple-mobile-web-app-title" content="ALD">
 <link rel="alternate" type="application/rss+xml" title="America Life Daily RSS" href="feed.xml">
 <link rel="preconnect" href="https://translate.google.com"><link rel="preconnect" href="https://translate.googleapis.com">
-<link rel="stylesheet" href="assets/style.css?v=20261220-mobileclip1">
+<link rel="stylesheet" href="assets/style.css?v=20261220-security1">
 
 </head>
 <body>
@@ -293,7 +294,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
     c.appendChild(trNode(el("h3",null,r.title)));
     c.appendChild(el("p","meta","By "+r.name+" <"+r.email+"> · "+fmtDate(r.created_at)));
     var rim=photoImg(r,"photo");if(rim)c.appendChild(rim);c.appendChild(trNode(el("div","story",r.story)));
-    if(r.source_url){var sp=el("p");sp.appendChild(el("strong",null,"Source: "));var sa=el("a",null,r.source_url);sa.href=r.source_url;sa.rel="noopener nofollow";sp.appendChild(sa);c.appendChild(sp);}
+    if(r.source_url&&/^https:\/\//i.test(r.source_url)){var sp=el("p");sp.appendChild(el("strong",null,"Source: "));var sa=el("a",null,r.source_url);sa.href=r.source_url;sa.rel="noopener noreferrer nofollow";sp.appendChild(sa);c.appendChild(sp);}
     var act=el("div","review-actions");
     var ap=el("button","approve","✓ Approve & Publish");ap.type="button";
     var rj=el("button","reject","✕ Reject");rj.type="button";
@@ -350,7 +351,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
 <div class="footer-cta"><a class="btn" href="submit.html">✎ Post Your News</a>
 <button type="button" class="ald-download-btn" id="ald-download">⬇ Download App</button></div>
 <p class="install-safe">✅ Safe to install: this is just our website as an app — no virus, and it asks for no personal permissions. Some phones (Tecno/Infinix/itel) show a standard “Risks may exist” check for every website-installed app; the virus scan passes, and you can safely continue.</p></div>
-</div><div class="footer-bottom"><p>© 2026 America Life Daily. Articles are written in our own words with sources cited. Always confirm important decisions with the official source linked in each story.</p><p>ALD · News That Matters to Your Everyday Life</p></div>
+</div><div class="footer-bottom"><p>© 2026 America Life Daily. All rights reserved — please do not copy or republish our articles, logo or design without permission. Articles are written in our own words with sources cited. Always confirm important decisions with the official source linked in each story.</p><p>ALD · News That Matters to Your Everyday Life</p></div>
 </div></footer><a class="ald-submit-fab" id="ald-submit-fab" href="submit.html" aria-label="Submit News — post your news" title="Submit News"><span aria-hidden="true">✎</span></a><script>(function(){var fab=document.getElementById('ald-submit-fab');if(!fab)return;if(/\/submit\.html$/.test(location.pathname)){fab.style.display='none';return;}var timer=null,lastY=window.scrollY||0;function schedule(){clearTimeout(timer);timer=setTimeout(function(){fab.classList.add('ald-submit-mini');},6000);}function show(){fab.classList.remove('ald-submit-mini');schedule();}schedule();fab.addEventListener('mouseenter',show);fab.addEventListener('focus',show);window.addEventListener('scroll',function(){var y=window.scrollY||0;if(y<lastY-8)show();lastY=y;},{passive:true});})();</script><script>(function(){try{
 if((window.localStorage&&localStorage.getItem('ald-lang-manual'))||/(^|; *)ald-lang-manual=1/.test(document.cookie))return;
 var supported='en,bn,hi,ur,ar,es,fr,de,ru,zh-CN,zh-TW,pt,ja,ko,tr,id,ms,ta,te,ml,pa,gu,mr,ne,si,my,th,vi,fa,ps,sw,ha,yo,am,iw,el,nl,it,pl,uk,ro,cs,sv,da,fi,no,hu,bg,hr,sk,sl,lt,lv,et,sr,ka,hy,az,kk,uz,mn,km,lo,tl,af,sq,as,be,bs,ca,ceb,co,eo,eu,gl,ht,ig,ga,kn,ku,ky,lb,mk,mg,mt,or,sm,gd,sd,so,st,su,tg,tt,cy,xh,yi,zu'.split(',');
