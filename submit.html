@@ -52,7 +52,7 @@
 <meta name="apple-mobile-web-app-title" content="ALD">
 <link rel="alternate" type="application/rss+xml" title="America Life Daily RSS" href="feed.xml">
 <link rel="preconnect" href="https://rvbtvnmmztkggtbamxsh.supabase.co"><link rel="preconnect" href="https://translate.google.com"><link rel="preconnect" href="https://translate.googleapis.com">
-<link rel="stylesheet" href="assets/style.css?v=20261220-eye1">
+<link rel="stylesheet" href="assets/style.css?v=20261220-eye2">
 <style>.ald-share{display:flex!important;visibility:visible!important;opacity:1!important;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:center;margin:14px 0 18px;box-sizing:border-box;max-width:100%}.ald-share-label{display:none!important}.ald-share button,.ald-share a{display:inline-flex!important;align-items:center;justify-content:center;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;max-height:36px!important;box-sizing:border-box;padding:0!important;white-space:nowrap;flex:none!important;border-radius:50%!important;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer;overflow:hidden}.ald-share-end{flex-wrap:nowrap!important;overflow:hidden;padding:10px 8px;border:1.5px solid rgba(0,102,255,.45);border-radius:16px;background:rgba(0,102,255,.07)}.ald-share svg{width:19px;height:19px;display:block}.ald-voice-gender-fab{width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;min-height:38px!important;max-height:38px!important;padding:0!important;border-radius:50%!important;aspect-ratio:1/1!important;overflow:hidden!important;line-height:1!important}.ald-top-search{max-width:720px;margin:12px auto 2px}.ald-top-search form{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px;align-items:center;width:100%}.ald-top-search input{flex:1 1 auto!important;width:auto!important;min-width:0!important;min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid rgba(120,140,180,.6);font-size:16px;box-sizing:border-box}.ald-top-search button{flex:0 0 auto!important;width:auto!important;white-space:nowrap;min-height:44px;padding:10px 16px;border-radius:999px;border:0;background:linear-gradient(135deg,#e8112d,#b3001b);color:#fff;font-weight:700;cursor:pointer}.ald-search-box{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px}.ald-search-box input{flex:1 1 auto!important;width:auto!important;min-width:0!important}.ald-search-box button{flex:0 0 auto!important;width:auto!important;white-space:nowrap}</style>
 
 </head>
@@ -267,9 +267,9 @@ fetch(SB_URL+"/rest/v1/rpc/ald_approved_news",{method:"POST",
 </aside></div></main><script>
 (function(){
 var SB_URL="https://rvbtvnmmztkggtbamxsh.supabase.co",SB_KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo";
-function rpc(name,body){
+function rpc(name,body,timeoutMs){
  var ctl=(window.AbortController)?new AbortController():null;
- var timer=ctl?setTimeout(function(){ctl.abort();},20000):null;
+ var timer=ctl?setTimeout(function(){ctl.abort();},timeoutMs||20000):null;
  var opts={method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body||{})};
  if(ctl)opts.signal=ctl.signal;
  return fetch(SB_URL+"/rest/v1/rpc/"+name,opts).then(function(r){if(timer)clearTimeout(timer);return r.text().then(function(t){var d=null;try{d=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((d&&(d.message||d.hint))||("HTTP "+r.status));return d;});})
@@ -512,7 +512,7 @@ if(art){var id=new URLSearchParams(location.search).get("id")||"";
    for(var _i=0;_i<_cc.length;_i++){if(String(_cc[_i].id)===String(id)&&_cc[_i].title){renderStory(_cc[_i],false);shownCached=true;break;}}}catch(e){}
  }
  function loadStory(tries){
-  return rpc("ald_community_article",{p_id:id}).then(function(rows){
+  return rpc("ald_community_article",{p_id:id},8000).then(function(rows){
    if(!rows||!rows.length){
     if(shownCached)return;
     art.textContent="";art.appendChild(el("h1",null,"Story Not Found"));
@@ -533,9 +533,13 @@ if(art){var id=new URLSearchParams(location.search).get("id")||"";
    rb.addEventListener("click",function(){location.reload();});art.appendChild(rb);
   });
  }
- loadStory(1);
+ if(!id){art.textContent="";art.appendChild(el("h1",null,"Story Not Found"));art.appendChild(el("p",null,"This story link is incomplete."));}
+ else{loadStory(2);
+  /* Watchdog: never leave "Loading story…" stuck on screen. */
+  setTimeout(function(){if(!art.querySelector("h1"))loadStory(1);},9000);
+  setTimeout(function(){if(!art.querySelector("h1")){art.textContent="";art.appendChild(el("h1",null,"Story Unavailable"));art.appendChild(el("p",null,"Please check your internet and try again."));var rb=el("button",null,"↻ Try again");rb.type="button";rb.style.cssText="width:auto;padding:11px 24px;border-radius:999px;font-weight:700;cursor:pointer";rb.addEventListener("click",function(){location.reload();});art.appendChild(rb);}},20000);}
 }
-/* Submit form */
+ /* Submit form */
 var form=document.getElementById("submit-news-form");
 if(form){try{var _ct=new URLSearchParams(location.search).get("contact");
  var _labels={"news-tip":"News tip: ","correction":"Correction request: ","advertising":"Advertising inquiry: "};
@@ -725,7 +729,25 @@ rpc("ald_admin_contacts",{p_password:pw}).then(function(rows){
  if(_inp){_inp.addEventListener("input",_showCount);_inp.addEventListener("change",_showCount);setTimeout(_showCount,600);}
  var eye=document.getElementById("a-pw-eye");
  if(eye)eye.addEventListener("click",function(){var inp=document.getElementById("a-pw");if(!inp)return;
-  inp.type=inp.type==="password"?"text":"password";eye.textContent=inp.type==="password"?"👁":"🙈";inp.focus();});}
+  inp.type=inp.type==="password"?"text":"password";eye.textContent=inp.type==="password"?"👁":"🙈";inp.focus();});
+ var resetForm=document.getElementById("admin-reset");
+ if(resetForm)resetForm.addEventListener("submit",function(ev){ev.preventDefault();
+  var rs=document.getElementById("reset-status");
+  var code=(document.getElementById("r-code")||{}).value||"";
+  var np=(document.getElementById("r-new")||{}).value||"";
+  var cf=(document.getElementById("r-confirm")||{}).value||"";
+  code=code.trim();
+  if(!code){rs.className="form-status err";rs.textContent="Please enter the one-time reset code.";return;}
+  if(np.length<8){rs.className="form-status err";rs.textContent="New password must be at least 8 characters.";return;}
+  if(np!==cf){rs.className="form-status err";rs.textContent="The two new passwords do not match.";return;}
+  var btn=resetForm.querySelector("button[type=submit]");if(btn)btn.disabled=true;
+  rs.className="form-status";rs.textContent="Resetting…";
+  rpc("ald_reset_admin",{p_code:code,p_new_password:np}).then(function(){
+   rs.className="form-status ok";rs.textContent="✅ Password reset done. Now log in above with your new password.";
+   resetForm.reset();
+  }).catch(function(e){rs.className="form-status err";rs.textContent="❌ "+(e.message||"Reset failed")+". Check the code and try again.";})
+  .then(function(){if(btn)btn.disabled=false;});
+ });}
 })();
 </script><script>
 (function(){
