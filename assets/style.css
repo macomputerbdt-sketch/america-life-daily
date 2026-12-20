@@ -584,6 +584,7 @@ body.ald-fabs-hidden .ald-install-wrap{opacity:0!important;visibility:hidden!imp
 .ald-share .ald-share-fb{background:#1877f2;color:#fff;border-color:transparent}
 .ald-share .ald-share-x{background:#000;color:#fff;border-color:transparent}
 .ald-share .ald-share-tg{background:#229ed9;color:#fff;border-color:transparent}
+.ald-share svg{width:19px;height:19px;display:block;flex:none}.ald-share .ald-save-btn{background:#fff;color:#14213d}.ald-share-end{box-shadow:0 4px 18px rgba(0,102,255,.12)}
 html[data-theme="dark"] .ald-share button,html[data-theme="dark"] .ald-share a{border-color:rgba(255,255,255,.25)}
 @media(prefers-color-scheme:dark){html:not([data-theme="light"]) .ald-share button:not(.ald-share-main),html:not([data-theme="light"]) .ald-share a{border-color:rgba(255,255,255,.25)}}
 @media print{.ald-share{display:none!important}}
@@ -592,14 +593,14 @@ html[data-theme="dark"] .ald-share button,html[data-theme="dark"] .ald-share a{b
 .ald-share .ald-save-btn.saved{background:#f2c14e;color:#14213d;border-color:transparent}
 .ald-search-box{display:flex;gap:8px;margin:16px 0}
 .ald-search-box input{flex:1;min-height:46px;padding:10px 14px;border-radius:999px;border:1.5px solid rgba(20,33,61,.35);font-size:16px;background:transparent;color:inherit}
-.ald-search-box button{min-height:46px;padding:10px 18px;border-radius:999px;border:0;background:linear-gradient(135deg,#0066ff,#003d99);color:#fff;font-weight:700;cursor:pointer}
+.ald-search-box{flex-wrap:nowrap}.ald-search-box input{min-width:0}.ald-search-box button{flex:none;min-height:46px;padding:10px 18px;border-radius:999px;border:0;background:linear-gradient(135deg,#e8112d,#b3001b);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(232,17,45,.35)}
 .ald-result{display:block;padding:14px 16px;margin:10px 0;border:1px solid rgba(20,33,61,.18);border-radius:14px;text-decoration:none;color:inherit}
 .ald-result h3{margin:4px 0 6px;font-size:19px;line-height:1.35}
 .ald-result p{margin:0;opacity:.85;font-size:14.5px}
 .ald-top-search{position:relative;max-width:720px;margin:12px auto 2px;font-family:Arial,sans-serif}
-.ald-top-search form{display:flex;gap:8px}
+.ald-top-search form{display:flex;gap:8px;flex-wrap:nowrap;align-items:center}
 .ald-top-search input{flex:1;min-width:0;min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid rgba(20,33,61,.35);font-size:16px;background:#fff;color:#14213d}
-.ald-top-search button{flex:none;width:auto;min-height:44px;padding:10px 18px;border-radius:999px;border:0;background:linear-gradient(135deg,#0066ff,#003d99);color:#fff;font-weight:700;cursor:pointer}
+.ald-top-search button{flex:none;width:auto;min-height:44px;padding:10px 18px;border-radius:999px;border:0;background:linear-gradient(135deg,#e8112d,#b3001b);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(232,17,45,.35)}
 .ald-suggest{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:1200;background:#fff;color:#14213d;border:1px solid #d8dce2;border-radius:14px;box-shadow:0 12px 32px rgba(20,33,61,.25);overflow:hidden;text-align:left}
 .ald-suggest[hidden]{display:none}
 .ald-suggest a{display:block;padding:11px 14px;color:#14213d;border-top:1px solid #eef0f4;line-height:1.35}
