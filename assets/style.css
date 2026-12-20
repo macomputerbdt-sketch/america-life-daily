@@ -145,7 +145,18 @@ pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
 .ald-lang-item:hover,.ald-lang-item:active{background:#f4f2ea}
 .ald-lang-item[aria-checked="true"]{background:#eef0f6;font-weight:bold}
 #google_translate_element{position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
-.goog-te-banner-frame,.goog-te-banner-frame.skiptranslate,iframe.goog-te-banner-frame,.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf{display:none!important;visibility:hidden!important;height:0!important}
+/* Hide every Google Translate overlay: top banner, original-text tooltip
+   popup (shown on tap/hover of translated text), menu frame and spinner.
+   Translation itself still runs; only Google's UI chrome is suppressed. */
+.goog-te-banner-frame,.goog-te-banner-frame.skiptranslate,iframe.goog-te-banner-frame,
+.goog-te-menu-frame,iframe.goog-te-menu-frame,.goog-te-spinner-pos,.goog-te-spinner,
+#goog-gt-tt,.goog-tooltip,.goog-tooltip:hover,[id^="goog-gt-"],
+.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+[class*="VIpgJd-ZVi9od"]{
+display:none!important;visibility:hidden!important;opacity:0!important;
+pointer-events:none!important;height:0!important;width:0!important;
+position:fixed!important;left:-9999px!important;top:-9999px!important}
+.goog-text-highlight,[class*="VIpgJd-yAWNEb-VIpgJd-fmcmS"]{background:none!important;box-shadow:none!important}
 body{top:0!important;position:static!important}
 .ald-download-btn{display:inline-block;margin-top:8px;padding:9px 16px;border:2px solid #fff;border-radius:999px;background:#8b1a1a;color:#fff;font:700 14px Arial,sans-serif;cursor:pointer}
 .ald-download-btn:hover{background:#a52121}
