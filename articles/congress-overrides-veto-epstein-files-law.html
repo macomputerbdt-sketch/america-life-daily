@@ -52,7 +52,7 @@
 <meta name="apple-mobile-web-app-title" content="ALD">
 <link rel="alternate" type="application/rss+xml" title="America Life Daily RSS" href="../feed.xml">
 <link rel="preconnect" href="https://rvbtvnmmztkggtbamxsh.supabase.co"><link rel="preconnect" href="https://translate.google.com"><link rel="preconnect" href="https://translate.googleapis.com">
-<link rel="stylesheet" href="../assets/style.css?v=20261220-voicegender1">
+<link rel="stylesheet" href="../assets/style.css?v=20261220-stack1">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "NewsArticle", "headline": "Congress Overrides Presidential Veto, Enacting Epstein Files Law", "description": "House 415-5, Senate 98-1: Congress overrode President Trump's veto of the Epstein Files Transparency Act II on Dec. 17. Here is what the new law does.", "image": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/United_States_Capitol_-_west_front.jpg/1200px-United_States_Capitol_-_west_front.jpg"], "datePublished": "2026-12-19T12:00:00Z", "dateModified": "2026-12-19T12:00:00Z", "inLanguage": "en-US", "articleSection": "Top U.S. Headlines", "author": {"@type": "Organization", "name": "America Life Daily", "url": "https://americalifedaily.online/"}, "publisher": {"@type": "Organization", "name": "America Life Daily", "url": "https://americalifedaily.online/", "logo": {"@type": "ImageObject", "url": "https://americalifedaily.online/assets/logo.svg"}}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://americalifedaily.online/articles/congress-overrides-veto-epstein-files-law.html"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://americalifedaily.online/"}, {"@type": "ListItem", "position": 2, "name": "Top U.S. Headlines", "item": "https://americalifedaily.online/categories/top-headlines.html"}, {"@type": "ListItem", "position": 3, "name": "Congress Overrides Presidential Veto, Enacting Epstein Files Law"}]}]}</script>
 </head>
 <body>
@@ -257,7 +257,7 @@ function speakNext(){
  if(idx>=chunks.length){stopAll();setNote("Finished.");return;}
  var lang=pageLang();lastLang=lang;
  var c=chunks[idx];clearHi();currentEl=c.elm;currentEl.classList.add("ald-listen-reading");
- var u=new SpeechSynthesisUtterance(c.text);u.lang=lang;u.rate=rate;u.pitch=(function(){try{return localStorage.getItem("ald-voice-gender")==="male"?0.95:1.05;}catch(e){return 1.05;}})();u.volume=1;
+ var u=new SpeechSynthesisUtterance(c.text);u.lang=lang;var _male=false;try{_male=localStorage.getItem("ald-voice-gender")==="male";}catch(e){}u.rate=_male?0.95:0.92;u.pitch=_male?0.75:1.2;u.volume=1;
  var v=voiceFor(lang);if(v)u.voice=v;
  u.onend=function(){if(!playing)return;idx++;speakNext();};
  u.onerror=function(e){if(e&&e.error==="canceled")return;if(!playing)return;idx++;speakNext();};
@@ -281,9 +281,9 @@ function build(){
  document.body.appendChild(fab);
  var gfab=document.createElement("button");gfab.type="button";gfab.className="ald-voice-gender-fab notranslate";
  function gender(){try{return localStorage.getItem("ald-voice-gender")==="male"?"male":"female";}catch(e){return "female";}}
- function showGender(){var g=gender();gfab.textContent=g==="male"?"\u2642":"\u2640";gfab.title=g==="male"?"Male voice — tap for female":"Female voice — tap for male";gfab.setAttribute("aria-label",gfab.title);}
+ function showGender(){var g=gender();gfab.textContent=g==="male"?"\u2642 Male":"\u2640 Female";gfab.title=g==="male"?"Voice: Male — tap to change to Female":"Voice: Female (soft) — tap to change to Male";gfab.setAttribute("aria-label",gfab.title);}
  showGender();document.body.appendChild(gfab);
- gfab.addEventListener("click",function(){var next=gender()==="male"?"female":"male";try{localStorage.setItem("ald-voice-gender",next);}catch(e){}showGender();fabShow();});
+ gfab.addEventListener("click",function(){var next=gender()==="male"?"female":"male";try{localStorage.setItem("ald-voice-gender",next);}catch(e){}showGender();fabShow();if(playing){var keep=idx;speechSynthesis.cancel();idx=keep;setTimeout(function(){if(playing)speakNext();},120);}});
  function fabShow(){fab.classList.remove("ald-voice-mini");if(gfab)gfab.classList.remove("ald-voice-mini");clearTimeout(fabTimer);fabTimer=setTimeout(function(){if(!playing){fab.classList.add("ald-voice-mini");if(gfab)gfab.classList.add("ald-voice-mini");}},6000);}
  fabShow();
  fab.addEventListener("mouseenter",fabShow);fab.addEventListener("focus",fabShow);
