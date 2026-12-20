@@ -177,15 +177,40 @@ function card(r){
  if(r.s)a.appendChild(escEl("p",null,r.s));
  return a;
 }
+var SYN={"বাংলাদেশ":"bangladesh","বাংলা":"bangla bangladesh","ভারত":"india","আমেরিকা":"america american usa u.s.","যুক্তরাষ্ট্র":"america usa u.s. united states","চীন":"china chinese","সৌদি":"saudi","জাপান":"japan japanese","কানাডা":"canada canadian","ব্রিটেন":"britain uk british","ইংল্যান্ড":"england uk british","রাশিয়া":"russia russian","আবহাওয়া":"weather","ঝড়":"storm","বৃষ্টি":"rain","তুষার":"snow","টাকা":"money","অর্থ":"money","চাকরি":"job jobs","ভিসা":"visa immigration","অভিবাসন":"immigration migrant","স্বাস্থ্য":"health","খেলা":"sport sports","ফুটবল":"football soccer","ক্রিকেট":"cricket","নির্বাচন":"election vote","সরকার":"government","ভূমিকম্প":"earthquake","বন্যা":"flood","আগুন":"fire","দুর্ঘটনা":"accident crash","মৃত্যু":"death dies killed","ভারতীয়":"india indian","भारत":"india","चीन":"china","अमेरिका":"america usa","मौसम":"weather","नौकरी":"job","پاکستان":"pakistan","بھارت":"india","چین":"china","امریکہ":"america usa","أمريكا":"america usa","الصين":"china","السعودية":"saudi","الهند":"india","بنغلاديش":"bangladesh","الطقس":"weather","وظيفة":"job","américa":"america usa","bangladés":"bangladesh","clima":"weather","empleo":"job","chine":"china","inde":"india","météo":"weather","emploi":"job","中国":"china","美国":"america usa","印度":"india","孟加拉":"bangladesh","天气":"weather","工作":"job","日本":"japan","俄罗斯":"russia","россия":"russia","китай":"china","индия":"india","америка":"america usa","погода":"weather","работа":"job"};
+var transCache={},titleCache={},seq=0;
+function expand(words){var out=[];words.forEach(function(w){var alts=[w];if(SYN[w])alts=alts.concat(SYN[w].split(/\s+/));out.push(alts);});return out;}
+function findHits(groups,extra){
+ var all=SITE.concat(community);
+ return all.filter(function(r){var hay=((r.t||"")+" "+(r.s||"")+" "+(r.c||"")+" "+(titleCache[r.t]||"")).toLowerCase();
+  if(groups.length&&groups.every(function(alts){return alts.some(function(a){return hay.indexOf(a)>=0;});}))return true;
+  if(extra&&extra.length)return extra.some(function(w){return w.length>2&&hay.indexOf(w)>=0;});
+  return false;}).slice(0,30);
+}
+function show(hits,q){box.innerHTML="";status.textContent=hits.length?hits.length+" result(s) for “"+q+"”":"No news found for that word yet. Try another word.";hits.forEach(function(r){box.appendChild(card(r));});}
+function gtx(text,tl){return fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl="+encodeURIComponent(tl)+"&dt=t&q="+encodeURIComponent(text)).then(function(r){return r.json();}).then(function(j){var t="";(j[0]||[]).forEach(function(x){if(x&&x[0])t+=x[0];});return{text:t,lang:j[2]||""};});}
 function run(){
- var q=(input.value||"").trim().toLowerCase();box.innerHTML="";
+ var raw=(input.value||"").trim(),q=raw.toLowerCase(),my=++seq;box.innerHTML="";
  if(!q){status.textContent="Type a word to search all news — our stories and reader stories.";return;}
- var words=q.split(/\s+/);
- function match(r){var hay=((r.t||"")+" "+(r.s||"")+" "+(r.c||"")).toLowerCase();
-   return words.every(function(w){return hay.indexOf(w)>=0;});}
- var hits=SITE.concat(community).filter(match).slice(0,30);
- status.textContent=hits.length?hits.length+" result(s) for \u201C"+input.value.trim()+"\u201D":"No news found for that word yet. Try another word.";
- hits.forEach(function(r){box.appendChild(card(r));});
+ var groups=expand(q.split(/\s+/));
+ var hits=findHits(groups,null);show(hits,raw);
+ if(!/[^ -~]/.test(raw))return;
+ function useTr(tr){
+  if(my!==seq||!tr)return;
+  var extra=(tr.text||"").toLowerCase().split(/[^a-z0-9.]+/).filter(function(w){return w.length>2;});
+  var h2=findHits(groups,extra);if(h2.length>hits.length){hits=h2;show(hits,raw);}
+  if(!hits.length&&tr.lang&&tr.lang!=="en"){
+   var titles=SITE.concat(community).map(function(r){return r.t;}).filter(function(t){return t&&!titleCache[t];});
+   if(!titles.length)return;
+   gtx(titles.join("\n"),tr.lang).then(function(tt){
+    var lines=(tt.text||"").split("\n");titles.forEach(function(t,i){if(lines[i])titleCache[t]=lines[i].toLowerCase();});
+    if(my!==seq)return;var h3=findHits(groups,extra);if(h3.length)show(h3,raw);
+   }).catch(function(){});
+  }
+ }
+ if(transCache[q]){useTr(transCache[q]);return;}
+ if(!hits.length)status.textContent="Searching…";
+ gtx(raw,"en").then(function(tr){transCache[q]=tr;useTr(tr);if(my===seq&&!box.children.length)show(hits,raw);}).catch(function(){if(my===seq)show(hits,raw);});
 }
 input.addEventListener("input",run);
 document.getElementById("ald-search-form").addEventListener("submit",function(e){e.preventDefault();run();});
