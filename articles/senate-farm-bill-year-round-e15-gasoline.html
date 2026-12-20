@@ -413,7 +413,7 @@ function setNote(t){}
 function clearHi(){if(currentEl)currentEl.classList.remove("ald-listen-reading");currentEl=null;}
 function syncFab(){try{document.body.classList.toggle("ald-voice-playing",!!playing);}catch(e){}if(fab){fab.textContent=playing?"⏹":"🔊";fab.title=playing?"Stop":"Listen";fab.setAttribute("aria-label",playing?"Stop reading":"Listen to this story");}}
 function resetUI(){playing=false;paused=false;clearHi();syncFab();}
-function stopAll(){playToken++;if(keepTimer){clearInterval(keepTimer);keepTimer=null;}if(audioEl){try{audioEl.pause();}catch(e){}}if(window.speechSynthesis)speechSynthesis.cancel();chunks=[];idx=0;resetUI();}
+function stopAll(){playToken++;audioGen++;if(keepTimer){clearInterval(keepTimer);keepTimer=null;}if(audioEl){try{audioEl.pause();}catch(e){}}if(window.speechSynthesis)speechSynthesis.cancel();chunks=[];idx=0;resetUI();}
 function ttsLang(lang){var m={"bn":"bn","ar":"ar","hi":"hi","ur":"ur","he":"iw","zh-CN":"zh-CN","zh-TW":"zh-TW","fil":"tl"};return m[lang]||lang.split("-")[0];}
 function makeAudio(){
  /* ROOT CAUSE (Tanvir 2026-12-20, translated voice silent, English OK):
@@ -433,8 +433,14 @@ function unlockAudio(){
  /* Must run inside the tap: Android/iOS block audio started later
     (after translate fetch), which made translated pages silent while
     English device voice worked. Play a silent clip on the SAME element
-    we reuse for every chunk. */
+    we reuse for every chunk. DESKTOP ONLY BUG (Tanvir 2026-12-20):
+    on computer the translated voice cut after 1-2 letters while mobile
+    was fine — desktop Chrome does not need this unlock (a click already
+    grants playback), and swapping src away from the still-pending silent
+    clip aborted/errored the first real chunk, dropping to the device
+    voice. So unlock only on touch (coarse pointer) devices. */
  try{
+  if(window.matchMedia&&!window.matchMedia("(pointer:coarse)").matches){if(!audioEl)audioEl=makeAudio();return;}
   if(!audioEl)audioEl=makeAudio();
   audioEl.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
   var pr=audioEl.play();if(pr&&pr.catch)pr.catch(function(){});
@@ -478,22 +484,57 @@ function advance(){
  if(prev&&chunks[idx]&&prev.elm!==chunks[idx].elm)pause=420;
  setTimeout(function(){if(playing)speakNext();},pause);
 }
+var audioGen=0,preloadEl=null;
+function ttsUrl(text,lang,alt){
+ return (alt?"https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx":"https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob")+
+  "&tl="+encodeURIComponent(ttsLang(lang))+"&q="+encodeURIComponent(text);}
 function speakAudio(c,lang,token){
- /* Fallback when the phone has NO voice for this language (common for
-    Bangla): speechSynthesis stays silent, so play Google Translate TTS
-    audio instead. Chunk text is <=140 chars, within the endpoint limit. */
+ /* Non-English voice = Google Translate TTS audio (device voices for
+    Bangla etc. are often present-but-silent). Desktop cutting fix
+    (Tanvir 2026-12-20, computer translated voice cut, mobile fine):
+    shorter chunks, generation-guarded handlers so a stale error/ended
+    from a previous src can never kill the current chunk, AbortError
+    from a play() interrupted by a src swap is ignored (it used to fall
+    back to the English device voice for 1-2 letters), one retry on the
+    alternate TTS host before any device-voice fallback, and the next
+    chunk is preloaded so there is no cut/gap between chunks. */
  try{
+  if(c.text.length>100){
+   var cut=c.text.lastIndexOf(" ",100);if(cut<40)cut=100;
+   var rest=c.text.slice(cut).trim();
+   if(rest)chunks.splice(idx+1,0,{text:rest,elm:c.elm});
+   c={text:c.text.slice(0,cut).trim(),elm:c.elm};chunks[idx]=c;}
   if(!audioEl)audioEl=makeAudio();
-  try{audioEl.setAttribute("referrerpolicy","no-referrer");audioEl.referrerPolicy="no-referrer";}catch(e){}
-  audioEl.src="https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl="+encodeURIComponent(ttsLang(lang))+"&q="+encodeURIComponent(c.text);
-  audioEl.playbackRate=0.96;
-  var done=false;
-  function fin(){if(done)return;done=true;if(token===playToken)advance();}
-  audioEl.onended=fin;
-  audioEl.onerror=function(){if(done)return;done=true;
-    /* Last resort: try device voice even without a matched voice. */
-    if(token===playToken&&window.speechSynthesis){speakDevice(c,lang,token,true);}else if(token===playToken)advance();};
-  var pr=audioEl.play();if(pr&&pr.catch)pr.catch(function(){if(audioEl&&audioEl.onerror)audioEl.onerror();});
+  var gen=++audioGen,retried=false,done=false;
+  function fin(){if(done||gen!==audioGen)return;done=true;if(token===playToken)advance();}
+  function fail(){
+   if(done||gen!==audioGen||token!==playToken)return;
+   if(!retried){retried=true;load(true);return;}
+   done=true;
+   if(window.speechSynthesis){speakDevice(c,lang,token,true);}else advance();}
+  function load(alt){
+   var url=ttsUrl(c.text,lang,alt);
+   try{audioEl.setAttribute("referrerpolicy","no-referrer");audioEl.referrerPolicy="no-referrer";}catch(e){}
+   audioEl.onended=fin;
+   audioEl.onerror=function(){if(audioEl.src===url)fail();};
+   audioEl.src=url;audioEl.playbackRate=0.96;
+   var pr=audioEl.play();
+   if(pr&&pr.catch)pr.catch(function(err){
+    if(gen!==audioGen||done)return;
+    if(err&&err.name==="AbortError"){
+     /* Interrupted by a src swap, not a real failure: play again once
+        the clip can play instead of falling back to device voice. */
+     var again=function(){audioEl.removeEventListener("canplay",again);
+      if(gen===audioGen&&!done&&token===playToken){var p2=audioEl.play();if(p2&&p2.catch)p2.catch(function(){});}};
+     audioEl.addEventListener("canplay",again);return;}
+    fail();});
+   /* Preload the next chunk so desktop playback does not cut between
+      chunks while the next clip downloads. */
+   try{var nxt=chunks[idx+1];
+    if(nxt){if(!preloadEl)preloadEl=makeAudio();
+     preloadEl.src=ttsUrl(nxt.text.length>100?nxt.text.slice(0,100):nxt.text,lang,alt);preloadEl.load();}}catch(e){}
+  }
+  load(false);
  }catch(e){advance();}
 }
 function speakDevice(c,lang,token,force){
