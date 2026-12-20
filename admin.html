@@ -114,38 +114,85 @@ function hashStr(x){var h=5381;for(var i=0;i<x.length;i++)h=((h<<5)+h+x.charCode
 function chunks(text){
  var parts=text.match(/[^.!?\n]+[.!?\n]*/g)||[text],out=[],cur="";
  parts.forEach(function(part){
-  while(part.length>900){if(cur){out.push(cur);cur="";}out.push(part.slice(0,900));part=part.slice(900);}
-  if((cur+part).length>900){out.push(cur);cur=part;}else cur+=part;
+  while(part.length>700){if(cur){out.push(cur);cur="";}out.push(part.slice(0,700));part=part.slice(700);}
+  if((cur+part).length>700){out.push(cur);cur=part;}else cur+=part;
  });
  if(cur)out.push(cur);
  return out;
 }
-function translateChunk(text,target){
+/* Faster + complete translation (Tanvir 2026-12-20): paragraphs used to
+   stay half-English when one request failed (no retry) and chunks ran
+   one-by-one. Now: parallel chunks through a small queue, 3 retries with
+   timeout, in-flight dedupe, persistent localStorage cache. */
+var trQueue=[],trActive=0,trInflight={};
+function trRun(fn){return new Promise(function(res,rej){trQueue.push({fn:fn,res:res,rej:rej});trPump();});}
+function trPump(){while(trActive<4&&trQueue.length){var job=trQueue.shift();trActive++;
+ job.fn().then(function(v){trActive--;job.res(v);trPump();},function(e){trActive--;job.rej(e);trPump();});}}
+function translateChunkOnce(text,target){
  var url="https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl="+encodeURIComponent(target)+"&dt=t&q="+encodeURIComponent(text);
- return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){
+ var ctl=(window.AbortController)?new AbortController():null;
+ var timer=ctl?setTimeout(function(){ctl.abort();},8000):null;
+ return fetch(url,ctl?{signal:ctl.signal}:undefined).then(function(r){
+  if(timer)clearTimeout(timer);
+  if(!r.ok)throw new Error(r.status);return r.json();
+ }).then(function(d){
   var detected=d&&d[2];
   if(detected&&normLang(detected)===normLang(target))return text;
   var segs=(d&&d[0])||[],out="";
   segs.forEach(function(seg){if(seg&&seg[0])out+=seg[0];});
-  return out||text;
+  if(!out)throw new Error("empty");
+  return out;
  });
+}
+function translateChunk(text,target){
+ var attempt=0;
+ function go(){
+  return trRun(function(){return translateChunkOnce(text,target);}).catch(function(e){
+   if(++attempt>=3)throw e;
+   return new Promise(function(r){setTimeout(r,attempt*700);}).then(go);
+  });
+ }
+ return go();
+}
+function trCacheGet(key){
+ try{var v=localStorage.getItem(key);if(v)return v;}catch(e){}
+ try{return sessionStorage.getItem(key);}catch(e){return null;}
+}
+function trCacheSet(key,val){
+ try{localStorage.setItem(key,val);}catch(e){
+  try{sessionStorage.setItem(key,val);}catch(e2){}
+ }
 }
 function translateText(text,target){
  text=(text||"").trim();if(!text)return Promise.resolve(text);
- var key="ald-tr-"+target+"-"+hashStr(text)+"-"+text.length;
- try{var cached=sessionStorage.getItem(key);if(cached)return Promise.resolve(cached);}catch(e){}
+ if(!target||normLang(target)==="en"&&/^[ -\s]+$/.test(text))return Promise.resolve(text);
+ var key="ald-tr2-"+target+"-"+hashStr(text)+"-"+text.length;
+ var cached=trCacheGet(key);if(cached)return Promise.resolve(cached);
+ if(trInflight[key])return trInflight[key];
  var parts=chunks(text);
- return parts.reduce(function(chain,part){
-  return chain.then(function(acc){return translateChunk(part,target).then(function(t){return acc+t;});});
- },Promise.resolve("")).then(function(out){
-  try{sessionStorage.setItem(key,out);}catch(e){}
-  return out;
- }).catch(function(){return text;});
+ var promise=Promise.all(parts.map(function(part){return translateChunk(part,target);}))
+ .then(function(outs){
+  var out=outs.join("");
+  if(out&&out!==text)trCacheSet(key,out);
+  delete trInflight[key];
+  return out||text;
+ }).catch(function(){delete trInflight[key];return text;});
+ trInflight[key]=promise;
+ return promise;
 }
-function applyTr(entry){
+function applyTr(entry,retry){
  var target=targetLang();
+ entry.gen=(entry.gen||0)+1;var gen=entry.gen;
  entry.node.classList.add("notranslate");entry.node.setAttribute("translate","no");
- translateText(entry.orig,target).then(function(t){if(t)entry.node.textContent=t;});
+ translateText(entry.orig,target).then(function(t){
+  if(entry.gen!==gen||!entry.node.isConnected)return;
+  if(t&&t!==entry.orig){entry.node.textContent=t;return;}
+  /* Still original but target is another language: one delayed retry so a
+     transient failure never leaves a paragraph half-translated. */
+  if(!retry&&target&&normLang(target)!=="en"){
+   setTimeout(function(){if(entry.node.isConnected&&entry.gen===gen)applyTr(entry,true);},1800);
+  }else if(t){entry.node.textContent=t;}
+ });
 }
 function trNode(node){
  if(!node||!node.textContent||!node.textContent.trim())return node;
@@ -260,7 +307,7 @@ if(art){var id=new URLSearchParams(location.search).get("id")||"";
  rpc("ald_community_article",{p_id:id}).then(function(rows){
   art.textContent="";
   if(!rows||!rows.length){art.appendChild(el("h1",null,"Story Not Found"));art.appendChild(el("p",null,"This story is not published. It may still be under review."));retranslate();return;}
-  var r=rows[0];document.title=r.title+" | America Life Daily";translateText(r.title,targetLang()).then(function(t){if(t)document.title=t+" | America Life Daily";});
+  var r=rows[0];document.title=r.title+" | America Life Daily";try{var _ex=(r.story||"").replace(/\s+/g," ").slice(0,200);[['meta[property="og:title"]',r.title],['meta[property="og:description"]',_ex],['meta[name="twitter:title"]',r.title],['meta[name="twitter:description"]',_ex],['meta[name="description"]',_ex]].forEach(function(pair){var m=document.querySelector(pair[0]);if(m)m.setAttribute("content",pair[1]);});}catch(e){}translateText(r.title,targetLang()).then(function(t){if(t)document.title=t+" | America Life Daily";});
   art.appendChild(el("div","kicker",CATS[r.category]||"Community News"));
   art.appendChild(trNode(el("h1",null,r.title)));
   art.appendChild(el("p","meta",fmtDate(r.approved_at||r.created_at)+" · Community submission by "+(r.name||"Reader")+" · Reviewed by America Life Daily"));

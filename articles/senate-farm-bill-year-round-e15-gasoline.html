@@ -197,7 +197,7 @@ function buildBar(){
  var label=document.createElement("span");label.className="ald-share-label";label.textContent="Share:";bar.appendChild(label);
  function btn(cls,text,fn){var b=document.createElement("button");b.type="button";b.className=cls;b.textContent=text;b.addEventListener("click",fn);bar.appendChild(b);return b;}
  function link(cls,text,href){var a=document.createElement("a");a.className=cls;a.textContent=text;a.href=href;a.target="_blank";a.rel="noopener";bar.appendChild(a);return a;}
- var url=storyUrl(),title=storyTitle(),text=title+" — America Life Daily";
+ var url=storyUrl(),title=storyTitle(),text=shareText();
  var eu=encodeURIComponent(url),et=encodeURIComponent(text);
  btn("ald-share-main","\u{1F517}",function(){
    if(navigator.share){navigator.share({title:title,text:text,url:url}).catch(function(){});}
