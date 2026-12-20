@@ -52,7 +52,7 @@
 <meta name="apple-mobile-web-app-title" content="ALD">
 <link rel="alternate" type="application/rss+xml" title="America Life Daily RSS" href="feed.xml">
 <link rel="preconnect" href="https://rvbtvnmmztkggtbamxsh.supabase.co"><link rel="preconnect" href="https://translate.google.com"><link rel="preconnect" href="https://translate.googleapis.com">
-<link rel="stylesheet" href="assets/style.css?v=20261220-contactdel1">
+<link rel="stylesheet" href="assets/style.css?v=20261220-contactphoto1">
 <style>.ald-share{display:flex!important;visibility:visible!important;opacity:1!important;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:center;margin:14px 0 18px;box-sizing:border-box;max-width:100%}.ald-share-label{display:none!important}.ald-share button,.ald-share a{display:inline-flex!important;align-items:center;justify-content:center;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;max-height:36px!important;box-sizing:border-box;padding:0!important;white-space:nowrap;flex:none!important;border-radius:50%!important;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer;overflow:hidden}.ald-share-end{flex-wrap:nowrap!important;overflow:hidden;padding:10px 8px;border:1.5px solid rgba(0,102,255,.45);border-radius:16px;background:rgba(0,102,255,.07)}.ald-share svg{width:19px;height:19px;display:block}.ald-voice-gender-fab{width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;min-height:38px!important;max-height:38px!important;padding:0!important;border-radius:50%!important;aspect-ratio:1/1!important;overflow:hidden!important;line-height:1!important}.ald-top-search{max-width:720px;margin:12px auto 2px}.ald-top-search form{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px;align-items:center;width:100%}.ald-top-search input{flex:1 1 auto!important;width:auto!important;min-width:0!important;min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid rgba(120,140,180,.6);font-size:16px;box-sizing:border-box}.ald-top-search button{flex:0 0 auto!important;width:auto!important;white-space:nowrap;min-height:44px;padding:10px 16px;border-radius:999px;border:0;background:linear-gradient(135deg,#e8112d,#b3001b);color:#fff;font-weight:700;cursor:pointer}.ald-search-box{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px}.ald-search-box input{flex:1 1 auto!important;width:auto!important;min-width:0!important}.ald-search-box button{flex:0 0 auto!important;width:auto!important;white-space:nowrap}</style>
 
 </head>
@@ -149,6 +149,20 @@ function cacheStory(r){
 function cacheStories(rows){(rows||[]).forEach(cacheStory);}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function photoImg(r,cls){if(!r.photo_data||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo_data))return null;var i=document.createElement("img");i.className=cls||"";i.src=r.photo_data;i.alt=r.title||"Reader photo";i.loading="lazy";i.decoding="async";return i;}
+/* Contributor Contacts: small story photo above its Delete button.
+   Photo comes from admin Approved/Pending rows already loaded (or cache),
+   so no extra server call and no other part of the site changes. */
+window.__aldPhotos=window.__aldPhotos||{};
+try{JSON.parse(localStorage.getItem("ald-community-cache-v1")||"[]").forEach(function(r){if(r&&r.id&&r.photo_data)window.__aldPhotos[r.id]=r.photo_data;});}catch(e){}
+function aldRememberPhotos(rows){(rows||[]).forEach(function(r){if(r&&r.id&&r.photo_data)window.__aldPhotos[r.id]=r.photo_data;});
+ document.querySelectorAll(".contact-story-photo-slot").forEach(function(slot){
+  if(slot.firstChild)return;var src=window.__aldPhotos[slot.getAttribute("data-story-id")];
+  if(src){var im=photoImg({photo_data:src,title:slot.getAttribute("data-title")||""},"contact-story-photo");if(im)slot.appendChild(im);}});}
+function contactPhotoSlot(r){var slot=el("div","contact-story-photo-slot");
+ slot.setAttribute("data-story-id",r.submission_id||r.id||"");slot.setAttribute("data-title",r.title||"");
+ var src=r.photo_data||window.__aldPhotos[r.submission_id||r.id];
+ if(src){var im=photoImg({photo_data:src,title:r.title},"contact-story-photo");if(im)slot.appendChild(im);}
+ return slot;}
 /* Community/admin content loads async from Supabase, often AFTER Google
    Translate already translated the static page, so new nodes stay in the
    submitter's language. After each render, re-trigger translation to the
@@ -517,7 +531,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
      20s timeout aborted it, leaving the count stuck at 0. Give it 60s and
      retry, and reload when the tab is opened if it is still empty. */
   rpc("ald_admin_approved",{p_password:pw},60000).then(function(rows){rows=rows||[];
-   pub.textContent="";setCount("count-published",rows.length);
+   pub.textContent="";setCount("count-published",rows.length);aldRememberPhotos(rows);
    if(!rows.length){pub.appendChild(el("p","admin-empty","No published community news yet."));retranslate();return;}
    rows.forEach(function(r){var c=el("div","review-card pub-card");stampSearch(c,r);
     var pim=photoImg(r,"photo");if(pim)c.appendChild(pim);
@@ -589,7 +603,7 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
       .then(function(){loadContacts();loadApproved();})
       .catch(function(e){alert(e.message);sdel.disabled=false;sdel.textContent="🗑 Delete story";});
      });
-     li.appendChild(sdel);ul.appendChild(li);});
+     var side=el("div","contact-story-side");side.appendChild(contactPhotoSlot(r));side.appendChild(sdel);li.appendChild(side);ul.appendChild(li);});
     det.appendChild(ul);c.appendChild(det);
     var act=el("div","review-actions contact-del");var del=el("button","reject","🗑 Delete contact");del.type="button";
     del.addEventListener("click",function(){if(!confirm("Delete this contributor contact and all "+g.items.length+" saved record(s) for this Gmail?"))return;del.disabled=true;
@@ -604,7 +618,7 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
  function load(){list.textContent="Loading…";
   rpc("ald_admin_pending",{p_password:pw}).then(function(rows){
    showLogged(true);var _lb=document.querySelector("#admin-login button[type=submit]");if(_lb){_lb.disabled=false;_lb.textContent="Login & Review";}var _li=document.getElementById("a-pw");if(_li)_li.value="";loadApproved();loadContacts();
-   list.textContent="";setCount("count-pending",rows.length);st2.className="form-status ok";st2.textContent=rows.length?rows.length+" submission(s) waiting for review.":"No submissions waiting. All clear!";
+   list.textContent="";setCount("count-pending",rows.length);aldRememberPhotos(rows);st2.className="form-status ok";st2.textContent=rows.length?rows.length+" submission(s) waiting for review.":"No submissions waiting. All clear!";
    if(!rows.length)list.appendChild(el("p","admin-empty","🎉 No submissions waiting. All clear!"));
    rows.forEach(function(r){var c=el("div","review-card");stampSearch(c,r);
     c.appendChild(el("div","kicker",CATS[r.category]||r.category));
