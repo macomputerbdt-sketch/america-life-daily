@@ -566,7 +566,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
     var act=el("div","review-actions");
     var view=el("a","view","👁 View Post");view.href="community.html?id="+encodeURIComponent(r.id);view.target="_blank";view.rel="noopener";
     act.appendChild(view);
-    var del=el("button","reject","🗑 Delete");del.type="button";
+    var del=el("button","reject pub-del","🗑 Delete");del.type="button";
     del.addEventListener("click",function(){if(!confirm("Delete this published news from the site? This cannot be undone."))return;del.disabled=true;
      rpc("ald_admin_delete_approved",{p_password:pw,p_id:r.id}).then(function(){loadApproved();}).catch(function(e){alert(e.message);del.disabled=false;});});
     act.appendChild(del);main.appendChild(act);c.appendChild(main);pub.appendChild(c);});applySearch();retranslate();

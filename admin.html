@@ -203,9 +203,16 @@ function go(){
     document.querySelectorAll(".contact-story-photo-slot").forEach(function(slot){if(slot.firstChild)return;var src=window.__aldPhotos[slot.getAttribute("data-story-id")];if(src&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src)){var im=document.createElement("img");im.className="contact-story-photo";im.src=src;im.alt=slot.getAttribute("data-title")||"Reader photo";im.loading="lazy";slot.appendChild(im);}});var c=document.getElementById("count-published");if(c)c.textContent=pubRows.length;
     var box=document.getElementById("published-list");if(!box)return;box.textContent="";
     if(!pubRows.length){box.textContent="No published community news yet.";return;}
-    pubRows.forEach(function(r){var d=document.createElement("div");d.className="review-card";
-     var t=document.createElement("h3");t.textContent=r.title||"Untitled";d.appendChild(t);
-     var a=document.createElement("a");a.href="community.html?id="+encodeURIComponent(r.id);a.target="_blank";a.rel="noopener";a.textContent="👁 View Post";d.appendChild(a);box.appendChild(d);});
+    pubRows.forEach(function(r){var d=document.createElement("div");d.className="review-card pub-card";
+     if(r.photo_data&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo_data)){var im=document.createElement("img");im.className="photo";im.src=r.photo_data;im.alt=r.title||"Reader photo";im.loading="lazy";d.appendChild(im);}
+     var main=document.createElement("div");main.className="pub-main";
+     var t=document.createElement("h3");t.textContent=r.title||"Untitled";main.appendChild(t);
+     var act=document.createElement("div");act.className="review-actions";
+     var a=document.createElement("a");a.className="view";a.href="community.html?id="+encodeURIComponent(r.id);a.target="_blank";a.rel="noopener";a.textContent="👁 View Post";act.appendChild(a);
+     var del=document.createElement("button");del.type="button";del.className="reject pub-del";del.textContent="🗑 Delete";
+     del.addEventListener("click",function(){if(!confirm("Delete this published news from the site?\n\n"+(r.title||"Untitled")+"\n\nThis cannot be undone."))return;del.disabled=true;del.textContent="Deleting…";
+      rpcP("ald_admin_delete_approved",{p_id:r.id}).then(function(){d.remove();var c2=document.getElementById("count-published");if(c2)c2.textContent=Math.max(0,(parseInt(c2.textContent,10)||1)-1);}).catch(function(e){alert(e.message);del.disabled=false;del.textContent="🗑 Delete";});});
+     act.appendChild(del);main.appendChild(act);d.appendChild(main);box.appendChild(d);});
    }).catch(function(){});
    rpc2("ald_admin_contacts").then(function(conRows){
     conRows=conRows||[];var seen={},n=0;conRows.forEach(function(r){var k=(r.email||"").toLowerCase();if(k&&!seen[k]){seen[k]=1;n++;}});
@@ -715,7 +722,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
     var act=el("div","review-actions");
     var view=el("a","view","👁 View Post");view.href="community.html?id="+encodeURIComponent(r.id);view.target="_blank";view.rel="noopener";
     act.appendChild(view);
-    var del=el("button","reject","🗑 Delete");del.type="button";
+    var del=el("button","reject pub-del","🗑 Delete");del.type="button";
     del.addEventListener("click",function(){if(!confirm("Delete this published news from the site? This cannot be undone."))return;del.disabled=true;
      rpc("ald_admin_delete_approved",{p_password:pw,p_id:r.id}).then(function(){loadApproved();}).catch(function(e){alert(e.message);del.disabled=false;});});
     act.appendChild(del);main.appendChild(act);c.appendChild(main);pub.appendChild(c);});applySearch();retranslate();

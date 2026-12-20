@@ -299,11 +299,11 @@ body{top:0!important;position:static!important}
 @media(max-width:480px){.contact-head{gap:10px;flex-wrap:wrap}.contact-avatar{width:48px;height:48px;font-size:22px}.contact-badge{margin-left:auto;min-width:64px;padding:8px 10px}.contact-badge b{font-size:26px}.contact-who{order:3;flex:1 1 100%}.contact-who h3{font-size:19px}.contact-email{font-size:15px}.contact-story{flex-direction:column}.contact-story-side{align-self:flex-end}.contact-story-del{align-self:flex-end}}
 .admin-empty{text-align:center;color:#555;padding:22px 10px;font-family:Arial,sans-serif}
 .pub-card{display:flex;gap:16px;align-items:flex-start}
-.pub-card img.photo{width:150px;height:96px;object-fit:cover;flex:none;margin:0;border-radius:10px}
+.pub-card img.photo{width:84px;height:56px;object-fit:cover;flex:none;margin:0;border-radius:8px}.pub-card .pub-del{width:auto;min-width:0;flex:none;padding:7px 11px;font-size:13px;box-shadow:none}
 .pub-card .pub-main{flex:1;min-width:0}
 .pub-card .excerpt{color:#444;font-family:Georgia,serif;line-height:1.55;margin:6px 0}
 .review-actions .view{background:#0066ff;color:#fff;text-decoration:none;border-radius:999px;padding:12px 24px;font-weight:bold;flex:1;min-width:150px;text-align:center;display:inline-flex;align-items:center;justify-content:center;min-height:48px}
-@media(max-width:640px){.pub-card{flex-direction:column}.pub-card img.photo{width:100%;height:auto;aspect-ratio:16/9}.admin-tab{min-width:140px;font-size:14px;padding:12px 10px}}
+@media(max-width:640px){.pub-card{gap:10px}.pub-card img.photo{width:72px;height:50px}.admin-tab{min-width:140px;font-size:14px;padding:12px 10px}}
 .community-card{border-top:3px solid #8b1a1a;padding-top:10px}.community-card img,.review-card img.photo,.community-photo{width:100%;height:auto;border-radius:6px;margin:10px 0;display:block}.photo-preview{max-width:320px}.community-card h3{margin:6px 0;font-size:20px}.community-card h3 a{color:#1a1a1a}
 /* Footer + buttons + community-first (2026-12-20, Tanvir) */
 footer{background:linear-gradient(180deg,#18294d,#0e1a33);border-top:4px solid #e8112d;padding:38px 0 0;margin-top:34px}
