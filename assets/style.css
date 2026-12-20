@@ -348,6 +348,8 @@ nav.cats a.support-link{background:linear-gradient(90deg,#e8112d,#b30d22)}
 /* Unified newest-first homepage feed (Tanvir 2026-12-20): site articles +
    approved community posts mixed chronologically, newest overall on top. */
 .unified-feed{display:flex;flex-direction:column;gap:18px}
+/* Homepage news 2 side by side on desktop (Tanvir 2026-12-20); mobile stays 1 column */
+@media(min-width:901px){.unified-feed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}.unified-feed>.feed-top h3{font-size:clamp(21px,2.4vw,27px)}}
 .unified-feed>.card,.unified-feed>.community-card{margin:0}
 .unified-feed>.card{background:#fff;border:1px solid #e2e6ef;border-top:4px solid #14213d;border-radius:12px;padding:14px;box-shadow:0 3px 12px rgba(20,33,61,.07)}
 .unified-feed>.card .thumb{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:9px;display:block}
@@ -620,6 +622,10 @@ html[data-theme="dark"] .ald-suggest a:hover{background:#1c2a44}
 @media(prefers-color-scheme:dark){html:not([data-theme="light"]) .ald-top-search input{background:#131c2e;color:#f2f6ff;border-color:#3a4f78}html:not([data-theme="light"]) .ald-suggest{background:#131c2e;color:#f2f6ff;border-color:#2a3a57}html:not([data-theme="light"]) .ald-suggest a{color:#f2f6ff;border-top-color:#26334d}html:not([data-theme="light"]) .ald-suggest a:hover{background:#1c2a44}}
 @media(max-width:640px){.ald-top-search{margin:10px 0 0}.ald-top-search button{padding:10px 14px}}
 .ald-related{margin-top:26px}
+.ald-related .ald-related-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:641px){.ald-related .ald-related-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.ald-related .ald-result{margin:0;padding:12px}
+.ald-related .ald-result img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:9px;margin-bottom:10px}
 .ald-cat-menu{position:relative;flex:none}
 .ald-cat-btn{font:700 12.5px Arial,sans-serif;text-transform:uppercase;letter-spacing:.2px;color:#14213d;background:#eef3ff;border:1.5px solid rgba(0,102,255,.35);border-radius:999px;min-height:44px;padding:8px 14px;cursor:pointer;white-space:nowrap}
 .ald-cat-btn:hover{background:#dbe8ff}
