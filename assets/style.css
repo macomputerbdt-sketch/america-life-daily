@@ -264,6 +264,7 @@ body{top:0!important;position:static!important}
 .admin-tab[aria-selected="true"]{background:linear-gradient(90deg,#0066ff,#14213d);color:#fff;border-color:#0066ff;box-shadow:0 4px 14px rgba(0,102,255,.3)}
 .admin-search{width:100%;padding:13px 16px;margin:12px 0 2px;border:2px solid #d8dce2;border-radius:999px;font:16px Arial,sans-serif;background:#fff}
 .admin-search:focus{outline:3px solid #f2c14e;border-color:#0066ff}
+.review-card details{margin:10px 0;font-family:Arial,sans-serif}.review-card summary{cursor:pointer;color:#14213d;font-weight:bold;padding:6px 0}.review-card details ul{margin:6px 0 6px 18px;padding:0;line-height:1.6}
 .admin-empty{text-align:center;color:#555;padding:22px 10px;font-family:Arial,sans-serif}
 .pub-card{display:flex;gap:16px;align-items:flex-start}
 .pub-card img.photo{width:150px;height:96px;object-fit:cover;flex:none;margin:0;border-radius:10px}
