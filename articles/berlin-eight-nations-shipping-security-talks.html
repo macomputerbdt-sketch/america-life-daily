@@ -415,6 +415,16 @@ function syncFab(){try{document.body.classList.toggle("ald-voice-playing",!!play
 function resetUI(){playing=false;paused=false;clearHi();syncFab();}
 function stopAll(){playToken++;audioGen++;if(keepTimer){clearInterval(keepTimer);keepTimer=null;}if(audioEl){try{audioEl.pause();}catch(e){}}if(window.speechSynthesis)speechSynthesis.cancel();chunks=[];idx=0;resetUI();}
 function ttsLang(lang){var m={"bn":"bn","ar":"ar","hi":"hi","ur":"ur","he":"iw","zh-CN":"zh-CN","zh-TW":"zh-TW","fil":"tl"};return m[lang]||lang.split("-")[0];}
+/* Desktop some-languages-silent fix (Tanvir 2026-12-20): tested every
+   picker code against Google translate_tts — these languages have NO
+   Google TTS voice (HTTP 400 on both hosts) while the rest return MP3.
+   They fell back to a desktop device voice that often does not exist,
+   so nothing was heard. Audio-only nearest-voice map below (page text
+   and translation stay in the chosen language): if the device DOES have
+   a real voice for the language it is used first (see speakNext), and
+   only then this closest related voice, so sound is always heard. */
+var NO_TTS={"fa":1,"ps":1,"yo":1,"sl":1,"ka":1,"hy":1,"az":1,"kk":1,"uz":1,"mn":1,"lo":1,"as":1,"be":1,"ceb":1,"co":1,"eo":1,"ht":1,"ig":1,"ga":1,"ku":1,"ky":1,"lb":1,"mk":1,"mg":1,"mt":1,"or":1,"sm":1,"gd":1,"sd":1,"so":1,"st":1,"tg":1,"tt":1,"xh":1,"yi":1,"zu":1};
+function voiceTtsLang(lang){var b=ttsLang(lang);var m={"fa":"ur","ps":"ur","yo":"en","sl":"hr","ka":"ru","hy":"ru","az":"tr","kk":"ru","uz":"tr","mn":"ru","lo":"th","as":"bn","be":"uk","ceb":"tl","co":"it","eo":"es","ht":"fr","ig":"en","ga":"en","ku":"ar","ky":"ru","lb":"de","mk":"bg","mg":"id","mt":"it","or":"bn","sm":"en","gd":"en","sd":"ur","so":"sw","st":"sw","tg":"ru","tt":"ru","xh":"sw","yi":"de","zu":"sw"};return m[b]||b;}
 function makeAudio(){
  /* ROOT CAUSE (Tanvir 2026-12-20, translated voice silent, English OK):
     Google translate_tts returns 404 when the request carries our site
@@ -487,7 +497,7 @@ function advance(){
 var audioGen=0,preloadEl=null;
 function ttsUrl(text,lang,alt){
  return (alt?"https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx":"https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob")+
-  "&tl="+encodeURIComponent(ttsLang(lang))+"&q="+encodeURIComponent(text);}
+  "&tl="+encodeURIComponent(voiceTtsLang(lang))+"&q="+encodeURIComponent(text);}
 function speakAudio(c,lang,token){
  /* Non-English voice = Google Translate TTS audio (device voices for
     Bangla etc. are often present-but-silent). Desktop cutting fix
@@ -517,7 +527,7 @@ function speakAudio(c,lang,token){
    try{audioEl.setAttribute("referrerpolicy","no-referrer");audioEl.referrerPolicy="no-referrer";}catch(e){}
    audioEl.onended=fin;
    audioEl.onerror=function(){if(audioEl.src===url)fail();};
-   audioEl.src=url;audioEl.playbackRate=0.96;
+   audioEl.src=url;audioEl.playbackRate=1;audioEl.volume=1;try{audioEl.preservesPitch=true;}catch(e){}
    var pr=audioEl.play();
    if(pr&&pr.catch)pr.catch(function(err){
     if(gen!==audioGen||done)return;
@@ -540,14 +550,14 @@ function speakAudio(c,lang,token){
 function speakDevice(c,lang,token,force){
  var u=new SpeechSynthesisUtterance(c.text);u.lang=lang;
  var _male=false;try{_male=localStorage.getItem("ald-voice-gender")==="male";}catch(e){}
- u.rate=_male?0.94:0.96;u.pitch=_male?0.88:1.03;u.volume=1;
+ u.rate=_male?0.96:0.98;u.pitch=_male?0.9:1;u.volume=1;
  var v=voiceFor(lang);if(v)u.voice=v;
  var done=false;
  u.onend=function(){if(done)return;done=true;if(token===playToken)advance();};
  u.onerror=function(e){if(done)return;done=true;
    if(e&&e.error==="canceled")return;
    if(token!==playToken||!playing)return;
-   if(!force&&(e&&(e.error==="language-unavailable"||e.error==="voice-unavailable"||e.error==="synthesis-unavailable"||e.error==="synthesis-failed"))){speakAudio(c,lang,token);return;}
+   if(!force&&(!e||e.error!=="interrupted")){speakAudio(c,lang,token);return;}
    advance();};
  try{speechSynthesis.resume();}catch(e){}
  speechSynthesis.speak(u);
@@ -559,7 +569,9 @@ function speakNext(){
  /* Translated page (Tanvir 2026-12-20: English heard, translated not):
     device voices for other languages are often present-but-silent, so
     non-English always uses translated audio first; device is fallback. */
- if(lang.toLowerCase().split("-")[0]!=="en"||!window.speechSynthesis||!voiceFor(lang)){speakAudio(c,lang,token);return;}
+ var base=lang.toLowerCase().split("-")[0];
+ if(base!=="en"&&NO_TTS[base]&&window.speechSynthesis&&voiceFor(lang)){speakDevice(c,lang,token,false);return;}
+ if(base!=="en"||!window.speechSynthesis||!voiceFor(lang)){speakAudio(c,lang,token);return;}
  speakDevice(c,lang,token,false);
 }
 function start(){
