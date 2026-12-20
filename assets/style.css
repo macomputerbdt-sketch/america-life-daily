@@ -23,13 +23,11 @@ nav.cats{position:sticky;top:0;z-index:900;background:rgba(253,252,248,.97);back
 nav.cats .wrap{max-width:1320px;display:flex;flex-wrap:nowrap;gap:1px;justify-content:safe center;align-items:center;padding-top:4px;padding-bottom:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 nav.cats .wrap::-webkit-scrollbar{display:none}
 nav.cats a{position:relative;flex:none;color:#14213d;font-weight:bold;font-size:12.5px;text-transform:uppercase;letter-spacing:.2px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;border-radius:999px;white-space:nowrap;transition:background .18s ease,color .18s ease,transform .18s ease}
-nav.cats a::after{content:"";position:absolute;left:14px;right:14px;bottom:3px;height:3px;border-radius:3px;background:#8b1a1a;transform:scaleX(0);transform-origin:left;transition:transform .2s ease}
-nav.cats a:hover{background:#eef0f6;color:#8b1a1a;text-decoration:none}
-nav.cats a:hover::after{transform:scaleX(1)}
+nav.cats a::after{content:none;display:none}
+nav.cats a:hover{background:#eef0f6;color:#14213d;text-decoration:none}
 nav.cats a:active{transform:scale(.97)}
 nav.cats a:focus-visible{outline:3px solid #f2c14e;outline-offset:1px}
 nav.cats a.active{background:#14213d;color:#fff}
-nav.cats a.active::after{background:#e05252;transform:scaleX(1)}
 nav.cats a.support-link{background:#8b1a1a;color:#fff;margin-left:5px;padding-left:13px;padding-right:13px;box-shadow:0 2px 8px rgba(139,26,26,.3)}
 nav.cats a.support-link::after{display:none}
 nav.cats a.support-link:hover{background:#6f1414;color:#fff}
@@ -127,7 +125,7 @@ pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
 .ald-submit-fab:hover,.ald-submit-fab:focus-visible{opacity:1;text-decoration:none;outline:3px solid #f2c14e;outline-offset:2px}
 .ald-submit-fab.ald-submit-mini{opacity:.45;transform:translateY(4px) scale(.82)}
 @media print{.ald-submit-fab{display:none!important}}
-.ald-lang-btn{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;background:#14213d;color:#fff;border:2px solid #8b1a1a;font-size:18px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(20,33,61,.35);opacity:.94;transition:opacity .4s,transform .4s}
+.ald-lang-btn{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;background:#14213d;color:#fff;border:2px solid #8b1a1a;font-size:18px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(20,33,61,.35);opacity:.94;transition:opacity .4s,transform .4s}
 .ald-install-wrap{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;transition:opacity .45s ease,transform .45s ease}
 .ald-install-wrap[hidden]{display:none}
 .ald-install{width:44px;height:44px;min-height:44px;padding:0;background:#8b1a1a;color:#fff;border:2px solid #fff;border-radius:50%;font:700 20px/1 Arial,Helvetica,sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(20,33,61,.35);display:flex;align-items:center;justify-content:center}
@@ -220,7 +218,7 @@ body{top:0!important;position:static!important}
  [dir=rtl] .ald-lang{right:auto;left:8px}
  .ald-submit-fab{right:8px;bottom:calc(62px + env(safe-area-inset-bottom))}
  [dir=rtl] .ald-submit-fab{right:auto;left:8px}
- .ald-lang-btn{width:36px;height:36px;min-height:36px;font-size:17px}
+ .ald-lang-btn{width:32px;height:32px;min-height:32px;font-size:16px}
  .ald-lang-panel{top:44px;width:min(210px,calc(100vw - 16px))}
  .ald-lang-item{min-height:38px;font-size:15.5px}
 }
@@ -397,14 +395,14 @@ html[data-theme="light"]{color-scheme:light}
 @media(prefers-color-scheme:dark){
 html:not([data-theme="light"]){background:#0b1220}
 html:not([data-theme="light"]) body{background:#0b1220;color:#e8edf7}
-html:not([data-theme="light"]) a{color:#ff9a9a}
+html:not([data-theme="light"]) a{color:#93c5fd}
 html:not([data-theme="light"]) .topbar{background:#0e1a33}
 html:not([data-theme="light"]) .masthead{border-bottom-color:#3a4f78;background:#0b1220}
 html:not([data-theme="light"]) .masthead h1,html:not([data-theme="light"]) .masthead .sitename,html:not([data-theme="light"]) .masthead h1 a,html:not([data-theme="light"]) .masthead .sitename a{color:#f2f6ff}
 html:not([data-theme="light"]) .tagline,html:not([data-theme="light"]) .meta,html:not([data-theme="light"]) .small,html:not([data-theme="light"]) .breadcrumb,html:not([data-theme="light"]) figcaption,html:not([data-theme="light"]) .field-hint{color:#a9b6cc}
 html:not([data-theme="light"]) nav.cats{background:rgba(11,18,32,.96);border-top-color:#22314f;border-bottom-color:#2a3a57;box-shadow:0 2px 10px rgba(0,0,0,.45)}
 html:not([data-theme="light"]) nav.cats a{color:#dbe6f7}
-html:not([data-theme="light"]) nav.cats a:hover{background:#1a2947;color:#ffb3b3}
+html:not([data-theme="light"]) nav.cats a:hover{background:#1a2947;color:#bcd6ff}
 html:not([data-theme="light"]) nav.cats a.active{background:#0066ff;color:#fff}
 html:not([data-theme="light"]) nav.cats a.subscribe-link{border-color:#6aa8ff;color:#bcd6ff}
 html:not([data-theme="light"]) nav.cats a.subscribe-link:hover{background:#0066ff;color:#fff}
@@ -449,7 +447,7 @@ html:not([data-theme="light"]) .review-card summary{color:#dbe6f7}
 html:not([data-theme="light"]) .contact-chip{background:#18243a;border-color:#2a3a57;color:#dbe6f7}
 html:not([data-theme="light"]) .contact-card details{background:#0f1830;border-color:#2a3a57}
 html:not([data-theme="light"]) .contact-story{border-top-color:#2a3a57}
-html:not([data-theme="light"]) .contact-email{color:#ff9a9a}
+html:not([data-theme="light"]) .contact-email{color:#93c5fd}
 html:not([data-theme="light"]) .admin-empty{color:#a9b6cc}
 html:not([data-theme="light"]) .pub-card .excerpt{color:#c3cfe2}
 html:not([data-theme="light"]) .submit-step{background:#131c2e;border-color:#2a3a57;color:#e8edf7}
@@ -474,14 +472,14 @@ html:not([data-theme="light"]) ::selection{background:#0066ff;color:#fff}
 }
 html[data-theme="dark"]{background:#0b1220}
 html[data-theme="dark"] body{background:#0b1220;color:#e8edf7}
-html[data-theme="dark"] a{color:#ff9a9a}
+html[data-theme="dark"] a{color:#93c5fd}
 html[data-theme="dark"] .topbar{background:#0e1a33}
 html[data-theme="dark"] .masthead{border-bottom-color:#3a4f78;background:#0b1220}
 html[data-theme="dark"] .masthead h1,html[data-theme="dark"] .masthead .sitename,html[data-theme="dark"] .masthead h1 a,html[data-theme="dark"] .masthead .sitename a{color:#f2f6ff}
 html[data-theme="dark"] .tagline,html[data-theme="dark"] .meta,html[data-theme="dark"] .small,html[data-theme="dark"] .breadcrumb,html[data-theme="dark"] figcaption,html[data-theme="dark"] .field-hint{color:#a9b6cc}
 html[data-theme="dark"] nav.cats{background:rgba(11,18,32,.96);border-top-color:#22314f;border-bottom-color:#2a3a57;box-shadow:0 2px 10px rgba(0,0,0,.45)}
 html[data-theme="dark"] nav.cats a{color:#dbe6f7}
-html[data-theme="dark"] nav.cats a:hover{background:#1a2947;color:#ffb3b3}
+html[data-theme="dark"] nav.cats a:hover{background:#1a2947;color:#bcd6ff}
 html[data-theme="dark"] nav.cats a.active{background:#0066ff;color:#fff}
 html[data-theme="dark"] nav.cats a.subscribe-link{border-color:#6aa8ff;color:#bcd6ff}
 html[data-theme="dark"] nav.cats a.subscribe-link:hover{background:#0066ff;color:#fff}
@@ -526,7 +524,7 @@ html[data-theme="dark"] .review-card summary{color:#dbe6f7}
 html[data-theme="dark"] .contact-chip{background:#18243a;border-color:#2a3a57;color:#dbe6f7}
 html[data-theme="dark"] .contact-card details{background:#0f1830;border-color:#2a3a57}
 html[data-theme="dark"] .contact-story{border-top-color:#2a3a57}
-html[data-theme="dark"] .contact-email{color:#ff9a9a}
+html[data-theme="dark"] .contact-email{color:#93c5fd}
 html[data-theme="dark"] .admin-empty{color:#a9b6cc}
 html[data-theme="dark"] .pub-card .excerpt{color:#c3cfe2}
 html[data-theme="dark"] .submit-step{background:#131c2e;border-color:#2a3a57;color:#e8edf7}
@@ -548,8 +546,21 @@ html[data-theme="dark"] footer{background:linear-gradient(180deg,#0e1a33,#070d18
 html[data-theme="dark"] img{filter:brightness(.96)}
 html[data-theme="dark"] .donate-box img.qr,html[data-theme="dark"] footer img.ald,html[data-theme="dark"] .brandrow img.ald{filter:none}
 html[data-theme="dark"] ::selection{background:#0066ff;color:#fff}
-.ald-theme-btn{position:absolute;right:46px;top:0;width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;background:#14213d;color:#fff;border:2px solid #f2c14e;font-size:17px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(20,33,61,.35)}
-[dir=rtl] .ald-theme-btn{right:auto;left:46px}
-@media(max-width:640px){.ald-theme-btn{width:36px;height:36px;min-height:36px;right:44px}[dir=rtl] .ald-theme-btn{right:auto;left:44px}}
+.ald-theme-btn{position:absolute;left:12px;top:12px;z-index:1000;width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;background:#14213d;color:#fff;border:2px solid #f2c14e;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(20,33,61,.35)}
+[dir=rtl] .ald-theme-btn{left:auto;right:12px}
+@media(max-width:640px){.ald-theme-btn{width:32px;height:32px;min-height:32px;left:8px;top:8px;font-size:14px}[dir=rtl] .ald-theme-btn{left:auto;right:8px}}
 @media print{.ald-theme-btn{display:none!important}}
+/* Dark-mode contrast audit (2026-12-20): footer/button text stays white,
+   links readable blue, no pink-red text on navy */
+html[data-theme="dark"] footer a,html[data-theme="dark"] .footer-col a{color:#dbe6f7}
+html[data-theme="dark"] footer a:hover,html[data-theme="dark"] .footer-col a:hover{color:#fff}
+html[data-theme="dark"] a.btn,html[data-theme="dark"] .btn,html[data-theme="dark"] .footer-col a.btn,html[data-theme="dark"] .ald-submit-fab,html[data-theme="dark"] .ald-download-btn{color:#fff}
+html[data-theme="dark"] .yt-play{color:#ff8a8a}
+html[data-theme="dark"] .breadcrumb a{color:#93c5fd}
+@media(prefers-color-scheme:dark){
+html:not([data-theme="light"]) footer a,html:not([data-theme="light"]) .footer-col a{color:#dbe6f7}
+html:not([data-theme="light"]) footer a:hover,html:not([data-theme="light"]) .footer-col a:hover{color:#fff}
+html:not([data-theme="light"]) a.btn,html:not([data-theme="light"]) .btn,html:not([data-theme="light"]) .footer-col a.btn,html:not([data-theme="light"]) .ald-submit-fab,html:not([data-theme="light"]) .ald-download-btn{color:#fff}
+html:not([data-theme="light"]) .yt-play{color:#ff8a8a}
+}
 @media print{body{background:#fff!important;color:#000!important}}
