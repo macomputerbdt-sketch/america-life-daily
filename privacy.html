@@ -208,7 +208,7 @@ function renderList(box,items,meta){
 }
 function render(rows){
  var items=merged(rows);
- renderList(latEl,items.slice(6,12),true);
+ renderList(latEl,items.slice(0,6),true);
  
  /* Most Read: skip the 2 newest (already atop Latest), rotate daily,
     then pick category-diverse so it changes as news arrives. */
@@ -225,9 +225,9 @@ function render(rows){
 var cached=null;
 try{cached=JSON.parse(localStorage.getItem("ald-community-cache-v1")||"null");}catch(e){}
 if(cached&&cached.length)render(cached);
-fetch(SB_URL+"/rest/v1/rpc/ald_approved_news",{method:"POST",
+(window.__aldApproved||fetch(SB_URL+"/rest/v1/rpc/ald_approved_news",{method:"POST",
  headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},body:"{}"})
- .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+ .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}))
  .then(function(rows){
   rows=rows||[];
   try{var budget=900000,out=[];

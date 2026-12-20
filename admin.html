@@ -112,8 +112,59 @@ input.addEventListener("keydown",function(e){if(e.key==="Escape")box.hidden=true
 <form id="admin-login" class="news-form notranslate" translate="no" method="post" action="#" onsubmit="return false">
 <label for="a-pw">Admin password</label>
 <div class="pw-wrap"><input id="a-pw" name="password" type="password" required autocomplete="current-password" placeholder="Admin password" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="button" class="pw-eye" id="a-pw-eye" aria-label="Show password" title="Show password" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:42px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;font-size:20px;line-height:1;cursor:pointer;z-index:2">👁</button></div>
-<p class="small" id="a-pw-count" aria-live="polite"></p><button type="submit">Login &amp; Review</button>
-</form><div id="admin-status" class="form-status" role="status"></div><p class="small">Tap 👁 to see the password and check every letter. Extra spaces are checked automatically.</p>
+<p class="small" id="a-pw-count" aria-live="polite"></p><button type="button" id="login-btn">Login &amp; Review</button>
+</form><div id="admin-status" class="form-status" role="status" aria-live="polite" style="min-height:24px;margin-top:10px;font-weight:700"></div><p class="small">Tap 👁 to see the password and check every letter. Extra spaces are checked automatically.</p>
+<script>
+/* Independent admin login (2026-12-20, like reset): the main community
+   script is large; if anything in it fails, login must still work alone. */
+(function(){var busy=false;
+function msg(t,ok){var st=document.getElementById("admin-status");if(!st)return;
+ st.className="form-status "+(ok?"ok":"err");st.textContent=t;st.scrollIntoView({block:"nearest"});}
+function attempt(pw,retried){
+ var ctl=(window.AbortController)?new AbortController():null;
+ var timer=ctl?setTimeout(function(){ctl.abort();},20000):null;
+ var opts={method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_password:pw})};
+ if(ctl)opts.signal=ctl.signal;
+ return fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_admin_pending",opts)
+ .then(function(r){if(timer)clearTimeout(timer);return r.text().then(function(t){
+   var d=null;try{d=t?JSON.parse(t):null}catch(e){}
+   if(!r.ok)throw new Error((d&&(d.message||d.hint))||("HTTP "+r.status));return d;});})
+ .catch(function(e){if(timer)clearTimeout(timer);
+   if(!retried&&/wrong password/i.test(e.message||"")&&pw.trim()!==pw)return attempt(pw.trim(),true);
+   throw e;});
+}
+function go(){
+ if(busy)return;
+ var inp=document.getElementById("a-pw"),btn=document.getElementById("login-btn");
+ var pw=inp?inp.value:"";
+ if(!pw)return msg("Please enter the admin password.");
+ busy=true;if(btn){btn.disabled=true;btn.textContent="Checking…";}
+ msg("Checking password… please wait",true);
+ attempt(pw,false).then(function(rows){
+  msg("✅ Logged in. Loading review panel…",true);
+  if(window.__aldAdminLoad){window.__aldAdminLoad(pw);}
+  else{
+   var card=document.getElementById("admin-login-card"),bar=document.getElementById("admin-bar"),panel=document.getElementById("admin-panel");
+   if(card)card.style.display="none";if(bar)bar.className="admin-bar on";if(panel)panel.style.display="";
+   var list=document.getElementById("pending-list");
+   if(list){list.textContent="";var h=document.createElement("p");h.className="admin-empty";
+    h.textContent=(rows&&rows.length)?rows.length+" submission(s) waiting. Please refresh the page to review them.":"🎉 No submissions waiting. All clear!";
+    list.appendChild(h);}
+  }
+ }).catch(function(e){
+  var m=e.message||"";
+  if(/wrong password/i.test(m))msg("❌ Wrong admin password. Tap the eye, check every letter and Caps Lock, then try again. Use the new password you just reset.");
+  else if(/abort/i.test(m))msg("⏳ Connection was slow and timed out. Please tap Login again.");
+  else if(/failed to fetch|network/i.test(m))msg("❌ No connection. Check your internet and tap Login again.");
+  else msg("❌ Could not log in: "+m+". Please try again.");
+  if(inp)inp.focus();
+ }).then(function(){busy=false;if(btn){btn.disabled=false;btn.textContent="Login & Review";}});
+}
+var b=document.getElementById("login-btn");if(b)b.addEventListener("click",go);
+var f=document.getElementById("admin-login");
+if(f)f.addEventListener("submit",function(e){e.preventDefault();e.stopImmediatePropagation();go();});
+})();
+</script>
 <p class="small">Forgot the admin password? A one-time reset can be arranged privately by the site owner.</p>
 <form id="admin-reset" class="news-form notranslate" translate="no" method="post" action="#" onsubmit="return false" style="margin-top:18px;border-top:1px solid rgba(128,128,128,.35);padding-top:6px">
 <p><strong>Reset admin password</strong></p>
@@ -377,7 +428,16 @@ if(feed){
  try{cached=JSON.parse(localStorage.getItem(FEED_CACHE_KEY)||"null");}catch(e){}
  if(cached&&cached.length)renderCommunity(cached);else sortFeed();
  setTimeout(function(){var sk=feed.querySelector(".feed-skeleton");if(sk){sk.remove();sortFeed();}},2500);
- rpc("ald_approved_news",{}).then(function(rows){
+ /* Latest News fix (2026-12-20): approved payload is large (photos), so a
+    slow phone timed out and only Dec 19 site articles showed. Retry with a
+    longer timeout, share ONE fetch with sidebar (window.__aldApproved). */
+ function fetchApproved(tries){
+  return rpc("ald_approved_news",{},30000).catch(function(e){
+   if(tries>0)return new Promise(function(res){setTimeout(res,1200);}).then(function(){return fetchApproved(tries-1);});
+   throw e;});
+ }
+ window.__aldApproved=fetchApproved(2);
+ window.__aldApproved.then(function(rows){
   rows=rows||[];saveFeedCache(rows);cacheStories(rows);renderCommunity(rows);retranslate();
  }).catch(function(){
   var sk=feed.querySelector(".feed-skeleton");if(sk)sk.remove();sortFeed();
@@ -608,6 +668,7 @@ rpc("ald_admin_contacts",{p_password:pw}).then(function(rows){
    else{st2.textContent="Could not log in yet. ("+e.message+") Please try again.";}
    pw="";var _b=document.querySelector("#admin-login button[type=submit]");if(_b){_b.disabled=false;_b.textContent="Login & Review";}
    var _i=document.getElementById("a-pw");if(_i)_i.focus();});}
+ window.__aldAdminLoad=function(p){pw=p;window.__aldPwRetried=false;load();};
  login.addEventListener("submit",function(ev){ev.preventDefault();
   var inp=document.getElementById("a-pw");pw=inp?inp.value:"";window.__aldPwRetried=false;
   if(!pw){st2.className="form-status err";st2.textContent="Please enter the admin password.";return;}
