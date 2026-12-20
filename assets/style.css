@@ -638,6 +638,6 @@ html[data-theme="dark"] nav.cats .ald-cat-panel a:hover{background:#1c2a44}
 .contact-actions a:nth-child(3){background:linear-gradient(135deg,#14213d,#31527f)}
 .contact-actions span{display:block;font-weight:400;font-size:13px;margin-top:6px;opacity:.92}
 .pw-wrap{position:relative}.pw-wrap input{padding-right:52px!important}
-.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px!important;min-height:42px!important;padding:0!important;border-radius:50%!important;background:transparent!important;color:inherit!important;font-size:19px}
+.pw-wrap .pw-eye{position:absolute!important;right:6px!important;top:50%!important;transform:translateY(-50%)!important;width:42px!important;min-width:42px!important;max-width:42px!important;height:42px!important;min-height:42px!important;max-height:42px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:inherit!important;font-size:20px!important;line-height:1!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;z-index:2!important}.pw-wrap .pw-eye:hover,.pw-wrap .pw-eye:active{transform:translateY(-50%)!important;background:rgba(128,128,128,.18)!important;box-shadow:none!important}
 .side-small-news{margin-top:16px}
 @media print{body{background:#fff!important;color:#000!important}}
