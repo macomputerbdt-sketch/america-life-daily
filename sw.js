@@ -3,11 +3,11 @@
 // revalidate) so the phone shows saved data with no buffering, while new
 // community news still arrives live from Supabase on every visit.
 // Images/CSS/JS = cache-first + background refresh. Admin/submit = fresh.
-var VERSION = 'ald-v70';
+var VERSION = 'ald-v71';
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var SHELL = ['/', '/offline.html', '/manifest.webmanifest',
-  '/assets/style.css', '/assets/style.css?v=20261220-feedflash1', '/favicon.svg', '/assets/ald-logo.svg',
+  '/assets/style.css', '/assets/style.css?v=20261220-homeinstant1', '/favicon.svg', '/assets/ald-logo.svg',
   '/assets/icon-192.svg', '/assets/icon-512.svg',
   '/categories/money-benefits.html', '/categories/jobs-immigration.html',
   '/categories/weather-health.html', '/categories/consumer-alerts.html',
@@ -48,21 +48,18 @@ self.addEventListener('fetch', function(e) {
       return;
     }
     if (path === '/' || path === '/index.html') {
-      // Latest News must be fresh: network first, cache only if slow/offline.
-      e.respondWith(Promise.race([
-        fetch(req.url, {cache: 'no-store', credentials: 'same-origin'}).then(function(res) {
-          return put(PAGES, req, res);
-        }),
-        new Promise(function(resolve) {
-          setTimeout(function() { resolve(caches.match(req)); }, 2500);
-        })
-      ]).then(function(res) {
-        return res || caches.match(req).then(function(hit) {
-          return hit || caches.match('/offline.html');
-        });
-      }).catch(function() {
-        return caches.match(req).then(function(hit) {
-          return hit || caches.match('/offline.html');
+      // Home instant like All News (Tanvir 2026-12-20): cached page opens
+      // at once (logo/name/Home click), fresh copy refreshes in background;
+      // community news itself still loads live from Supabase on the page.
+      e.respondWith(caches.match('/index.html').then(function(hit) {
+        return hit || caches.match('/');
+      }).then(function(hit) {
+        var net = fetch('/index.html', {credentials: 'same-origin'}).then(function(res) {
+          return put(PAGES, '/index.html', res);
+        }).catch(function() { return null; });
+        if (hit) return hit;
+        return net.then(function(res) {
+          return res || caches.match('/offline.html');
         });
       }));
       return;
