@@ -370,6 +370,16 @@ if(feed){
 /* Community article view */
 var art=document.getElementById("community-article");
 if(art){var id=new URLSearchParams(location.search).get("id")||"";
+ /* Instant offline reading: render cached copy from phone first. */
+ try{var _cc=JSON.parse(localStorage.getItem(FEED_CACHE_KEY)||"[]");
+  for(var _i=0;_i<_cc.length;_i++){if(String(_cc[_i].id)===String(id)&&_cc[_i].title){
+   var _r=_cc[_i];art.textContent="";
+   art.appendChild(el("div","kicker",CATS[_r.category]||"Community News"));
+   art.appendChild(trNode(el("h1",null,_r.title)));
+   art.appendChild(el("p","meta",fmtDate(_r.approved_at||_r.created_at)+" · By "+(_r.name||"Reader")));
+   var _im=photoImg(_r,"community-photo");if(_im)art.appendChild(_im);
+   (_r.story||"").split(/\n\s*\n/).forEach(function(par){if(par.trim())art.appendChild(trNode(el("p",null,par.trim())));});
+   break;}}}catch(e){}
  rpc("ald_community_article",{p_id:id}).then(function(rows){
   art.textContent="";
   if(!rows||!rows.length){art.appendChild(el("h1",null,"Story Not Found"));art.appendChild(el("p",null,"This story is not published. It may still be under review."));retranslate();return;}
@@ -379,7 +389,7 @@ if(art){var id=new URLSearchParams(location.search).get("id")||"";
   art.appendChild(el("p","meta",fmtDate(r.approved_at||r.created_at)+" · Community submission by "+(r.name||"Reader")+" · Reviewed by America Life Daily"));
   var aim=photoImg(r,"community-photo");if(aim)art.appendChild(aim);(r.story||"").split(/\n\s*\n/).forEach(function(par){if(par.trim())art.appendChild(trNode(el("p",null,par.trim())));});
   if(r.source_url&&/^https:\/\//i.test(r.source_url)){var sp=el("p");sp.appendChild(el("strong",null,"Source: "));var sa=el("a",null,r.source_url);sa.href=r.source_url;sa.rel="noopener nofollow";sp.appendChild(sa);art.appendChild(sp);}retranslate();
- }).catch(function(){art.textContent="";art.appendChild(el("h1",null,"Story Unavailable"));art.appendChild(el("p",null,"Please try again later."));});}
+ }).catch(function(){if(art.querySelector("h1"))return;art.textContent="";art.appendChild(el("h1",null,"Story Unavailable"));art.appendChild(el("p",null,"Please try again later."));});}
 /* Submit form */
 var form=document.getElementById("submit-news-form");
 if(form){form.addEventListener("submit",function(ev){ev.preventDefault();
