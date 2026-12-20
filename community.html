@@ -883,14 +883,16 @@ if(document.readyState!=="loading")attempt();else document.addEventListener("DOM
 var art=document.querySelector("article.body");
 if(!art)return;
 var bar=null,fab=null,fabTimer=null,lastY=window.scrollY||0;
-var chunks=[],idx=0,playing=false,paused=false,rate=0.95,currentEl=null,lastLang="";
+var chunks=[],idx=0,playing=false,paused=false,rate=0.95,currentEl=null,lastLang="",audioEl=null,playToken=0,keepTimer=null;
 function pageLang(){
  var q=new URLSearchParams(location.search).get("lang");
  if(q)return norm(q);
  var m=document.cookie.match(/(?:^|; *)googtrans=\/en\/([^;]+)/);
  if(m)return norm(decodeURIComponent(m[1]));
- try{var g=JSON.parse(localStorage.getItem("ald-geo-lang")||"null");if(g&&g.lang)return norm(g.lang);}catch(e){}
- return norm(document.documentElement.lang||navigator.language||"en");
+ try{if(localStorage.getItem("ald-lang-manual"))return "en";
+  var g=JSON.parse(localStorage.getItem("ald-geo-lang")||"null");if(g&&g.lang)return norm(g.lang);}catch(e){}
+ if(/(^|; *)ald-lang-manual=1/.test(document.cookie))return "en";
+ return "en";
 }
 function norm(l){l=String(l||"en").trim();if(l==="iw")return "he";if(l.toLowerCase()==="zh-cn")return "zh-CN";if(l.toLowerCase()==="zh-tw")return "zh-TW";return l;}
 function voiceFor(lang){
@@ -946,26 +948,98 @@ function setNote(t){}
 function clearHi(){if(currentEl)currentEl.classList.remove("ald-listen-reading");currentEl=null;}
 function syncFab(){try{document.body.classList.toggle("ald-voice-playing",!!playing);}catch(e){}if(fab){fab.textContent=playing?"⏹":"🔊";fab.title=playing?"Stop":"Listen";fab.setAttribute("aria-label",playing?"Stop reading":"Listen to this story");}}
 function resetUI(){playing=false;paused=false;clearHi();syncFab();}
-function stopAll(){if(window.speechSynthesis)speechSynthesis.cancel();chunks=[];idx=0;resetUI();}
-function speakNext(){
- if(idx>=chunks.length){stopAll();setNote("Finished.");return;}
- var lang=pageLang();lastLang=lang;
- var c=chunks[idx];clearHi();currentEl=c.elm;currentEl.classList.add("ald-listen-reading");
- var u=new SpeechSynthesisUtterance(c.text);u.lang=lang;var _male=false;try{_male=localStorage.getItem("ald-voice-gender")==="male";}catch(e){}u.rate=_male?0.94:0.96;u.pitch=_male?0.88:1.03;u.volume=1;
+function stopAll(){playToken++;if(keepTimer){clearInterval(keepTimer);keepTimer=null;}if(audioEl){try{audioEl.pause();audioEl.removeAttribute("src");audioEl.load();}catch(e){}audioEl=null;}if(window.speechSynthesis)speechSynthesis.cancel();chunks=[];idx=0;resetUI();}
+function ttsLang(lang){var m={"bn":"bn","ar":"ar","hi":"hi","ur":"ur","he":"iw","zh-CN":"zh-CN","zh-TW":"zh-TW","fil":"tl"};return m[lang]||lang.split("-")[0];}
+function needsTranslate(text,lang){
+ var base=lang.toLowerCase().split("-")[0];
+ var ascii=/^[\x00-\x7F\s]+$/.test(text);
+ if(base==="en")return !ascii;
+ return ascii;
+}
+function hashStr(x){var h=5381;for(var i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return h.toString(36);}
+function translateForVoice(text,lang){
+ if(!needsTranslate(text,lang))return Promise.resolve(text);
+ var tl=ttsLang(lang),key="ald-voice-tr-"+tl+"-"+hashStr(text);
+ try{var c=localStorage.getItem(key);if(c)return Promise.resolve(c);}catch(e){}
+ var url="https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl="+encodeURIComponent(tl)+"&dt=t&q="+encodeURIComponent(text);
+ var ctl=window.AbortController?new AbortController():null;
+ var timer=ctl?setTimeout(function(){ctl.abort();},8000):null;
+ return fetch(url,ctl?{signal:ctl.signal}:undefined).then(function(r){if(timer)clearTimeout(timer);if(!r.ok)throw new Error(r.status);return r.json();})
+ .then(function(d){var out="";((d&&d[0])||[]).forEach(function(seg){if(seg&&seg[0])out+=seg[0];});out=out.trim()||text;
+   try{localStorage.setItem(key,out);}catch(e){}return out;})
+ .catch(function(){return text;});
+}
+function prepareChunks(list,lang,token){
+ /* Translate every chunk into the selected language BEFORE speaking, so
+    Bangla/Arabic/etc. sound is never English text read in a wrong voice
+    (Tanvir 2026-12-20: voice translate option was not working). */
+ var jobs=list.map(function(c){return translateForVoice(c.text,lang).then(function(t){c.text=t;});});
+ return Promise.all(jobs).then(function(){return token===playToken;});
+}
+function advance(){
+ if(!playing)return;var prev=chunks[idx];idx++;
+ var pause=prev&&/[.!?\u0964]$/.test((prev.text||"").trim())?260:90;
+ if(prev&&chunks[idx]&&prev.elm!==chunks[idx].elm)pause=420;
+ setTimeout(function(){if(playing)speakNext();},pause);
+}
+function speakAudio(c,lang,token){
+ /* Fallback when the phone has NO voice for this language (common for
+    Bangla): speechSynthesis stays silent, so play Google Translate TTS
+    audio instead. Chunk text is <=140 chars, within the endpoint limit. */
+ try{
+  audioEl=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl="+encodeURIComponent(ttsLang(lang))+"&q="+encodeURIComponent(c.text));
+  audioEl.playbackRate=0.96;
+  var done=false;
+  function fin(){if(done)return;done=true;audioEl=null;if(token===playToken)advance();}
+  audioEl.onended=fin;
+  audioEl.onerror=function(){if(done)return;done=true;audioEl=null;
+    /* Last resort: try device voice even without a matched voice. */
+    if(token===playToken&&window.speechSynthesis){speakDevice(c,lang,token,true);}else if(token===playToken)advance();};
+  var pr=audioEl.play();if(pr&&pr.catch)pr.catch(function(){if(audioEl&&audioEl.onerror)audioEl.onerror();});
+ }catch(e){advance();}
+}
+function speakDevice(c,lang,token,force){
+ var u=new SpeechSynthesisUtterance(c.text);u.lang=lang;
+ var _male=false;try{_male=localStorage.getItem("ald-voice-gender")==="male";}catch(e){}
+ u.rate=_male?0.94:0.96;u.pitch=_male?0.88:1.03;u.volume=1;
  var v=voiceFor(lang);if(v)u.voice=v;
- u.onend=function(){if(!playing)return;var prev=chunks[idx];idx++;var pause=/[.!?\u0964]$/.test((prev.text||"").trim())?260:90;if(chunks[idx]&&prev.elm!==chunks[idx].elm)pause=420;setTimeout(function(){if(playing)speakNext();},pause);};
- u.onerror=function(e){if(e&&e.error==="canceled")return;if(!playing)return;idx++;speakNext();};
+ var done=false;
+ u.onend=function(){if(done)return;done=true;if(token===playToken)advance();};
+ u.onerror=function(e){if(done)return;done=true;
+   if(e&&e.error==="canceled")return;
+   if(token!==playToken||!playing)return;
+   if(!force&&(e&&(e.error==="language-unavailable"||e.error==="voice-unavailable"||e.error==="synthesis-unavailable"||e.error==="synthesis-failed"))){speakAudio(c,lang,token);return;}
+   advance();};
+ try{speechSynthesis.resume();}catch(e){}
  speechSynthesis.speak(u);
 }
+function speakNext(){
+ if(idx>=chunks.length){stopAll();setNote("Finished.");return;}
+ var lang=pageLang();lastLang=lang;var token=playToken;
+ var c=chunks[idx];clearHi();currentEl=c.elm;currentEl.classList.add("ald-listen-reading");
+ /* No matching device voice -> translated audio, never silence. */
+ if(!window.speechSynthesis||!voiceFor(lang)){speakAudio(c,lang,token);return;}
+ speakDevice(c,lang,token,false);
+}
 function start(){
- if(!window.speechSynthesis){setNote("Voice is not supported in this browser.");return;}
  chunks=collect();idx=0;
  if(!chunks.length){setNote("Nothing to read yet.");return;}
- speechSynthesis.cancel();playing=true;paused=false;
- syncFab();
+ if(window.speechSynthesis)speechSynthesis.cancel();
+ playing=true;paused=false;syncFab();
+ var token=++playToken,lang=pageLang();lastLang=lang;
  setNote("Reading in your selected language…");
- /* Give Google Translate a moment if language was just switched. */
- setTimeout(function(){if(playing&&!paused){chunks=collect();speakNext();}},350);
+ /* Chrome Android pauses long TTS; nudge resume while playing. */
+ if(keepTimer)clearInterval(keepTimer);
+ keepTimer=setInterval(function(){if(playing&&window.speechSynthesis&&speechSynthesis.speaking&&!speechSynthesis.paused){try{speechSynthesis.resume();}catch(e){}}},10000);
+ /* Wait briefly for Google Translate, re-collect, translate chunks into
+    the selected language, then speak. */
+ setTimeout(function(){
+  if(!playing||token!==playToken)return;
+  var fresh=collect();if(fresh.length)chunks=fresh;
+  prepareChunks(chunks,lang,token).then(function(ok){
+   if(ok&&playing&&token===playToken)speakNext();
+  });
+ },350);
 }
 function build(){
  if(bar||!art.querySelector("h1"))return;
@@ -977,7 +1051,7 @@ function build(){
  function gender(){try{return localStorage.getItem("ald-voice-gender")==="male"?"male":"female";}catch(e){return "female";}}
  function showGender(){var g=gender();gfab.textContent=g==="male"?"\u2642":"\u2640";gfab.title=g==="male"?"Voice: Male — tap to change to Female":"Voice: Female (soft) — tap to change to Male";gfab.setAttribute("aria-label",gfab.title);}
  showGender();document.body.appendChild(gfab);
- gfab.addEventListener("click",function(){var next=gender()==="male"?"female":"male";try{localStorage.setItem("ald-voice-gender",next);}catch(e){}showGender();fabShow();if(playing){var keep=idx;speechSynthesis.cancel();idx=keep;setTimeout(function(){if(playing)speakNext();},120);}});
+ gfab.addEventListener("click",function(){var next=gender()==="male"?"female":"male";try{localStorage.setItem("ald-voice-gender",next);}catch(e){}showGender();fabShow();if(playing){var keep=idx;playToken++;if(audioEl){try{audioEl.pause();}catch(e){}audioEl=null;}if(window.speechSynthesis)speechSynthesis.cancel();idx=keep;setTimeout(function(){if(playing)speakNext();},120);}});
  function fabShow(){fab.classList.remove("ald-voice-mini");if(gfab)gfab.classList.remove("ald-voice-mini");clearTimeout(fabTimer);fabTimer=setTimeout(function(){if(!playing){fab.classList.add("ald-voice-mini");if(gfab)gfab.classList.add("ald-voice-mini");}},6000);}
  fabShow();
  fab.addEventListener("mouseenter",fabShow);fab.addEventListener("focus",fabShow);
@@ -988,7 +1062,7 @@ function build(){
   stopAll();
  });
  if(!window.speechSynthesis){fab.disabled=true;fab.title="Voice is not supported in this browser";}
- else if(speechSynthesis.onvoiceschanged!==undefined)speechSynthesis.onvoiceschanged=function(){};
+ else if(speechSynthesis.onvoiceschanged!==undefined)speechSynthesis.onvoiceschanged=function(){try{speechSynthesis.getVoices();}catch(e){}};
 }
 build();
 if(!bar){var obs=new MutationObserver(function(){build();if(bar)obs.disconnect();});obs.observe(art,{childList:true,subtree:true});setTimeout(function(){obs.disconnect();build();},15000);}
