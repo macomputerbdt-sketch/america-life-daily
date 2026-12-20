@@ -52,7 +52,7 @@
 <meta name="apple-mobile-web-app-title" content="ALD">
 <link rel="alternate" type="application/rss+xml" title="America Life Daily RSS" href="../feed.xml">
 <link rel="preconnect" href="https://rvbtvnmmztkggtbamxsh.supabase.co"><link rel="preconnect" href="https://translate.google.com"><link rel="preconnect" href="https://translate.googleapis.com">
-<link rel="stylesheet" href="../assets/style.css?v=20261220-dark2">
+<link rel="stylesheet" href="../assets/style.css?v=20261220-voicegender1">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "NewsArticle", "headline": "In Snowy Gansu, Earthquake Families Move Into Prefab Homes", "description": "Five days after the magnitude-5.8 Gansu earthquake killed 62 people, 1,720 prefab houses stood in Huining County as families left tents in the snow.", "image": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Huining%2C_Baiyin%2C_Gansu%2C_China_-_panoramio.jpg/1280px-Huining%2C_Baiyin%2C_Gansu%2C_China_-_panoramio.jpg"], "datePublished": "2026-12-19T12:00:00Z", "dateModified": "2026-12-19T12:00:00Z", "inLanguage": "en-US", "articleSection": "World", "author": {"@type": "Organization", "name": "America Life Daily", "url": "https://americalifedaily.online/"}, "publisher": {"@type": "Organization", "name": "America Life Daily", "url": "https://americalifedaily.online/", "logo": {"@type": "ImageObject", "url": "https://americalifedaily.online/assets/logo.svg"}}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://americalifedaily.online/articles/china-gansu-earthquake-families-prefab-homes.html"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://americalifedaily.online/"}, {"@type": "ListItem", "position": 2, "name": "World", "item": "https://americalifedaily.online/categories/world.html"}, {"@type": "ListItem", "position": 3, "name": "In Snowy Gansu, Earthquake Families Move Into Prefab Homes"}]}]}</script>
 </head>
 <body>
@@ -216,8 +216,9 @@ function voiceFor(lang){
   if(/natural|neural|premium|enhanced|wavenet|studio/.test(name))score+=30;
   if(/google/.test(name))score+=12;
   if(/microsoft/.test(name))score+=8;
-  if(female.test(name))score+=18;
-  if(male.test(name)&&!female.test(name))score-=14;
+  var wantMale=false;try{wantMale=localStorage.getItem("ald-voice-gender")==="male";}catch(e){}
+  if(wantMale){if(male.test(name)&&!female.test(name))score+=18;if(female.test(name))score-=14;}
+  else{if(female.test(name))score+=18;if(male.test(name)&&!female.test(name))score-=14;}
   if(v.localService)score+=2;
   if(score>bestScore){bestScore=score;best=v;}
  }
@@ -256,7 +257,7 @@ function speakNext(){
  if(idx>=chunks.length){stopAll();setNote("Finished.");return;}
  var lang=pageLang();lastLang=lang;
  var c=chunks[idx];clearHi();currentEl=c.elm;currentEl.classList.add("ald-listen-reading");
- var u=new SpeechSynthesisUtterance(c.text);u.lang=lang;u.rate=rate;u.pitch=1.05;u.volume=1;
+ var u=new SpeechSynthesisUtterance(c.text);u.lang=lang;u.rate=rate;u.pitch=(function(){try{return localStorage.getItem("ald-voice-gender")==="male"?0.95:1.05;}catch(e){return 1.05;}})();u.volume=1;
  var v=voiceFor(lang);if(v)u.voice=v;
  u.onend=function(){if(!playing)return;idx++;speakNext();};
  u.onerror=function(e){if(e&&e.error==="canceled")return;if(!playing)return;idx++;speakNext();};
@@ -278,7 +279,12 @@ function build(){
  fab=document.createElement("button");fab.type="button";fab.className="ald-voice-fab notranslate";fab.textContent="🔊";
  fab.setAttribute("aria-label","Listen to this story");fab.title="Listen";
  document.body.appendChild(fab);
- function fabShow(){fab.classList.remove("ald-voice-mini");clearTimeout(fabTimer);fabTimer=setTimeout(function(){if(!playing)fab.classList.add("ald-voice-mini");},6000);}
+ var gfab=document.createElement("button");gfab.type="button";gfab.className="ald-voice-gender-fab notranslate";
+ function gender(){try{return localStorage.getItem("ald-voice-gender")==="male"?"male":"female";}catch(e){return "female";}}
+ function showGender(){var g=gender();gfab.textContent=g==="male"?"\u2642":"\u2640";gfab.title=g==="male"?"Male voice — tap for female":"Female voice — tap for male";gfab.setAttribute("aria-label",gfab.title);}
+ showGender();document.body.appendChild(gfab);
+ gfab.addEventListener("click",function(){var next=gender()==="male"?"female":"male";try{localStorage.setItem("ald-voice-gender",next);}catch(e){}showGender();fabShow();});
+ function fabShow(){fab.classList.remove("ald-voice-mini");if(gfab)gfab.classList.remove("ald-voice-mini");clearTimeout(fabTimer);fabTimer=setTimeout(function(){if(!playing){fab.classList.add("ald-voice-mini");if(gfab)gfab.classList.add("ald-voice-mini");}},6000);}
  fabShow();
  fab.addEventListener("mouseenter",fabShow);fab.addEventListener("focus",fabShow);
  window.addEventListener("scroll",function(){var y=window.scrollY||0;if(y<lastY-8)fabShow();lastY=y;},{passive:true});
