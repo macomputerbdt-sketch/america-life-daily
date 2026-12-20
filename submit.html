@@ -49,7 +49,7 @@
 <meta name="apple-mobile-web-app-title" content="ALD">
 <link rel="alternate" type="application/rss+xml" title="America Life Daily RSS" href="feed.xml">
 <link rel="preconnect" href="https://rvbtvnmmztkggtbamxsh.supabase.co"><link rel="preconnect" href="https://translate.google.com"><link rel="preconnect" href="https://translate.googleapis.com">
-<link rel="stylesheet" href="assets/style.css?v=20261220-photokb1">
+<link rel="stylesheet" href="assets/style.css?v=20261220-contactdel1">
 
 </head>
 <body>
@@ -491,9 +491,37 @@ rpc("ald_admin_contacts",{p_password:pw}).then(function(rows){
     meta.appendChild(el("span","contact-chip","📰 "+g.items.length+(g.items.length===1?" story from this Gmail":" stories from this Gmail")));
     meta.appendChild(el("span","contact-chip","🕒 Latest: "+fmtDate(g.items[0].created_at)));
     c.appendChild(meta);
-    var det=el("details");det.appendChild(el("summary",null,"▶ Show "+g.items.length+(g.items.length===1?" story":" stories")));
+    var det=el("details");det.appendChild(el("summary",null,"Show "+g.items.length+(g.items.length===1?" story":" stories")));
     var ul=el("ul");
-    g.items.forEach(function(r){var li=el("li",null,(r.title||"Untitled")+" — "+(r.name||"Reader")+" · "+fmtDate(r.created_at));ul.appendChild(li);});
+    g.items.forEach(function(r){
+     var li=el("li","contact-story");
+     li.appendChild(el("span","contact-story-text",(r.title||"Untitled")+" — "+(r.name||"Reader")+" · "+fmtDate(r.created_at)));
+     var sdel=el("button","reject contact-story-del","🗑 Delete story");sdel.type="button";
+     sdel.addEventListener("click",function(){
+      if(!confirm("Delete this story from the site?
+
+"+(r.title||"Untitled")+"
+
+This cannot be undone. The contributor contact for this story will also be removed; other stories from this Gmail will stay."))return;
+      sdel.disabled=true;sdel.textContent="Deleting…";
+      var storyId=r.submission_id||r.id;
+      rpc("ald_admin_delete_approved",{p_password:pw,p_id:storyId})
+      .then(function(){return rpc("ald_admin_delete_contact",{p_password:pw,p_id:r.id});})
+      .catch(function(e){
+       if(!/not found/i.test(e.message||""))throw e;
+       /* Story may still be pending (contact is saved on submit): rejecting
+          it deletes both the submission and its contact record. If it is
+          already gone, just remove the leftover contact record. */
+       return rpc("ald_admin_decide",{p_password:pw,p_id:storyId,p_approve:false})
+       .catch(function(e2){
+        if(!/not found/i.test(e2.message||""))throw e2;
+        return rpc("ald_admin_delete_contact",{p_password:pw,p_id:r.id});
+       });
+      })
+      .then(function(){loadContacts();loadApproved();})
+      .catch(function(e){alert(e.message);sdel.disabled=false;sdel.textContent="🗑 Delete story";});
+     });
+     li.appendChild(sdel);ul.appendChild(li);});
     det.appendChild(ul);c.appendChild(det);
     var act=el("div","review-actions contact-del");var del=el("button","reject","🗑 Delete contact");del.type="button";
     del.addEventListener("click",function(){if(!confirm("Delete this contributor contact and all "+g.items.length+" saved record(s) for this Gmail?"))return;del.disabled=true;

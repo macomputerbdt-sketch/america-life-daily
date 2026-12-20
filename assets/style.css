@@ -269,15 +269,22 @@ body{top:0!important;position:static!important}
 .contact-head{display:flex;align-items:center;gap:14px;min-width:0}
 .contact-avatar{flex:none;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#0066ff,#14213d);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;box-shadow:0 4px 12px rgba(0,102,255,.3)}
 .contact-who{flex:1;min-width:0}.contact-who h3{margin:0 0 4px;font-size:22px;overflow-wrap:anywhere}
-.contact-email{color:#8b1a1a;font-weight:bold;overflow-wrap:anywhere;word-break:break-word}
+.contact-email{color:#8b1a1a;font-weight:bold;overflow-wrap:break-word;word-break:normal}
 .contact-badge{flex:none;text-align:center;background:linear-gradient(135deg,#e8112d,#b30d22);color:#fff;border-radius:16px;padding:9px 14px;min-width:76px;box-shadow:0 4px 12px rgba(232,17,45,.3)}
 .contact-badge b{display:block;font-size:30px;line-height:1}.contact-badge span{display:block;font-size:11px;font-weight:bold;letter-spacing:1.5px;margin-top:3px}
 .contact-meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
 .contact-chip{background:#eef4ff;border:1px solid #c9d9f8;color:#14213d;border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:bold}
 .contact-card details{background:#f7f9fc;border:1px solid #e2e6ef;border-radius:12px;padding:4px 14px;margin:12px 0}
-.contact-card summary{font-size:16px;padding:10px 0}
+.contact-card summary{font-size:16px;padding:10px 0;list-style:none}
+.contact-card summary::-webkit-details-marker{display:none}
+.contact-card summary::before{content:"▶ ";color:#0066ff}
+.contact-card details[open] summary::before{content:"▼ "}
+.contact-card details ul{list-style:none;margin:4px 0 12px;padding:0}
+.contact-story{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid #e2e6ef;line-height:1.45}
+.contact-story-text{flex:1;min-width:0;overflow-wrap:anywhere}
+.contact-story-del{flex:none;width:auto;min-width:0;padding:7px 11px;font-size:13px;box-shadow:none}
 .contact-del{margin-top:10px;text-align:right}.contact-del button{width:auto;min-width:0;flex:none;padding:8px 16px;font-size:13.5px;box-shadow:none}
-@media(max-width:480px){.contact-head{gap:10px}.contact-avatar{width:48px;height:48px;font-size:22px}.contact-badge{min-width:64px;padding:8px 10px}.contact-badge b{font-size:26px}.contact-who h3{font-size:19px}.contact-email{font-size:14.5px}}
+@media(max-width:480px){.contact-head{gap:10px;flex-wrap:wrap}.contact-avatar{width:48px;height:48px;font-size:22px}.contact-badge{margin-left:auto;min-width:64px;padding:8px 10px}.contact-badge b{font-size:26px}.contact-who{order:3;flex:1 1 100%}.contact-who h3{font-size:19px}.contact-email{font-size:15px}.contact-story{flex-direction:column}.contact-story-del{align-self:flex-end}}
 .admin-empty{text-align:center;color:#555;padding:22px 10px;font-family:Arial,sans-serif}
 .pub-card{display:flex;gap:16px;align-items:flex-start}
 .pub-card img.photo{width:150px;height:96px;object-fit:cover;flex:none;margin:0;border-radius:10px}
