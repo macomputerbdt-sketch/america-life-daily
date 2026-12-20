@@ -629,25 +629,7 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
  if(_inp){_inp.addEventListener("input",_showCount);_inp.addEventListener("change",_showCount);setTimeout(_showCount,600);}
  var eye=document.getElementById("a-pw-eye");
  if(eye)eye.addEventListener("click",function(){var inp=document.getElementById("a-pw");if(!inp)return;
-  inp.type=inp.type==="password"?"text":"password";eye.textContent=inp.type==="password"?"👁":"🙈";inp.focus();});
- var resetForm=document.getElementById("admin-reset");
- if(resetForm)resetForm.addEventListener("submit",function(ev){ev.preventDefault();
-  var rs=document.getElementById("reset-status");
-  var code=(document.getElementById("r-code")||{}).value||"";
-  var np=(document.getElementById("r-new")||{}).value||"";
-  var cf=(document.getElementById("r-confirm")||{}).value||"";
-  code=code.trim();
-  if(!code){rs.className="form-status err";rs.textContent="Please enter the one-time reset code.";return;}
-  if(np.length<8){rs.className="form-status err";rs.textContent="New password must be at least 8 characters.";return;}
-  if(np!==cf){rs.className="form-status err";rs.textContent="The two new passwords do not match.";return;}
-  var btn=resetForm.querySelector("button[type=submit]");if(btn)btn.disabled=true;
-  rs.className="form-status";rs.textContent="Resetting…";
-  rpc("ald_reset_admin",{p_code:code,p_new_password:np}).then(function(){
-   rs.className="form-status ok";rs.textContent="✅ Password reset done. Now log in above with your new password.";
-   resetForm.reset();
-  }).catch(function(e){rs.className="form-status err";rs.textContent="❌ "+(e.message||"Reset failed")+". Check the code and try again.";})
-  .then(function(){if(btn)btn.disabled=false;});
- });}
+  inp.type=inp.type==="password"?"text":"password";eye.textContent=inp.type==="password"?"👁":"🙈";inp.focus();});}
 })();
 </script><aside>
 <div class="box"><h3>Most Read</h3><ol class="mostread" id="side-most"><li><a href="articles/christmas-storm-eastern-us-travel-december-23.html"><img src="assets/images/christmas-storm-airport-snow-thumb.svg" alt="A passenger jet at a snow-covered airport during winter weather" width="400" height="225" loading="lazy" decoding="async"></a><a href="articles/christmas-storm-eastern-us-travel-december-23.html">Christmas Storm Could Snarl Travel Across Eastern Half of U.S. on Dec. 23</a></li><li><a href="articles/senate-farm-bill-year-round-e15-gasoline.html"><img src="assets/images/e15-ethanol-gasoline-pump-thumb.svg" alt="An E15 warning sticker on a blender fuel pump offering higher-ethanol gasoline" width="400" height="225" loading="lazy" decoding="async"></a><a href="articles/senate-farm-bill-year-round-e15-gasoline.html">Senate Passes Farm Bill With Year-Round E15 Gasoline, 88-9</a></li><li><a href="articles/canada-tariff-russian-steel-aluminum-inputs.html"><img src="assets/images/canada-russian-steel-coils-thumb.svg" alt="Large coils of flat steel stacked at a steel plant, as Canada taxes goods made with Russian metal" width="400" height="225" loading="lazy" decoding="async"></a><a href="articles/canada-tariff-russian-steel-aluminum-inputs.html">Canada Adds 25% Tariff on Goods Made With Russian Steel and Aluminum</a></li><li><a href="articles/congress-overrides-veto-epstein-files-law.html"><img src="assets/images/us-capitol-congress-veto-override-thumb.svg" alt="The United States Capitol building in Washington, D.C., seat of Congress" width="400" height="225" loading="lazy" decoding="async"></a><a href="articles/congress-overrides-veto-epstein-files-law.html">Congress Overrides Presidential Veto, Enacting Epstein Files Law</a></li><li><a href="articles/berlin-eight-nations-shipping-security-talks.html"><img src="assets/images/berlin-shipping-security-talks-thumb.svg" alt="A container ship at the Port of Hamburg in Germany, as eight nations meet in Berlin on shipping security" width="400" height="225" loading="lazy" decoding="async"></a><a href="articles/berlin-eight-nations-shipping-security-talks.html">Eight Nations Meet in Berlin to Protect World Shipping Routes</a></li></ol></div>

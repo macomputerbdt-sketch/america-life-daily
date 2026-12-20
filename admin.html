@@ -191,28 +191,7 @@ if(f)f.addEventListener("submit",function(e){e.preventDefault();e.stopImmediateP
 })();
 </script>
 <p class="small">Forgot the admin password? A one-time reset can be arranged privately by the site owner.</p>
-<form id="admin-reset" class="news-form notranslate" translate="no" method="post" action="#" onsubmit="return false" style="margin-top:18px;border-top:1px solid rgba(128,128,128,.35);padding-top:6px">
-<p><strong>Reset admin password</strong></p>
-<label for="r-code">One-time reset code</label><input id="r-code" inputmode="numeric" autocomplete="one-time-code" placeholder="8-digit code">
-<label for="r-new">New admin password (at least 8 characters)</label><input id="r-new" type="password" autocomplete="new-password" placeholder="New password">
-<label for="r-confirm">Type new password again</label><input id="r-confirm" type="password" autocomplete="new-password" placeholder="New password again">
-<button type="button" id="reset-btn">Reset Password</button><div id="reset-status" class="form-status" role="status" aria-live="polite" style="min-height:24px;margin-top:10px;font-weight:700"></div></form>
-<script>
-(function(){var busy=false;function go(){if(busy)return;var rs=document.getElementById("reset-status"),btn=document.getElementById("reset-btn");
-var code=(document.getElementById("r-code").value||"").trim(),np=document.getElementById("r-new").value||"",cf=document.getElementById("r-confirm").value||"";
-function msg(t,ok){rs.className="form-status "+(ok?"ok":"err");rs.textContent=t;rs.scrollIntoView({block:"nearest"});}
-if(!code)return msg("Please enter the one-time reset code.");
-if(np.length<8)return msg("New password must be at least 8 characters.");
-if(np!==cf)return msg("The two new passwords do not match.");
-busy=true;btn.disabled=true;btn.textContent="Resetting…";msg("Resetting… please wait",true);
-fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_reset_admin",{method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_code:code,p_new_password:np})})
-.then(function(r){return r.text().then(function(t){var d=null;try{d=JSON.parse(t)}catch(e){}if(!r.ok)throw new Error((d&&d.message)||("HTTP "+r.status));return d;});})
-.then(function(){msg("✅ Password reset done. Now log in above with your new password.",true);document.getElementById("admin-reset").reset();})
-.catch(function(e){msg("❌ "+(e.message||"Reset failed")+". Check the code and try again.");})
-.then(function(){busy=false;btn.disabled=false;btn.textContent="Reset Password";});}
-var b=document.getElementById("reset-btn");if(b)b.addEventListener("click",go);
-var f=document.getElementById("admin-reset");if(f)f.addEventListener("submit",function(e){e.preventDefault();go();});})();
-</script>
+<!-- reset form removed 2026-12-20 after use; backend RPC kept for privately generated codes -->
 </div>
 <div id="admin-bar" class="admin-bar"><strong>✓ Logged in as Admin</strong><span class="btns"><button type="button" class="refresh" id="admin-refresh">↻ Refresh</button><button type="button" class="logout" id="admin-logout">Logout</button></span></div>
 <div id="admin-panel" class="admin-panel" style="display:none">
@@ -731,25 +710,7 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
  if(_inp){_inp.addEventListener("input",_showCount);_inp.addEventListener("change",_showCount);setTimeout(_showCount,600);}
  var eye=document.getElementById("a-pw-eye");
  if(eye)eye.addEventListener("click",function(){var inp=document.getElementById("a-pw");if(!inp)return;
-  inp.type=inp.type==="password"?"text":"password";eye.textContent=inp.type==="password"?"👁":"🙈";inp.focus();});
- var resetForm=document.getElementById("admin-reset");
- if(resetForm)resetForm.addEventListener("submit",function(ev){ev.preventDefault();
-  var rs=document.getElementById("reset-status");
-  var code=(document.getElementById("r-code")||{}).value||"";
-  var np=(document.getElementById("r-new")||{}).value||"";
-  var cf=(document.getElementById("r-confirm")||{}).value||"";
-  code=code.trim();
-  if(!code){rs.className="form-status err";rs.textContent="Please enter the one-time reset code.";return;}
-  if(np.length<8){rs.className="form-status err";rs.textContent="New password must be at least 8 characters.";return;}
-  if(np!==cf){rs.className="form-status err";rs.textContent="The two new passwords do not match.";return;}
-  var btn=resetForm.querySelector("button[type=submit]");if(btn)btn.disabled=true;
-  rs.className="form-status";rs.textContent="Resetting…";
-  rpc("ald_reset_admin",{p_code:code,p_new_password:np}).then(function(){
-   rs.className="form-status ok";rs.textContent="✅ Password reset done. Now log in above with your new password.";
-   resetForm.reset();
-  }).catch(function(e){rs.className="form-status err";rs.textContent="❌ "+(e.message||"Reset failed")+". Check the code and try again.";})
-  .then(function(){if(btn)btn.disabled=false;});
- });}
+  inp.type=inp.type==="password"?"text":"password";eye.textContent=inp.type==="password"?"👁":"🙈";inp.focus();});}
 })();
 </script><footer><div class="wrap"><div class="footer-grid">
 <div class="footer-brand"><img class="ald" src="assets/ald-logo.svg" alt="ALD — America Life Daily" width="440" height="140">

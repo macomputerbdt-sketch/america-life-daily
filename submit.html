@@ -762,25 +762,7 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
  if(_inp){_inp.addEventListener("input",_showCount);_inp.addEventListener("change",_showCount);setTimeout(_showCount,600);}
  var eye=document.getElementById("a-pw-eye");
  if(eye)eye.addEventListener("click",function(){var inp=document.getElementById("a-pw");if(!inp)return;
-  inp.type=inp.type==="password"?"text":"password";eye.textContent=inp.type==="password"?"👁":"🙈";inp.focus();});
- var resetForm=document.getElementById("admin-reset");
- if(resetForm)resetForm.addEventListener("submit",function(ev){ev.preventDefault();
-  var rs=document.getElementById("reset-status");
-  var code=(document.getElementById("r-code")||{}).value||"";
-  var np=(document.getElementById("r-new")||{}).value||"";
-  var cf=(document.getElementById("r-confirm")||{}).value||"";
-  code=code.trim();
-  if(!code){rs.className="form-status err";rs.textContent="Please enter the one-time reset code.";return;}
-  if(np.length<8){rs.className="form-status err";rs.textContent="New password must be at least 8 characters.";return;}
-  if(np!==cf){rs.className="form-status err";rs.textContent="The two new passwords do not match.";return;}
-  var btn=resetForm.querySelector("button[type=submit]");if(btn)btn.disabled=true;
-  rs.className="form-status";rs.textContent="Resetting…";
-  rpc("ald_reset_admin",{p_code:code,p_new_password:np}).then(function(){
-   rs.className="form-status ok";rs.textContent="✅ Password reset done. Now log in above with your new password.";
-   resetForm.reset();
-  }).catch(function(e){rs.className="form-status err";rs.textContent="❌ "+(e.message||"Reset failed")+". Check the code and try again.";})
-  .then(function(){if(btn)btn.disabled=false;});
- });}
+  inp.type=inp.type==="password"?"text":"password";eye.textContent=inp.type==="password"?"👁":"🙈";inp.focus();});}
 })();
 </script><script>
 (function(){
