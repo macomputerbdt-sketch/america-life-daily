@@ -564,10 +564,10 @@ html:not([data-theme="light"]) a.btn,html:not([data-theme="light"]) .btn,html:no
 html:not([data-theme="light"]) .yt-play{color:#ff8a8a}
 }
 /* Floating buttons auto-hide while reading/scrolling down (Tanvir):
-   slide away on scroll down / idle reading, return on scroll up, tap,
-   near top/bottom. Voice button stays while reading aloud (stop). */
-body.ald-fabs-hidden .ald-submit-fab,body.ald-fabs-hidden .ald-scroll-fab,body.ald-fabs-hidden .ald-voice-fab,body.ald-fabs-hidden .ald-voice-gender-fab{opacity:0!important;transform:translateX(76px)!important;pointer-events:none!important}
-body.ald-fabs-hidden .ald-install-wrap{opacity:0!important;transform:translateX(-76px)!important;pointer-events:none!important}
+   ALL of them slide away on scroll down / idle reading — including the
+   voice + Male/Female buttons even while reading aloud. Scroll up or
+   tap the page to bring them back (stop stays reachable that way). */
+body.ald-fabs-hidden .ald-submit-fab,body.ald-fabs-hidden .ald-scroll-fab,body.ald-fabs-hidden .ald-voice-fab,body.ald-fabs-hidden .ald-voice-gender-fab{opacity:0!important;visibility:hidden!important;transform:translateX(76px)!important;pointer-events:none!important}
+body.ald-fabs-hidden .ald-install-wrap{opacity:0!important;visibility:hidden!important;transform:translateX(-76px)!important;pointer-events:none!important}
 [dir=rtl] body.ald-fabs-hidden .ald-submit-fab,[dir=rtl] body.ald-fabs-hidden .ald-scroll-fab,[dir=rtl] body.ald-fabs-hidden .ald-voice-fab,[dir=rtl] body.ald-fabs-hidden .ald-voice-gender-fab{transform:translateX(-76px)!important}
-body.ald-fabs-hidden.ald-voice-playing .ald-voice-fab,body.ald-fabs-hidden.ald-voice-playing .ald-voice-gender-fab{opacity:1!important;transform:none!important;pointer-events:auto!important}
 @media print{body{background:#fff!important;color:#000!important}}
