@@ -279,7 +279,8 @@ body{top:0!important;position:static!important}
 .contact-head{display:flex;align-items:center;gap:14px;min-width:0}
 .contact-avatar{flex:none;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#0066ff,#14213d);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;box-shadow:0 4px 12px rgba(0,102,255,.3)}
 .contact-who{flex:1;min-width:0}.contact-who h3{margin:0 0 4px;font-size:22px;overflow-wrap:anywhere}
-.contact-email{color:#8b1a1a;font-weight:bold;overflow-wrap:break-word;word-break:normal}
+.contact-email{color:#8b1a1a;font-weight:bold;overflow-wrap:break-word;word-break:normal;background:none;border:0;padding:0;margin:0;font:inherit;text-align:left;cursor:pointer;text-decoration:underline;box-shadow:none;width:auto;min-width:0;min-height:0}
+.contact-mailto{display:inline-block;margin-left:10px;font-size:13px;font-weight:bold;color:#0066ff;white-space:nowrap}
 .contact-badge{flex:none;text-align:center;background:linear-gradient(135deg,#e8112d,#b30d22);color:#fff;border-radius:16px;padding:9px 14px;min-width:76px;box-shadow:0 4px 12px rgba(232,17,45,.3)}
 .contact-badge b{display:block;font-size:30px;line-height:1}.contact-badge span{display:block;font-size:11px;font-weight:bold;letter-spacing:1.5px;margin-top:3px}
 .contact-meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
