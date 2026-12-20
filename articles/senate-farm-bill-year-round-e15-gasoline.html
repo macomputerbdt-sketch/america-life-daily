@@ -185,8 +185,8 @@ fetch(SB_URL+"/rest/v1/rpc/ald_approved_news",{method:"POST",
 (function(){
 var art=document.querySelector("article.body");
 if(!art)return;
-var bar=null,mainBtn=null,stopBtn=null,speedBtn=null,note=null,fab=null,fabTimer=null,lastY=window.scrollY||0;
-var chunks=[],idx=0,playing=false,paused=false,rate=1,rates=[1,1.25,1.5,0.75],rateIdx=0,currentEl=null,lastLang="";
+var bar=null,fab=null,fabTimer=null,lastY=window.scrollY||0;
+var chunks=[],idx=0,playing=false,paused=false,rate=1,currentEl=null,lastLang="";
 function pageLang(){
  var q=new URLSearchParams(location.search).get("lang");
  if(q)return norm(q);
@@ -225,10 +225,10 @@ function collect(){
  });
  return out;
 }
-function setNote(t){if(note)note.textContent=t||"";}
+function setNote(t){}
 function clearHi(){if(currentEl)currentEl.classList.remove("ald-listen-reading");currentEl=null;}
-function syncFab(){if(fab)fab.textContent=playing?(paused?"▶":"⏸"):"🔊";}
-function resetUI(){playing=false;paused=false;clearHi();if(mainBtn)mainBtn.textContent="🔊 Listen";if(stopBtn)stopBtn.hidden=true;syncFab();}
+function syncFab(){if(fab){fab.textContent=playing?"⏹":"🔊";fab.title=playing?"Stop":"Listen";fab.setAttribute("aria-label",playing?"Stop reading":"Listen to this story");}}
+function resetUI(){playing=false;paused=false;clearHi();syncFab();}
 function stopAll(){if(window.speechSynthesis)speechSynthesis.cancel();chunks=[];idx=0;resetUI();}
 function speakNext(){
  if(idx>=chunks.length){stopAll();setNote("Finished.");return;}
@@ -245,41 +245,27 @@ function start(){
  chunks=collect();idx=0;
  if(!chunks.length){setNote("Nothing to read yet.");return;}
  speechSynthesis.cancel();playing=true;paused=false;
- mainBtn.textContent="⏸ Pause";stopBtn.hidden=false;syncFab();
+ syncFab();
  setNote("Reading in your selected language…");
  /* Give Google Translate a moment if language was just switched. */
  setTimeout(function(){if(playing&&!paused){chunks=collect();speakNext();}},350);
 }
 function build(){
  if(bar||!art.querySelector("h1"))return;
- bar=document.createElement("div");bar.className="ald-listen notranslate";bar.setAttribute("translate","no");
- mainBtn=document.createElement("button");mainBtn.type="button";mainBtn.className="ald-listen-main";mainBtn.textContent="🔊 Listen";
- mainBtn.setAttribute("aria-label","Listen to this story");
- stopBtn=document.createElement("button");stopBtn.type="button";stopBtn.className="ald-listen-alt";stopBtn.textContent="⏹ Stop";stopBtn.hidden=true;
- speedBtn=document.createElement("button");speedBtn.type="button";speedBtn.className="ald-listen-alt";speedBtn.textContent="1× Speed";
- note=document.createElement("span");note.className="ald-listen-note";
- bar.appendChild(mainBtn);bar.appendChild(stopBtn);bar.appendChild(speedBtn);bar.appendChild(note);
- var meta=art.querySelector("p.meta"),h=art.querySelector("h1");
- if(meta&&meta.parentNode===art)meta.after(bar);else if(h)h.after(bar);else art.prepend(bar);
+ bar=true;
  fab=document.createElement("button");fab.type="button";fab.className="ald-voice-fab notranslate";fab.textContent="🔊";
  fab.setAttribute("aria-label","Listen to this story");fab.title="Listen";
  document.body.appendChild(fab);
- function fabShow(){fab.classList.remove("ald-voice-mini");clearTimeout(fabTimer);fabTimer=setTimeout(function(){fab.classList.add("ald-voice-mini");},6000);}
+ function fabShow(){fab.classList.remove("ald-voice-mini");clearTimeout(fabTimer);fabTimer=setTimeout(function(){if(!playing)fab.classList.add("ald-voice-mini");},6000);}
  fabShow();
  fab.addEventListener("mouseenter",fabShow);fab.addEventListener("focus",fabShow);
  window.addEventListener("scroll",function(){var y=window.scrollY||0;if(y<lastY-8)fabShow();lastY=y;},{passive:true});
- fab.addEventListener("click",function(){fabShow();mainBtn.click();});
- mainBtn.addEventListener("click",function(){
+ fab.addEventListener("click",function(){
+  fabShow();
   if(!playing){start();return;}
-  if(paused){speechSynthesis.resume();paused=false;mainBtn.textContent="⏸ Pause";syncFab();}
-  else{speechSynthesis.pause();paused=true;mainBtn.textContent="▶ Resume";syncFab();}
+  stopAll();
  });
- stopBtn.addEventListener("click",function(){stopAll();setNote("");});
- speedBtn.addEventListener("click",function(){
-  rateIdx=(rateIdx+1)%rates.length;rate=rates[rateIdx];speedBtn.textContent=rate+"× Speed";
-  if(playing&&!paused){speechSynthesis.cancel();setTimeout(speakNext,80);}
- });
- if(!window.speechSynthesis){mainBtn.disabled=true;setNote("Voice is not supported in this browser.");}
+ if(!window.speechSynthesis){fab.disabled=true;fab.title="Voice is not supported in this browser";}
  else if(speechSynthesis.onvoiceschanged!==undefined)speechSynthesis.onvoiceschanged=function(){};
 }
 build();
@@ -288,7 +274,7 @@ if(!bar){var obs=new MutationObserver(function(){build();if(bar)obs.disconnect()
    the newly translated text in the new language. */
 setInterval(function(){
  var l=pageLang();
- if(lastLang&&l!==lastLang){lastLang=l;if(playing){stopAll();setNote("Language changed — tap Listen to hear it in the new language.");}}
+ if(lastLang&&l!==lastLang){lastLang=l;if(playing){stopAll();setNote("Language changed — tap the 🔊 button to hear it in the new language.");}}
  else if(!lastLang)lastLang=l;
 },800);
 window.addEventListener("pagehide",function(){if(window.speechSynthesis)speechSynthesis.cancel();});
