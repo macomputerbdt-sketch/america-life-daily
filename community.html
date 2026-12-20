@@ -979,13 +979,27 @@ function syncFab(){try{document.body.classList.toggle("ald-voice-playing",!!play
 function resetUI(){playing=false;paused=false;clearHi();syncFab();}
 function stopAll(){playToken++;if(keepTimer){clearInterval(keepTimer);keepTimer=null;}if(audioEl){try{audioEl.pause();}catch(e){}}if(window.speechSynthesis)speechSynthesis.cancel();chunks=[];idx=0;resetUI();}
 function ttsLang(lang){var m={"bn":"bn","ar":"ar","hi":"hi","ur":"ur","he":"iw","zh-CN":"zh-CN","zh-TW":"zh-TW","fil":"tl"};return m[lang]||lang.split("-")[0];}
+function makeAudio(){
+ /* ROOT CAUSE (Tanvir 2026-12-20, translated voice silent, English OK):
+    Google translate_tts returns 404 when the request carries our site
+    as Referer (verified: with Referer americalifedaily.online = 404,
+    without Referer = 200 MP3). English used device voice so it worked;
+    Bangla/other used this audio, got 404, fell back to silent device
+    voice. Fix: audio element must send NO referrer. */
+ var a=document.createElement("audio");
+ a.setAttribute("referrerpolicy","no-referrer");
+ try{a.referrerPolicy="no-referrer";}catch(e){}
+ a.preload="auto";a.style.display="none";
+ try{document.body.appendChild(a);}catch(e){}
+ return a;
+}
 function unlockAudio(){
  /* Must run inside the tap: Android/iOS block audio started later
     (after translate fetch), which made translated pages silent while
     English device voice worked. Play a silent clip on the SAME element
     we reuse for every chunk. */
  try{
-  if(!audioEl)audioEl=new Audio();
+  if(!audioEl)audioEl=makeAudio();
   audioEl.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
   var pr=audioEl.play();if(pr&&pr.catch)pr.catch(function(){});
  }catch(e){}
@@ -1033,7 +1047,8 @@ function speakAudio(c,lang,token){
     Bangla): speechSynthesis stays silent, so play Google Translate TTS
     audio instead. Chunk text is <=140 chars, within the endpoint limit. */
  try{
-  if(!audioEl)audioEl=new Audio();
+  if(!audioEl)audioEl=makeAudio();
+  try{audioEl.setAttribute("referrerpolicy","no-referrer");audioEl.referrerPolicy="no-referrer";}catch(e){}
   audioEl.src="https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl="+encodeURIComponent(ttsLang(lang))+"&q="+encodeURIComponent(c.text);
   audioEl.playbackRate=0.96;
   var done=false;
