@@ -20,7 +20,7 @@ footer img.ald{height:34px;width:auto;display:block;margin-bottom:10px}
 /* Modern sticky section nav (patterns inspired by major news sites:
    slim sticky bar, sans labels, red active underline, accent CTA) */
 nav.cats{position:sticky;top:0;z-index:900;background:rgba(253,252,248,.97);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid #e6e8ea;border-bottom:1px solid #d8dce2;box-shadow:0 2px 10px rgba(20,33,61,.08);font-family:Arial,Helvetica,sans-serif}
-nav.cats .wrap{max-width:1320px;display:flex;flex-wrap:wrap;gap:2px;justify-content:center;align-items:center;padding-top:4px;padding-bottom:4px;overflow:visible}
+nav.cats .wrap{max-width:1320px;display:flex;flex-wrap:nowrap;gap:2px;justify-content:safe center;align-items:center;padding-top:4px;padding-bottom:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 nav.cats .wrap::-webkit-scrollbar{display:none}
 nav.cats a{position:relative;flex:none;color:#14213d;font-weight:bold;font-size:12.5px;text-transform:uppercase;letter-spacing:.2px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;border-radius:999px;white-space:nowrap;transition:background .18s ease,color .18s ease,transform .18s ease}
 nav.cats a::after{content:none;display:none}
@@ -597,6 +597,7 @@ html[data-theme="dark"] .ald-share button,html[data-theme="dark"] .ald-share a{b
 .ald-result{display:block;padding:14px 16px;margin:10px 0;border:1px solid rgba(20,33,61,.18);border-radius:14px;text-decoration:none;color:inherit}
 .ald-result h3{margin:4px 0 6px;font-size:19px;line-height:1.35}
 .ald-result p{margin:0;opacity:.85;font-size:14.5px}
+.ald-saved-card{display:flex;gap:14px;align-items:flex-start}.ald-saved-card img{width:128px;height:82px;object-fit:cover;border-radius:10px;flex:none}.ald-saved-card .ald-saved-main{min-width:0;flex:1}@media(max-width:480px){.ald-saved-card img{width:104px;height:72px}.ald-saved-card h3{font-size:17px}}
 .ald-top-search{position:relative;max-width:720px;margin:12px auto 2px;font-family:Arial,sans-serif}
 .ald-top-search form{display:flex!important;flex-direction:row!important;gap:8px;flex-wrap:nowrap!important;align-items:center;width:100%}
 .ald-top-search input{flex:1 1 auto!important;width:auto!important;min-width:0!important;min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid rgba(20,33,61,.35);font-size:16px;background:#fff;color:#14213d}
@@ -622,7 +623,7 @@ html[data-theme="dark"] .ald-suggest a:hover{background:#1c2a44}
 .ald-cat-menu{position:relative;flex:none}
 .ald-cat-btn{font:700 12.5px Arial,sans-serif;text-transform:uppercase;letter-spacing:.2px;color:#14213d;background:#eef3ff;border:1.5px solid rgba(0,102,255,.35);border-radius:999px;min-height:44px;padding:8px 14px;cursor:pointer;white-space:nowrap}
 .ald-cat-btn:hover{background:#dbe8ff}
-.ald-cat-panel{position:absolute;top:calc(100% + 8px);left:0;z-index:1000;min-width:250px;background:#fff;color:#14213d;border:1px solid #d8e2f2;border-radius:16px;box-shadow:0 18px 45px rgba(20,33,61,.25);padding:8px}
+.ald-cat-panel{position:fixed;top:120px;left:8px;max-height:75vh;overflow:auto;z-index:1000;min-width:250px;background:#fff;color:#14213d;border:1px solid #d8e2f2;border-radius:16px;box-shadow:0 18px 45px rgba(20,33,61,.25);padding:8px}
 .ald-cat-panel[hidden]{display:none!important}
 nav.cats .ald-cat-panel a{display:flex;justify-content:flex-start;width:100%;min-height:44px;padding:10px 14px;border-radius:11px;text-transform:none;font-size:15px;letter-spacing:0}
 nav.cats .ald-cat-panel a:hover{background:#eef3ff}
