@@ -1,7 +1,7 @@
 
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}
-body{margin:0;padding-bottom:56px;font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#1a1a1a;background:#fdfcf8;line-height:1.55;overflow-wrap:break-word;overflow-x:hidden;max-width:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden;background:#0e1a33}
+body{margin:0;padding-bottom:0;font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#1a1a1a;background:#fdfcf8;line-height:1.55;overflow-wrap:break-word;overflow-x:hidden;max-width:100%}
 a{color:#8b1a1a;text-decoration:none;overflow-wrap:anywhere}a:hover{text-decoration:underline}
 img,video,iframe,svg{max-width:100%;height:auto}img{-webkit-user-drag:none;user-select:none}
 p,h1,h2,h3,h4,li,td,th,figcaption,.card,.community-card,.review-card,article.body,.sources{overflow-wrap:anywhere;min-width:0}
@@ -157,6 +157,7 @@ display:none!important;visibility:hidden!important;opacity:0!important;
 pointer-events:none!important;height:0!important;width:0!important;
 position:fixed!important;left:-9999px!important;top:-9999px!important}
 .goog-text-highlight,[class*="VIpgJd-yAWNEb-VIpgJd-fmcmS"]{background:none!important;box-shadow:none!important}
+body>.skiptranslate,body>iframe.skiptranslate{height:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;line-height:0!important;font-size:0!important}
 body{top:0!important;position:static!important}
 .ald-download-btn{display:inline-block;margin-top:8px;padding:9px 16px;border:2px solid #fff;border-radius:999px;background:#8b1a1a;color:#fff;font:700 14px Arial,sans-serif;cursor:pointer}
 .ald-download-btn:hover{background:#a52121}
@@ -320,7 +321,7 @@ footer{background:linear-gradient(180deg,#18294d,#0e1a33);border-top:4px solid #
 .footer-cta .btn,.footer-cta .ald-download-btn{box-sizing:border-box;max-width:100%;padding:10px 20px;text-align:center}
 .footer-col a.btn{padding:10px 20px;color:#fff}
 .footer-col a.btn:hover{transform:translateY(-1px)}
-.footer-bottom{border-top:1px solid rgba(255,255,255,.16);padding:16px 0 20px;display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;color:#aebbd2;font-size:13px;line-height:1.6}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.16);padding:16px 0 calc(20px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;color:#aebbd2;font-size:13px;line-height:1.6}
 .footer-bottom p{margin:0;max-width:760px}
 .btn,.ald-download-btn,.support-slot a.btn,.news-form button,.review-actions button,.review-actions .view,.admin-tab,.subscribe-form button{border-radius:999px;font-family:Arial,Helvetica,sans-serif;font-weight:bold;box-shadow:0 3px 10px rgba(20,33,61,.18);transition:transform .15s ease,box-shadow .15s ease,background .15s ease,color .15s ease}
 .btn:hover,.ald-download-btn:hover,.support-slot a.btn:hover,.news-form button:hover,.review-actions button:hover,.review-actions .view:hover,.subscribe-form button:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(20,33,61,.25);text-decoration:none}
