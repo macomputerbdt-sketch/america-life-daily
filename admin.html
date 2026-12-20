@@ -120,7 +120,23 @@ input.addEventListener("keydown",function(e){if(e.key==="Escape")box.hidden=true
 <label for="r-code">One-time reset code</label><input id="r-code" inputmode="numeric" autocomplete="one-time-code" placeholder="8-digit code">
 <label for="r-new">New admin password (at least 8 characters)</label><input id="r-new" type="password" autocomplete="new-password" placeholder="New password">
 <label for="r-confirm">Type new password again</label><input id="r-confirm" type="password" autocomplete="new-password" placeholder="New password again">
-<button type="submit">Reset Password</button><div id="reset-status" class="form-status" role="status"></div></form>
+<button type="button" id="reset-btn">Reset Password</button><div id="reset-status" class="form-status" role="status" aria-live="polite" style="min-height:24px;margin-top:10px;font-weight:700"></div></form>
+<script>
+(function(){var busy=false;function go(){if(busy)return;var rs=document.getElementById("reset-status"),btn=document.getElementById("reset-btn");
+var code=(document.getElementById("r-code").value||"").trim(),np=document.getElementById("r-new").value||"",cf=document.getElementById("r-confirm").value||"";
+function msg(t,ok){rs.className="form-status "+(ok?"ok":"err");rs.textContent=t;rs.scrollIntoView({block:"nearest"});}
+if(!code)return msg("Please enter the one-time reset code.");
+if(np.length<8)return msg("New password must be at least 8 characters.");
+if(np!==cf)return msg("The two new passwords do not match.");
+busy=true;btn.disabled=true;btn.textContent="Resetting…";msg("Resetting… please wait",true);
+fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_reset_admin",{method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_code:code,p_new_password:np})})
+.then(function(r){return r.text().then(function(t){var d=null;try{d=JSON.parse(t)}catch(e){}if(!r.ok)throw new Error((d&&d.message)||("HTTP "+r.status));return d;});})
+.then(function(){msg("✅ Password reset done. Now log in above with your new password.",true);document.getElementById("admin-reset").reset();})
+.catch(function(e){msg("❌ "+(e.message||"Reset failed")+". Check the code and try again.");})
+.then(function(){busy=false;btn.disabled=false;btn.textContent="Reset Password";});}
+var b=document.getElementById("reset-btn");if(b)b.addEventListener("click",go);
+var f=document.getElementById("admin-reset");if(f)f.addEventListener("submit",function(e){e.preventDefault();go();});})();
+</script>
 </div>
 <div id="admin-bar" class="admin-bar"><strong>✓ Logged in as Admin</strong><span class="btns"><button type="button" class="refresh" id="admin-refresh">↻ Refresh</button><button type="button" class="logout" id="admin-logout">Logout</button></span></div>
 <div id="admin-panel" class="admin-panel" style="display:none">
