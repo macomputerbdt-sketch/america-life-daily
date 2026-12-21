@@ -474,20 +474,23 @@ if(tab)tab.addEventListener("click",function(ev){
  ev.preventDefault();ev.stopImmediatePropagation();
  var ov=document.createElement("div");
  ov.style.cssText="position:fixed;inset:0;background:rgba(10,15,35,.62);backdrop-filter:blur(3px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px";
+ var dark=document.documentElement.getAttribute("data-theme")==="dark"||(document.documentElement.getAttribute("data-theme")!=="light"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);
  var card=document.createElement("div");
- card.style.cssText="background:var(--card,#fff);color:inherit;max-width:420px;width:100%;border-radius:18px;padding:24px;box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:center";
- card.innerHTML="<div style='font-size:40px'>🔒</div><h2 style='margin:8px 0'>Owner Only</h2><p>Enter the owner password to open Rejected news.</p>";
+ card.style.cssText="background:"+(dark?"#131c2e":"#fff")+";color:"+(dark?"#f2f6ff":"#14213d")+";max-width:420px;width:100%;box-sizing:border-box;border-radius:18px;padding:24px;box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:center";
+ card.innerHTML="<div style='font-size:40px'>🔒</div><h2 style='margin:8px 0;color:"+(dark?"#f2f6ff":"#14213d")+"'>Owner Only</h2><p style='color:"+(dark?"#c3cfe2":"#3d4c66")+"'>Enter the owner password to open Rejected news.</p>";
+ var wrap=document.createElement("div");wrap.style.cssText="position:relative;margin:10px 0";
  var inp=document.createElement("input");inp.type="password";inp.placeholder="Owner password";inp.autocomplete="current-password";
- inp.style.cssText="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1px solid #999;font-size:16px;margin:10px 0";
- var eye=document.createElement("button");eye.type="button";eye.textContent="👁 Show";
- eye.style.cssText="background:none;border:0;cursor:pointer;font-size:15px;margin-bottom:8px";
- eye.addEventListener("click",function(){inp.type=(inp.type==="password")?"text":"password";});
- var err=document.createElement("p");err.style.cssText="color:#c0392b;font-weight:700;min-height:20px";
+ inp.style.cssText="width:100%;box-sizing:border-box;padding:13px 52px 13px 13px;border-radius:12px;border:1px solid "+(dark?"#3a4f78":"#999")+";background:"+(dark?"#0f1830":"#fff")+";color:"+(dark?"#f2f6ff":"#14213d")+";font-size:16px;margin:0";
+ var eye=document.createElement("button");eye.type="button";eye.textContent="👁";eye.setAttribute("aria-label","Show password");
+ eye.style.cssText="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;color:"+(dark?"#f2f6ff":"#14213d")+";font-size:20px;line-height:1;cursor:pointer;z-index:2";
+ eye.addEventListener("click",function(){inp.type=(inp.type==="password")?"text":"password";eye.textContent=(inp.type==="password")?"👁":"🙈";eye.setAttribute("aria-label",(inp.type==="password")?"Show password":"Hide password");});
+ wrap.appendChild(inp);wrap.appendChild(eye);
+ var err=document.createElement("p");err.style.cssText="color:"+(dark?"#ff9a9a":"#c0392b")+";font-weight:700;min-height:20px";
  var ok=document.createElement("button");ok.type="button";ok.textContent="🔓 Unlock Rejected";
  ok.style.cssText="width:100%;padding:13px;border:0;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;font-size:16px;cursor:pointer;margin:6px 0";
  var cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancel";
- cancel.style.cssText="width:100%;padding:12px;border-radius:999px;background:transparent;border:1px solid #999;font-weight:700;cursor:pointer";
- card.appendChild(inp);card.appendChild(eye);card.appendChild(err);card.appendChild(ok);card.appendChild(cancel);
+ cancel.style.cssText="width:100%;padding:12px;border-radius:999px;background:"+(dark?"#131c2e":"#fff")+";color:"+(dark?"#f2f6ff":"#14213d")+";border:2px solid "+(dark?"#3a4a6b":"#c6d2e6")+";font-weight:700;font-size:16px;cursor:pointer";
+ card.appendChild(wrap);card.appendChild(err);card.appendChild(ok);card.appendChild(cancel);
  ov.appendChild(card);document.body.appendChild(ov);setTimeout(function(){inp.focus();},50);
  function close(){ov.remove();document.removeEventListener("keydown",onKey);}
  function onKey(e){if(e.key==="Escape")close();if(e.key==="Enter")unlock();}
