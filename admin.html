@@ -364,22 +364,6 @@ if(f)f.addEventListener("submit",function(e){e.preventDefault();e.stopImmediateP
 })();
 </script>
 <p class="small">Forgot the admin password? A one-time reset can be arranged privately by the site owner.</p>
-<!-- OWNER SETUP FORM TEMPORARY 2026-12-21: remove after Tanvir sets owner password -->
-<div id="owner-setup" class="notranslate" translate="no" style="margin-top:18px;border-top:2px solid #e8112d;padding-top:14px">
-<h2 style="font-size:19px">🔒 Set Owner Password (Rejected tab)</h2>
-<p class="small">Site owner only. Enter the one-time setup code given to you privately, then choose your own owner password (at least 8 characters, different from the admin password). Do not send this password to anyone in chat.</p>
-<form id="owner-setup-form" class="news-form" method="post" action="#" onsubmit="return false">
-<label for="owner-code">One-time setup code</label>
-<input id="owner-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="8-digit code" required>
-<label for="owner-new">New owner password</label>
-<div class="pw-wrap"><input id="owner-new" type="password" autocomplete="new-password" placeholder="New owner password" required><button type="button" class="pw-eye" data-eye="owner-new" aria-label="Show password" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:42px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;font-size:20px;line-height:1;cursor:pointer;z-index:2">👁</button></div>
-<label for="owner-confirm">Confirm owner password</label>
-<div class="pw-wrap"><input id="owner-confirm" type="password" autocomplete="new-password" placeholder="Confirm owner password" required><button type="button" class="pw-eye" data-eye="owner-confirm" aria-label="Show password" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:42px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;font-size:20px;line-height:1;cursor:pointer;z-index:2">👁</button></div>
-<button type="submit" id="owner-setup-btn">Set Owner Password</button>
-</form>
-<div id="owner-setup-status" class="form-status" role="status" aria-live="polite" style="min-height:24px;margin-top:10px;font-weight:700"></div>
-</div>
-<!-- /OWNER SETUP FORM TEMPORARY -->
 <!-- reset form removed 2026-12-20 after use; backend RPC kept for privately generated codes -->
 </div>
 <div id="admin-bar" class="admin-bar"><strong>✓ Logged in as Admin</strong><span class="btns"><button type="button" class="refresh" id="admin-refresh">↻ Refresh</button><button type="button" class="logout" id="admin-logout">Logout</button></span></div>
@@ -404,6 +388,22 @@ if(f)f.addEventListener("submit",function(e){e.preventDefault();e.stopImmediateP
 <section class="admin-section" id="admin-sec-contacts" style="display:none"><h2>✉️ Contributor Contacts (private)</h2>
 <p>Emails of people who submitted news. <strong>Only you can see this list after admin login</strong> — it is never published on the site. Tap a Gmail to see its stories — each story has its own Delete button. Tap ✉ Email to message that contributor.</p>
 <div id="contacts-list"></div></section>
+<!-- OWNER SETUP FORM 2026-12-21: inside logged-in admin panel only (Tanvir); keep for future password change with a fresh one-time code -->
+<div id="owner-setup" class="notranslate" translate="no" style="margin-top:18px;border-top:2px solid #e8112d;padding-top:14px">
+<h2 style="font-size:19px">🔒 Set Owner Password (Rejected tab)</h2>
+<p class="small">Site owner only. Enter the one-time setup code given to you privately, then choose your own owner password (at least 8 characters, different from the admin password). Do not send this password to anyone in chat.</p>
+<form id="owner-setup-form" class="news-form" method="post" action="#" onsubmit="return false">
+<label for="owner-code">One-time setup code</label>
+<input id="owner-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="8-digit code" required>
+<label for="owner-new">New owner password</label>
+<div class="pw-wrap"><input id="owner-new" type="password" autocomplete="new-password" placeholder="New owner password" required><button type="button" class="pw-eye" data-eye="owner-new" aria-label="Show password" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:42px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;font-size:20px;line-height:1;cursor:pointer;z-index:2">👁</button></div>
+<label for="owner-confirm">Confirm owner password</label>
+<div class="pw-wrap"><input id="owner-confirm" type="password" autocomplete="new-password" placeholder="Confirm owner password" required><button type="button" class="pw-eye" data-eye="owner-confirm" aria-label="Show password" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:42px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;font-size:20px;line-height:1;cursor:pointer;z-index:2">👁</button></div>
+<button type="submit" id="owner-setup-btn">Set Owner Password</button>
+</form>
+<div id="owner-setup-status" class="form-status" role="status" aria-live="polite" style="min-height:24px;margin-top:10px;font-weight:700"></div>
+</div>
+<!-- /OWNER SETUP FORM TEMPORARY -->
 </div>
 <script>
 /* Owner gate + temporary setup (2026-12-21): Rejected needs a second,
@@ -432,7 +432,7 @@ if(sf)sf.addEventListener("submit",function(ev){ev.preventDefault();ev.stopImmed
  rpc("ald_set_owner_password",{p_code:code,p_new_password:nw}).then(function(){
   window.__aldOwnerPw=nw;
   document.getElementById("owner-code").value="";document.getElementById("owner-new").value="";document.getElementById("owner-confirm").value="";
-  msg("✅ Owner password set! Now log in with the admin password above, then tap ✕ Rejected and enter this owner password.",true);
+  msg("✅ Owner password set! Now tap ✕ Rejected and enter this owner password.",true);
   var box=document.getElementById("owner-setup");if(box){var f2=document.getElementById("owner-setup-form");if(f2)f2.style.display="none";}
  }).catch(function(e){
   if(/invalid setup code/i.test(e.message||""))msg("❌ Wrong setup code. Check every digit and try again.");
