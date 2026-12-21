@@ -268,7 +268,16 @@ function bindBar(bar){var ICONS={"main": "<svg viewBox=\"0 0 24 24\" fill=\"none
 }
 function place(){
  var bars=document.querySelectorAll(".ald-share");
- if(bars.length){bars.forEach(bindBar);return true;}
+ if(bars.length){bars.forEach(bindBar);
+  /* Share belongs directly under THIS story (Tanvir 2026-12-21): Related
+     News is appended inside article.body, which pushed the static share
+     bar (outside the article) below the related stories. Move the end
+     bar to just before Related so it sits under its own story. */
+  var art=document.querySelector("article.body");
+  var rel=art?art.querySelector(".ald-related"):null;
+  var end=document.querySelector(".ald-share-end");
+  if(rel&&end&&end.nextElementSibling!==rel)rel.insertAdjacentElement("beforebegin",end);
+  return true;}
  var art=document.querySelector("article.body");if(!art)return false;
  var h1=art.querySelector("h1");if(!h1||/Loading story/.test(art.textContent))return false;
  var end=buildBar();end.className+=" ald-share-end";
