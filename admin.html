@@ -106,6 +106,36 @@ window.aldConfirm=function(approve,storyTitle){
   ov.addEventListener("click",function(e){if(e.target===ov)done(false);});
  });
 };
+/* Custom Delete confirm (2026-12-21): same pretty ALD dialog, red trash. */
+window.aldDeleteConfirm=function(heading,storyTitle,subText,okLabel){
+ return new Promise(function(resolve){
+  var ov=document.createElement("div");ov.className="ald-confirm-overlay notranslate";ov.setAttribute("translate","no");
+  ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
+  var card=document.createElement("div");card.className="ald-confirm-card";
+  var icon=document.createElement("div");icon.className="ald-confirm-icon no";
+  icon.textContent="🗑";card.appendChild(icon);
+  var h=document.createElement("h3");h.textContent=heading;card.appendChild(h);
+  if(storyTitle){var st=document.createElement("p");st.className="ald-confirm-story";
+   st.textContent="“"+storyTitle+"”";card.appendChild(st);}
+  var sub=document.createElement("p");sub.className="ald-confirm-sub";
+  sub.textContent=subText||"This cannot be undone.";card.appendChild(sub);
+  var btns=document.createElement("div");btns.className="ald-confirm-btns";
+  var cancel=document.createElement("button");cancel.type="button";
+  cancel.className="ald-confirm-cancel";cancel.textContent="Cancel";
+  var ok=document.createElement("button");ok.type="button";
+  ok.className="ald-confirm-ok no";ok.textContent=okLabel||"🗑 Delete";
+  btns.appendChild(cancel);btns.appendChild(ok);card.appendChild(btns);
+  ov.appendChild(card);document.body.appendChild(ov);
+  requestAnimationFrame(function(){ov.classList.add("on");cancel.focus();});
+  function done(v){document.removeEventListener("keydown",onKey,true);
+   ov.classList.remove("on");setTimeout(function(){ov.remove();},180);resolve(v);}
+  function onKey(e){if(e.key==="Escape"){e.preventDefault();done(false);}}
+  document.addEventListener("keydown",onKey,true);
+  cancel.addEventListener("click",function(){done(false);});
+  ok.addEventListener("click",function(){done(true);});
+  ov.addEventListener("click",function(e){if(e.target===ov)done(false);});
+ });
+};
 </script>
 <main><article class="body">
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a> &rsaquo; Admin</nav>
@@ -216,10 +246,10 @@ function go(){
       rpcP("ald_admin_decide",{p_id:r.id,p_approve:true}).then(function(){return rpcP("ald_admin_rejected",{});}).then(renderRejected)
       .catch(function(e){alert(e.message);ap.disabled=del.disabled=false;});});});
      del.addEventListener("click",function(){
-      if(!confirm("Delete this rejected news permanently?\n\n"+(r.title||"Untitled")+"\n\nThis cannot be undone."))return;
+      window.aldDeleteConfirm("Delete this rejected news permanently?",r.title||"Untitled","This cannot be undone.","🗑 Delete").then(function(yes){if(!yes)return;
       del.disabled=ap.disabled=true;del.textContent="Deleting…";
       rpcP("ald_admin_delete_rejected",{p_id:r.id}).then(function(){return rpcP("ald_admin_rejected",{});}).then(renderRejected)
-      .catch(function(e){alert(e.message);del.disabled=ap.disabled=false;del.textContent="🗑 Delete";});});
+      .catch(function(e){alert(e.message);del.disabled=ap.disabled=false;del.textContent="🗑 Delete";});}); });
      act.appendChild(ap);act.appendChild(del);c.appendChild(act);box.appendChild(c);
     });
    }
@@ -229,11 +259,11 @@ function go(){
    loadRejected2();
    var rejAll2=document.getElementById("rejected-delete-all");
    if(rejAll2)rejAll2.addEventListener("click",function(){
-    if(!confirm("Delete ALL rejected news permanently? This cannot be undone."))return;
+    window.aldDeleteConfirm("Delete ALL rejected news permanently?",null,"All rejected news will be deleted forever. This cannot be undone.","🗑 Delete All").then(function(yes){if(!yes)return;
     rejAll2.disabled=true;rejAll2.textContent="Deleting…";
     rpcP("ald_admin_delete_all_rejected",{}).then(loadRejected2)
     .catch(function(e){alert(e.message);})
-    .then(function(){rejAll2.disabled=false;rejAll2.textContent="🗑 Delete All Rejected";});});
+    .then(function(){rejAll2.disabled=false;rejAll2.textContent="🗑 Delete All Rejected";});}); });
    var rf2=document.getElementById("admin-refresh");
    if(rf2)rf2.addEventListener("click",function(){
     var list=document.getElementById("pending-list");if(list)list.textContent="Loading…";
@@ -255,8 +285,8 @@ function go(){
      var act=document.createElement("div");act.className="review-actions";
      var a=document.createElement("a");a.className="view";a.href="community.html?id="+encodeURIComponent(r.id);a.target="_blank";a.rel="noopener";a.textContent="👁 View Post";act.appendChild(a);
      var del=document.createElement("button");del.type="button";del.className="reject pub-del";del.textContent="🗑 Delete";
-     del.addEventListener("click",function(){if(!confirm("Delete this published news from the site?\n\n"+(r.title||"Untitled")+"\n\nThis cannot be undone."))return;del.disabled=true;del.textContent="Deleting…";
-      rpcP("ald_admin_delete_approved",{p_id:r.id}).then(function(){d.remove();var c2=document.getElementById("count-published");if(c2)c2.textContent=Math.max(0,(parseInt(c2.textContent,10)||1)-1);}).catch(function(e){alert(e.message);del.disabled=false;del.textContent="🗑 Delete";});});
+     del.addEventListener("click",function(){window.aldDeleteConfirm("Delete this published news from the site?",r.title||"Untitled","This cannot be undone.","🗑 Delete").then(function(yes){if(!yes)return;del.disabled=true;del.textContent="Deleting…";
+      rpcP("ald_admin_delete_approved",{p_id:r.id}).then(function(){d.remove();var c2=document.getElementById("count-published");if(c2)c2.textContent=Math.max(0,(parseInt(c2.textContent,10)||1)-1);}).catch(function(e){alert(e.message);del.disabled=false;del.textContent="🗑 Delete";});}); });
      act.appendChild(del);main.appendChild(act);d.appendChild(main);box.appendChild(d);});
    }).catch(function(){});
    rpc2("ald_admin_contacts").then(function(conRows){
@@ -282,7 +312,7 @@ function go(){
       var tx=document.createElement("span");tx.className="contact-story-text";tx.textContent=(r.title||"Untitled")+" — "+(r.name||"Reader");li.appendChild(tx);
       var sdel=document.createElement("button");sdel.type="button";sdel.className="reject contact-story-del";sdel.textContent="🗑 Delete story";
       sdel.addEventListener("click",function(){
-       if(!confirm("Delete this story from the site?\n\n"+(r.title||"Untitled")+"\n\nThis cannot be undone. The contributor contact for this story will also be removed; other stories from this Gmail will stay."))return;
+       window.aldDeleteConfirm("Delete this story from the site?",r.title||"Untitled","This cannot be undone. The contributor contact for this story will also be removed; other stories from this Gmail will stay.","🗑 Delete story").then(function(yes){if(!yes)return;
        sdel.disabled=true;sdel.textContent="Deleting…";
        var storyId=r.submission_id||r.id;
        rpcP("ald_admin_delete_approved",{p_id:storyId})
@@ -304,7 +334,7 @@ function go(){
         if(!g.items.length){d.remove();var cc=document.getElementById("count-contacts");if(cc)cc.textContent=Math.max(0,(parseInt(cc.textContent,10)||1)-1);}
        })
        .catch(function(e){alert(e.message);sdel.disabled=false;sdel.textContent="🗑 Delete story";});
-      });
+      }); });
       var side=document.createElement("div");side.className="contact-story-side";
       var slot=document.createElement("div");slot.className="contact-story-photo-slot";slot.setAttribute("data-story-id",r.submission_id||r.id||"");slot.setAttribute("data-title",r.title||"");
       var psrc=r.photo_data||(window.__aldPhotos||{})[r.submission_id||r.id];
@@ -745,12 +775,12 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
  if(tabRejected)tabRejected.addEventListener("click",function(){setTab("rejected");if(pw)loadRejected();});
  var rejAll=document.getElementById("rejected-delete-all");
  if(rejAll)rejAll.addEventListener("click",function(){if(!pw)return;
-  if(!confirm("Delete ALL rejected news permanently? This cannot be undone."))return;
+  window.aldDeleteConfirm("Delete ALL rejected news permanently?",null,"All rejected news will be deleted forever. This cannot be undone.","🗑 Delete All").then(function(yes){if(!yes)return;
   rejAll.disabled=true;rejAll.textContent="Deleting…";
   rpc("ald_admin_delete_all_rejected",{p_password:pw},60000)
   .then(function(){loadRejected();loadContacts();})
   .catch(function(e){alert(e.message);})
-  .then(function(){rejAll.disabled=false;rejAll.textContent="🗑 Delete All Rejected";});});
+  .then(function(){rejAll.disabled=false;rejAll.textContent="🗑 Delete All Rejected";});}); });
  function setCount(id,n){var e=document.getElementById(id);if(e)e.textContent=n;}
  function applySearch(){
   var q=search?search.value.trim().toLowerCase():"";
@@ -782,9 +812,9 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
     ap.addEventListener("click",function(){window.aldConfirm(true,r.title).then(function(yes){if(!yes)return;ap.disabled=del.disabled=true;
      rpc("ald_admin_decide",{p_password:pw,p_id:r.id,p_approve:true}).then(function(){loadRejected();loadApproved();loadContacts();}).catch(function(e){alert(e.message);ap.disabled=del.disabled=false;});});});
     del.addEventListener("click",function(){
-     if(!confirm("Delete this rejected news permanently?\n\n"+(r.title||"Untitled")+"\n\nThis cannot be undone."))return;
+     window.aldDeleteConfirm("Delete this rejected news permanently?",r.title||"Untitled","This cannot be undone.","🗑 Delete").then(function(yes){if(!yes)return;
      del.disabled=ap.disabled=true;del.textContent="Deleting…";
-     rpc("ald_admin_delete_rejected",{p_password:pw,p_id:r.id}).then(function(){loadRejected();loadContacts();}).catch(function(e){alert(e.message);del.disabled=ap.disabled=false;del.textContent="🗑 Delete";});});
+     rpc("ald_admin_delete_rejected",{p_password:pw,p_id:r.id}).then(function(){loadRejected();loadContacts();}).catch(function(e){alert(e.message);del.disabled=ap.disabled=false;del.textContent="🗑 Delete";});}); });
     act.appendChild(ap);act.appendChild(del);c.appendChild(act);rej.appendChild(c);});applySearch();retranslate();
   }).catch(function(e){
    if((tries||0)<2){rej.textContent="Connection slow — loading rejected news again…";setTimeout(function(){loadRejected((tries||0)+1);},1500);return;}
@@ -808,8 +838,8 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
     var view=el("a","view","👁 View Post");view.href="community.html?id="+encodeURIComponent(r.id);view.target="_blank";view.rel="noopener";
     act.appendChild(view);
     var del=el("button","reject pub-del","🗑 Delete");del.type="button";
-    del.addEventListener("click",function(){if(!confirm("Delete this published news from the site? This cannot be undone."))return;del.disabled=true;
-     rpc("ald_admin_delete_approved",{p_password:pw,p_id:r.id}).then(function(){loadApproved();}).catch(function(e){alert(e.message);del.disabled=false;});});
+    del.addEventListener("click",function(){window.aldDeleteConfirm("Delete this published news from the site?",r.title||"Untitled","This cannot be undone.","🗑 Delete").then(function(yes){if(!yes)return;del.disabled=true;
+     rpc("ald_admin_delete_approved",{p_password:pw,p_id:r.id}).then(function(){loadApproved();}).catch(function(e){alert(e.message);del.disabled=false;});}); });
     act.appendChild(del);main.appendChild(act);c.appendChild(main);pub.appendChild(c);});applySearch();retranslate();
   }).catch(function(e){
    if((tries||0)<2){pub.textContent="Connection slow — loading published posts again…";setTimeout(function(){loadApproved((tries||0)+1);},1500);return;}
@@ -848,7 +878,7 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
      li.appendChild(el("span","contact-story-text",(r.title||"Untitled")+" — "+(r.name||"Reader")+" · "+fmtDate(r.created_at)));
      var sdel=el("button","reject contact-story-del","🗑 Delete story");sdel.type="button";
      sdel.addEventListener("click",function(){
-      if(!confirm("Delete this story from the site?\n\n"+(r.title||"Untitled")+"\n\nThis cannot be undone. The contributor contact for this story will also be removed; other stories from this Gmail will stay."))return;
+      window.aldDeleteConfirm("Delete this story from the site?",r.title||"Untitled","This cannot be undone. The contributor contact for this story will also be removed; other stories from this Gmail will stay.","🗑 Delete story").then(function(yes){if(!yes)return;
       sdel.disabled=true;sdel.textContent="Deleting…";
       var storyId=r.submission_id||r.id;
       rpc("ald_admin_delete_approved",{p_password:pw,p_id:storyId})
@@ -866,14 +896,14 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
       })
       .then(function(){loadContacts();loadApproved();})
       .catch(function(e){alert(e.message);sdel.disabled=false;sdel.textContent="🗑 Delete story";});
-     });
+     }); });
      var side=el("div","contact-story-side");side.appendChild(contactPhotoSlot(r));side.appendChild(sdel);li.appendChild(side);ul.appendChild(li);});
     det.appendChild(ul);c.appendChild(det);
     var act=el("div","review-actions contact-del");var del=el("button","reject","🗑 Delete contact");del.type="button";
-    del.addEventListener("click",function(){if(!confirm("Delete this contributor contact and all "+g.items.length+" saved record(s) for this Gmail?"))return;del.disabled=true;
+    del.addEventListener("click",function(){window.aldDeleteConfirm("Delete this contributor contact?",null,"All "+g.items.length+" saved record(s) for this Gmail will be removed. The news stories will stay on the site.","🗑 Delete contact").then(function(yes){if(!yes)return;del.disabled=true;
      var chain=Promise.resolve();
      g.items.forEach(function(r){chain=chain.then(function(){return rpc("ald_admin_delete_contact",{p_password:pw,p_id:r.id});});});
-     chain.then(loadContacts).catch(function(e){alert(e.message);del.disabled=false;});});
+     chain.then(loadContacts).catch(function(e){alert(e.message);del.disabled=false;});}); });
     act.appendChild(del);c.appendChild(act);contacts.appendChild(c);});applySearch();
   }).catch(function(e){
    if((tries||0)<2){contacts.textContent="Connection slow — loading contacts again…";setTimeout(function(){loadContacts((tries||0)+1);},1500);return;}
