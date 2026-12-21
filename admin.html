@@ -383,6 +383,17 @@ if(f)f.addEventListener("submit",function(e){e.preventDefault();e.stopImmediateP
 </div>
 <div id="admin-bar" class="admin-bar"><strong>✓ Logged in as Admin</strong><span class="btns"><button type="button" class="refresh" id="admin-refresh">↻ Refresh</button><button type="button" class="logout" id="admin-logout">Logout</button></span></div>
 <div id="admin-panel" class="admin-panel" style="display:none">
+<section class="admin-section" id="admin-visitors"><h2>👥 Visitors</h2>
+<p id="visitor-counts" style="font-size:17px;font-weight:700;margin:8px 0">Loading visitor count…</p>
+<p><a class="btn" href="https://americalifedaily.goatcounter.com/" target="_blank" rel="noopener" style="display:inline-block;padding:12px 22px;background:#0066ff;color:#fff;text-decoration:none">📊 Open Visitor Dashboard</a></p></section>
+<script>
+(function(){var el=document.getElementById("visitor-counts");if(!el)return;
+function day(offset){var d=new Date(Date.now()+offset*864e5);try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Riyadh",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);}catch(e){return d.toISOString().slice(0,10);}}
+function get(q){return fetch("https://americalifedaily.goatcounter.com/counter/TOTAL.json"+q).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){return j.count;});}
+Promise.all([get("?start="+day(0)+"&end="+day(0)),get("?start="+day(-1)+"&end="+day(-1)),get("")])
+.then(function(v){el.textContent="Today: "+v[0]+"  •  Yesterday: "+v[1]+"  •  Total: "+v[2]+" visits";})
+.catch(function(){el.textContent="Tap the button below to see how many people visited.";});})();
+</script>
 <div class="admin-tabs" role="tablist" aria-label="Admin sections">
 <button type="button" class="admin-tab" id="tab-pending" role="tab" aria-selected="true">⏳ Waiting for Review<span class="count" id="count-pending">0</span></button>
 <button type="button" class="admin-tab" id="tab-published" role="tab" aria-selected="false">📰 Published Posts<span class="count" id="count-published">0</span></button>
