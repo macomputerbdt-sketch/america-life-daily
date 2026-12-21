@@ -83,6 +83,12 @@ article.body{max-width:720px;margin:0 auto;padding:24px 16px}
 article.body h1{font-size:clamp(26px,7vw,40px);line-height:1.18;margin:8px 0}
 article.body p{font-size:18px;line-height:1.65}
 .sources{border-top:1px solid #ccc;margin-top:28px;padding-top:12px;font-family:Arial,sans-serif;font-size:14px;overflow-wrap:anywhere}
+.ald-source,.sources{display:block;clear:both;border:1px solid #c9d4e8;border-left:5px solid #14213d;background:#eef2fa;border-radius:10px;padding:14px 16px;margin:24px 0;font-family:Arial,sans-serif;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.ald-source strong,.sources>strong{display:block;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#14213d;margin-bottom:6px}
+.ald-source a{word-break:break-all}
+html[data-theme="dark"] .ald-source,html[data-theme="dark"] .sources{background:#16233f;border-color:#2a3a57;color:#c3cfe2}
+html[data-theme="dark"] .ald-source strong,html[data-theme="dark"] .sources>strong{color:#fff}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .ald-source,html:not([data-theme="light"]) .sources{background:#16233f;border-color:#2a3a57;color:#c3cfe2}html:not([data-theme="light"]) .ald-source strong,html:not([data-theme="light"]) .sources>strong{color:#fff}}
 .sources ul{padding-left:20px}
 footer{background:#14213d;color:#ddd;font-family:Arial,sans-serif;font-size:14px;padding:28px 0;margin-top:20px}
 footer a{color:#fff}footer .cols{display:flex;flex-wrap:wrap;gap:16px 40px}
