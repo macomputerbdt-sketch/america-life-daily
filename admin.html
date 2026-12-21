@@ -6,6 +6,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Admin | America Life Daily</title>
 <meta name="description" content="America Life Daily admin review: approve or reject reader news submissions before they are published.">
+<meta name="robots" content="noindex,follow">
 <link rel="canonical" href="https://americalifedaily.online/admin.html">
 <script>(function(){try{var q=new URLSearchParams(location.search).get('lang');if(!q)return;q=q.trim();var low=q.toLowerCase();if(low==='he')q='iw';else if(low==='zh'||low==='zh-cn')q='zh-CN';else if(low==='zh-tw'||low==='zh-hk')q='zh-TW';else if(low==='fil')q='tl';else q=low;var supported='en,bn,hi,ur,ar,es,fr,de,ru,zh-CN,zh-TW,pt,ja,ko,tr,id,ms,ta,te,ml,pa,gu,mr,ne,si,my,th,vi,fa,ps,sw,ha,yo,am,iw,el,nl,it,pl,uk,ro,cs,sv,da,fi,no,hu,bg,hr,sk,sl,lt,lv,et,sr,ka,hy,az,kk,uz,mn,km,lo,tl,af,sq,as,be,bs,ca,ceb,co,eo,eu,gl,ht,ig,ga,kn,ku,ky,lb,mk,mg,mt,or,sm,gd,sd,so,st,su,tg,tt,cy,xh,yi,zu'.split(',');if(supported.indexOf(q)<0)return;try{localStorage.setItem('ald-lang-manual','1');}catch(e){}var secure=location.protocol==='https:'?';Secure':'';document.cookie='ald-lang-manual=1;path=/;max-age=31536000;SameSite=Lax'+secure;var domains=['',';domain='+location.hostname,';domain=.'+location.hostname];for(var i=0;i<domains.length;i++)document.cookie='googtrans=;path=/'+domains[i]+';max-age=0'+secure;if(q!=='en')for(var j=0;j<domains.length;j++)document.cookie='googtrans=/en/'+q+';path=/'+domains[j]+';max-age=31536000;SameSite=Lax'+secure;document.documentElement.lang=q;}catch(e){}})();</script>
 <meta name="robots" content="noindex,follow">
@@ -388,8 +389,9 @@ if(f)f.addEventListener("submit",function(e){e.preventDefault();e.stopImmediateP
 <section class="admin-section" id="admin-sec-contacts" style="display:none"><h2>✉️ Contributor Contacts (private)</h2>
 <p>Emails of people who submitted news. <strong>Only you can see this list after admin login</strong> — it is never published on the site. Tap a Gmail to see its stories — each story has its own Delete button. Tap ✉ Email to message that contributor.</p>
 <div id="contacts-list"></div></section>
-<!-- OWNER SETUP FORM 2026-12-21: inside logged-in admin panel only (Tanvir); keep for future password change with a fresh one-time code -->
-<div id="owner-setup" class="notranslate" translate="no" style="margin-top:18px;border-top:2px solid #e8112d;padding-top:14px">
+<!-- OWNER SETUP FORM 2026-12-21: inside logged-in admin panel only (Tanvir); keep for future password change with a fresh one-time code. Hidden behind Recover Password button at panel bottom (Tanvir 2026-12-21). -->
+<div style="margin-top:18px;border-top:2px solid #e8112d;padding-top:14px;text-align:center"><button type="button" id="recover-password-btn" aria-expanded="false" aria-controls="owner-setup" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#e8112d;color:#fff;font-weight:800;font-size:16px;cursor:pointer">🔑 Recover Password</button></div>
+<div id="owner-setup" class="notranslate" translate="no" style="display:none;margin-top:14px;padding-top:4px">
 <h2 style="font-size:19px">🔒 Set Owner Password (Rejected tab)</h2>
 <p class="small">Site owner only. Enter the one-time setup code given to you privately, then choose your own owner password (at least 8 characters, different from the admin password). Do not send this password to anyone in chat.</p>
 <form id="owner-setup-form" class="news-form" method="post" action="#" onsubmit="return false">
@@ -417,6 +419,14 @@ function rpc(name,args){return fetch(SB+name,{method:"POST",headers:{"apikey":KE
   if(!r.ok)throw new Error((d&&(d.message||d.hint))||("HTTP "+r.status));return d;});});}
 document.querySelectorAll("[data-eye]").forEach(function(b){b.addEventListener("click",function(){
  var i=document.getElementById(b.getAttribute("data-eye"));if(i)i.type=(i.type==="password")?"text":"password";});});
+var rpb=document.getElementById("recover-password-btn");
+if(rpb)rpb.addEventListener("click",function(){
+ var box=document.getElementById("owner-setup");if(!box)return;
+ var open=box.style.display!=="none";
+ box.style.display=open?"none":"";
+ rpb.setAttribute("aria-expanded",open?"false":"true");
+ if(!open){var c=document.getElementById("owner-code");if(c)c.focus();}
+});
 var sf=document.getElementById("owner-setup-form");
 if(sf)sf.addEventListener("submit",function(ev){ev.preventDefault();ev.stopImmediatePropagation();
  var st=document.getElementById("owner-setup-status"),btn=document.getElementById("owner-setup-btn");
@@ -441,7 +451,7 @@ if(sf)sf.addEventListener("submit",function(ev){ev.preventDefault();ev.stopImmed
   else msg("❌ Could not set owner password: "+e.message);
  }).then(function(){if(btn){btn.disabled=false;btn.textContent="Set Owner Password";}});
 },true);
-function lock(){window.__aldOwnerPw="";var c=document.getElementById("count-rejected");if(c)c.textContent="🔒";
+function lock(){window.__aldOwnerPw="";var os=document.getElementById("owner-setup");if(os)os.style.display="none";var rb2=document.getElementById("recover-password-btn");if(rb2)rb2.setAttribute("aria-expanded","false");var c=document.getElementById("count-rejected");if(c)c.textContent="🔒";
  var box=document.getElementById("rejected-list");if(box)box.textContent="🔒 Owner only. Tap the Rejected tab and enter the owner password.";}
 var lo=document.getElementById("admin-logout");if(lo)lo.addEventListener("click",lock);
 var tab=document.getElementById("tab-rejected");
