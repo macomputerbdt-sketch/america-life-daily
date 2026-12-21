@@ -315,6 +315,8 @@ body{top:0!important;position:static!important}
 footer{background:linear-gradient(180deg,#18294d,#0e1a33);border-top:4px solid #e8112d;padding:38px 0 0;margin-top:34px}
 .footer-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:30px;padding-bottom:28px}
 .footer-brand img.ald{height:42px;margin-bottom:12px}
+.footer-brand a.footer-home{display:inline-block;text-decoration:none;color:#fff}
+.footer-brand a.footer-home:hover{text-decoration:none}
 .footer-brand .fname{font-size:21px;font-weight:bold;color:#fff;line-height:1.25}
 .footer-brand p{color:#c7d2e6;line-height:1.6;margin:8px 0}
 .footer-col h4{margin:2px 0 12px;color:#fff;font-size:13px;text-transform:uppercase;letter-spacing:1.2px}
