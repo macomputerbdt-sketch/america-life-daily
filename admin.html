@@ -45,6 +45,68 @@
 <header class="masthead"><button type="button" class="ald-theme-btn" id="ald-theme-btn" aria-label="Theme: system. Tap to change"></button><script>(function(){var b=document.getElementById("ald-theme-btn");if(!b)return;var icons={system:"🌓",dark:"🌙",light:"☀️"};function pref(){try{var p=localStorage.getItem("ald-theme-pref");return(p==="dark"||p==="light")?p:"system";}catch(e){return "system";}}function show(){var p=pref();b.textContent=icons[p]||icons.system;b.title="Theme: "+p;b.setAttribute("aria-label","Theme: "+p+". Tap to change");}show();b.addEventListener("click",function(){var order=["system","dark","light"];var next=order[(order.indexOf(pref())+1)%3];if(window.__aldSetTheme)window.__aldSetTheme(next);show();});})();</script><div class="ald-lang notranslate" translate="no"><button type="button" class="ald-lang-btn" aria-label="Choose your language" aria-haspopup="true" aria-expanded="false">🌐</button><div class="ald-lang-panel" role="menu" aria-label="Choose your language"><div class="ald-lang-head"><span aria-hidden="true">🌐</span><button type="button" class="ald-lang-close" aria-label="Close">✕</button></div><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="en" lang="en">English</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="bn" lang="bn">বাংলা</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="ar" lang="ar">العربية</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="hi" lang="hi">हिन्दी</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="ur" lang="ur">اردو</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="es" lang="es">Español</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="fr" lang="fr">Français</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="de" lang="de">Deutsch</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="zh-CN" lang="zh-CN">简体中文</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="zh-TW" lang="zh-TW">繁體中文</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="ru" lang="ru">Русский</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="pt" lang="pt">Português</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="ja" lang="ja">日本語</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="ko" lang="ko">한국어</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="tr" lang="tr">Türkçe</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="id" lang="id">Bahasa Indonesia</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="ms" lang="ms">Bahasa Melayu</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="ta" lang="ta">தமிழ்</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="te" lang="te">తెలుగు</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="ml" lang="ml">മലയാളം</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="pa" lang="pa">ਪੰਜਾਬੀ</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="gu" lang="gu">ગુજરાતી</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="mr" lang="mr">मराठी</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="ne" lang="ne">नेपाली</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="si" lang="si">සිංහල</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="my" lang="my">မြန်မာ</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="th" lang="th">ไทย</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="vi" lang="vi">Tiếng Việt</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="fa" lang="fa">فارسی</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="ps" lang="ps">پښتو</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="sw" lang="sw">Kiswahili</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="ha" lang="ha">Hausa</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="yo" lang="yo">Yorùbá</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="am" lang="am">አማርኛ</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="iw" lang="iw">עברית</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="el" lang="el">Ελληνικά</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="nl" lang="nl">Nederlands</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="it" lang="it">Italiano</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="pl" lang="pl">Polski</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="uk" lang="uk">Українська</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="ro" lang="ro">Română</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="cs" lang="cs">Čeština</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="sv" lang="sv">Svenska</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="da" lang="da">Dansk</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="fi" lang="fi">Suomi</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="no" lang="no">Norsk</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="hu" lang="hu">Magyar</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="bg" lang="bg">Български</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="hr" lang="hr">Hrvatski</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="sk" lang="sk">Slovenčina</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="sl" lang="sl">Slovenščina</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="lt" lang="lt">Lietuvių</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="lv" lang="lv">Latviešu</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="et" lang="et">Eesti</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="sr" lang="sr">Српски</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="ka" lang="ka">ქართული</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="hy" lang="hy">Հայերեն</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="az" lang="az">Azərbaycan</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="kk" lang="kk">Қазақша</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="uz" lang="uz">Oʻzbek</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="mn" lang="mn">Монгол</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="km" lang="km">ខ្មែរ</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="lo" lang="lo">ລາວ</button><button type="button" class="ald-lang-item" role="menuitemradio" aria-checked="false" data-lang="tl" lang="tl">Tagalog</button></div><div id="google_translate_element" aria-hidden="true"></div></div><div class="brandrow"><a href="index.html" aria-label="ALD — America Life Daily home"><img class="ald" src="assets/ald-logo.svg" alt="ALD" width="440" height="140"></a><div class="sitename"><a href="index.html">America Life Daily</a></div></div>
 <p class="tagline">News That Matters to Your Everyday Life</p></header>
 <nav class="cats" aria-label="Sections"><div class="wrap"><a href="index.html">Home</a><a href="search.html">🔍 Search News</a><div class="ald-cat-menu"><button type="button" class="ald-cat-btn" id="ald-cat-btn" aria-haspopup="true" aria-expanded="false">☰ Categories ▾</button><div class="ald-cat-panel" id="ald-cat-panel" hidden><a href="categories/money-benefits.html">Money &amp; Benefits</a><a href="categories/jobs-immigration.html">Jobs &amp; Immigration</a><a href="categories/weather-health.html">Weather &amp; Health</a><a href="categories/consumer-alerts.html">Consumer Alerts</a><a href="categories/top-headlines.html">Top U.S. Headlines</a><a href="categories/world.html">World</a></div></div><script>(function(){var b=document.getElementById("ald-cat-btn"),p=document.getElementById("ald-cat-panel");if(!b||!p)return;function close(){p.hidden=true;b.setAttribute("aria-expanded","false");}function place(){var r=b.getBoundingClientRect();p.style.top=(r.bottom+8)+"px";p.style.left=Math.max(8,Math.min(r.left,window.innerWidth-266))+"px";}b.addEventListener("click",function(e){e.stopPropagation();var open=p.hidden;if(open)place();p.hidden=!open;b.setAttribute("aria-expanded",open?"true":"false");});document.addEventListener("click",function(e){if(!p.hidden&&!p.contains(e.target))close();});document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});window.addEventListener("resize",function(){if(!p.hidden)place();});window.addEventListener("scroll",function(){if(!p.hidden)close();},{passive:true});})();</script><a href="all-news.html">📰 All News</a><a href="saved.html" aria-label="Saved stories">🔖 Saved</a><a class="submit-link" href="submit.html">✎ Submit News</a><a class="support-link" href="support.html">Support Us</a></div></nav>
+<style>
+.ald-confirm-overlay{position:fixed;inset:0;z-index:9999;background:rgba(8,15,35,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .18s ease}
+.ald-confirm-overlay.on{opacity:1}
+.ald-confirm-card{background:#fff;color:#14213d;width:100%;max-width:400px;border-radius:22px;padding:26px 24px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);transform:scale(.92) translateY(10px);transition:transform .18s ease;font-family:Arial,Helvetica,sans-serif}
+.ald-confirm-overlay.on .ald-confirm-card{transform:none}
+.ald-confirm-icon{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;color:#fff}
+.ald-confirm-icon.ok{background:linear-gradient(135deg,#27a844,#1e7a34);box-shadow:0 8px 22px rgba(30,122,52,.4)}
+.ald-confirm-icon.no{background:linear-gradient(135deg,#e8112d,#b3001b);box-shadow:0 8px 22px rgba(232,17,45,.4)}
+.ald-confirm-card h3{margin:0 0 8px;font-size:21px;line-height:1.3}
+.ald-confirm-story{margin:0 0 6px;font-weight:bold;color:#0066ff;overflow-wrap:anywhere}
+.ald-confirm-sub{margin:0 0 20px;color:#5a6a86;font-size:14px;line-height:1.5}
+.ald-confirm-btns{display:flex;gap:10px}
+.ald-confirm-btns button{flex:1;min-height:50px;border-radius:999px;font-size:16px;font-weight:bold;cursor:pointer;font-family:inherit;transition:transform .15s ease,box-shadow .15s ease}
+.ald-confirm-btns button:hover{transform:translateY(-1px)}
+.ald-confirm-cancel{background:#fff;color:#14213d;border:2px solid #c6d2e6}
+.ald-confirm-ok{border:0;color:#fff}
+.ald-confirm-ok.ok{background:linear-gradient(135deg,#27a844,#1e7a34);box-shadow:0 6px 18px rgba(30,122,52,.35)}
+.ald-confirm-ok.no{background:linear-gradient(135deg,#e8112d,#b3001b);box-shadow:0 6px 18px rgba(232,17,45,.35)}
+html[data-theme="dark"] .ald-confirm-card{background:#131c2e;color:#f2f6ff}
+html[data-theme="dark"] .ald-confirm-sub{color:#a9b8d4}
+html[data-theme="dark"] .ald-confirm-cancel{background:#131c2e;color:#f2f6ff;border-color:#3a4a6b}
+@media(max-width:480px){.ald-confirm-btns{flex-direction:column-reverse}.ald-confirm-card{padding:22px 18px 18px}}
+</style>
+<script>
+/* Custom Approve/Reject confirm (2026-12-21): pretty ALD dialog instead
+   of the plain browser popup. Returns a Promise<boolean>. */
+window.aldConfirm=function(approve,storyTitle){
+ return new Promise(function(resolve){
+  var ov=document.createElement("div");ov.className="ald-confirm-overlay notranslate";ov.setAttribute("translate","no");
+  ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
+  var card=document.createElement("div");card.className="ald-confirm-card";
+  var icon=document.createElement("div");icon.className="ald-confirm-icon "+(approve?"ok":"no");
+  icon.textContent=approve?"✓":"✕";card.appendChild(icon);
+  var h=document.createElement("h3");
+  h.textContent=approve?"Approve & Publish this news?":"Reject this submission?";
+  card.appendChild(h);
+  if(storyTitle){var st=document.createElement("p");st.className="ald-confirm-story";
+   st.textContent="“"+storyTitle+"”";card.appendChild(st);}
+  var sub=document.createElement("p");sub.className="ald-confirm-sub";
+  sub.textContent=approve?"It will appear on the site instantly for all readers."
+                          :"It will be deleted and will not appear on the site.";
+  card.appendChild(sub);
+  var btns=document.createElement("div");btns.className="ald-confirm-btns";
+  var cancel=document.createElement("button");cancel.type="button";
+  cancel.className="ald-confirm-cancel";cancel.textContent="Cancel";
+  var ok=document.createElement("button");ok.type="button";
+  ok.className="ald-confirm-ok "+(approve?"ok":"no");
+  ok.textContent=approve?"✓ Approve":"✕ Reject";
+  btns.appendChild(cancel);btns.appendChild(ok);card.appendChild(btns);
+  ov.appendChild(card);document.body.appendChild(ov);
+  requestAnimationFrame(function(){ov.classList.add("on");ok.focus();});
+  function done(v){document.removeEventListener("keydown",onKey,true);
+   ov.classList.remove("on");setTimeout(function(){ov.remove();},180);resolve(v);}
+  function onKey(e){if(e.key==="Escape"){e.preventDefault();done(false);}
+   if(e.key==="Enter"){e.preventDefault();done(true);}}
+  document.addEventListener("keydown",onKey,true);
+  cancel.addEventListener("click",function(){done(false);});
+  ok.addEventListener("click",function(){done(true);});
+  ov.addEventListener("click",function(e){if(e.target===ov)done(false);});
+ });
+};
+</script>
 <main><article class="body">
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a> &rsaquo; Admin</nav>
 <h1>Admin — Review Submissions</h1>
@@ -117,13 +179,13 @@ function go(){
      var ap=el2("button","approve","✓ Approve & Publish");ap.type="button";
      var rj=el2("button","reject","✕ Reject");rj.type="button";
      function decide(approve){
-      if(!confirm(approve?"Approve and publish this news on the site?":"Reject and delete this submission?"))return;
+      window.aldConfirm(approve,r.title).then(function(yes){if(!yes)return;
       ap.disabled=rj.disabled=true;ap.textContent=approve?"Publishing…":"✓ Approve & Publish";rj.textContent=approve?"✕ Reject":"Deleting…";
       rpcP("ald_admin_decide",{p_id:r.id,p_approve:approve})
       .then(function(){return rpcP("ald_admin_pending",{});})
       .then(function(fresh){renderPending(fresh);})
       .catch(function(e){alert(e.message);ap.disabled=rj.disabled=false;ap.textContent="✓ Approve & Publish";rj.textContent="✕ Reject";});
-     }
+      });}
      ap.addEventListener("click",function(){decide(true);});
      rj.addEventListener("click",function(){decide(false);});
      act.appendChild(ap);act.appendChild(rj);c.appendChild(act);list.appendChild(c);
@@ -749,10 +811,10 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
     var act=el("div","review-actions");
     var ap=el("button","approve","✓ Approve & Publish");ap.type="button";
     var rj=el("button","reject","✕ Reject");rj.type="button";
-    ap.addEventListener("click",function(){if(!confirm("Approve and publish this news on the site?"))return;ap.disabled=rj.disabled=true;
-     rpc("ald_admin_decide",{p_password:pw,p_id:r.id,p_approve:true}).then(load).catch(function(e){alert(e.message);ap.disabled=rj.disabled=false;});});
-    rj.addEventListener("click",function(){if(!confirm("Reject and delete this submission?"))return;ap.disabled=rj.disabled=true;
-     rpc("ald_admin_decide",{p_password:pw,p_id:r.id,p_approve:false}).then(load).catch(function(e){alert(e.message);ap.disabled=rj.disabled=false;});});
+    ap.addEventListener("click",function(){window.aldConfirm(true,r.title).then(function(yes){if(!yes)return;ap.disabled=rj.disabled=true;
+     rpc("ald_admin_decide",{p_password:pw,p_id:r.id,p_approve:true}).then(load).catch(function(e){alert(e.message);ap.disabled=rj.disabled=false;});});});
+    rj.addEventListener("click",function(){window.aldConfirm(false,r.title).then(function(yes){if(!yes)return;ap.disabled=rj.disabled=true;
+     rpc("ald_admin_decide",{p_password:pw,p_id:r.id,p_approve:false}).then(load).catch(function(e){alert(e.message);ap.disabled=rj.disabled=false;});});});
     act.appendChild(ap);act.appendChild(rj);c.appendChild(act);list.appendChild(c);});applySearch();retranslate();
   }).catch(function(e){list.textContent="";showLogged(false);st2.className="form-status err";
    if(/wrong password/i.test(e.message||"")&&pw&&pw.trim()!==pw&&!window.__aldPwRetried){window.__aldPwRetried=true;pw=pw.trim();st2.className="form-status";st2.textContent="Checking again without extra spaces…";load();return;}
