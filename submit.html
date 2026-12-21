@@ -707,8 +707,8 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
     var view=el("a","view","👁 View Post");view.href="community.html?id="+encodeURIComponent(r.id);view.target="_blank";view.rel="noopener";
     act.appendChild(view);
     var del=el("button","reject pub-del","🗑 Delete");del.type="button";
-    del.addEventListener("click",function(){window.aldDeleteConfirm("Delete this published news from the site?",r.title||"Untitled","This cannot be undone.","🗑 Delete").then(function(yes){if(!yes)return;del.disabled=true;
-     rpc("ald_admin_delete_approved",{p_password:pw,p_id:r.id}).then(function(){loadApproved();}).catch(function(e){alert(e.message);del.disabled=false;});}); });
+    del.addEventListener("click",function(){window.aldDeleteConfirm("Move this published news to Rejected?",r.title||"Untitled","It will disappear from the site and go to the Rejected tab. You can approve it again later from there.","🗑 Move to Rejected").then(function(yes){if(!yes)return;del.disabled=true;
+     rpc("ald_admin_move_published_to_rejected",{p_password:pw,p_id:r.id}).then(function(){loadApproved();loadRejected();}).catch(function(e){alert(e.message);del.disabled=false;});}); });
     act.appendChild(del);main.appendChild(act);c.appendChild(main);pub.appendChild(c);});applySearch();retranslate();
   }).catch(function(e){
    if((tries||0)<2){pub.textContent="Connection slow — loading published posts again…";setTimeout(function(){loadApproved((tries||0)+1);},1500);return;}
