@@ -145,9 +145,23 @@ window.aldDeleteConfirm=function(heading,storyTitle,subText,okLabel){
 <p>Enter the admin password to see news waiting for review. <strong>Approve</strong> publishes it on the site instantly. <strong>Reject</strong> moves it to the Rejected tab for your own re-review.</p>
 <form id="admin-login" class="news-form notranslate" translate="no" method="post" action="#" onsubmit="return false">
 <label for="a-pw">Admin password</label>
-<div class="pw-wrap"><input id="a-pw" name="password" type="password" required autocomplete="current-password" placeholder="Admin password" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="button" class="pw-eye" id="a-pw-eye" aria-label="Show password" title="Show password" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:42px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;font-size:20px;line-height:1;cursor:pointer;z-index:2">👁</button></div>
+<div class="pw-wrap"><input id="a-pw" name="password" type="password" required autocomplete="current-password" placeholder="Admin password" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="button" class="pw-eye" id="a-pw-eye" aria-label="Show password" aria-pressed="false" title="Show password" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;font-size:20px;line-height:1;cursor:pointer;z-index:5;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent">👁</button></div>
 <p class="small" id="a-pw-count" aria-live="polite"></p><button type="button" id="login-btn">Login &amp; Review</button>
 </form><div id="admin-status" class="form-status" role="status" aria-live="polite" style="min-height:24px;margin-top:10px;font-weight:700"></div><p class="small">Tap 👁 to see the password and check every letter. Extra spaces are checked automatically.</p>
+<script>
+/* Independent admin password eye (2026-12-22, Tanvir mobile report):
+   tiny script by the form so the tap works even if the large main
+   script stalls/errors. Only toggles this one field. */
+(function(){var eye=document.getElementById("a-pw-eye"),inp=document.getElementById("a-pw");
+if(!eye||!inp||eye.__aldEyeBound)return;eye.__aldEyeBound=true;
+function toggle(ev){if(ev){ev.preventDefault();ev.stopPropagation();}
+ var show=inp.type==="password";inp.type=show?"text":"password";
+ eye.textContent=show?"🙈":"👁";eye.setAttribute("aria-pressed",show?"true":"false");
+ eye.setAttribute("aria-label",show?"Hide password":"Show password");
+ try{inp.focus({preventScroll:true});}catch(e){inp.focus();}
+ try{var n=inp.value.length;inp.setSelectionRange(n,n);}catch(e){}}
+eye.addEventListener("click",toggle);})();
+</script>
 <script>
 /* Independent admin login (2026-12-20, like reset): the main community
    script is large; if anything in it fails, login must still work alone. */
@@ -1059,9 +1073,8 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
  var _cnt=document.getElementById("a-pw-count"),_inp=document.getElementById("a-pw");
  function _showCount(){if(_cnt&&_inp)_cnt.textContent=_inp.value?("Password typed: "+_inp.value.length+" characters"):"";}
  if(_inp){_inp.addEventListener("input",_showCount);_inp.addEventListener("change",_showCount);setTimeout(_showCount,600);}
- var eye=document.getElementById("a-pw-eye");
- if(eye)eye.addEventListener("click",function(){var inp=document.getElementById("a-pw");if(!inp)return;
-  inp.type=inp.type==="password"?"text":"password";eye.textContent=inp.type==="password"?"👁":"🙈";inp.focus();});}
+ /* Admin eye toggle: independent tiny script by the login form (mobile fix 2026-12-22). */
+}
 })();
 </script><footer><div class="wrap"><div class="footer-grid">
 <div class="footer-brand"><a class="footer-home" href="index.html" aria-label="America Life Daily — Home"><img class="ald" src="assets/ald-logo.svg" alt="ALD — America Life Daily" width="440" height="140">
