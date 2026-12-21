@@ -44,7 +44,7 @@
 <meta name="twitter:description" content="All America Life Daily news in one place — today, yesterday and older U.S. and world stories, newest first.">
 <meta name="twitter:image" content="https://americalifedaily.online/assets/images/us-capitol-congress-veto-override.svg">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/icon-192.svg">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -223,16 +223,33 @@ var cached=[];
 try{var rows=JSON.parse(localStorage.getItem("ald-community-cache-v1")||"[]");
  cached=rows.map(function(r){return{t:r.title,u:"community.html?id="+encodeURIComponent(r.id),c:r.category,s:(r.story||"").slice(0,180),ts:r.approved_at||r.created_at,img:(r.photo_data&&/^data:image\/(jpeg|png|webp);base64,/.test(r.photo_data))?r.photo_data:""};});}catch(e){}
 setItems(cached);
-(function loadAll(tries){
+function mapRows(rows,photos){
+ return rows.map(function(r){var ph=(photos&&photos[r.id])||r.photo_data||"";
+  return{t:r.title,u:"community.html?id="+encodeURIComponent(r.id),c:r.category,s:(r.story||"").slice(0,180),ts:r.approved_at||r.created_at,img:(ph&&/^data:image\/(jpeg|png|webp);base64,/.test(ph))?ph:""};});
+}
+function cachedPhotos(){var _cp={};try{JSON.parse(localStorage.getItem("ald-community-cache-v1")||"[]").forEach(function(r){if(r&&r.id&&r.photo_data)_cp[r.id]=r.photo_data;});}catch(e){}return _cp;}
+/* Light first (2026-12-21): titles/excerpts only (a few KB) render at
+   once; the heavy photo list is fetched only afterwards, idle, and
+   photos merge into the cards. Page no longer waits on ~2-3 MB. */
+(function loadLight(tries){
+fetch(SB_URL+"/rest/v1/rpc/ald_approved_light",{method:"POST",cache:"no-store",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_limit:50})})
+.then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(rows){
+ if(!Array.isArray(rows))return;
+ setItems(mapRows(rows,cachedPhotos()));
+ var idle=window.requestIdleCallback||function(f){setTimeout(f,1500);};
+ idle(function(){loadPhotos(rows);});
+}).catch(function(){if(tries>0)setTimeout(function(){loadLight(tries-1);},2000);});
+})(2);
+function loadPhotos(lightRows){
 fetch(SB_URL+"/rest/v1/rpc/ald_approved_news",{method:"POST",cache:"no-store",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},body:"{}"})
 .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(rows){
  if(!Array.isArray(rows))return;
- try{var _cp={};JSON.parse(localStorage.getItem("ald-community-cache-v1")||"[]").forEach(function(r){if(r&&r.id&&r.photo_data)_cp[r.id]=r.photo_data;});
-  rows.forEach(function(r){if(r&&!r.photo_data&&_cp[r.id])r.photo_data=_cp[r.id];});}catch(e){}
- try{rows.forEach(function(r){if(r&&r.id&&r.title)localStorage.setItem("ald-story-"+r.id,JSON.stringify({id:r.id,title:r.title,category:r.category,story:r.story||"",name:r.name,approved_at:r.approved_at,created_at:r.created_at,source_url:r.source_url||"",photo_data:(r.photo_data&&r.photo_data.length<220000)?r.photo_data:""}));});}catch(e){}
- setItems(rows.map(function(r){return{t:r.title,u:"community.html?id="+encodeURIComponent(r.id),c:r.category,s:(r.story||"").slice(0,180),ts:r.approved_at||r.created_at,img:(r.photo_data&&/^data:image\/(jpeg|png|webp);base64,/.test(r.photo_data))?r.photo_data:""};}));
-}).catch(function(){if(tries>0)setTimeout(function(){loadAll(tries-1);},2000);});
-})(2);
+ var photos=cachedPhotos();
+ rows.forEach(function(r){if(r&&r.id&&r.photo_data)photos[r.id]=r.photo_data;});
+ try{var budget=900000;localStorage.setItem("ald-community-cache-v1",JSON.stringify(rows.map(function(r){var row={id:r.id,title:r.title,category:r.category,story:(r.story||"").slice(0,220),name:r.name,approved_at:r.approved_at,created_at:r.created_at,source_url:r.source_url||""};if(r.photo_data&&r.photo_data.length<budget){row.photo_data=r.photo_data;budget-=r.photo_data.length;}return row;})));}catch(e){}
+ setItems(mapRows(lightRows.length?lightRows:rows,photos));
+}).catch(function(){});
+}
 })();
 </script><script>
 (function(){

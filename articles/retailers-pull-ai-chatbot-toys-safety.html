@@ -44,7 +44,7 @@
 <meta name="twitter:description" content="Amazon, Walmart and Macy&#x27;s pulled AI chatbot toys after tests found explicit topics and dangerous suggestions. Which toys, and what parents can do now.">
 <meta name="twitter:image" content="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Red_toy_bear.JPG/1200px-Red_toy_bear.JPG">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../assets/icon-192.svg">
+<link rel="apple-touch-icon" href="../assets/icon-192.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -201,7 +201,7 @@ if(cached&&cached.length)render(cached);
 </aside></div></main><script>
 (function(){
 function ready(fn){if(document.readyState!=="loading")fn();else document.addEventListener("DOMContentLoaded",fn);}
-function storyUrl(){try{var c=document.querySelector('link[rel="canonical"]');if(c&&c.href&&!/community\.html$/.test(c.href))return c.href;}catch(e){}return location.href.split("#")[0];}
+function storyUrl(){try{var id=new URLSearchParams(location.search).get("id");if(id&&window.__aldShareIds&&window.__aldShareIds.indexOf(id)>=0)return "https://americalifedaily.online/share/"+encodeURIComponent(id)+".html";var c=document.querySelector('link[rel="canonical"]');if(c&&c.href&&!/community\.html$/.test(c.href))return c.href;}catch(e){}return location.href.split("#")[0];}
 function storyTitle(){var h=document.querySelector("article.body h1");return (h?h.textContent.trim():"")||document.title.replace(/\s*\|.*$/,"");}
 function storyImg(){var im=document.querySelector("article.body figure.hero img,article.body img.community-photo,article.body img.photo");if(!im)return "";var src=im.getAttribute("src")||"";if(/^data:image\//.test(src))return src.length<220000?src:"";try{return new URL(src,location.href).href;}catch(e){return src;}}
 function buildBar(){

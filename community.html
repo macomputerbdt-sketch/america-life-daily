@@ -44,7 +44,7 @@
 <meta name="twitter:description" content="A reader-submitted story on America Life Daily, reviewed and approved by our admin before publishing.">
 <meta name="twitter:image" content="https://americalifedaily.online/assets/images/us-capitol-congress-veto-override.svg">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/icon-192.svg">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -769,10 +769,10 @@ if(cached&&cached.length)render(cached);
  }).catch(function(){/* keep cached/server-rendered lists */});
 })();
 </script>
-</aside></div></main><script>
+</aside></div></main><script>window.__aldShareIds=["ae6c03f9-9838-4835-aa37-b21f95331dfc", "b43cdb7c-8fb8-45fd-94db-abe7f7315807", "a31294a3-0c52-4875-8019-bd18aca6164c", "b31aeb95-91e3-44e3-ac85-4900096041e6", "62fca64d-460b-44d7-a715-80004f261782", "dd6c8e36-1436-452a-a410-887b151140ef", "23eec27b-31b6-4bae-92ef-a40f675d5434", "9a471fad-d4ee-435b-8691-d50b17008597", "105c0e15-814b-4a81-93e8-69bfd78c7c0c", "f54f17b6-584c-4c39-a9a1-0eafc608624f", "7a4f5e1f-4fe0-4ae0-babd-fa81233dd4db", "0bd3932c-7d98-47a1-a911-c4cfb85d64d4", "6d983a67-ef3e-4cc2-b869-424acc3abdfe", "816ad518-68b4-41ff-ae2c-4ad1d47da93f", "1f816369-e618-418c-a09d-48e0805be398", "5ae46056-f1ec-4bbe-853d-2b9eaf0c9aa8", "dc1a2c0e-369e-45c1-bc1f-447c38eb299e", "2ac187df-bc59-4d4d-a4a4-2c2bca2415b7", "081bd24d-6b32-4cc1-ac89-a133bdd4dcf0", "c553f72b-602d-489d-b775-ec5ed3f56b53"];</script><script>
 (function(){
 function ready(fn){if(document.readyState!=="loading")fn();else document.addEventListener("DOMContentLoaded",fn);}
-function storyUrl(){try{var c=document.querySelector('link[rel="canonical"]');if(c&&c.href&&!/community\.html$/.test(c.href))return c.href;}catch(e){}return location.href.split("#")[0];}
+function storyUrl(){try{var id=new URLSearchParams(location.search).get("id");if(id&&window.__aldShareIds&&window.__aldShareIds.indexOf(id)>=0)return "https://americalifedaily.online/share/"+encodeURIComponent(id)+".html";var c=document.querySelector('link[rel="canonical"]');if(c&&c.href&&!/community\.html$/.test(c.href))return c.href;}catch(e){}return location.href.split("#")[0];}
 function storyTitle(){var h=document.querySelector("article.body h1");return (h?h.textContent.trim():"")||document.title.replace(/\s*\|.*$/,"");}
 function storyImg(){var im=document.querySelector("article.body figure.hero img,article.body img.community-photo,article.body img.photo");if(!im)return "";var src=im.getAttribute("src")||"";if(/^data:image\//.test(src))return src.length<220000?src:"";try{return new URL(src,location.href).href;}catch(e){return src;}}
 function buildBar(){
