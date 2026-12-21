@@ -51,7 +51,7 @@
 <div class="box"><h3>More News</h3><ul class="side-list" id="side-older"><li><a href="articles/china-gansu-earthquake-families-prefab-homes.html"><img src="assets/images/gansu-earthquake-prefab-homes-thumb.svg" alt="Huining County in Gansu Province, northwest China, where an earthquake killed 62 people" width="400" height="225" loading="lazy" decoding="async"></a><div><a href="articles/china-gansu-earthquake-families-prefab-homes.html">In Snowy Gansu, Earthquake Families Move Into Prefab Homes</a><span class="side-meta">World · December 18, 2026</span></div></li><li><a href="articles/canada-india-250-billion-investment-trade-deal.html"><img src="assets/images/canada-india-trade-investment-thumb.svg" alt="The Parliament of Canada in Ottawa, as Canada commits to $250 billion of investment in India" width="400" height="225" loading="lazy" decoding="async"></a><div><a href="articles/canada-india-250-billion-investment-trade-deal.html">Canada to Invest $250 Billion in India Under Trade Deal, Minister Says</a><span class="side-meta">World · December 18, 2026</span></div></li><li><a href="articles/social-security-december-payments-2027-cola.html"><img src="assets/images/social-security-retirement-payments-thumb.svg" alt="A retired senior couple at home reviewing their Social Security payments" width="400" height="225" loading="lazy" decoding="async"></a><div><a href="articles/social-security-december-payments-2027-cola.html">Social Security: One December Payment Left, Then the 3.6% Raise Arrives</a><span class="side-meta">Money &amp; Benefits · December 18, 2026</span></div></li><li><a href="articles/jobless-claims-181000-cyberattack-caveat.html"><img src="assets/images/now-hiring-jobless-claims-thumb.svg" alt="A Now Hiring sign outside a workplace, as U.S. jobless claims fall to 181,000" width="400" height="225" loading="lazy" decoding="async"></a><div><a href="articles/jobless-claims-181000-cyberattack-caveat.html">Jobless Claims Fall to 181,000 — but Cyberattacks Cloud the Number</a><span class="side-meta">Jobs &amp; Immigration · December 18, 2026</span></div></li><li><a href="articles/census-net-migration-negative-population-growth.html"><img src="assets/images/statue-of-liberty-us-migration-thumb.svg" alt="The Statue of Liberty on Liberty Island, symbol of immigration to the United States" width="400" height="225" loading="lazy" decoding="async"></a><div><a href="articles/census-net-migration-negative-population-growth.html">More People Left the U.S. Than Arrived, Census Bureau Estimates</a><span class="side-meta">Jobs &amp; Immigration · December 18, 2026</span></div></li><li><a href="articles/cascades-winter-storm-warning-christmas-travel.html"><img src="assets/images/cascades-winter-snow-storm-thumb.svg" alt="Heavy snow covering a Cascade mountain landscape during a winter storm warning" width="400" height="225" loading="lazy" decoding="async"></a><div><a href="articles/cascades-winter-storm-warning-christmas-travel.html">Winter Storm Warning: 1 to 3 Feet of Snow for the Cascades This Weekend</a><span class="side-meta">Weather &amp; Health · December 18, 2026</span></div></li></ul></div>
 <div class="box"><h3>Trending Topics</h3><div class="trend-tags"><a href="search.html?q=Social+Security">Social Security</a><a href="search.html?q=visa">Visa</a><a href="search.html?q=storm">Storm</a><a href="search.html?q=jobs">Jobs</a><a href="search.html?q=immigration">Immigration</a><a href="search.html?q=world">World</a></div></div>
 <div class="box submit-box"><h3>Your News Matters</h3><p>Seen something important? Send it for review.</p><a href="submit.html">✎ Submit News</a></div>
-<div class="box"><h3>Explore Sections</h3><ul class="section-links"><li><a href="categories/money-benefits.html">Money &amp; Benefits<span>2</span></a></li><li><a href="categories/jobs-immigration.html">Jobs &amp; Immigration<span>2</span></a></li><li><a href="categories/weather-health.html">Weather &amp; Health<span>2</span></a></li><li><a href="categories/consumer-alerts.html">Consumer Alerts<span>1</span></a></li><li><a href="categories/top-headlines.html">Top U.S. Headlines<span>1</span></a></li><li><a href="categories/world.html">World<span>4</span></a></li></ul></div>
+<div class="box"><h3>Explore Sections</h3><ul class="section-links"><li><a href="categories/money-benefits.html">Money &amp; Benefits<span data-cat-count="money-benefits">7</span></a></li><li><a href="categories/jobs-immigration.html">Jobs &amp; Immigration<span data-cat-count="jobs-immigration">3</span></a></li><li><a href="categories/weather-health.html">Weather &amp; Health<span data-cat-count="weather-health">5</span></a></li><li><a href="categories/consumer-alerts.html">Consumer Alerts<span data-cat-count="consumer-alerts">2</span></a></li><li><a href="categories/top-headlines.html">Top U.S. Headlines<span data-cat-count="top-headlines">5</span></a></li><li><a href="categories/world.html">World<span data-cat-count="world">40</span></a></li></ul></div>
 <div class="box"><h3>Watch — Seeking Insaf</h3><div id="yt-videos"><p><a href="https://www.youtube.com/@SeekingInsaf" target="_blank" rel="noopener"><strong>▶ Seeking Insaf on YouTube</strong></a><br><span class="small">Heart-touching Islamic stories &amp; reminders — new video every day, in shaa Allah.</span></p></div>
 <p><a href="https://www.youtube.com/@SeekingInsaf" target="_blank" rel="noopener"><strong>Visit the channel &rsaquo;</strong></a></p></div>
 <div class="ad-slot" aria-label="Advertisement"><span class="ad-label">Advertisement</span>Advertisement space — reserved for future sponsors.</div>
@@ -141,6 +141,36 @@ function render(rows){
   renderList(mostEl,picks,false);
  }
 }
+/* Explore Sections real totals: site articles + approved community
+   posts (community news is site news). Prefer ald_approved_counts
+   (true DB totals); fall back to counting latest 50 light list. */
+function updateCounts(comm){
+ var totals={};
+ SITE.forEach(function(a){totals[a.c]=(totals[a.c]||0)+1;});
+ Object.keys(comm||{}).forEach(function(k){totals[k]=(totals[k]||0)+comm[k];});
+ document.querySelectorAll("[data-cat-count]").forEach(function(sp){
+  var slug=sp.getAttribute("data-cat-count");
+  if(totals[slug]!=null)sp.textContent=totals[slug];
+ });
+}
+fetch(SB_URL+"/rest/v1/rpc/ald_approved_counts",{method:"POST",
+ headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},body:"{}"})
+ .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+ .then(function(rows){
+  if(!Array.isArray(rows)||!rows.length)throw new Error("empty");
+  var comm={};rows.forEach(function(r){if(r&&r.category)comm[r.category]=Number(r.n)||0;});
+  updateCounts(comm);
+ }).catch(function(){
+  fetch(SB_URL+"/rest/v1/rpc/ald_approved_light",{method:"POST",
+   headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},
+   body:JSON.stringify({p_limit:50})})
+   .then(function(r){return r.json();})
+   .then(function(rows){
+    if(!Array.isArray(rows))return;
+    var comm={};rows.forEach(function(r){if(r&&r.category)comm[r.category]=(comm[r.category]||0)+1;});
+    updateCounts(comm);
+   }).catch(function(){});
+ });
 var cached=null;
 try{cached=JSON.parse(localStorage.getItem("ald-community-cache-v1")||"null");}catch(e){}
 if(cached&&cached.length)render(cached);
