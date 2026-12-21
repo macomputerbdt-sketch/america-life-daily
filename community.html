@@ -862,7 +862,7 @@ if(document.readyState!=="loading")attempt();else document.addEventListener("DOM
 var art=document.querySelector("article.body");
 if(!art)return;
 var bar=null,fab=null,fabTimer=null,lastY=window.scrollY||0;
-var chunks=[],idx=0,playing=false,paused=false,rate=0.95,currentEl=null,lastLang="",audioEl=null,playToken=0,keepTimer=null;
+var chunks=[],idx=0,playing=false,paused=false,rate=0.95,currentEl=null,lastLang="",audioEl=null,playToken=0,keepTimer=null,wakeLock=null;
 function pageLang(){
  var q=new URLSearchParams(location.search).get("lang");
  if(q)return norm(q);
@@ -926,7 +926,22 @@ function collect(){
 function setNote(t){}
 function clearHi(){if(currentEl)currentEl.classList.remove("ald-listen-reading");currentEl=null;}
 function syncFab(){try{document.body.classList.toggle("ald-voice-playing",!!playing);}catch(e){}if(fab){fab.textContent=playing?"⏹":"🔊";fab.title=playing?"Stop":"Listen";fab.setAttribute("aria-label",playing?"Stop reading":"Listen to this story");}}
-function resetUI(){playing=false;paused=false;clearHi();syncFab();}
+function requestWakeLock(){
+ /* Wake Lock (Tanvir 2026-12-21): screen/brightness turning off stopped
+    the voice. While reading aloud, keep the screen awake; released in
+    stopAll/resetUI when voice ends or is stopped. Unsupported browsers
+    (e.g. older Safari) simply ignore it — voice still plays. */
+ try{
+  if(!("wakeLock" in navigator)||!navigator.wakeLock||wakeLock)return;
+  navigator.wakeLock.request("screen").then(function(wl){
+   if(!playing){try{wl.release();}catch(e){}return;}
+   wakeLock=wl;
+   try{wl.addEventListener("release",function(){if(wakeLock===wl)wakeLock=null;});}catch(e){}
+  }).catch(function(){});
+ }catch(e){}
+}
+function releaseWakeLock(){var wl=wakeLock;wakeLock=null;if(wl){try{var pr=wl.release();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}}
+function resetUI(){playing=false;paused=false;releaseWakeLock();clearHi();syncFab();}
 function stopAll(){playToken++;audioGen++;if(keepTimer){clearInterval(keepTimer);keepTimer=null;}if(audioEl){try{audioEl.pause();}catch(e){}}if(window.speechSynthesis)speechSynthesis.cancel();chunks=[];idx=0;resetUI();}
 function ttsLang(lang){var m={"bn":"bn","ar":"ar","hi":"hi","ur":"ur","he":"iw","zh-CN":"zh-CN","zh-TW":"zh-TW","fil":"tl"};return m[lang]||lang.split("-")[0];}
 /* Desktop some-languages-silent fix (Tanvir 2026-12-20): tested every
@@ -1138,7 +1153,7 @@ function start(){
  chunks=collect();idx=0;
  if(!chunks.length){setNote("Nothing to read yet.");return;}
  if(window.speechSynthesis)speechSynthesis.cancel();
- playing=true;paused=false;syncFab();unlockAudio();
+ playing=true;paused=false;syncFab();requestWakeLock();unlockAudio();
  var token=++playToken,lang=pageLang();lastLang=lang;
  setNote("Reading in your selected language…");
  /* Chrome Android pauses long TTS; nudge resume while playing. */
