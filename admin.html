@@ -301,7 +301,7 @@ function go(){
      var a=document.createElement("a");a.className="view";a.href="community.html?id="+encodeURIComponent(r.id);a.target="_blank";a.rel="noopener";a.textContent="👁 View Post";act.appendChild(a);
      var del=document.createElement("button");del.type="button";del.className="reject pub-del";del.textContent="🗑 Delete";
      del.addEventListener("click",function(){window.aldDeleteConfirm("Move this published news to Rejected?",r.title||"Untitled","It will disappear from the site and go to the Rejected tab. You can approve it again later from there.","🗑 Move to Rejected").then(function(yes){if(!yes)return;del.disabled=true;del.textContent="Deleting…";
-      rpcP("ald_admin_move_published_to_rejected",{p_id:r.id}).then(function(){d.remove();var c2=document.getElementById("count-published");if(c2)c2.textContent=Math.max(0,(parseInt(c2.textContent,10)||1)-1);}).catch(function(e){alert(e.message);del.disabled=false;del.textContent="🗑 Delete";});}); });
+      rpcP("ald_admin_move_published_to_rejected",{p_id:r.id}).then(function(){loadRejected2();d.remove();var c2=document.getElementById("count-published");if(c2)c2.textContent=Math.max(0,(parseInt(c2.textContent,10)||1)-1);}).catch(function(e){alert(e.message);del.disabled=false;del.textContent="🗑 Delete";});}); });
      act.appendChild(del);main.appendChild(act);d.appendChild(main);box.appendChild(d);});
    }).catch(function(){});
    rpc2("ald_admin_contacts").then(function(conRows){
@@ -327,18 +327,14 @@ function go(){
       var tx=document.createElement("span");tx.className="contact-story-text";tx.textContent=(r.title||"Untitled")+" — "+(r.name||"Reader");li.appendChild(tx);
       var sdel=document.createElement("button");sdel.type="button";sdel.className="reject contact-story-del";sdel.textContent="🗑 Delete story";
       sdel.addEventListener("click",function(){
-       window.aldDeleteConfirm("Delete this story from the site?",r.title||"Untitled","This cannot be undone. The contributor contact for this story will also be removed; other stories from this Gmail will stay.","🗑 Delete story").then(function(yes){if(!yes)return;
-       sdel.disabled=true;sdel.textContent="Deleting…";
+       window.aldDeleteConfirm("Move this story to Rejected?",r.title||"Untitled","It will disappear from the site and go to the Rejected tab. You can approve it again later from there. Other stories from this Gmail will stay.","🗑 Move to Rejected").then(function(yes){if(!yes)return;
+       sdel.disabled=true;sdel.textContent="Moving…";
        var storyId=r.submission_id||r.id;
-       rpcP("ald_admin_delete_approved",{p_id:storyId})
-       .then(function(){return rpcP("ald_admin_delete_contact",{p_id:r.id});})
+       rpcP("ald_admin_move_published_to_rejected",{p_id:storyId})
        .catch(function(e){
         if(!/not found/i.test(e.message||""))throw e;
-        return rpcP("ald_admin_delete_submission",{p_id:storyId})
-        .catch(function(e2){
-         if(!/not found/i.test(e2.message||""))throw e2;
-         return rpcP("ald_admin_delete_contact",{p_id:r.id});
-        });
+        return rpcP("ald_admin_decide",{p_id:storyId,p_approve:false})
+        .catch(function(e2){if(!/not found/i.test(e2.message||""))throw e2;});
        })
        .then(function(){
         li.remove();
@@ -1017,23 +1013,18 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
      li.appendChild(el("span","contact-story-text",(r.title||"Untitled")+" — "+(r.name||"Reader")+" · "+fmtDate(r.created_at)));
      var sdel=el("button","reject contact-story-del","🗑 Delete story");sdel.type="button";
      sdel.addEventListener("click",function(){
-      window.aldDeleteConfirm("Delete this story from the site?",r.title||"Untitled","This cannot be undone. The contributor contact for this story will also be removed; other stories from this Gmail will stay.","🗑 Delete story").then(function(yes){if(!yes)return;
-      sdel.disabled=true;sdel.textContent="Deleting…";
+      window.aldDeleteConfirm("Move this story to Rejected?",r.title||"Untitled","It will disappear from the site and go to the Rejected tab. You can approve it again later from there. Other stories from this Gmail will stay.","🗑 Move to Rejected").then(function(yes){if(!yes)return;
+      sdel.disabled=true;sdel.textContent="Moving…";
       var storyId=r.submission_id||r.id;
-      rpc("ald_admin_delete_approved",{p_password:pw,p_id:storyId})
-      .then(function(){return rpc("ald_admin_delete_contact",{p_password:pw,p_id:r.id});})
+      rpc("ald_admin_move_published_to_rejected",{p_password:pw,p_id:storyId})
       .catch(function(e){
        if(!/not found/i.test(e.message||""))throw e;
-       /* Story may still be pending (contact is saved on submit): rejecting
-          it deletes both the submission and its contact record. If it is
-          already gone, just remove the leftover contact record. */
-       return rpc("ald_admin_delete_submission",{p_password:pw,p_id:storyId})
-       .catch(function(e2){
-        if(!/not found/i.test(e2.message||""))throw e2;
-        return rpc("ald_admin_delete_contact",{p_password:pw,p_id:r.id});
-       });
+       /* Pending story: reject moves it to Rejected (kept, not deleted).
+          Already-rejected story: both fail with not found = already there. */
+       return rpc("ald_admin_decide",{p_password:pw,p_id:storyId,p_approve:false})
+       .catch(function(e2){if(!/not found/i.test(e2.message||""))throw e2;});
       })
-      .then(function(){loadContacts();loadApproved();})
+      .then(function(){loadContacts();loadApproved();loadRejected();})
       .catch(function(e){alert(e.message);sdel.disabled=false;sdel.textContent="🗑 Delete story";});
      }); });
      var side=el("div","contact-story-side");side.appendChild(contactPhotoSlot(r));side.appendChild(sdel);li.appendChild(side);ul.appendChild(li);});
@@ -1063,9 +1054,9 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
     var ap=el("button","approve","✓ Approve & Publish");ap.type="button";
     var rj=el("button","reject","✕ Reject");rj.type="button";
     ap.addEventListener("click",function(){window.aldConfirm(true,r.title).then(function(yes){if(!yes)return;ap.disabled=rj.disabled=true;
-     rpc("ald_admin_decide",{p_password:pw,p_id:r.id,p_approve:true}).then(load).catch(function(e){alert(e.message);ap.disabled=rj.disabled=false;});});});
+     rpc("ald_admin_decide",{p_password:pw,p_id:r.id,p_approve:true}).then(function(){load();loadRejected();}).catch(function(e){alert(e.message);ap.disabled=rj.disabled=false;});});});
     rj.addEventListener("click",function(){window.aldConfirm(false,r.title).then(function(yes){if(!yes)return;ap.disabled=rj.disabled=true;
-     rpc("ald_admin_decide",{p_password:pw,p_id:r.id,p_approve:false}).then(load).catch(function(e){alert(e.message);ap.disabled=rj.disabled=false;});});});
+     rpc("ald_admin_decide",{p_password:pw,p_id:r.id,p_approve:false}).then(function(){load();loadRejected();}).catch(function(e){alert(e.message);ap.disabled=rj.disabled=false;});});});
     act.appendChild(ap);act.appendChild(rj);c.appendChild(act);list.appendChild(c);});applySearch();retranslate();
   }).catch(function(e){list.textContent="";showLogged(false);st2.className="form-status err";
    if(/wrong password/i.test(e.message||"")&&pw&&pw.trim()!==pw&&!window.__aldPwRetried){window.__aldPwRetried=true;pw=pw.trim();st2.className="form-status";st2.textContent="Checking again without extra spaces…";load();return;}
