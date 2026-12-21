@@ -243,25 +243,25 @@ function go(){
      var ap=el2("button","approve","✓ Approve & Publish");ap.type="button";
      var del=el2("button","reject","🗑 Delete");del.type="button";
      ap.addEventListener("click",function(){window.aldConfirm(true,r.title).then(function(yes){if(!yes)return;ap.disabled=del.disabled=true;
-      rpcP("ald_admin_decide",{p_id:r.id,p_approve:true}).then(function(){return rpcP("ald_admin_rejected",{});}).then(renderRejected)
+      rpcP("ald_owner_approve_rejected",{p_owner_password:window.__aldOwnerPw,p_id:r.id}).then(function(){return rpcP("ald_admin_rejected",{p_owner_password:window.__aldOwnerPw});}).then(renderRejected)
       .catch(function(e){alert(e.message);ap.disabled=del.disabled=false;});});});
      del.addEventListener("click",function(){
       window.aldDeleteConfirm("Delete this rejected news permanently?",r.title||"Untitled","This cannot be undone.","🗑 Delete").then(function(yes){if(!yes)return;
       del.disabled=ap.disabled=true;del.textContent="Deleting…";
-      rpcP("ald_admin_delete_rejected",{p_id:r.id}).then(function(){return rpcP("ald_admin_rejected",{});}).then(renderRejected)
+      rpcP("ald_admin_delete_rejected",{p_owner_password:window.__aldOwnerPw,p_id:r.id}).then(function(){return rpcP("ald_admin_rejected",{p_owner_password:window.__aldOwnerPw});}).then(renderRejected)
       .catch(function(e){alert(e.message);del.disabled=ap.disabled=false;del.textContent="🗑 Delete";});}); });
      act.appendChild(ap);act.appendChild(del);c.appendChild(act);box.appendChild(c);
     });
    }
-   function loadRejected2(){var box=document.getElementById("rejected-list");if(box)box.textContent="Loading rejected news…";
-    rpcP("ald_admin_rejected",{}).then(renderRejected)
-    .catch(function(e){if(box)box.textContent="Rejected news could not load. ("+e.message+") Tap Refresh above.";});}
+   function loadRejected2(){var box=document.getElementById("rejected-list");if(!window.__aldOwnerPw){var cr0=document.getElementById("count-rejected");if(cr0)cr0.textContent="🔒";if(box)box.textContent="🔒 Owner only. Tap the Rejected tab and enter the owner password.";return;}if(box)box.textContent="Loading rejected news…";
+    rpcP("ald_admin_rejected",{p_owner_password:window.__aldOwnerPw}).then(renderRejected)
+    .catch(function(e){if(/wrong owner/i.test(e.message||"")){window.__aldOwnerPw="";var cr1=document.getElementById("count-rejected");if(cr1)cr1.textContent="🔒";if(box)box.textContent="❌ Wrong owner password. Tap the Rejected tab to try again.";return;}if(box)box.textContent="Rejected news could not load. ("+e.message+") Tap Refresh above.";});}
    loadRejected2();
    var rejAll2=document.getElementById("rejected-delete-all");
    if(rejAll2)rejAll2.addEventListener("click",function(){
     window.aldDeleteConfirm("Delete ALL rejected news permanently?",null,"All rejected news will be deleted forever. This cannot be undone.","🗑 Delete All").then(function(yes){if(!yes)return;
     rejAll2.disabled=true;rejAll2.textContent="Deleting…";
-    rpcP("ald_admin_delete_all_rejected",{}).then(loadRejected2)
+    rpcP("ald_admin_delete_all_rejected",{p_owner_password:window.__aldOwnerPw}).then(loadRejected2)
     .catch(function(e){alert(e.message);})
     .then(function(){rejAll2.disabled=false;rejAll2.textContent="🗑 Delete All Rejected";});}); });
    var rf2=document.getElementById("admin-refresh");
@@ -364,6 +364,22 @@ if(f)f.addEventListener("submit",function(e){e.preventDefault();e.stopImmediateP
 })();
 </script>
 <p class="small">Forgot the admin password? A one-time reset can be arranged privately by the site owner.</p>
+<!-- OWNER SETUP FORM TEMPORARY 2026-12-21: remove after Tanvir sets owner password -->
+<div id="owner-setup" class="notranslate" translate="no" style="margin-top:18px;border-top:2px solid #e8112d;padding-top:14px">
+<h2 style="font-size:19px">🔒 Set Owner Password (Rejected tab)</h2>
+<p class="small">Site owner only. Enter the one-time setup code given to you privately, then choose your own owner password (at least 8 characters, different from the admin password). Do not send this password to anyone in chat.</p>
+<form id="owner-setup-form" class="news-form" method="post" action="#" onsubmit="return false">
+<label for="owner-code">One-time setup code</label>
+<input id="owner-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="8-digit code" required>
+<label for="owner-new">New owner password</label>
+<div class="pw-wrap"><input id="owner-new" type="password" autocomplete="new-password" placeholder="New owner password" required><button type="button" class="pw-eye" data-eye="owner-new" aria-label="Show password" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:42px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;font-size:20px;line-height:1;cursor:pointer;z-index:2">👁</button></div>
+<label for="owner-confirm">Confirm owner password</label>
+<div class="pw-wrap"><input id="owner-confirm" type="password" autocomplete="new-password" placeholder="Confirm owner password" required><button type="button" class="pw-eye" data-eye="owner-confirm" aria-label="Show password" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:42px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;font-size:20px;line-height:1;cursor:pointer;z-index:2">👁</button></div>
+<button type="submit" id="owner-setup-btn">Set Owner Password</button>
+</form>
+<div id="owner-setup-status" class="form-status" role="status" aria-live="polite" style="min-height:24px;margin-top:10px;font-weight:700"></div>
+</div>
+<!-- /OWNER SETUP FORM TEMPORARY -->
 <!-- reset form removed 2026-12-20 after use; backend RPC kept for privately generated codes -->
 </div>
 <div id="admin-bar" class="admin-bar"><strong>✓ Logged in as Admin</strong><span class="btns"><button type="button" class="refresh" id="admin-refresh">↻ Refresh</button><button type="button" class="logout" id="admin-logout">Logout</button></span></div>
@@ -371,7 +387,7 @@ if(f)f.addEventListener("submit",function(e){e.preventDefault();e.stopImmediateP
 <div class="admin-tabs" role="tablist" aria-label="Admin sections">
 <button type="button" class="admin-tab" id="tab-pending" role="tab" aria-selected="true">⏳ Waiting for Review<span class="count" id="count-pending">0</span></button>
 <button type="button" class="admin-tab" id="tab-published" role="tab" aria-selected="false">📰 Published Posts<span class="count" id="count-published">0</span></button>
-<button type="button" class="admin-tab" id="tab-rejected" role="tab" aria-selected="false">✕ Rejected<span class="count" id="count-rejected">0</span></button>
+<button type="button" class="admin-tab" id="tab-rejected" role="tab" aria-selected="false">✕ Rejected<span class="count" id="count-rejected">🔒</span></button>
 <button type="button" class="admin-tab" id="tab-contacts" role="tab" aria-selected="false">✉️ Contributor Contacts<span class="count" id="count-contacts">0</span></button>
 </div>
 <input type="search" class="admin-search" id="admin-search" placeholder="🔍 Search by title, author, category or email…" aria-label="Search posts">
@@ -382,13 +398,84 @@ if(f)f.addEventListener("submit",function(e){e.preventDefault();e.stopImmediateP
 <p>All reader news now live on the site. <strong>View</strong> opens the post; <strong>Delete</strong> removes a wrong story from the site.</p>
 <div id="published-list"></div></section>
 <section class="admin-section" id="admin-sec-rejected" style="display:none"><h2>✕ Rejected News</h2>
-<p>News that was rejected is kept here privately for your own re-review — it is <strong>not</strong> on the site. <strong>Approve</strong> publishes it, <strong>Delete</strong> removes one permanently, or delete them all at once.</p>
+<p>🔒 <strong>Owner only</strong> — this tab needs the separate owner password. News that was rejected is kept here privately for your own re-review — it is <strong>not</strong> on the site. <strong>Approve</strong> publishes it, <strong>Delete</strong> removes one permanently, or delete them all at once.</p>
 <p><button type="button" class="reject" id="rejected-delete-all" style="width:auto;padding:12px 22px;border-radius:999px;font-weight:700;cursor:pointer">🗑 Delete All Rejected</button></p>
 <div id="rejected-list"></div></section>
 <section class="admin-section" id="admin-sec-contacts" style="display:none"><h2>✉️ Contributor Contacts (private)</h2>
 <p>Emails of people who submitted news. <strong>Only you can see this list after admin login</strong> — it is never published on the site. Tap a Gmail to see its stories — each story has its own Delete button. Tap ✉ Email to message that contributor.</p>
 <div id="contacts-list"></div></section>
 </div>
+<script>
+/* Owner gate + temporary setup (2026-12-21): Rejected needs a second,
+   owner-only password, checked server-side. Memory only, never stored. */
+(function(){
+window.__aldOwnerPw=window.__aldOwnerPw||"";
+var SB="https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/";
+var KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo";
+function rpc(name,args){return fetch(SB+name,{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(args)})
+ .then(function(r){return r.text().then(function(t){var d=null;try{d=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok)throw new Error((d&&(d.message||d.hint))||("HTTP "+r.status));return d;});});}
+document.querySelectorAll("[data-eye]").forEach(function(b){b.addEventListener("click",function(){
+ var i=document.getElementById(b.getAttribute("data-eye"));if(i)i.type=(i.type==="password")?"text":"password";});});
+var sf=document.getElementById("owner-setup-form");
+if(sf)sf.addEventListener("submit",function(ev){ev.preventDefault();ev.stopImmediatePropagation();
+ var st=document.getElementById("owner-setup-status"),btn=document.getElementById("owner-setup-btn");
+ function msg(t,ok){if(st){st.className="form-status "+(ok?"ok":"err");st.textContent=t;}}
+ var code=document.getElementById("owner-code").value.trim();
+ var nw=document.getElementById("owner-new").value;
+ var cf=document.getElementById("owner-confirm").value;
+ if(!code)return msg("Please enter the one-time setup code.");
+ if(nw.length<8)return msg("Owner password must be at least 8 characters.");
+ if(nw!==cf)return msg("The two owner passwords do not match. Please check and try again.");
+ if(btn){btn.disabled=true;btn.textContent="Setting… please wait";}
+ msg("Setting owner password… please wait",true);
+ rpc("ald_set_owner_password",{p_code:code,p_new_password:nw}).then(function(){
+  window.__aldOwnerPw=nw;
+  document.getElementById("owner-code").value="";document.getElementById("owner-new").value="";document.getElementById("owner-confirm").value="";
+  msg("✅ Owner password set! Now log in with the admin password above, then tap ✕ Rejected and enter this owner password.",true);
+  var box=document.getElementById("owner-setup");if(box){var f2=document.getElementById("owner-setup-form");if(f2)f2.style.display="none";}
+ }).catch(function(e){
+  if(/invalid setup code/i.test(e.message||""))msg("❌ Wrong setup code. Check every digit and try again.");
+  else if(/expired/i.test(e.message||""))msg("❌ Setup code expired. Ask for a new code.");
+  else if(/different from the admin/i.test(e.message||""))msg("❌ Owner password must be different from the admin password. Choose another one.");
+  else msg("❌ Could not set owner password: "+e.message);
+ }).then(function(){if(btn){btn.disabled=false;btn.textContent="Set Owner Password";}});
+},true);
+function lock(){window.__aldOwnerPw="";var c=document.getElementById("count-rejected");if(c)c.textContent="🔒";
+ var box=document.getElementById("rejected-list");if(box)box.textContent="🔒 Owner only. Tap the Rejected tab and enter the owner password.";}
+var lo=document.getElementById("admin-logout");if(lo)lo.addEventListener("click",lock);
+var tab=document.getElementById("tab-rejected");
+if(tab)tab.addEventListener("click",function(ev){
+ if(window.__aldOwnerPw)return;
+ ev.preventDefault();ev.stopImmediatePropagation();
+ var ov=document.createElement("div");
+ ov.style.cssText="position:fixed;inset:0;background:rgba(10,15,35,.62);backdrop-filter:blur(3px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px";
+ var card=document.createElement("div");
+ card.style.cssText="background:var(--card,#fff);color:inherit;max-width:420px;width:100%;border-radius:18px;padding:24px;box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:center";
+ card.innerHTML="<div style='font-size:40px'>🔒</div><h2 style='margin:8px 0'>Owner Only</h2><p>Enter the owner password to open Rejected news.</p>";
+ var inp=document.createElement("input");inp.type="password";inp.placeholder="Owner password";inp.autocomplete="current-password";
+ inp.style.cssText="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1px solid #999;font-size:16px;margin:10px 0";
+ var eye=document.createElement("button");eye.type="button";eye.textContent="👁 Show";
+ eye.style.cssText="background:none;border:0;cursor:pointer;font-size:15px;margin-bottom:8px";
+ eye.addEventListener("click",function(){inp.type=(inp.type==="password")?"text":"password";});
+ var err=document.createElement("p");err.style.cssText="color:#c0392b;font-weight:700;min-height:20px";
+ var ok=document.createElement("button");ok.type="button";ok.textContent="🔓 Unlock Rejected";
+ ok.style.cssText="width:100%;padding:13px;border:0;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;font-size:16px;cursor:pointer;margin:6px 0";
+ var cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancel";
+ cancel.style.cssText="width:100%;padding:12px;border-radius:999px;background:transparent;border:1px solid #999;font-weight:700;cursor:pointer";
+ card.appendChild(inp);card.appendChild(eye);card.appendChild(err);card.appendChild(ok);card.appendChild(cancel);
+ ov.appendChild(card);document.body.appendChild(ov);setTimeout(function(){inp.focus();},50);
+ function close(){ov.remove();document.removeEventListener("keydown",onKey);}
+ function onKey(e){if(e.key==="Escape")close();if(e.key==="Enter")unlock();}
+ document.addEventListener("keydown",onKey);
+ ov.addEventListener("click",function(e){if(e.target===ov)close();});
+ cancel.addEventListener("click",close);
+ function unlock(){var v=inp.value;if(!v){err.textContent="Please enter the owner password.";return;}
+  window.__aldOwnerPw=v;close();tab.click();}
+ ok.addEventListener("click",unlock);
+},true);
+})();
+</script>
 <!-- reset form removed 2026-12-19 after use; backend RPC kept for privately generated codes -->
 </article></main><script>
 (function(){
@@ -790,7 +877,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
  if(rejAll)rejAll.addEventListener("click",function(){if(!pw)return;
   window.aldDeleteConfirm("Delete ALL rejected news permanently?",null,"All rejected news will be deleted forever. This cannot be undone.","🗑 Delete All").then(function(yes){if(!yes)return;
   rejAll.disabled=true;rejAll.textContent="Deleting…";
-  rpc("ald_admin_delete_all_rejected",{p_password:pw},60000)
+  rpc("ald_admin_delete_all_rejected",{p_password:pw,p_owner_password:window.__aldOwnerPw},60000)
   .then(function(){loadRejected();loadContacts();})
   .catch(function(e){alert(e.message);})
   .then(function(){rejAll.disabled=false;rejAll.textContent="🗑 Delete All Rejected";});}); });
@@ -809,8 +896,8 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
  function stampSearch(card,r){card.setAttribute("data-search",((r.title||"")+" "+(r.name||"")+" "+(CATS[r.category]||r.category||"")+" "+(r.story||"")).toLowerCase());}
  var lo=document.getElementById("admin-logout");if(lo)lo.addEventListener("click",function(){pw="";list.textContent="";if(pub)pub.textContent="";if(contacts)contacts.textContent="";if(rej)rej.textContent="";if(search)search.value="";setCount("count-pending",0);setCount("count-published",0);setCount("count-contacts",0);setCount("count-rejected",0);setTab("pending");st2.className="form-status";st2.textContent="";showLogged(false);});
  var rf=document.getElementById("admin-refresh");if(rf)rf.addEventListener("click",function(){if(pw){load();loadRejected();}});
- function loadRejected(tries){if(!rej||!pw)return;rej.textContent="Loading rejected news… please wait";setCount("count-rejected","…");
-  rpc("ald_admin_rejected",{p_password:pw},60000).then(function(rows){
+ function loadRejected(tries){if(!rej||!pw)return;if(!window.__aldOwnerPw){setCount("count-rejected","🔒");rej.textContent="🔒 Owner only. Tap the Rejected tab and enter the owner password.";return;}rej.textContent="Loading rejected news… please wait";setCount("count-rejected","…");
+  rpc("ald_admin_rejected",{p_password:pw,p_owner_password:window.__aldOwnerPw},60000).then(function(rows){
    rows=rows||[];rej.textContent="";setCount("count-rejected",rows.length);
    if(!rows.length){rej.appendChild(el("p","admin-empty","No rejected news. All clear!"));retranslate();return;}
    rows.forEach(function(r){var c=el("div","review-card");stampSearch(c,r);
@@ -823,15 +910,15 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
     var ap=el("button","approve","✓ Approve & Publish");ap.type="button";
     var del=el("button","reject","🗑 Delete");del.type="button";
     ap.addEventListener("click",function(){window.aldConfirm(true,r.title).then(function(yes){if(!yes)return;ap.disabled=del.disabled=true;
-     rpc("ald_admin_decide",{p_password:pw,p_id:r.id,p_approve:true}).then(function(){loadRejected();loadApproved();loadContacts();}).catch(function(e){alert(e.message);ap.disabled=del.disabled=false;});});});
+     rpc("ald_owner_approve_rejected",{p_password:pw,p_owner_password:window.__aldOwnerPw,p_id:r.id}).then(function(){loadRejected();loadApproved();loadContacts();}).catch(function(e){alert(e.message);ap.disabled=del.disabled=false;});});});
     del.addEventListener("click",function(){
      window.aldDeleteConfirm("Delete this rejected news permanently?",r.title||"Untitled","This cannot be undone.","🗑 Delete").then(function(yes){if(!yes)return;
      del.disabled=ap.disabled=true;del.textContent="Deleting…";
-     rpc("ald_admin_delete_rejected",{p_password:pw,p_id:r.id}).then(function(){loadRejected();loadContacts();}).catch(function(e){alert(e.message);del.disabled=ap.disabled=false;del.textContent="🗑 Delete";});}); });
+     rpc("ald_admin_delete_rejected",{p_password:pw,p_owner_password:window.__aldOwnerPw,p_id:r.id}).then(function(){loadRejected();loadContacts();}).catch(function(e){alert(e.message);del.disabled=ap.disabled=false;del.textContent="🗑 Delete";});}); });
     act.appendChild(ap);act.appendChild(del);c.appendChild(act);rej.appendChild(c);});applySearch();retranslate();
   }).catch(function(e){
    if((tries||0)<2){rej.textContent="Connection slow — loading rejected news again…";setTimeout(function(){loadRejected((tries||0)+1);},1500);return;}
-   rej.textContent="";setCount("count-rejected",0);
+   rej.textContent="";if(/wrong owner/i.test(e.message||"")){window.__aldOwnerPw="";setCount("count-rejected","🔒");rej.appendChild(el("p",null,"❌ Wrong owner password. Tap the Rejected tab to try again."));return;}setCount("count-rejected",0);
    rej.appendChild(el("p",null,"Rejected news could not load. Check internet and tap Refresh above. ("+e.message+")"));});}
  function loadApproved(tries){if(!pub)return;pub.textContent="Loading published posts… please wait";setCount("count-published","…");
   /* Published payload includes photos and can be several MB: the default
