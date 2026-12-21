@@ -379,17 +379,6 @@ if(f)f.addEventListener("submit",function(e){e.preventDefault();e.stopImmediateP
 </div>
 <div id="admin-bar" class="admin-bar"><strong>✓ Logged in as Admin</strong><span class="btns"><button type="button" class="refresh" id="admin-refresh">↻ Refresh</button><button type="button" class="logout" id="admin-logout">Logout</button></span></div>
 <div id="admin-panel" class="admin-panel" style="display:none">
-<section class="admin-section" id="admin-visitors"><h2>👥 Visitors</h2>
-<p id="visitor-counts" style="font-size:17px;font-weight:700;margin:8px 0">Loading visitor count…</p>
-<p><a class="btn" href="https://americalifedaily.goatcounter.com/" target="_blank" rel="noopener" style="display:inline-block;padding:12px 22px;background:#0066ff;color:#fff;text-decoration:none">📊 Open Visitor Dashboard</a></p></section>
-<script>
-(function(){var el=document.getElementById("visitor-counts");if(!el)return;
-function day(offset){var d=new Date(Date.now()+offset*864e5);try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Riyadh",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);}catch(e){return d.toISOString().slice(0,10);}}
-function get(q){return fetch("https://americalifedaily.goatcounter.com/counter/TOTAL.json"+q).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){return j.count;});}
-Promise.all([get("?start="+day(0)+"&end="+day(0)),get("?start="+day(-1)+"&end="+day(-1)),get("")])
-.then(function(v){el.textContent="Today: "+v[0]+"  •  Yesterday: "+v[1]+"  •  Total: "+v[2]+" visits";})
-.catch(function(){el.textContent="Tap the button below to see how many people visited.";});})();
-</script>
 <div class="admin-tabs" role="tablist" aria-label="Admin sections">
 <button type="button" class="admin-tab" id="tab-pending" role="tab" aria-selected="true">⏳ Waiting for Review<span class="count" id="count-pending">0</span></button>
 <button type="button" class="admin-tab" id="tab-published" role="tab" aria-selected="false">📰 Published Posts<span class="count" id="count-published">0</span></button>
@@ -410,6 +399,17 @@ Promise.all([get("?start="+day(0)+"&end="+day(0)),get("?start="+day(-1)+"&end="+
 <section class="admin-section" id="admin-sec-contacts" style="display:none"><h2>✉️ Contributor Contacts (private)</h2>
 <p>Emails of people who submitted news. <strong>Only you can see this list after admin login</strong> — it is never published on the site. Tap a Gmail to see its stories — each story has its own Delete button. Tap ✉ Email to message that contributor.</p>
 <div id="contacts-list"></div></section>
+<section class="admin-section" id="admin-visitors"><h2>👥 Visitors</h2>
+<p id="visitor-counts" style="font-size:17px;font-weight:700;margin:8px 0">Loading visitor count…</p>
+<p><a class="btn" href="https://americalifedaily.goatcounter.com/" target="_blank" rel="noopener" style="display:inline-block;padding:12px 22px;background:#0066ff;color:#fff;text-decoration:none">📊 Open Visitor Dashboard</a></p></section>
+<script>
+(function(){var el=document.getElementById("visitor-counts");if(!el)return;
+function day(offset){var d=new Date(Date.now()+offset*864e5);try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Riyadh",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);}catch(e){return d.toISOString().slice(0,10);}}
+function get(q){return fetch("https://americalifedaily.goatcounter.com/counter/TOTAL.json"+q).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){return j.count;});}
+Promise.all([get("?start="+day(0)+"&end="+day(0)),get("?start="+day(-1)+"&end="+day(-1)),get("")])
+.then(function(v){el.textContent="Today: "+v[0]+"  •  Yesterday: "+v[1]+"  •  Total: "+v[2]+" visits";})
+.catch(function(){el.textContent="Tap the button below to see how many people visited.";});})();
+</script>
 <!-- OWNER SETUP FORM 2026-12-21: inside logged-in admin panel only (Tanvir); keep for future password change with a fresh one-time code. Hidden behind Recover Password button at panel bottom (Tanvir 2026-12-21). -->
 <div style="margin-top:18px;border-top:2px solid #e8112d;padding-top:14px;text-align:center"><button type="button" id="recover-password-btn" aria-expanded="false" aria-controls="owner-setup" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#e8112d;color:#fff;font-weight:800;font-size:16px;cursor:pointer">🔑 Recover Password</button></div>
 <div id="owner-setup" class="notranslate" translate="no" style="display:none;margin-top:14px;padding-top:4px">
