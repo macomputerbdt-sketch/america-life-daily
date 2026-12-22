@@ -777,7 +777,7 @@ load(2);
 })();
 </script>
 
-<div class="all-news-btn"><a href="all-news.html" id="ald-home-load-more">Load More News</a></div>
+<div class="all-news-btn"><a href="#" id="ald-home-load-more">Load More News</a></div>
 
 <script>
 (function(){
@@ -787,7 +787,7 @@ load(2);
    All News, which starts again at the top). */
 var feed=document.getElementById("unified-feed"),btn=document.getElementById("ald-home-load-more");
 if(!feed||!btn)return;
-var SB_URL="https://rvbtvnmmztkggtbamxsh.supabase.co",SB_KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo",total=null,busy=false;
+var SB_URL="https://rvbtvnmmztkggtbamxsh.supabase.co",SB_KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo",serverOffset=null,exhausted=false,busy=false;
 var CATS={"top-headlines":"Top Headlines","money-benefits":"Money & Benefits","jobs-immigration":"Jobs & Immigration","weather-health":"Weather & Health","consumer-alerts":"Consumer Alerts","world":"World","others":"Others"};
 window.__aldHomeShown=window.__aldHomeShown||20;
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
@@ -818,8 +818,8 @@ function apply(){
  var list=items();
  list.sort(function(x,y){return new Date(y.getAttribute("data-ts")||0)-new Date(x.getAttribute("data-ts")||0);});
  list.forEach(function(it,idx){it.style.display=idx<window.__aldHomeShown?"":"none";it.classList.toggle("feed-top",idx===0);feed.appendChild(it);if(idx<window.__aldHomeShown)ensurePhoto(it);});
- if(total!==null&&window.__aldHomeShown>=total){btn.textContent="All News";btn.setAttribute("data-done","1");btn.href="all-news.html?from="+total;}
- else{btn.textContent="Load More News";btn.removeAttribute("data-done");}
+ if(exhausted&&window.__aldHomeShown>=list.length){btn.textContent="No more news";btn.setAttribute("data-done","1");btn.href="#";btn.setAttribute("aria-disabled","true");}
+ else{btn.textContent="Load More News";btn.removeAttribute("data-done");btn.href="#";btn.removeAttribute("aria-disabled");}
 }
 function card(r){
  var c=el("div","community-card");
@@ -833,23 +833,38 @@ function card(r){
  c.appendChild(el("p","meta",d+" · By "+(r.name||"Reader")));
  return c;
 }
-btn.addEventListener("click",function(ev){
- if(btn.getAttribute("data-done"))return; /* all fetched shown: All News link */
- ev.preventDefault();
- if(busy)return;busy=true;
- window.__aldHomeShown+=20;apply();
- if(total!==null&&items().length>=Math.min(window.__aldHomeShown,total)){busy=false;return;}
- fetch(SB_URL+"/rest/v1/rpc/ald_approved_light",{method:"POST",cache:"no-store",
+function rpc(name,body){
+ return fetch(SB_URL+"/rest/v1/rpc/"+name,{method:"POST",cache:"no-store",
   headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},
-  body:JSON.stringify({p_limit:50})})
- .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+  body:JSON.stringify(body)})
+ .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});
+}
+function appendRows(rows){
+ var seen={};items().forEach(function(it){seen[it.getAttribute("data-id")]=1;});
+ rows.forEach(function(r){if(r&&r.id&&r.title&&!seen[r.id])feed.appendChild(card(r));});
+}
+btn.addEventListener("click",function(ev){
+ ev.preventDefault(); /* next news stays on homepage, never All News */
+ if(btn.getAttribute("data-done")||busy)return;
+ busy=true;
+ window.__aldHomeShown+=20;apply();
+ if(exhausted||items().length>=window.__aldHomeShown){busy=false;apply();return;}
+ var offset=(serverOffset===null?items().length:serverOffset);
+ rpc("ald_approved_light_page",{p_limit:20,p_offset:offset})
  .then(function(rows){
-  rows=Array.isArray(rows)?rows:[];total=rows.length;
-  var seen={};items().forEach(function(it){seen[it.getAttribute("data-id")]=1;});
-  rows.forEach(function(r){if(r&&r.id&&r.title&&!seen[r.id])feed.appendChild(card(r));});
-  apply();
- }).catch(function(){/* revealed stories stay; next tap retries fetch */})
- .then(function(){busy=false;});
+  rows=Array.isArray(rows)?rows:[];
+  serverOffset=offset+rows.length;
+  if(rows.length<20)exhausted=true;
+  appendRows(rows);apply();
+ }).catch(function(){
+  /* Page RPC not installed yet: fall back to newest-50 fill, button
+     stays Load More and next tap retries; nothing breaks. */
+  return rpc("ald_approved_light",{p_limit:50}).then(function(rows){
+   rows=Array.isArray(rows)?rows:[];
+   if(rows.length<50)exhausted=true;else serverOffset=50;
+   appendRows(rows);apply();
+  }).catch(function(){apply();});
+ }).then(function(){busy=false;});
 });
 })();
 </script>
