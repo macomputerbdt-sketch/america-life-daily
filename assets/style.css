@@ -253,7 +253,7 @@ body{top:0!important;position:static!important}
 .admin-bar{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#eaf6ec;border:1px solid #7bb98a;border-radius:12px;padding:12px 16px;margin:18px 0;font-family:Arial,sans-serif}
 .admin-bar.on{display:flex}.admin-bar strong{color:#1e7a34}
 .admin-bar .btns{display:flex;gap:8px;flex-wrap:wrap}.admin-bar button{width:auto;border-radius:999px;padding:10px 20px;font-weight:bold;cursor:pointer}
-.admin-bar .refresh{background:#0066ff;color:#fff;border:0}.admin-bar .logout{background:#fff;color:#8b1a1a;border:2px solid #8b1a1a}
+.admin-bar .submit-news{display:inline-block;border-radius:999px;padding:10px 20px;font-weight:bold;background:linear-gradient(135deg,#1e9e4a,#147a38);color:#fff!important;text-decoration:none;box-shadow:0 4px 12px rgba(20,122,56,.35)}.admin-bar .refresh{background:#0066ff;color:#fff;border:0}.admin-bar .logout{background:#fff;color:#8b1a1a;border:2px solid #8b1a1a}
 .admin-section{background:#f7f9fc;border:1px solid #e2e6ef;border-radius:14px;padding:18px;margin:20px 0}
 .admin-section h2{margin:0 0 6px;color:#14213d;font-family:Arial,sans-serif}
 .submit-hero{background:linear-gradient(135deg,#0066ff,#14213d);color:#fff;border-radius:16px;padding:24px 22px;margin:14px 0 18px;box-shadow:0 6px 20px rgba(20,33,61,.18)}
