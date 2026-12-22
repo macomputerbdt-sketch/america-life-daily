@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>Unsubscribe | America Life Daily</title>
+<style>body{margin:0;background:#f4f6fb;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#14213d}
+main{max-width:560px;margin:40px auto;padding:28px 24px;background:#fff;border-radius:16px;box-shadow:0 4px 24px rgba(20,33,61,.12)}
+h1{font-size:24px;margin:0 0 14px}a{color:#0066ff}</style></head>
+<body><main><h1>Unsubscribe</h1>
+<p>Tap the button below to stop news emails from America Life Daily. No account or password is needed, and you can still read the site anytime.</p>
+<p><button type="button" id="ald-unsub-btn" style="width:auto;padding:14px 30px;border:0;border-radius:999px;background:#e8112d;color:#fff;font-weight:800;font-size:16px;cursor:pointer">Unsubscribe</button></p>
+<p id="ald-unsub-status" role="status" aria-live="polite" style="font-weight:700"></p>
+<script>
+(function(){var btn=document.getElementById("ald-unsub-btn"),st=document.getElementById("ald-unsub-status");
+var t=new URLSearchParams(location.search).get("t")||"";
+if(!t){st.textContent="This unsubscribe link is incomplete. Please use the link from your email, or ask us via Submit News.";btn.disabled=true;return;}
+btn.addEventListener("click",function(){btn.disabled=true;st.textContent="Unsubscribing…";
+fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_unsubscribe",{method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_token:t})})
+.then(function(r){if(!r.ok)throw 0;return r.json();})
+.then(function(){st.textContent="✓ Done — you will not receive news emails from us anymore.";btn.style.display="none";})
+.catch(function(){btn.disabled=false;st.textContent="Could not unsubscribe right now. Please try again, or ask us via Submit News.";});});})();
+</script>
+<p><a href="index.html">← Back to America Life Daily</a></p>
+</main></body></html>

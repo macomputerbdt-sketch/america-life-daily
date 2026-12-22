@@ -438,30 +438,64 @@ lo.addEventListener("click",function(ev){
 <p class="small">🔒 Private: names and Gmails of readers who signed in with Google. <strong>Only you can see this list after admin login</strong> — it is never published on the site. ✉️ = separately agreed to get news by email (signing in alone is not consent).</p><p><button type="button" id="google-gmail-btn" aria-expanded="false" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;font-size:16px;cursor:pointer">✉️ Show Gmail List</button></p><p class="visitor-note" id="google-gmail-explain"></p><div id="google-signin-list" hidden></div>
 <div id="send-gmail-box" style="margin-top:18px;border:2px solid #0066ff;border-radius:16px;padding:16px;text-align:left">
 <h3 style="font-family:Arial,sans-serif;margin:0 0 8px">✉️ Send Gmail</h3>
-<p class="small">Write the subject and message here. When sending is turned on, it will go <strong>only to readers who agreed ✉️ Get news by email</strong> — never to everyone who signed in. <strong>Sending is not turned on yet</strong>, so nothing is sent now. It will start only when the site owner says so.</p>
+<p class="small">Write the subject and message here. It will go <strong>only to readers who agreed ✉️ Get news by email</strong> — never to everyone who signed in. Free limit: up to 100 emails a day. Every email has an unsubscribe link. Use <strong>Send Test</strong> first — the test goes only to the site owner's Gmail.</p><p class="visitor-note" id="send-gmail-count"></p>
 <form id="send-gmail-form" class="news-form" method="post" action="#" onsubmit="return false">
 <label for="send-gmail-subject">Subject</label>
 <input id="send-gmail-subject" type="text" autocomplete="off" maxlength="150" placeholder="Subject" style="box-sizing:border-box;border-radius:14px;margin:6px 0 12px">
 <label for="send-gmail-message">Message</label>
 <textarea id="send-gmail-message" rows="6" maxlength="5000" placeholder="Write your message here…" style="box-sizing:border-box;border-radius:14px;margin:6px 0 12px"></textarea>
-<button type="submit" id="send-gmail-btn" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;font-size:16px;cursor:pointer">✉️ Send Gmail</button>
+<button type="submit" id="send-gmail-btn" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;font-size:16px;cursor:pointer">✉️ Send Gmail</button> <button type="button" id="send-gmail-test" style="width:auto;padding:12px 26px;border:2px solid #0066ff;border-radius:999px;background:transparent;color:#0066ff;font-weight:800;font-size:16px;cursor:pointer">🧪 Send Test</button>
 </form>
 <p class="visitor-note" id="send-gmail-status" role="status" aria-live="polite"></p>
 </div>
 <script>
-/* Send Gmail box UI only (2026-12-22, Tanvir): no sending system yet.
-   The button only explains that nothing was sent; consent list above
-   is the future recipient list, opt-in readers only. */
+/* Send Gmail (2026-12-22, Tanvir: turn it on): posts subject/message
+   + admin password to the ald-send-gmail Edge Function, which verifies
+   the password server-side and emails ONLY readers who separately
+   agreed "Get news by email" via Resend (free 100/day). The Resend
+   key never reaches the browser. Test mode goes only to the owner.
+   Until the one-time Resend/Supabase setup is finished, the function
+   (or its absence) answers clearly and nothing is sent. */
 (function(){var f=document.getElementById("send-gmail-form");if(!f||f.dataset.wired)return;f.dataset.wired="1";
-var st=document.getElementById("send-gmail-status");
-f.addEventListener("submit",function(ev){if(ev)ev.preventDefault();
-var s=document.getElementById("send-gmail-subject"),m=document.getElementById("send-gmail-message");
-if(st)st.textContent=(!s.value.trim()||!m.value.trim())?"Please write a subject and a message first. Nothing was sent.":"⏳ Sending is not turned on yet — your message was NOT sent. It will start only when the site owner says so, and then only to readers who agreed to get news by email.";});
+var st=document.getElementById("send-gmail-status"),cnt=document.getElementById("send-gmail-count");
+var SB="https://rvbtvnmmztkggtbamxsh.supabase.co",KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo";
+var savedPw="",busy=false,armed=false,statusLoaded=false;
+function capturePw(){var i=document.getElementById("a-pw");if(i&&i.value)savedPw=i.value;}
+var lb=document.getElementById("login-btn");if(lb)lb.addEventListener("click",capturePw,true);
+var lf=document.getElementById("admin-login");if(lf)lf.addEventListener("submit",capturePw,true);
+function pw(){capturePw();return savedPw||window.__aldOwnerPw||"";}
+function loadStatus(){var p=pw();if(statusLoaded||!p||!cnt)return;statusLoaded=true;
+ fetch(SB+"/rest/v1/rpc/ald_admin_email_status",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_password:p})})
+ .then(function(r){return r.ok?r.json():null;})
+ .then(function(d){if(d&&typeof d.optin_count==="number")cnt.textContent=d.optin_count+" reader(s) agreed to get news by email · "+(d.sent_today||0)+" sent today (free limit 100/day).";else{statusLoaded=false;}})
+ .catch(function(){statusLoaded=false;});}
+function send(mode){
+ if(busy)return;
+ var s=document.getElementById("send-gmail-subject"),m=document.getElementById("send-gmail-message");
+ if(!s.value.trim()||!m.value.trim()){if(st)st.textContent="Please write a subject and a message first. Nothing was sent.";return;}
+ if(!pw()){if(st)st.textContent="Please log in again, then try sending. Nothing was sent.";return;}
+ if(mode==="send"&&!armed){armed=true;if(st)st.textContent="⚠️ Tap Send Gmail once more to confirm — it will go only to readers who agreed to get news by email.";setTimeout(function(){armed=false;},15000);return;}
+ armed=false;busy=true;
+ var btn=document.getElementById("send-gmail-btn"),tb=document.getElementById("send-gmail-test");
+ if(btn)btn.disabled=true;if(tb)tb.disabled=true;
+ if(st)st.textContent=mode==="test"?"Sending test to the site owner's Gmail…":"Sending…";
+ fetch(SB+"/functions/v1/ald-send-gmail",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({password:pw(),subject:s.value.trim(),message:m.value.trim(),mode:mode})})
+ .then(function(r){return r.text().then(function(t){var d=null;try{d=t?JSON.parse(t):null}catch(e){}
+   if(!r.ok)throw new Error((d&&d.error)||"setup");return d;});})
+ .then(function(d){if(st)st.textContent=(d&&d.message)||"✓ Sent.";statusLoaded=false;loadStatus();})
+ .catch(function(e){var msg=e.message||"";
+   if(st)st.textContent=/setup|not finished|404|failed to fetch/i.test(msg)?"⏳ Email sending setup is not finished yet — nothing was sent. Finish the one-time Resend setup, then try again.":"❌ "+msg;})
+ .then(function(){busy=false;if(btn)btn.disabled=false;if(tb)tb.disabled=false;});
+}
+f.addEventListener("submit",function(ev){if(ev)ev.preventDefault();send("send");});
+var tb2=document.getElementById("send-gmail-test");if(tb2)tb2.addEventListener("click",function(){send("test");});
 var panel=document.getElementById("admin-panel");
 if(panel&&window.MutationObserver){new MutationObserver(function(){
 if(panel.style.display==="none"){var s=document.getElementById("send-gmail-subject"),m=document.getElementById("send-gmail-message");
-if(s)s.value="";if(m)m.value="";if(st)st.textContent="";}
-}).observe(panel,{attributes:true,attributeFilter:["style"]});}})();
+if(s)s.value="";if(m)m.value="";if(st)st.textContent="";if(cnt)cnt.textContent="";savedPw="";armed=false;statusLoaded=false;}
+else loadStatus();
+}).observe(panel,{attributes:true,attributeFilter:["style"]});}
+loadStatus();})();
 </script>
 <p><a class="btn" href="https://americalifedaily.goatcounter.com/" target="_blank" rel="noopener" style="display:inline-block;padding:12px 22px;background:#0066ff;color:#fff;text-decoration:none">📊 Open Visitor Dashboard</a></p></section>
 <script>
