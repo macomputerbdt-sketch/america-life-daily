@@ -436,6 +436,33 @@ lo.addEventListener("click",function(ev){
 <div class="visitor-tiles" id="visitor-counts"><div class="visitor-tile today"><span class="vnum" id="v-today">…</span><span class="vlabel">Today</span></div><div class="visitor-tile yesterday"><span class="vnum" id="v-yesterday">…</span><span class="vlabel">Yesterday</span></div><div class="visitor-tile total"><span class="vnum" id="v-total">…</span><span class="vlabel">Total visits</span></div></div>
 <h3 style="font-family:Arial,sans-serif;margin:16px 0 0">🔐 Google sign-ins</h3><div class="visitor-tiles" id="google-signin-counts"><div class="visitor-tile total"><span class="vnum" id="g-total">…</span><span class="vlabel">Total</span></div><div class="visitor-tile today"><span class="vnum" id="g-today">…</span><span class="vlabel">Today</span></div><div class="visitor-tile yesterday"><span class="vnum" id="g-last7">…</span><span class="vlabel">Last 7 days</span></div></div><p class="visitor-note" id="google-signin-note">Log in to see the count.</p>
 <p class="small">🔒 Private: names and Gmails of readers who signed in with Google. <strong>Only you can see this list after admin login</strong> — it is never published on the site. ✉️ = separately agreed to get news by email (signing in alone is not consent).</p><p><button type="button" id="google-gmail-btn" aria-expanded="false" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;font-size:16px;cursor:pointer">✉️ Show Gmail List</button></p><p class="visitor-note" id="google-gmail-explain"></p><div id="google-signin-list" hidden></div>
+<div id="send-gmail-box" style="margin-top:18px;border:2px solid #0066ff;border-radius:16px;padding:16px;text-align:left">
+<h3 style="font-family:Arial,sans-serif;margin:0 0 8px">✉️ Send Gmail</h3>
+<p class="small">Write the subject and message here. When sending is turned on, it will go <strong>only to readers who agreed ✉️ Get news by email</strong> — never to everyone who signed in. <strong>Sending is not turned on yet</strong>, so nothing is sent now. It will start only when the site owner says so.</p>
+<form id="send-gmail-form" class="news-form" method="post" action="#" onsubmit="return false">
+<label for="send-gmail-subject">Subject</label>
+<input id="send-gmail-subject" type="text" autocomplete="off" maxlength="150" placeholder="Subject" style="box-sizing:border-box;border-radius:14px;margin:6px 0 12px">
+<label for="send-gmail-message">Message</label>
+<textarea id="send-gmail-message" rows="6" maxlength="5000" placeholder="Write your message here…" style="box-sizing:border-box;border-radius:14px;margin:6px 0 12px"></textarea>
+<button type="submit" id="send-gmail-btn" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;font-size:16px;cursor:pointer">✉️ Send Gmail</button>
+</form>
+<p class="visitor-note" id="send-gmail-status" role="status" aria-live="polite"></p>
+</div>
+<script>
+/* Send Gmail box UI only (2026-12-22, Tanvir): no sending system yet.
+   The button only explains that nothing was sent; consent list above
+   is the future recipient list, opt-in readers only. */
+(function(){var f=document.getElementById("send-gmail-form");if(!f||f.dataset.wired)return;f.dataset.wired="1";
+var st=document.getElementById("send-gmail-status");
+f.addEventListener("submit",function(ev){if(ev)ev.preventDefault();
+var s=document.getElementById("send-gmail-subject"),m=document.getElementById("send-gmail-message");
+if(st)st.textContent=(!s.value.trim()||!m.value.trim())?"Please write a subject and a message first. Nothing was sent.":"⏳ Sending is not turned on yet — your message was NOT sent. It will start only when the site owner says so, and then only to readers who agreed to get news by email.";});
+var panel=document.getElementById("admin-panel");
+if(panel&&window.MutationObserver){new MutationObserver(function(){
+if(panel.style.display==="none"){var s=document.getElementById("send-gmail-subject"),m=document.getElementById("send-gmail-message");
+if(s)s.value="";if(m)m.value="";if(st)st.textContent="";}
+}).observe(panel,{attributes:true,attributeFilter:["style"]});}})();
+</script>
 <p><a class="btn" href="https://americalifedaily.goatcounter.com/" target="_blank" rel="noopener" style="display:inline-block;padding:12px 22px;background:#0066ff;color:#fff;text-decoration:none">📊 Open Visitor Dashboard</a></p></section>
 <script>
 (function(){var el=document.getElementById("visitor-counts");if(!el)return;
