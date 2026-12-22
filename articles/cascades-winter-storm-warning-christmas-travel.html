@@ -555,9 +555,9 @@ function collect(){
  var els=[];
  var h=art.querySelector("h1");if(h)els.push(h);
  var box=art.querySelector(".listen-text");
- if(box){box.querySelectorAll("p").forEach(function(p){els.push(p);});}
+ if(box){box.querySelectorAll("p").forEach(function(p){if(p.classList.contains("meta")||p.classList.contains("ald-article-date")||p.classList.contains("ald-source"))return;els.push(p);});}
  else{art.querySelectorAll(":scope > p").forEach(function(p){
-   if(p.classList.contains("meta")||p.classList.contains("ald-source"))return;
+   if(p.classList.contains("meta")||p.classList.contains("ald-article-date")||p.classList.contains("ald-source"))return;
    if(p.querySelector('a[href^="http"]'))return;
    if(/^\s*(Source|Sources|উৎস|সূত্র|المصدر|Fuente|Source\s*:)/i.test(p.textContent||""))return;
    els.push(p);});}
@@ -565,6 +565,7 @@ function collect(){
  els.forEach(function(elm){
   var text=(elm.innerText||elm.textContent||"").replace(/https?:\/\/\S+/gi," ").replace(/www\.\S+/gi," ").replace(/\S+@\S+\.\S+/g," ").replace(/\s+/g," ").trim();
   if(/^\s*(Source|Sources|উৎস|সূত্র|المصدر)\b/i.test(text))return;
+  if(/^📅/.test(text))return;
   if(!text)return;
   var parts=text.match(/[^.!?।]+[.!?।]+["'”)]*\s*|[^.!?।]+$/g)||[text];
   parts.forEach(function(part){
