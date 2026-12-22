@@ -386,6 +386,21 @@ if(f)f.addEventListener("submit",function(e){e.preventDefault();e.stopImmediateP
 <!-- reset form removed 2026-12-20 after use; backend RPC kept for privately generated codes -->
 </div>
 <div id="admin-bar" class="admin-bar"><strong>✓ Logged in as Admin</strong><span class="btns"><button type="button" class="refresh" id="admin-refresh">↻ Refresh</button><button type="button" class="logout" id="admin-logout">Logout</button></span></div>
+<script>
+/* Independent Logout (2026-12-22, Tanvir: named-admin Logout did not
+   work): tiny script by the bar so Logout always works even if the
+   large main script stalls/fails and the fallback login was used.
+   Passwords are memory-only, so reloading returns to the login form
+   and clears named-admin review-only restrictions for the next login. */
+(function(){var lo=document.getElementById("admin-logout");
+if(!lo||lo.__aldLogoutBound)return;lo.__aldLogoutBound=true;
+lo.addEventListener("click",function(ev){
+ if(ev){ev.preventDefault();ev.stopPropagation();}
+ window.__aldOwnerPw="";
+ var inp=document.getElementById("a-pw");if(inp)inp.value="";
+ location.reload();
+},true);})();
+</script>
 <div id="admin-panel" class="admin-panel" style="display:none">
 <div class="admin-tabs" role="tablist" aria-label="Admin sections">
 <button type="button" class="admin-tab" id="tab-pending" role="tab" aria-selected="true">⏳ Waiting for Review<span class="count" id="count-pending">0</span></button>
