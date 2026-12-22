@@ -143,10 +143,10 @@ window.aldDeleteConfirm=function(heading,storyTitle,subText,okLabel){
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a> &rsaquo; Admin</nav>
 <h1>Admin — Review Submissions</h1>
 <div id="admin-login-card" class="admin-login-card notranslate" translate="no">
-<p>Enter the admin password to see news waiting for review. <strong>Approve</strong> publishes it on the site instantly. <strong>Reject</strong> moves it to the Rejected tab for your own re-review.</p>
+<p>Enter the admin password — or the owner password, which opens both Admin and Rejected — to see news waiting for review. <strong>Approve</strong> publishes it on the site instantly. <strong>Reject</strong> moves it to the Rejected tab for your own re-review.</p>
 <form id="admin-login" class="news-form notranslate" translate="no" method="post" action="#" onsubmit="return false">
-<label for="a-pw">Admin password</label>
-<div class="pw-wrap"><input id="a-pw" name="password" type="password" required autocomplete="current-password" placeholder="Admin password" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="button" class="pw-eye" id="a-pw-eye" aria-label="Show password" aria-pressed="false" title="Show password" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;font-size:20px;line-height:1;cursor:pointer;z-index:5;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent">👁</button></div>
+<label for="a-pw">Admin or Owner password</label>
+<div class="pw-wrap"><input id="a-pw" name="password" type="password" required autocomplete="current-password" placeholder="Admin or Owner password" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="button" class="pw-eye" id="a-pw-eye" aria-label="Show password" aria-pressed="false" title="Show password" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;font-size:20px;line-height:1;cursor:pointer;z-index:5;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent">👁</button></div>
 <p class="small" id="a-pw-count" aria-live="polite"></p><button type="button" id="login-btn">Login &amp; Review</button>
 </form><div id="admin-status" class="form-status" role="status" aria-live="polite" style="min-height:24px;margin-top:10px;font-weight:700"></div><p class="small">Tap 👁 to see the password and check every letter. Extra spaces are checked automatically.</p>
 <script>
@@ -191,6 +191,12 @@ function go(){
  msg("Checking password… please wait",true);
  attempt(pw,false).then(function(rows){
   msg("✅ Logged in. Loading review panel…",true);
+  /* Owner password opens BOTH places (2026-12-22, Tanvir): if the
+     password just used is also the owner password, unlock Rejected
+     automatically so he is not asked twice. Admin password fails
+     this probe quietly and Rejected stays owner-locked as before. */
+  fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_admin_rejected",{method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_password:pw,p_owner_password:pw})})
+  .then(function(r){if(r.ok){window.__aldOwnerPw=pw;if(window.__aldLoadRejected)window.__aldLoadRejected();}}).catch(function(){});
   if(window.__aldAdminLoad){window.__aldAdminLoad(pw);}
   else{
    var card=document.getElementById("admin-login-card"),bar=document.getElementById("admin-bar"),panel=document.getElementById("admin-panel");
