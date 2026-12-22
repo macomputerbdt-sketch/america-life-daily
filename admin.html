@@ -190,7 +190,7 @@ function go(){
  busy=true;if(btn){btn.disabled=true;btn.textContent="Checking…";}
  msg("Checking password… please wait",true);
  attempt(pw,false).then(function(rows){
-  msg("✅ Logged in. Loading review panel…",true);
+  msg("✅ Logged in. Loading review panel…",true);if(window.__aldWhoami)window.__aldWhoami(pw);
   /* Owner password opens BOTH places (2026-12-22, Tanvir): if the
      password just used is also the owner password, unlock Rejected
      automatically so he is not asked twice. Admin password fails
@@ -445,7 +445,7 @@ if(window.MutationObserver){new MutationObserver(function(){
 loadCount();})();
 </script>
 <!-- OWNER SETUP FORM 2026-12-21: inside logged-in admin panel only (Tanvir); keep for future password change with a fresh one-time code. Hidden behind Recover Password button at panel bottom (Tanvir 2026-12-21). -->
-<div style="margin-top:18px;border-top:2px solid #e8112d;padding-top:14px;text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button type="button" id="recover-password-btn" aria-expanded="false" aria-controls="owner-setup" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#e8112d;color:#fff;font-weight:800;font-size:16px;cursor:pointer">🔑 Recover Password</button><button type="button" id="change-password-btn" aria-expanded="false" aria-controls="change-password" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;font-size:16px;cursor:pointer">🔐 Change Password</button></div>
+<div style="margin-top:18px;border-top:2px solid #e8112d;padding-top:14px;text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button type="button" id="recover-password-btn" aria-expanded="false" aria-controls="owner-setup" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#e8112d;color:#fff;font-weight:800;font-size:16px;cursor:pointer">🔑 Recover Password</button><button type="button" id="manage-admins-btn" aria-expanded="false" aria-controls="manage-admins" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#0a7d42;color:#fff;font-weight:800;font-size:16px;cursor:pointer">👥 Manage Admins</button><button type="button" id="change-password-btn" aria-expanded="false" aria-controls="change-password" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;font-size:16px;cursor:pointer">🔐 Change Password</button></div>
 <div id="change-password" class="notranslate" translate="no" style="display:none;margin-top:14px;padding-top:4px;text-align:left">
 <h2 style="font-size:19px">🔐 Change Password</h2>
 <p class="small">Admins can change the admin password. The site owner can change the owner (Rejected tab) password. Enter the current password first — the new password must be at least 8 characters and different from the other password. Do not send passwords to anyone in chat.</p>
@@ -462,6 +462,131 @@ loadCount();})();
 </form>
 <div id="change-password-status" class="form-status" role="status" aria-live="polite" style="min-height:24px;margin-top:10px;font-weight:700"></div>
 </div>
+
+<div id="manage-admins" class="notranslate" translate="no" style="display:none;margin-top:14px;padding-top:4px;text-align:left">
+<h2 style="font-size:19px">👥 Manage Admins (Owner only)</h2>
+<p class="small">Site owner only. Appoint admins by name with their own password. Admins can only review news (Waiting for Review: Approve / Reject). If an admin forgets their password, set a new one here. Do not send passwords in chat.</p>
+<label for="ma-owner">Owner password</label>
+<div class="pw-wrap"><input id="ma-owner" type="password" autocomplete="current-password" placeholder="Owner password"><button type="button" class="pw-eye" data-eye="ma-owner" aria-label="Show password" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:42px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;font-size:20px;line-height:1;cursor:pointer;z-index:2">👁</button></div>
+<button type="button" id="ma-load" style="margin:10px 0">Show Admins</button>
+<div id="ma-list"></div>
+<h3 style="font-size:16px;margin:16px 0 6px">➕ Add New Admin</h3>
+<form id="ma-add-form" class="news-form" method="post" action="#" onsubmit="return false">
+<label for="ma-name">Admin name</label>
+<input id="ma-name" type="text" autocomplete="off" placeholder="Admin name" required>
+<label for="ma-pass">Admin password</label>
+<div class="pw-wrap"><input id="ma-pass" type="password" autocomplete="new-password" placeholder="Password (at least 8 characters)" required><button type="button" class="pw-eye" data-eye="ma-pass" aria-label="Show password" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:42px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;font-size:20px;line-height:1;cursor:pointer;z-index:2">👁</button></div>
+<button type="submit" id="ma-add-btn">Add Admin</button>
+</form>
+<div id="ma-status" class="form-status" role="status" aria-live="polite" style="min-height:24px;margin-top:10px;font-weight:700"></div>
+</div>
+<script>
+/* Named admins (2026-12-22): owner appoints review-only admins by
+   name; owner resets a forgotten admin password. Server checks the
+   owner password on every call; passwords memory-only, never stored. */
+(function(){
+var SB="https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/";
+var KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo";
+function rpc(name,args){return fetch(SB+name,{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(args)})
+ .then(function(r){return r.text().then(function(t){var d=null;try{d=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok)throw new Error((d&&(d.message||d.hint))||("HTTP "+r.status));return d;});});}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+var st=document.getElementById("ma-status");
+function msg(t,ok){if(st){st.className="form-status "+(ok?"ok":"err");st.textContent=t;}}
+function ownerPw(){var i=document.getElementById("ma-owner");return i?i.value:"";}
+function errText(e){
+ if(/wrong owner/i.test(e.message||""))return "❌ Owner password is wrong. Check every letter and try again.";
+ if(/already exists/i.test(e.message||""))return "❌ An admin with this name already exists.";
+ if(/at least 8/i.test(e.message||""))return "❌ Password must be at least 8 characters.";
+ if(/different password/i.test(e.message||""))return "❌ Choose a different password for this admin.";
+ return "❌ "+e.message;}
+function render(rows){
+ var box=document.getElementById("ma-list");if(!box)return;box.textContent="";
+ rows=rows||[];
+ if(!rows.length){box.appendChild(el("p","small","No named admins yet. Add the first admin below."));return;}
+ rows.forEach(function(a){
+  var card=el("div","review-card");
+  card.appendChild(el("h3",null,"👤 "+a.name+(a.active?"":"  (disabled)")));
+  card.appendChild(el("p","meta","📥 Submitted: "+(a.submitted||0)+"  •  ✅ Approved: "+(a.approved||0)+"  •  ✕ Rejected: "+(a.rejected||0)));
+  var inp=document.createElement("input");inp.type="password";inp.placeholder="New password for "+a.name;inp.autocomplete="new-password";
+  inp.style.cssText="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;font-size:16px;margin:6px 0";
+  card.appendChild(inp);
+  var act=el("div","review-actions");
+  var rb=el("button","approve","🔑 Set New Password");rb.type="button";
+  rb.addEventListener("click",function(){
+   if(!ownerPw())return msg("Please enter the owner password first.");
+   if(inp.value.length<8)return msg("❌ Password must be at least 8 characters.");
+   rb.disabled=true;msg("Setting new password…",true);
+   rpc("ald_owner_reset_admin",{p_owner_password:ownerPw(),p_id:a.id,p_new_password:inp.value})
+   .then(function(){inp.value="";msg("✅ New password set for "+a.name+". Tell them privately — not in public chat.",true);load();})
+   .catch(function(e){msg(errText(e));})
+   .then(function(){rb.disabled=false;});});
+  var tb=el("button","reject",a.active?"⛔ Disable":"✅ Enable");tb.type="button";
+  tb.addEventListener("click",function(){
+   if(!ownerPw())return msg("Please enter the owner password first.");
+   tb.disabled=true;
+   rpc("ald_owner_set_admin_active",{p_owner_password:ownerPw(),p_id:a.id,p_active:!a.active})
+   .then(function(){msg("✅ "+a.name+(a.active?" disabled. They cannot log in now.":" enabled. They can log in again."),true);load();})
+   .catch(function(e){msg(errText(e));tb.disabled=false;});});
+  var db=el("button","reject","🗑 Delete Admin");db.type="button";
+  db.addEventListener("click",function(){
+   if(!ownerPw())return msg("Please enter the owner password first.");
+   if(!window.confirm("Delete admin "+a.name+"? They will not be able to log in."))return;
+   db.disabled=true;
+   rpc("ald_owner_delete_admin",{p_owner_password:ownerPw(),p_id:a.id})
+   .then(function(){msg("✅ Admin "+a.name+" deleted.",true);load();})
+   .catch(function(e){msg(errText(e));db.disabled=false;});});
+  act.appendChild(rb);act.appendChild(tb);act.appendChild(db);card.appendChild(act);
+  box.appendChild(card);});}
+function load(){
+ if(!ownerPw())return msg("Please enter the owner password first.");
+ msg("Loading admins…",true);
+ rpc("ald_owner_list_admins",{p_owner_password:ownerPw()})
+ .then(function(rows){render(rows);msg("✅ "+((rows||[]).length)+" admin(s).",true);})
+ .catch(function(e){msg(errText(e));});}
+var btn=document.getElementById("manage-admins-btn");
+if(btn)btn.addEventListener("click",function(){
+ var box=document.getElementById("manage-admins");if(!box)return;
+ var open=box.style.display!=="none";
+ box.style.display=open?"none":"";
+ btn.setAttribute("aria-expanded",open?"false":"true");
+ if(!open){var i=document.getElementById("ma-owner");if(i)i.focus();}});
+var lb=document.getElementById("ma-load");if(lb)lb.addEventListener("click",load);
+var af=document.getElementById("ma-add-form");
+if(af)af.addEventListener("submit",function(ev){ev.preventDefault();ev.stopImmediatePropagation();
+ var name=document.getElementById("ma-name").value.trim();
+ var pass=document.getElementById("ma-pass").value;
+ if(!ownerPw())return msg("Please enter the owner password first.");
+ if(name.length<2)return msg("❌ Please write the admin name.");
+ if(pass.length<8)return msg("❌ Password must be at least 8 characters.");
+ var b=document.getElementById("ma-add-btn");if(b)b.disabled=true;
+ msg("Adding admin…",true);
+ rpc("ald_owner_add_admin",{p_owner_password:ownerPw(),p_name:name,p_password:pass})
+ .then(function(){document.getElementById("ma-name").value="";document.getElementById("ma-pass").value="";
+  msg("✅ Admin "+name+" added. They log in with their own password and can only review news.",true);load();})
+ .catch(function(e){msg(errText(e));})
+ .then(function(){if(b)b.disabled=false;});},true);
+var lo=document.getElementById("admin-logout");
+if(lo)lo.addEventListener("click",function(){
+ var box=document.getElementById("manage-admins");if(box)box.style.display="none";
+ ["ma-owner","ma-name","ma-pass"].forEach(function(id){var f=document.getElementById(id);if(f)f.value="";});
+ var list=document.getElementById("ma-list");if(list)list.textContent="";msg("",true);});
+/* Show who logged in; named admins see review only. */
+window.__aldWhoami=function(pw){
+ rpc("ald_admin_whoami",{p_password:pw}).then(function(d){
+  if(!d)return;
+  var bar=document.querySelector("#admin-bar strong");
+  if(d.role==="owner"&&bar)bar.textContent="✓ Logged in as Site Owner";
+  if(d.role==="admin"){
+   if(bar)bar.textContent="✓ Logged in as Admin — "+d.name+" (review only)";
+   ["tab-published","tab-rejected","tab-contacts","admin-visitors",
+    "recover-password-btn","change-password-btn","manage-admins-btn",
+    "admin-sec-published","admin-sec-rejected","admin-sec-contacts"]
+   .forEach(function(id){var e=document.getElementById(id);if(e)e.style.display="none";});
+  }
+ }).catch(function(){});};
+})();
+</script>
 <div id="owner-setup" class="notranslate" translate="no" style="display:none;margin-top:14px;padding-top:4px">
 <h2 style="font-size:19px">🔒 Set Owner Password (Rejected tab)</h2>
 <p class="small">Site owner only. Enter the one-time setup code given to you privately, then choose your own owner password (at least 8 characters, different from the admin password). Do not send this password to anyone in chat.</p>
@@ -1133,7 +1258,7 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
    contacts.appendChild(el("p",null,"Contacts could not load. Check internet and tap Refresh above. ("+e.message+")"));});}
  function load(){list.textContent="Loading…";
   rpc("ald_admin_pending",{p_password:pw}).then(function(rows){
-   showLogged(true);var _lb=document.querySelector("#admin-login button[type=submit]");if(_lb){_lb.disabled=false;_lb.textContent="Login & Review";}var _li=document.getElementById("a-pw");if(_li)_li.value="";loadApproved();loadContacts();loadRejected();
+   showLogged(true);if(window.__aldWhoami)window.__aldWhoami(pw);var _lb=document.querySelector("#admin-login button[type=submit]");if(_lb){_lb.disabled=false;_lb.textContent="Login & Review";}var _li=document.getElementById("a-pw");if(_li)_li.value="";loadApproved();loadContacts();loadRejected();
    list.textContent="";setCount("count-pending",rows.length);aldRememberPhotos(rows);st2.className="form-status ok";st2.textContent=rows.length?rows.length+" submission(s) waiting for review.":"No submissions waiting. All clear!";
    if(!rows.length)list.appendChild(el("p","admin-empty","🎉 No submissions waiting. All clear!"));
    rows.forEach(function(r){var c=el("div","review-card");stampSearch(c,r);
