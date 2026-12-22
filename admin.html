@@ -94,7 +94,7 @@ window.aldConfirm=function(approve,storyTitle){
   card.appendChild(sub);
   var note=null;
   if(!approve){var lab=document.createElement("label");lab.className="ald-reject-note-label";
-   lab.textContent="✍️ Why reject? Note for the owner";card.appendChild(lab);
+   lab.textContent="✍️ Why reject? Note for the owner * (required)";card.appendChild(lab);
    note=document.createElement("textarea");note.className="ald-reject-note";note.maxLength=500;
    note.placeholder="Example: Duplicate news / Fake, no trusted source / Photo has no credit…";
    card.appendChild(note);}
@@ -110,10 +110,10 @@ window.aldConfirm=function(approve,storyTitle){
   function done(v){document.removeEventListener("keydown",onKey,true);
    ov.classList.remove("on");setTimeout(function(){ov.remove();},180);resolve(v);}
   function onKey(e){if(e.key==="Escape"){e.preventDefault();done(false);}
-   if(e.key==="Enter"&&!(e.target&&e.target.tagName==="TEXTAREA")){e.preventDefault();done(true);}}
+   if(e.key==="Enter"&&!(e.target&&e.target.tagName==="TEXTAREA")){e.preventDefault();if(note&&!note.value.trim()){note.style.borderColor="#e8112d";note.focus();return;}window.__aldRejectNote=note?note.value.trim():"";done(true);}}
   document.addEventListener("keydown",onKey,true);
   cancel.addEventListener("click",function(){done(false);});
-  ok.addEventListener("click",function(){window.__aldRejectNote=note?note.value.trim():"";done(true);});
+  ok.addEventListener("click",function(){if(note&&!note.value.trim()){note.style.borderColor="#e8112d";note.placeholder="Please write the reject reason first — it is required.";note.focus();return;}window.__aldRejectNote=note?note.value.trim():"";done(true);});
   ov.addEventListener("click",function(e){if(e.target===ov)done(false);});
  });
 };
@@ -264,7 +264,7 @@ function go(){
      c.appendChild(el2("div","kicker",CATS2[r.category]||r.category||""));
      c.appendChild(el2("h3",null,r.title||"Untitled"));
      c.appendChild(el2("p","meta","By "+(r.name||"Reader")+(r.decided_by?" · Rejected by "+r.decided_by:"")));
-     if(r.reject_note){var rn2=el2("p","ald-source");rn2.appendChild(el2("strong",null,"✕ Reject reason: "));rn2.appendChild(document.createTextNode(r.reject_note));c.appendChild(rn2);}
+     {var rn2=el2("p","ald-source");rn2.appendChild(el2("strong",null,"✕ Reject reason: "));rn2.appendChild(document.createTextNode(r.reject_note||"No reason was recorded for this older rejection."));c.appendChild(rn2);}
      if(r.photo_data&&/^data:image\/(jpeg|png|webp);base64,/.test(r.photo_data)){
       var im=document.createElement("img");im.src=r.photo_data;im.alt=r.title||"";im.className="photo";c.appendChild(im);}
      c.appendChild(el2("div","story",(r.story||"").replace(/^\s*(?:Source|Sources)\s*:.*$/gim,"").trim()));
@@ -351,7 +351,7 @@ function go(){
        rpcP("ald_admin_move_published_to_rejected",{p_id:storyId})
        .catch(function(e){
         if(!/not found/i.test(e.message||""))throw e;
-        return rpcP("ald_admin_decide",{p_id:storyId,p_approve:false,p_note:(window.__aldRejectNote||null)})
+        return rpcP("ald_admin_decide",{p_id:storyId,p_approve:false,p_note:(window.__aldRejectNote||"Moved to Rejected from Contributor Contacts by admin.")})
         .catch(function(e2){if(!/not found/i.test(e2.message||""))throw e2;});
        })
        .then(function(){
@@ -1260,7 +1260,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
     c.appendChild(el("div","kicker",CATS[r.category]||r.category));
     c.appendChild(trNode(el("h3",null,r.title)));
     c.appendChild(el("p","meta","By "+(r.name||"Reader")+" · Submitted "+fmtDate(r.created_at)+" · Rejected "+fmtDate(r.rejected_at||r.created_at)+(r.decided_by?" · Rejected by "+r.decided_by:"")));
-    if(r.reject_note){var rn=el("p","ald-source");rn.appendChild(el("strong",null,"✕ Reject reason: "));rn.appendChild(document.createTextNode(r.reject_note));c.appendChild(rn);}
+    {var rn=el("p","ald-source");rn.appendChild(el("strong",null,"✕ Reject reason: "));rn.appendChild(document.createTextNode(r.reject_note||"No reason was recorded for this older rejection."));c.appendChild(rn);}
     var rim=photoImg(r,"photo");if(rim)c.appendChild(rim);c.appendChild(trNode(el("div","story",(r.story||"").replace(/^\s*(?:Source|Sources)\s*:.*$/gim,"").trim())));
     if(r.source_url&&/^https:\/\//i.test(r.source_url)){var sp=el("p","ald-source");sp.appendChild(el("strong",null,"Source: "));var sa=el("a",null,r.source_url);sa.href=r.source_url;sa.rel="noopener noreferrer nofollow";sp.appendChild(sa);c.appendChild(sp);}
     var act=el("div","review-actions");
@@ -1343,7 +1343,7 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
        if(!/not found/i.test(e.message||""))throw e;
        /* Pending story: reject moves it to Rejected (kept, not deleted).
           Already-rejected story: both fail with not found = already there. */
-       return rpc("ald_admin_decide",{p_password:pw,p_id:storyId,p_approve:false,p_note:(window.__aldRejectNote||null)})
+       return rpc("ald_admin_decide",{p_password:pw,p_id:storyId,p_approve:false,p_note:(window.__aldRejectNote||"Moved to Rejected from Contributor Contacts by admin.")})
        .catch(function(e2){if(!/not found/i.test(e2.message||""))throw e2;});
       })
       .then(function(){loadContacts();loadApproved();loadRejected();})
