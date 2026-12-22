@@ -662,5 +662,20 @@ html[data-theme="dark"] nav.cats .ald-cat-panel a:hover{background:#1c2a44}
 .contact-actions span{display:block;font-weight:400;font-size:13px;margin-top:6px;opacity:.92}
 .pw-wrap{position:relative}.pw-wrap input{padding-right:52px!important}
 .pw-wrap .pw-eye{position:absolute!important;right:6px!important;top:50%!important;transform:translateY(-50%)!important;width:42px!important;min-width:42px!important;max-width:42px!important;height:42px!important;min-height:42px!important;max-height:42px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:inherit!important;font-size:20px!important;line-height:1!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;z-index:2!important}.pw-wrap .pw-eye:hover,.pw-wrap .pw-eye:active{transform:translateY(-50%)!important;background:rgba(128,128,128,.18)!important;box-shadow:none!important}
+#manage-admins{margin-top:16px!important;padding:20px!important;border:1px solid rgba(10,125,66,.45);border-radius:20px;background:linear-gradient(160deg,rgba(10,125,66,.10),rgba(0,102,255,.07));box-shadow:0 14px 34px rgba(0,0,0,.18)}
+#manage-admins h2{margin:0 0 8px;font-size:21px!important}
+#manage-admins h3{font-size:17px!important}
+#manage-admins label{display:block;font-weight:800;margin:14px 0 6px}
+#manage-admins input{width:100%!important;box-sizing:border-box;padding:14px 52px 14px 14px!important;border:1.5px solid rgba(128,150,180,.55)!important;border-radius:14px!important;font-size:16px!important;background:rgba(127,150,190,.10)!important;color:inherit!important}
+#manage-admins input:focus{outline:2px solid #0a7d42;outline-offset:1px}
+#manage-admins .pw-wrap{position:relative;width:100%}
+#manage-admins #ma-load,#manage-admins #ma-add-btn{width:100%;min-height:52px;margin:14px 0 4px;border:0;border-radius:999px;color:#fff;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+#manage-admins #ma-load{background:linear-gradient(135deg,#0a7d42,#065f31)}
+#manage-admins #ma-add-btn{background:linear-gradient(135deg,#e8112d,#a30d20)}
+#manage-admins .review-card{margin:14px 0;padding:16px;border:1px solid rgba(128,150,180,.4);border-radius:16px;background:rgba(127,150,190,.08)}
+#manage-admins .review-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#manage-admins .review-actions button{flex:1 1 140px;min-height:46px;border:0;border-radius:999px;color:#fff;font-weight:800;cursor:pointer}
+#manage-admins .review-actions .approve{background:linear-gradient(135deg,#0a7d42,#065f31)}
+#manage-admins .review-actions .reject{background:linear-gradient(135deg,#e8112d,#a30d20)}
 .side-small-news{margin-top:16px}
 @media print{body{background:#fff!important;color:#000!important}}
