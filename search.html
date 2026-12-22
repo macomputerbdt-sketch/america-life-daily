@@ -147,15 +147,9 @@ function render(rows){
  
  /* Most Read: skip the 2 newest (already atop Latest), rotate daily,
     then pick category-diverse so it changes as news arrives. */
- var pool=items.slice(2);
- if(pool.length){
-  var day=Math.floor(Date.now()/86400000),off=day%Math.min(5,pool.length);
-  pool=pool.slice(off).concat(pool.slice(0,off));
-  var picks=[],usedCat={};
-  pool.forEach(function(it){if(picks.length<5&&!usedCat[it.c]){usedCat[it.c]=1;picks.push(it);}});
-  pool.forEach(function(it){if(picks.length<5&&picks.indexOf(it)<0)picks.push(it);});
-  renderList(mostEl,picks,true);
- }
+ /* Date serial (Tanvir 2026-12-22): newest at top, older below
+    stepwise by date. Skip 2 newest (atop Latest), then newest-first. */
+ renderList(mostEl,items.slice(2,7),true);
 }
 /* Explore Sections real totals: site articles + approved community
    posts (community news is site news). Prefer ald_approved_counts
@@ -251,7 +245,7 @@ function findHits(groups,extra){
    var sc=0;groups.forEach(function(alts){alts.forEach(function(a){if(title.indexOf(a)===0)sc+=5;else if(title.indexOf(a)>=0)sc+=3;});});
    return{r:r,ok:ok,sc:sc};
   }).filter(function(x){return x.ok;})
-  .sort(function(a,b){return b.sc-a.sc;})
+  .sort(function(a,b){return (b.sc-a.sc)||(new Date(b.r.ts||0)-new Date(a.r.ts||0));})
   .map(function(x){return x.r;}).slice(0,30);
 }
 function show(hits,q){box.innerHTML="";status.textContent=hits.length?hits.length+" result(s) for “"+q+"”":"No news found for that word yet. Try another word.";hits.forEach(function(r){box.appendChild(card(r));});}

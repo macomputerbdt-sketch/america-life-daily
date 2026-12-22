@@ -157,15 +157,9 @@ function render(rows){
  
  /* Most Read: skip the 2 newest (already atop Latest), rotate daily,
     then pick category-diverse so it changes as news arrives. */
- var pool=items.slice(2);
- if(pool.length){
-  var day=Math.floor(Date.now()/86400000),off=day%Math.min(5,pool.length);
-  pool=pool.slice(off).concat(pool.slice(0,off));
-  var picks=[],usedCat={};
-  pool.forEach(function(it){if(picks.length<5&&!usedCat[it.c]){usedCat[it.c]=1;picks.push(it);}});
-  pool.forEach(function(it){if(picks.length<5&&picks.indexOf(it)<0)picks.push(it);});
-  renderList(mostEl,picks,true);
- }
+ /* Date serial (Tanvir 2026-12-22): newest at top, older below
+    stepwise by date. Skip 2 newest (atop Latest), then newest-first. */
+ renderList(mostEl,items.slice(2,7),true);
 }
 /* Explore Sections real totals: site articles + approved community
    posts (community news is site news). Prefer ald_approved_counts
