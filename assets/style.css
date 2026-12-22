@@ -269,6 +269,19 @@ body{top:0!important;position:static!important}
 .visitor-tile .vnum{display:block;font-size:30px;font-weight:800;line-height:1.1}
 .visitor-tile .vlabel{display:block;font-size:13px;font-weight:700;opacity:.92;margin-top:3px}
 .visitor-note{font-family:Arial,sans-serif;font-size:13.5px;color:#667;margin:10px 0}
+#tab-visitors{background:linear-gradient(135deg,#0066ff,#7b5cff);color:#fff;border-color:#0066ff}
+#tab-visitors[aria-selected="true"]{background:linear-gradient(135deg,#e8112d,#7b5cff);border-color:#e8112d}
+#admin-visitors{background:linear-gradient(180deg,#f4f8ff,#fff);padding:22px}
+#admin-visitors h2{font-size:26px;margin:0 0 6px;color:#14213d}
+#admin-visitors h3{border-left:5px solid #e8112d;padding-left:10px;color:#14213d}
+#admin-visitors h4{display:inline-block;background:#eaf2ff;color:#0047b3;border-radius:999px;padding:5px 14px}
+#admin-visitors .visitor-tiles{grid-template-columns:repeat(auto-fit,minmax(108px,1fr))}
+#admin-visitors .vlabel{overflow-wrap:anywhere;line-height:1.25}
+#countries-today .visitor-tile{background:linear-gradient(135deg,#00a86b,#0066ff)}
+#countries-month .visitor-tile{background:linear-gradient(135deg,#7b5cff,#0066ff)}
+#countries-total .visitor-tile{background:linear-gradient(135deg,#e8112d,#ff7a18)}
+@media(max-width:640px){#admin-visitors{padding:16px}#admin-visitors .visitor-tiles{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}#admin-visitors .vnum{font-size:24px}}
+
 /* Change Password card design (2026-12-22, Tanvir: make it beautiful) */
 #change-password{background:linear-gradient(180deg,#f4f8ff,#fff);border:1px solid #d7e3f5;border-top:5px solid #0066ff;border-radius:18px;padding:20px;box-shadow:0 6px 22px rgba(20,33,61,.10);font-family:Arial,sans-serif;box-sizing:border-box}
 #change-password h2{margin:0 0 12px;font-size:22px;color:#14213d;font-family:Arial,sans-serif}
