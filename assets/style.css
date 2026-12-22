@@ -53,6 +53,7 @@ footer .subscribe-box .small{color:#ccc}
 .lead h2{font-size:clamp(24px,6vw,38px);line-height:1.18;margin:6px 0}
 .lead p,.card p{color:#333}
 .meta{font-family:Arial,sans-serif;font-size:13px;color:#666}
+.ald-article-date{font-family:Arial,sans-serif;font-size:15px;font-weight:700;color:#8b1a1a;margin:8px 0 14px}.ald-article-date-end{margin:18px 0 4px}html[data-theme="dark"] .ald-article-date{color:#ff8f8f}@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .ald-article-date{color:#ff8f8f}}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:20px;padding:8px 0 28px}
 .card{border-top:3px solid #14213d;padding-top:10px;min-width:0}
 .card h3{margin:6px 0;font-size:20px;line-height:1.25}
