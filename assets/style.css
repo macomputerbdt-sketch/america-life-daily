@@ -72,7 +72,7 @@ aside .box h3{border-bottom:2px solid #8b1a1a;padding-bottom:8px}
 .section-links a:hover{background:#e8ecf6}.section-links span{color:#8b1a1a}
 aside h3{margin-top:0;font-family:Arial,sans-serif;font-size:15px;text-transform:uppercase;letter-spacing:.6px;color:#14213d}
 .mostread{padding-left:20px}.mostread li{margin-bottom:10px}
-.ad-slot{border:1px dashed #bbb;background:#f4f2ea;color:#777;font-family:Arial,sans-serif;text-align:center;padding:22px 12px;margin:20px 0;font-size:13px;max-width:100%}
+.ad-slot{border:1px dashed #bbb;background:#f4f2ea;color:#777;font-family:Arial,sans-serif;text-align:center;padding:12px 10px;margin:18px 0;font-size:12px;max-width:100%}
 .ad-slot .ad-label{display:block;font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
 .support-slot{border:1px solid #d8c98a;background:#fffaf0;padding:18px;margin:20px 0;font-family:Arial,sans-serif;font-size:14px;max-width:100%}
 article.body{max-width:720px;margin:0 auto;padding:24px 16px}
@@ -209,7 +209,7 @@ body{top:0!important;position:static!important}
  h1.section,h2.section{font-size:21px}
  aside .box{padding:14px}
  .mostread img{width:64px;height:38px}
- .ad-slot{padding:16px 10px;margin:16px 0}
+ .ad-slot{padding:10px 8px;margin:14px 0}
  .support-slot{padding:14px;margin:16px 0}
  article.body{padding:16px 14px 22px}
  article.body h1{font-size:27px}
