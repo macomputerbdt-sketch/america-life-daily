@@ -704,3 +704,9 @@ html[data-theme="dark"] nav.cats .ald-cat-panel a:hover{background:#1c2a44}
 #manage-admins .review-actions .reject{background:linear-gradient(135deg,#e8112d,#a30d20)}
 .side-small-news{margin-top:16px}
 @media print{body{background:#fff!important;color:#000!important}}
+
+/* Admin fields: Owner-password model everywhere (2026-12-22) */
+#admin-login-card input,#admin-panel input,#admin-panel select,#admin-panel textarea,#change-password input,#change-password select,#manage-admins input,#owner-setup input,.ald-confirm-card input,.ald-reject-note{width:100%!important;box-sizing:border-box!important;padding:14px!important;border:1.5px solid rgba(128,150,180,.55)!important;border-radius:14px!important;font-size:16px!important;background:rgba(127,150,190,.10)!important;color:inherit!important;box-shadow:none!important}
+#admin-login-card .pw-wrap input,#admin-panel .pw-wrap input,#change-password .pw-wrap input,#manage-admins .pw-wrap input,#owner-setup .pw-wrap input,.ald-confirm-card .pw-wrap input{padding-right:52px!important}
+#admin-login-card input:focus,#admin-panel input:focus,#admin-panel select:focus,#admin-panel textarea:focus,#change-password input:focus,#change-password select:focus,#manage-admins input:focus,#owner-setup input:focus,.ald-confirm-card input:focus,.ald-reject-note:focus{outline:2px solid #0a7d42!important;outline-offset:1px!important;border-color:#0a7d42!important}
+#admin-panel .admin-search{padding-left:44px!important}
