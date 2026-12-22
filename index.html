@@ -76,6 +76,7 @@ var CATS={"top-headlines":"Top Headlines","money-benefits":"Money & Benefits","j
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 var rows=null;
 try{rows=JSON.parse(localStorage.getItem("ald-community-cache-v1")||"null");}catch(e){}
+Array.prototype.slice.call(feed.querySelectorAll('[data-feed-item]:not([data-type="community"])')).forEach(function(n){n.remove();});
 if(!rows||!rows.length)return;
 rows.forEach(function(r){
  if(!r||!r.id||!r.title)return;
@@ -94,8 +95,9 @@ rows.forEach(function(r){
 });
 var items=Array.prototype.slice.call(feed.querySelectorAll("[data-feed-item]"));
 items.sort(function(x,y){return new Date(y.getAttribute("data-ts")||0)-new Date(x.getAttribute("data-ts")||0);});
-items.slice(30).forEach(function(it){it.remove();});
-items.slice(0,30).forEach(function(it,idx){it.classList.toggle("feed-top",idx===0);feed.appendChild(it);});
+items=items.filter(function(it){if(it.getAttribute("data-type")==="community")return true;it.remove();return false;});
+items.slice(20).forEach(function(it){it.remove();});
+items.slice(0,20).forEach(function(it,idx){it.classList.toggle("feed-top",idx===0);feed.appendChild(it);});
 })();
 </script>
 <script>
@@ -283,12 +285,12 @@ function sortFeed(){
  if(!feed)return;
  var items=Array.prototype.slice.call(feed.querySelectorAll("[data-feed-item]"));
  items.sort(function(x,y){return new Date(y.getAttribute("data-ts")||0)-new Date(x.getAttribute("data-ts")||0);});
- /* Strict newest-first (Tanvir 2026-12-22): homepage shows the newest 30
-    overall; older static articles must not jump ahead of newer community
-    news just because only 20 community rows were fetched. Rest is in
-    All News via Load More. */
- items.slice(30).forEach(function(it){it.remove();});
- items.slice(0,30).forEach(function(it,idx){it.classList.toggle("feed-top",idx===0);feed.appendChild(it);});
+ /* Tanvir 2026-12-22: homepage = newest 20 community news only.
+    Old static articles never show in this feed (they stay in All News /
+    categories / search). */
+ items=items.filter(function(it){if(it.getAttribute("data-type")==="community")return true;it.remove();return false;});
+ items.slice(20).forEach(function(it){it.remove();});
+ items.slice(0,20).forEach(function(it,idx){it.classList.toggle("feed-top",idx===0);feed.appendChild(it);});
 }
 /* Instant cached community render (Tanvir 2026-12-20): site articles are
    server-rendered, community posts used to arrive later and jump to the
@@ -687,8 +689,9 @@ function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=c
 function sortFeed(){
  var items=Array.prototype.slice.call(feed.querySelectorAll("[data-feed-item]"));
  items.sort(function(x,y){return ts(y.getAttribute("data-ts"))-ts(x.getAttribute("data-ts"));});
- items.slice(30).forEach(function(it){it.remove();});
- items.slice(0,30).forEach(function(it,idx){it.classList.toggle("feed-top",idx===0);feed.appendChild(it);});
+ items=items.filter(function(it){if(it.getAttribute("data-type")==="community")return true;it.remove();return false;});
+ items.slice(20).forEach(function(it){it.remove();});
+ items.slice(0,20).forEach(function(it,idx){it.classList.toggle("feed-top",idx===0);feed.appendChild(it);});
 }
 function card(r,photo){
  var c=el("div","community-card");
@@ -709,7 +712,7 @@ function render(rows){
  var newest=ts(rows[0].approved_at||rows[0].created_at);
  var top=feed.querySelector("[data-feed-item]");
  /* Main script already put this (or newer) community news on top: leave it. */
- if(top&&top.getAttribute("data-type")==="community"&&ts(top.getAttribute("data-ts"))>=newest&&feed.querySelectorAll('[data-type="community"]').length>=30)return;
+ if(top&&top.getAttribute("data-type")==="community"&&ts(top.getAttribute("data-ts"))>=newest&&feed.querySelectorAll('[data-type="community"]').length>=20)return;
  var photos={};
  try{JSON.parse(localStorage.getItem("ald-community-cache-v1")||"[]").forEach(function(r){
   if(r&&r.id&&r.photo_data)photos[r.id]=r.photo_data;});}catch(e){}
