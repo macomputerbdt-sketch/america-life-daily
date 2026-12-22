@@ -255,6 +255,15 @@ body{top:0!important;position:static!important}
 .admin-bar .btns{display:flex;gap:8px;flex-wrap:wrap}.admin-bar button{width:auto;border-radius:999px;padding:10px 20px;font-weight:bold;cursor:pointer}
 .admin-bar .submit-news{display:inline-block;border-radius:999px;padding:10px 20px;font-weight:bold;background:linear-gradient(135deg,#1e9e4a,#147a38);color:#fff!important;text-decoration:none;box-shadow:0 4px 12px rgba(20,122,56,.35)}.admin-bar .refresh{background:#0066ff;color:#fff;border:0}.admin-bar .logout{background:#fff;color:#8b1a1a;border:2px solid #8b1a1a}
 .admin-section{background:#f7f9fc;border:1px solid #e2e6ef;border-radius:14px;padding:18px;margin:20px 0}
+#admin-visitors{border-radius:18px;border-top:5px solid #0066ff;box-shadow:0 4px 18px rgba(20,33,61,.08)}
+.visitor-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0;font-family:Arial,sans-serif}
+.visitor-tile{text-align:center;border-radius:14px;padding:14px 6px;color:#fff;box-shadow:0 4px 12px rgba(20,33,61,.18)}
+.visitor-tile.today{background:linear-gradient(135deg,#0066ff,#0047b3)}
+.visitor-tile.yesterday{background:linear-gradient(135deg,#7b5cff,#5a3fd6)}
+.visitor-tile.total{background:linear-gradient(135deg,#e8112d,#b30d22)}
+.visitor-tile .vnum{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.visitor-tile .vlabel{display:block;font-size:13px;font-weight:700;opacity:.92;margin-top:3px}
+.visitor-note{font-family:Arial,sans-serif;font-size:13.5px;color:#667;margin:10px 0}
 .admin-section h2{margin:0 0 6px;color:#14213d;font-family:Arial,sans-serif}
 .submit-hero{background:linear-gradient(135deg,#0066ff,#14213d);color:#fff;border-radius:16px;padding:24px 22px;margin:14px 0 18px;box-shadow:0 6px 20px rgba(20,33,61,.18)}
 .submit-hero h1{color:#fff;margin:0 0 8px}.submit-hero p{color:#eaf1ff;font-size:17px;margin:0}

@@ -433,7 +433,7 @@ lo.addEventListener("click",function(ev){
 <p>Emails of people who submitted news. <strong>Only you can see this list after admin login</strong> — it is never published on the site. Tap a Gmail to see its stories — each story has its own Delete button. Tap ✉ Email to message that contributor.</p>
 <div id="contacts-list"></div></section>
 <section class="admin-section" id="admin-visitors"><h2>👥 Visitors</h2>
-<p id="visitor-counts" style="font-size:17px;font-weight:700;margin:8px 0">Loading visitor count…</p>
+<div class="visitor-tiles" id="visitor-counts"><div class="visitor-tile today"><span class="vnum" id="v-today">…</span><span class="vlabel">Today</span></div><div class="visitor-tile yesterday"><span class="vnum" id="v-yesterday">…</span><span class="vlabel">Yesterday</span></div><div class="visitor-tile total"><span class="vnum" id="v-total">…</span><span class="vlabel">Total visits</span></div></div>
 <p id="google-signin-counts" style="font-size:17px;font-weight:700;margin:8px 0">🔐 Google sign-ins: log in to see the count.</p>
 <p class="small">Only the number is counted — reader names and Gmails are never stored on the server or shown anywhere.</p>
 <p><a class="btn" href="https://americalifedaily.goatcounter.com/" target="_blank" rel="noopener" style="display:inline-block;padding:12px 22px;background:#0066ff;color:#fff;text-decoration:none">📊 Open Visitor Dashboard</a></p></section>
@@ -441,9 +441,11 @@ lo.addEventListener("click",function(ev){
 (function(){var el=document.getElementById("visitor-counts");if(!el)return;
 function day(offset){var d=new Date(Date.now()+offset*864e5);try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Riyadh",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);}catch(e){return d.toISOString().slice(0,10);}}
 function get(q){return fetch("https://americalifedaily.goatcounter.com/counter/TOTAL.json"+q).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){return j.count;});}
-Promise.all([get("?start="+day(0)+"&end="+day(0)),get("?start="+day(-1)+"&end="+day(-1)),get("")])
-.then(function(v){el.textContent="Today: "+v[0]+"  •  Yesterday: "+v[1]+"  •  Total: "+v[2]+" visits";})
-.catch(function(){el.textContent="Tap the button below to see how many people visited.";});})();
+/* GoatCounter end date is EXCLUSIVE: today = start today, end tomorrow
+   (same-day start=end returned 0). Dates in Asia/Riyadh. */
+Promise.all([get("?start="+day(0)+"&end="+day(1)),get("?start="+day(-1)+"&end="+day(0)),get("")])
+.then(function(v){document.getElementById("v-today").textContent=v[0];document.getElementById("v-yesterday").textContent=v[1];document.getElementById("v-total").textContent=v[2];})
+.catch(function(){el.innerHTML='<p class="visitor-note">Tap the button below to see how many people visited.</p>';});})();
 </script>
 <script>
 /* Google sign-in count (2026-12-22, Tanvir): numbers only, admin only.
