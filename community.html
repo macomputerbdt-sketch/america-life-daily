@@ -921,7 +921,7 @@ function buildItems(rows){
  (rows||[]).forEach(function(r){if(!r||!r.id||!r.title)return;
   items.push({id:r.id,t:r.title,u:PREFIX+"community.html?id="+encodeURIComponent(r.id),c:r.category||"News",
    s:(r.story||"").replace(/\s+/g," ").slice(0,170),img:ph[r.id]||"",ts:r.approved_at||r.created_at||""});});
- SITE.forEach(function(a){items.push({t:a.t,u:a.u,c:a.c,s:a.s||"",img:a.img||"",ts:a.ts||""});});
+ SITE.forEach(function(a){items.push({t:a.t,u:a.u,c:a.c,s:a.s||"",img:a.img||"",ts:a.ts||"",d:a.d||""});});
  items=items.filter(function(r){
   if(cur.indexOf(r.u.replace(PREFIX,""))>=0)return false;
   if(mainHrefs[r.u])return false;
@@ -932,6 +932,7 @@ function buildItems(rows){
   return new Date(b.ts||0)-new Date(a.ts||0);});
  return items;
 }
+function fmtD(r){if(r.d)return r.d;try{return r.ts?new Date(r.ts).toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"}):"";}catch(e){return "";}}
 function card(r){
  var a=document.createElement("a");a.className="ald-result";a.href=r.u;
  if(r.img&&(/^(data:image\/(jpeg|png|webp);base64,|assets\/|\.\.\/assets\/)/.test(r.img))){
@@ -952,7 +953,7 @@ function card(r){
      var i3=document.createElement("img");i3.src=ph;i3.alt="";i3.loading="lazy";i3.decoding="async";i3.width=400;i3.height=225;a.insertBefore(i3,a.firstChild);}})
    .catch(function(){});};
   im2.src=PREFIX+"assets/share/"+encodeURIComponent(r.id)+".svg";a.appendChild(im2);}
- var meta=document.createElement("span");meta.className="small";meta.textContent=r.c||"News";a.appendChild(meta);
+ var meta=document.createElement("span");meta.className="small";meta.textContent=(r.c||"News")+(fmtD(r)?" \u00b7 "+fmtD(r):"");a.appendChild(meta);
  var t=document.createElement("h3");t.textContent=r.t;a.appendChild(t);
  if(r.s){var p=document.createElement("p");p.textContent=r.s+(r.s.length>=170?"…":"");a.appendChild(p);}
  return a;
@@ -994,7 +995,7 @@ function sideCard(r){
  li.appendChild(a);
  var d=document.createElement("div");
  var t=document.createElement("a");t.href=r.u;t.textContent=r.t;d.appendChild(t);
- var m=document.createElement("span");m.className="side-meta";m.textContent=r.c||"News";d.appendChild(m);
+ var m=document.createElement("span");m.className="side-meta";m.textContent=(r.c||"News")+(fmtD(r)?" \u00b7 "+fmtD(r):"");d.appendChild(m);
  li.appendChild(d);return li;
 }
 function ensureSide(){
