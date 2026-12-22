@@ -512,14 +512,27 @@ loadStatus();})();
 </script>
 <p><a class="btn" href="https://americalifedaily.goatcounter.com/" target="_blank" rel="noopener" style="display:inline-block;padding:12px 22px;background:#0066ff;color:#fff;text-decoration:none">📊 Open Visitor Dashboard</a></p></section>
 <script>
-(function(){var el=document.getElementById("visitor-counts");if(!el)return;
+/* Visitors auto-refresh (2026-12-23, Tanvir): every 45s while logged in
+   and page visible; pauses when hidden/logged out. Website itself
+   refreshes, no Muse credit. GoatCounter counter may be cached
+   server-side, so numbers can still lag behind real time. */
+(function(){var el=document.getElementById("visitor-counts");if(!el||el.dataset.autoRefresh)return;el.dataset.autoRefresh="1";
+var panel=document.getElementById("admin-panel"),timer=null,busy=false,everLoaded=false;
 function day(offset){var d=new Date(Date.now()+offset*864e5);try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Riyadh",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);}catch(e){return d.toISOString().slice(0,10);}}
-function get(q){return fetch("https://americalifedaily.goatcounter.com/counter/TOTAL.json"+q).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){return j.count;});}
+function get(q){return fetch("https://americalifedaily.goatcounter.com/counter/TOTAL.json"+q+(q?"&":"?")+"_="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){return j.count;});}
 /* GoatCounter end date is EXCLUSIVE: today = start today, end tomorrow
    (same-day start=end returned 0). Dates in Asia/Riyadh. */
+function refresh(){if(busy||document.hidden||(panel&&panel.style.display==="none"))return;busy=true;
 Promise.all([get("?start="+day(0)+"&end="+day(1)),get("?start="+day(-1)+"&end="+day(0)),get("")])
-.then(function(v){document.getElementById("v-today").textContent=v[0];document.getElementById("v-yesterday").textContent=v[1];document.getElementById("v-total").textContent=v[2];})
-.catch(function(){el.innerHTML='<p class="visitor-note">Tap the button below to see how many people visited.</p>';});})();
+.then(function(v){everLoaded=true;document.getElementById("v-today").textContent=v[0];document.getElementById("v-yesterday").textContent=v[1];document.getElementById("v-total").textContent=v[2];})
+.catch(function(){if(!everLoaded)el.innerHTML='<p class="visitor-note">Tap the button below to see how many people visited.</p>';})
+.then(function(){busy=false;});}
+function start(){if(timer)return;refresh();timer=setInterval(refresh,45000);}
+function stop(){if(timer){clearInterval(timer);timer=null;}}
+function sync(){if(document.hidden||(panel&&panel.style.display==="none"))stop();else start();}
+document.addEventListener("visibilitychange",sync);
+if(panel&&window.MutationObserver)new MutationObserver(sync).observe(panel,{attributes:true,attributeFilter:["style"]});
+sync();})();
 </script>
 <script>
 /* Google sign-in count (2026-12-22, Tanvir): numbers only, admin only.
@@ -528,7 +541,7 @@ Promise.all([get("?start="+day(0)+"&end="+day(1)),get("?start="+day(-1)+"&end="+
    name/Gmail exists on the server to show. */
 (function(){var el=document.getElementById("google-signin-counts");if(!el)return;var note=document.getElementById("google-signin-note");
 var panel=document.getElementById("admin-panel");if(!panel)return;
-var loaded=false;var savedPw="";var listLoaded=false;
+var loaded=false;var savedPw="";var listLoaded=false;var gTimer=null,gBusy=false;
 function capturePw(){var i=document.getElementById("a-pw");if(i&&i.value)savedPw=i.value;}
 var _lb2=document.getElementById("login-btn");if(_lb2)_lb2.addEventListener("click",capturePw,true);
 var _lf=document.getElementById("admin-login");if(_lf)_lf.addEventListener("submit",capturePw,true);
@@ -554,11 +567,19 @@ function loadCount(){
   }).catch(function(e){loaded=false;listLoaded=false;var box=document.getElementById("google-signin-list");if(box){box.textContent="";var p=document.createElement("p");p.className="visitor-note";p.textContent="Gmail list could not load. Tap Show Gmail List again to retry.";box.appendChild(p);}});})
  .catch(function(){loaded=false;note.textContent="Count could not load. Refresh after login to try again.";});
 }
+function refreshGoogle(){if(gBusy||document.hidden||panel.style.display==="none"||!savedPw)return;gBusy=true;
+ fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_admin_google_count",{method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_password:savedPw})})
+ .then(function(r){return r.ok?r.json():null;})
+ .then(function(d){if(d){document.getElementById("g-total").textContent=d.total||0;document.getElementById("g-today").textContent=d.today||0;document.getElementById("g-last7").textContent=d.last7||0;}})
+ .catch(function(){}).then(function(){gBusy=false;});}
+function gStart(){if(!gTimer)gTimer=setInterval(refreshGoogle,45000);}
+function gStop(){if(gTimer){clearInterval(gTimer);gTimer=null;}}
+document.addEventListener("visibilitychange",function(){if(document.hidden)gStop();else if(panel.style.display!=="none"){refreshGoogle();gStart();}});
 if(window.MutationObserver){new MutationObserver(function(){
- if(panel.style.display==="none"){loaded=false;savedPw="";listLoaded=false;note.textContent="Log in to see the count.";var _b=document.getElementById("google-signin-list");if(_b){_b.textContent="";_b.hidden=true;}var _gb2=document.getElementById("google-gmail-btn");if(_gb2){_gb2.textContent="✉️ Show Gmail List";_gb2.setAttribute("aria-expanded","false");}var _ex2=document.getElementById("google-gmail-explain");if(_ex2)_ex2.textContent="";}
- else loadCount();
+ if(panel.style.display==="none"){gStop();loaded=false;savedPw="";listLoaded=false;note.textContent="Log in to see the count.";var _b=document.getElementById("google-signin-list");if(_b){_b.textContent="";_b.hidden=true;}var _gb2=document.getElementById("google-gmail-btn");if(_gb2){_gb2.textContent="✉️ Show Gmail List";_gb2.setAttribute("aria-expanded","false");}var _ex2=document.getElementById("google-gmail-explain");if(_ex2)_ex2.textContent="";}
+ else{loadCount();if(!document.hidden)gStart();}
 }).observe(panel,{attributes:true,attributeFilter:["style"]});}
-loadCount();})();
+loadCount();if(panel.style.display!=="none"&&!document.hidden)gStart();})();
 </script>
 <!-- OWNER SETUP FORM 2026-12-21: inside logged-in admin panel only (Tanvir); keep for future password change with a fresh one-time code. Hidden behind Recover Password button at panel bottom (Tanvir 2026-12-21). -->
 <div style="margin-top:18px;border-top:2px solid #e8112d;padding-top:14px;text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button type="button" id="recover-password-btn" aria-expanded="false" aria-controls="owner-setup" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#e8112d;color:#fff;font-weight:800;font-size:16px;cursor:pointer">🔑 Recover Password</button><button type="button" id="manage-admins-btn" aria-expanded="false" aria-controls="manage-admins" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#0a7d42;color:#fff;font-weight:800;font-size:16px;cursor:pointer">👥 Manage Admins</button><button type="button" id="change-password-btn" aria-expanded="false" aria-controls="change-password" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;font-size:16px;cursor:pointer">🔐 Change Password</button></div>
