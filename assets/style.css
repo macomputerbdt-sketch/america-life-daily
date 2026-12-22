@@ -635,9 +635,9 @@ html[data-theme="dark"] .ald-share button,html[data-theme="dark"] .ald-share a{b
 
 /* Bookmark/save, search, related (Tanvir 2026-12-20) */
 .ald-share .ald-save-btn.saved{background:#f2c14e;color:#14213d;border-color:transparent}
-.ald-search-box{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px;margin:16px 0}
-.ald-search-box input{flex:1 1 auto!important;width:auto!important;min-width:0!important;min-height:46px;padding:10px 14px;border-radius:999px;border:1.5px solid rgba(20,33,61,.35);font-size:16px;background:transparent;color:inherit}
-.ald-search-box{flex-wrap:nowrap}.ald-search-box input{min-width:0}.ald-search-box button{flex:0 0 auto!important;width:auto!important;white-space:nowrap;min-height:46px;padding:10px 18px;border-radius:999px;border:0;background:linear-gradient(135deg,#e8112d,#b3001b);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(232,17,45,.35)}
+.ald-search-box{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px;margin:18px 0;padding:6px;border:2px solid rgba(0,102,255,.45);border-radius:999px;background:rgba(0,102,255,.07);box-shadow:0 8px 24px rgba(0,40,110,.16);box-sizing:border-box}
+.ald-search-box input{flex:1 1 auto!important;width:auto!important;min-width:0!important;min-height:50px;padding:11px 16px 11px 46px;border-radius:999px;border:2px solid rgba(120,140,180,.45);font-size:16px;background:#fff;color:#14213d;box-sizing:border-box;outline:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230066ff' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.8-3.8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:21px;background-position:15px center}.ald-search-box input:focus{border-color:#00a651;box-shadow:0 0 0 4px rgba(0,166,81,.22)}.ald-search-box input::placeholder{color:#7a879c}html[data-theme="dark"] .ald-search-box input{background-color:#0f1830;color:#f2f6ff;border-color:#3a4f78}html[data-theme="dark"] .ald-search-box input:focus{border-color:#00c853}@media(prefers-color-scheme:dark){html:not([data-theme="light"]) .ald-search-box input{background-color:#0f1830;color:#f2f6ff;border-color:#3a4f78}html:not([data-theme="light"]) .ald-search-box input:focus{border-color:#00c853}}
+.ald-search-box{flex-wrap:nowrap}.ald-search-box input{min-width:0}.ald-search-box button{flex:0 0 auto!important;width:auto!important;white-space:nowrap;min-height:50px;padding:11px 24px;border-radius:999px;border:0;background:linear-gradient(135deg,#ff2a44,#b3001b);color:#fff;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(232,17,45,.4)}
 .ald-result{display:block;padding:14px 16px;margin:10px 0;border:1px solid rgba(20,33,61,.18);border-radius:14px;text-decoration:none;color:inherit}
 .ald-result h3{margin:4px 0 6px;font-size:19px;line-height:1.35}
 .ald-result p{margin:0;opacity:.85;font-size:14.5px}
@@ -703,10 +703,10 @@ html[data-theme="dark"] nav.cats .ald-cat-panel a:hover{background:#1c2a44}
 #manage-admins .review-actions .approve{background:linear-gradient(135deg,#0a7d42,#065f31)}
 #manage-admins .review-actions .reject{background:linear-gradient(135deg,#e8112d,#a30d20)}
 .side-small-news{margin-top:16px}
-@media print{body{background:#fff!important;color:#000!important}}
-
 /* Admin fields: Owner-password model everywhere (2026-12-22) */
 #admin-login-card input,#admin-panel input,#admin-panel select,#admin-panel textarea,#change-password input,#change-password select,#manage-admins input,#owner-setup input,.ald-confirm-card input,.ald-reject-note{width:100%!important;box-sizing:border-box!important;padding:14px!important;border:1.5px solid rgba(128,150,180,.55)!important;border-radius:14px!important;font-size:16px!important;background:rgba(127,150,190,.10)!important;color:inherit!important;box-shadow:none!important}
 #admin-login-card .pw-wrap input,#admin-panel .pw-wrap input,#change-password .pw-wrap input,#manage-admins .pw-wrap input,#owner-setup .pw-wrap input,.ald-confirm-card .pw-wrap input{padding-right:52px!important}
 #admin-login-card input:focus,#admin-panel input:focus,#admin-panel select:focus,#admin-panel textarea:focus,#change-password input:focus,#change-password select:focus,#manage-admins input:focus,#owner-setup input:focus,.ald-confirm-card input:focus,.ald-reject-note:focus{outline:2px solid #0a7d42!important;outline-offset:1px!important;border-color:#0a7d42!important}
 #admin-panel .admin-search{padding-left:44px!important}
+
+@media print{body{background:#fff!important;color:#000!important}}
