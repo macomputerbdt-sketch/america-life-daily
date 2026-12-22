@@ -526,7 +526,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
  function stampSearch(card,r){card.setAttribute("data-search",((r.title||"")+" "+(r.name||"")+" "+(CATS[r.category]||r.category||"")+" "+(r.story||"")).toLowerCase());}
  var lo=document.getElementById("admin-logout");if(lo)lo.addEventListener("click",function(){pw="";list.textContent="";if(pub)pub.textContent="";if(contacts)contacts.textContent="";if(rej)rej.textContent="";if(search)search.value="";setCount("count-pending",0);setCount("count-published",0);setCount("count-contacts",0);setCount("count-rejected",0);setTab("pending");st2.className="form-status";st2.textContent="";showLogged(false);});
  var rf=document.getElementById("admin-refresh");if(rf)rf.addEventListener("click",function(){if(pw){load();loadRejected();}});
- function loadRejected(tries){if(!rej||!pw)return;if(!window.__aldOwnerPw){setCount("count-rejected","🔒");rej.textContent="🔒 Owner only. Tap the Rejected tab and enter the owner password.";return;}rej.textContent="Loading rejected news… please wait";setCount("count-rejected","…");
+ function loadRejected(tries){if(!rej||!pw)return;if(!window.__aldOwnerPw){rej.textContent="🔒 Owner only. Tap the Rejected tab and enter the owner password.";rpc("ald_admin_rejected_count",{p_password:pw},30000).then(function(n){setCount("count-rejected",typeof n==="number"?n:((n&&n.count)||0));}).catch(function(){});return;}rej.textContent="Loading rejected news… please wait";setCount("count-rejected","…");
   rpc("ald_admin_rejected",{p_password:pw,p_owner_password:window.__aldOwnerPw},60000).then(function(rows){
    rows=rows||[];rej.textContent="";setCount("count-rejected",rows.length);
    if(!rows.length){rej.appendChild(el("p","admin-empty","No rejected news. All clear!"));retranslate();return;}
@@ -548,7 +548,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
     act.appendChild(ap);act.appendChild(del);c.appendChild(act);rej.appendChild(c);});applySearch();retranslate();
   }).catch(function(e){
    if((tries||0)<2){rej.textContent="Connection slow — loading rejected news again…";setTimeout(function(){loadRejected((tries||0)+1);},1500);return;}
-   rej.textContent="";if(/wrong owner/i.test(e.message||"")){window.__aldOwnerPw="";setCount("count-rejected","🔒");rej.appendChild(el("p",null,"❌ Wrong owner password. Tap the Rejected tab to try again."));return;}setCount("count-rejected",0);
+   rej.textContent="";if(/wrong owner/i.test(e.message||"")){window.__aldOwnerPw="";rpc("ald_admin_rejected_count",{p_password:pw},30000).then(function(n){setCount("count-rejected",typeof n==="number"?n:((n&&n.count)||0));}).catch(function(){});rej.appendChild(el("p",null,"❌ Wrong owner password. Tap the Rejected tab to try again."));return;}setCount("count-rejected",0);
    rej.appendChild(el("p",null,"Rejected news could not load. Check internet and tap Refresh above. ("+e.message+")"));});}
  function loadApproved(tries){if(!pub)return;pub.textContent="Loading published posts… please wait";setCount("count-published","…");
   /* Published payload includes photos and can be several MB: the default
@@ -636,7 +636,7 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
    contacts.appendChild(el("p",null,"Contacts could not load. Check internet and tap Refresh above. ("+e.message+")"));});}
  function load(){list.textContent="Loading…";
   rpc("ald_admin_pending",{p_password:pw}).then(function(rows){
-   showLogged(true);var _lb=document.querySelector("#admin-login button[type=submit]");if(_lb){_lb.disabled=false;_lb.textContent="Login & Review";}var _li=document.getElementById("a-pw");if(_li)_li.value="";loadApproved();loadContacts();loadRejected();
+   showLogged(true);if(window.__aldWhoami)window.__aldWhoami(pw);var _lb=document.querySelector("#admin-login button[type=submit]");if(_lb){_lb.disabled=false;_lb.textContent="Login & Review";}var _li=document.getElementById("a-pw");if(_li)_li.value="";loadApproved();loadContacts();loadRejected();
    list.textContent="";setCount("count-pending",rows.length);aldRememberPhotos(rows);st2.className="form-status ok";st2.textContent=rows.length?rows.length+" submission(s) waiting for review.":"No submissions waiting. All clear!";
    if(!rows.length)list.appendChild(el("p","admin-empty","🎉 No submissions waiting. All clear!"));
    rows.forEach(function(r){var c=el("div","review-card");stampSearch(c,r);
@@ -660,6 +660,7 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
    else{st2.textContent="Could not log in yet. ("+e.message+") Please try again.";}
    pw="";var _b=document.querySelector("#admin-login button[type=submit]");if(_b){_b.disabled=false;_b.textContent="Login & Review";}
    var _i=document.getElementById("a-pw");if(_i)_i.focus();});}
+ window.__aldLoadRejected=function(){if(pw)loadRejected();};
  window.__aldAdminLoad=function(p){pw=p;window.__aldPwRetried=false;load();};
  login.addEventListener("submit",function(ev){ev.preventDefault();
   var inp=document.getElementById("a-pw");pw=inp?inp.value:"";window.__aldPwRetried=false;
@@ -852,7 +853,7 @@ btn.addEventListener("click",function(ev){
 })();
 </script>
 
-<div class="ad-slot" aria-label="Advertisement"><span class="ad-label">Advertisement</span>Advertisement space — reserved for future sponsors.</div>
+<div class="ad-slot" aria-label="Advertisement"><span class="ad-label">Advertisement</span>Advertisement space — reserved for future sponsors. <a href="/advertise.html">Advertise with us →</a></div>
 <p>America Life Daily puts <strong>U.S. news first</strong> — the benefits, jobs, weather and consumer stories that touch everyday life — and now also brings you the <strong>biggest world news</strong> from Russia, China, Canada, Germany, Europe, Asia and the Middle East, in our own words with sources cited.</p>
 <p><a href="categories/world.html"><strong>More world news &rsaquo;</strong></a></p>
 <div class="support-slot"><strong>🌍 We bring you the world’s biggest news first</strong> — from America and every corner of the world, clearly and in our own words.<br><strong>Dear reader, thank you for being here.</strong> America Life Daily (ALD) is a small, independent news site, free for everyone — no paywall, no subscription. If a story here helped you or someone you love, a small gift of $3 or $5 helps us keep going and keep the news free for the next reader too.<br><a class="btn" href="support.html">Support Us</a></div>
@@ -864,7 +865,7 @@ btn.addEventListener("click",function(ev){
 <div class="box"><h3>Explore Sections</h3><ul class="section-links"><li><a href="categories/money-benefits.html">Money &amp; Benefits<span data-cat-count="money-benefits">8</span></a></li><li><a href="categories/jobs-immigration.html">Jobs &amp; Immigration<span data-cat-count="jobs-immigration">3</span></a></li><li><a href="categories/weather-health.html">Weather &amp; Health<span data-cat-count="weather-health">5</span></a></li><li><a href="categories/consumer-alerts.html">Consumer Alerts<span data-cat-count="consumer-alerts">3</span></a></li><li><a href="categories/top-headlines.html">Top U.S. Headlines<span data-cat-count="top-headlines">4</span></a></li><li><a href="categories/world.html">World<span data-cat-count="world">39</span></a></li></ul></div>
 <div class="box"><h3>Watch — Seeking Insaf</h3><div id="yt-videos"><p><a href="https://www.youtube.com/@SeekingInsaf" target="_blank" rel="noopener"><strong>▶ Seeking Insaf on YouTube</strong></a><br><span class="small">Heart-touching Islamic stories &amp; reminders — new video every day, in shaa Allah.</span></p></div>
 <p><a href="https://www.youtube.com/@SeekingInsaf" target="_blank" rel="noopener"><strong>Visit the channel &rsaquo;</strong></a></p></div>
-<div class="ad-slot" aria-label="Advertisement"><span class="ad-label">Advertisement</span>Advertisement space — reserved for future sponsors.</div>
+<div class="ad-slot" aria-label="Advertisement"><span class="ad-label">Advertisement</span>Advertisement space — reserved for future sponsors. <a href="/advertise.html">Advertise with us →</a></div>
 <div class="box side-small-news"><h3>More to Read</h3><ul class="side-list" id="side-more"><li><a href="articles/canada-india-250-billion-investment-trade-deal.html"><img src="assets/images/canada-india-trade-investment-thumb.svg" alt="The Parliament of Canada in Ottawa, as Canada commits to $250 billion of investment in India" width="400" height="225" loading="lazy" decoding="async"></a><div><a href="articles/canada-india-250-billion-investment-trade-deal.html">Canada to Invest $250 Billion in India Under Trade Deal, Minister Says</a><span class="side-meta">World · December 18, 2026</span></div></li><li><a href="articles/social-security-december-payments-2027-cola.html"><img src="assets/images/social-security-retirement-payments-thumb.svg" alt="A retired senior couple at home reviewing their Social Security payments" width="400" height="225" loading="lazy" decoding="async"></a><div><a href="articles/social-security-december-payments-2027-cola.html">Social Security: One December Payment Left, Then the 3.6% Raise Arrives</a><span class="side-meta">Money &amp; Benefits · December 18, 2026</span></div></li><li><a href="articles/jobless-claims-181000-cyberattack-caveat.html"><img src="assets/images/now-hiring-jobless-claims-thumb.svg" alt="A Now Hiring sign outside a workplace, as U.S. jobless claims fall to 181,000" width="400" height="225" loading="lazy" decoding="async"></a><div><a href="articles/jobless-claims-181000-cyberattack-caveat.html">Jobless Claims Fall to 181,000 — but Cyberattacks Cloud the Number</a><span class="side-meta">Jobs &amp; Immigration · December 18, 2026</span></div></li><li><a href="articles/census-net-migration-negative-population-growth.html"><img src="assets/images/statue-of-liberty-us-migration-thumb.svg" alt="The Statue of Liberty on Liberty Island, symbol of immigration to the United States" width="400" height="225" loading="lazy" decoding="async"></a><div><a href="articles/census-net-migration-negative-population-growth.html">More People Left the U.S. Than Arrived, Census Bureau Estimates</a><span class="side-meta">Jobs &amp; Immigration · December 18, 2026</span></div></li><li><a href="articles/cascades-winter-storm-warning-christmas-travel.html"><img src="assets/images/cascades-winter-snow-storm-thumb.svg" alt="Heavy snow covering a Cascade mountain landscape during a winter storm warning" width="400" height="225" loading="lazy" decoding="async"></a><div><a href="articles/cascades-winter-storm-warning-christmas-travel.html">Winter Storm Warning: 1 to 3 Feet of Snow for the Cascades This Weekend</a><span class="side-meta">Weather &amp; Health · December 18, 2026</span></div></li><li><a href="articles/retailers-pull-ai-chatbot-toys-safety.html"><img src="assets/images/ai-chatbot-toy-safety-thumb.svg" alt="A red plush teddy bear toy, as retailers pull AI chatbot toys over child safety concerns" width="400" height="225" loading="lazy" decoding="async"></a><div><a href="articles/retailers-pull-ai-chatbot-toys-safety.html">Amazon, Walmart and Macy&#x27;s Pull AI Chatbot Toys After Safety Tests</a><span class="side-meta">Consumer Alerts · December 18, 2026</span></div></li></ul></div>
 <script>
 (function(){
@@ -1044,6 +1045,7 @@ if(cached&&cached.length)render(cached);
 <li><a href="about.html">About Us</a></li>
 <li><a href="contact.html">Contact</a></li>
 <li><a href="privacy.html">Privacy Policy</a></li>
+<li><a href="advertise.html">📣 Advertise With Us</a></li>
 <li><a href="disclosure.html">Advertising &amp; Affiliate Disclosure</a></li>
 <li><a href="admin.html">Admin</a></li></ul></nav>
 <div class="footer-col"><h4>Readers</h4><ul>
