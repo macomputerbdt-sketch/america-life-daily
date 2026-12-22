@@ -48,7 +48,7 @@ footer .subscribe-box h3,footer .subscribe-box p{color:#fff}
 footer .subscribe-box .small{color:#ccc}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;padding:24px 0;align-items:start}
 .grid>section.lead{min-width:0}
-.grid>aside{min-width:0;width:340px;position:sticky;top:64px}
+.grid>aside{min-width:0;width:100%;position:sticky;top:64px}
 .kicker{font-family:Arial,sans-serif;font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#8b1a1a}
 .lead h2{font-size:clamp(24px,6vw,38px);line-height:1.18;margin:6px 0}
 .lead p,.card p{color:#333}
@@ -82,7 +82,7 @@ aside h3{margin-top:0;font-family:Arial,sans-serif;font-size:15px;text-transform
 article.body{max-width:720px;margin:0 auto;padding:24px 16px}
 /* Article/community: wide two-column like homepage (Tanvir 2026-12-19: sides looked empty) */
 .article-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;padding:8px 0 28px;align-items:start}
-.article-grid article.body{max-width:760px;margin:0;padding:24px 0}
+.article-grid article.body{max-width:none;width:100%;margin:0;padding:24px 0}
 .article-grid aside{padding-top:24px;position:sticky;top:64px;min-width:0}
 article.body h1{font-size:clamp(26px,7vw,40px);line-height:1.18;margin:8px 0}
 article.body p{font-size:18px;line-height:1.65}
@@ -622,7 +622,7 @@ body.ald-fabs-hidden .ald-install-wrap{opacity:0!important;visibility:hidden!imp
 /* Share bar (Tanvir 2026-12-20): small pills under headline + end of story */
 .ald-share{display:flex!important;visibility:visible!important;opacity:1!important;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:center;margin:14px 0 18px;box-sizing:border-box;max-width:100%}
 .ald-share-end{flex-wrap:nowrap!important;overflow:hidden;padding:10px 8px;border:1.5px solid rgba(0,102,255,.45);border-radius:16px;background:rgba(0,102,255,.07);margin:22px 0}
-.story-col{min-width:0;max-width:760px}
+.story-col{min-width:0;max-width:none;width:100%}
 .story-col .ald-share-end{margin-bottom:8px}
 .ald-share .ald-share-label{display:none!important}
 .ald-share button,.ald-share a{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;max-width:36px;min-height:36px;max-height:36px;padding:0;white-space:nowrap;flex:none;border-radius:50%;font-size:16px;overflow:hidden;box-sizing:border-box;border:1px solid rgba(20,33,61,.25);background:#fff;color:#14213d;font-size:12.5px;font-weight:700;text-decoration:none;cursor:pointer;box-shadow:0 2px 6px rgba(20,33,61,.16);transition:transform .15s ease,box-shadow .15s ease}
