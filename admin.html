@@ -954,7 +954,7 @@ function trCacheSet(key,val){
 }
 function translateText(text,target){
  text=(text||"").trim();if(!text)return Promise.resolve(text);
- if(!target||normLang(target)==="en"&&/^[ -\s]+$/.test(text))return Promise.resolve(text);
+ if(!target||normLang(target)==="en"&&/^[\x00-\x7F\s]+$/.test(text))return Promise.resolve(text);
  var key="ald-tr2-"+target+"-"+hashStr(text)+"-"+text.length;
  var cached=trCacheGet(key);if(cached)return Promise.resolve(cached);
  if(trInflight[key])return trInflight[key];
@@ -1141,10 +1141,11 @@ if(art){var id=new URLSearchParams(location.search).get("id")||"";
    document.head.appendChild(_sc);}catch(e){}
   art.appendChild(el("div","kicker",CATS[r.category]||"Community News"));
   art.appendChild(trNode(el("h1",null,r.title)));
-  art.appendChild(el("p","meta",fmtDate(r.approved_at||r.created_at)+" · Community submission by "+(r.name||"Reader")+" · Reviewed by America Life Daily"));
+  art.appendChild(el("p","ald-article-date","📅 "+fmtDate(r.approved_at||r.created_at)+" · "+(CATS[r.category]||"Community News")+" · By "+(r.name||"Reader")));
   var aim=photoImg(r,"community-photo");if(aim)art.appendChild(aim);
   var _srcLines=[];
   (r.story||"").split(/\n\s*\n/).forEach(function(par){var kept=par.split(/\n/).filter(function(ln){var m=ln.trim().match(/^(?:Source|Sources)\s*:\s*(.+)$/i);if(m){_srcLines.push(m[1].trim());return false;}return true;});var txt=kept.join("\n").trim();if(txt)art.appendChild(trNode(el("p",null,txt)));});
+  if(full)art.appendChild(el("p","ald-article-date ald-article-date-end","📅 Published: "+fmtDate(r.approved_at||r.created_at)));
   if(full&&(r.source_url||_srcLines.length)){var sp=el("div","ald-source");sp.appendChild(el("strong",null,"Source"));_srcLines.forEach(function(t){if(t&&t!==r.source_url)sp.appendChild(el("div",null,t));});if(r.source_url&&/^https:\/\//i.test(r.source_url)){var sa=el("a",null,r.source_url);sa.href=r.source_url;sa.rel="noopener nofollow";sp.appendChild(sa);}art.appendChild(sp);}
  }
  var shownCached=false;
