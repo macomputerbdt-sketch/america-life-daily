@@ -281,6 +281,21 @@ body{top:0!important;position:static!important}
 #countries-month .visitor-tile{background:linear-gradient(135deg,#7b5cff,#0066ff)}
 #countries-total .visitor-tile{background:linear-gradient(135deg,#e8112d,#ff7a18)}
 @media(max-width:640px){#admin-visitors{padding:16px}#admin-visitors .visitor-tiles{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}#admin-visitors .vnum{font-size:24px}}
+/* Visitors dark mode (2026-12-23, Tanvir): follow phone/system like rest */
+html[data-theme="dark"] #admin-visitors{background:linear-gradient(180deg,#16233f,#0f1830);border-color:#2a3a57;border-top-color:#0066ff;box-shadow:0 6px 22px rgba(0,0,0,.35);color:#e8edf7}
+html[data-theme="dark"] #admin-visitors h2,html[data-theme="dark"] #admin-visitors h3{color:#f2f6ff}
+html[data-theme="dark"] #admin-visitors h4{background:#1a2c4d;color:#bcd6ff}
+html[data-theme="dark"] #admin-visitors .visitor-note,html[data-theme="dark"] #admin-visitors p.small{color:#a9b6cc}
+html[data-theme="dark"] #admin-visitors .news-form label{color:#dbe6f7}
+html[data-theme="dark"] #admin-visitors .news-form input,html[data-theme="dark"] #admin-visitors .news-form textarea{background:#0b1220;border-color:#3a4f78;color:#f2f6ff}
+@media(prefers-color-scheme:dark){
+html:not([data-theme="light"]) #admin-visitors{background:linear-gradient(180deg,#16233f,#0f1830);border-color:#2a3a57;border-top-color:#0066ff;box-shadow:0 6px 22px rgba(0,0,0,.35);color:#e8edf7}
+html:not([data-theme="light"]) #admin-visitors h2,html:not([data-theme="light"]) #admin-visitors h3{color:#f2f6ff}
+html:not([data-theme="light"]) #admin-visitors h4{background:#1a2c4d;color:#bcd6ff}
+html:not([data-theme="light"]) #admin-visitors .visitor-note,html:not([data-theme="light"]) #admin-visitors p.small{color:#a9b6cc}
+html:not([data-theme="light"]) #admin-visitors .news-form label{color:#dbe6f7}
+html:not([data-theme="light"]) #admin-visitors .news-form input,html:not([data-theme="light"]) #admin-visitors .news-form textarea{background:#0b1220;border-color:#3a4f78;color:#f2f6ff}
+}
 
 /* Change Password card design (2026-12-22, Tanvir: make it beautiful) */
 #change-password{background:linear-gradient(180deg,#f4f8ff,#fff);border:1px solid #d7e3f5;border-top:5px solid #0066ff;border-radius:18px;padding:20px;box-shadow:0 6px 22px rgba(20,33,61,.10);font-family:Arial,sans-serif;box-sizing:border-box}
