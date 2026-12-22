@@ -439,7 +439,23 @@ if(window.MutationObserver){new MutationObserver(function(){
 loadCount();})();
 </script>
 <!-- OWNER SETUP FORM 2026-12-21: inside logged-in admin panel only (Tanvir); keep for future password change with a fresh one-time code. Hidden behind Recover Password button at panel bottom (Tanvir 2026-12-21). -->
-<div style="margin-top:18px;border-top:2px solid #e8112d;padding-top:14px;text-align:center"><button type="button" id="recover-password-btn" aria-expanded="false" aria-controls="owner-setup" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#e8112d;color:#fff;font-weight:800;font-size:16px;cursor:pointer">🔑 Recover Password</button></div>
+<div style="margin-top:18px;border-top:2px solid #e8112d;padding-top:14px;text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button type="button" id="recover-password-btn" aria-expanded="false" aria-controls="owner-setup" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#e8112d;color:#fff;font-weight:800;font-size:16px;cursor:pointer">🔑 Recover Password</button><button type="button" id="change-password-btn" aria-expanded="false" aria-controls="change-password" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;font-size:16px;cursor:pointer">🔐 Change Password</button></div>
+<div id="change-password" class="notranslate" translate="no" style="display:none;margin-top:14px;padding-top:4px;text-align:left">
+<h2 style="font-size:19px">🔐 Change Password</h2>
+<p class="small">Admins can change the admin password. The site owner can change the owner (Rejected tab) password. Enter the current password first — the new password must be at least 8 characters and different from the other password. Do not send passwords to anyone in chat.</p>
+<form id="change-password-form" class="news-form" method="post" action="#" onsubmit="return false">
+<label for="change-which">Which password?</label>
+<select id="change-which" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;font-size:16px;margin:6px 0 12px"><option value="admin">Admin password</option><option value="owner">Owner password (Rejected tab)</option></select>
+<label for="change-current">Current password</label>
+<div class="pw-wrap"><input id="change-current" type="password" autocomplete="current-password" placeholder="Current password" required><button type="button" class="pw-eye" data-eye="change-current" aria-label="Show password" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:42px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;font-size:20px;line-height:1;cursor:pointer;z-index:2">👁</button></div>
+<label for="change-new">New password</label>
+<div class="pw-wrap"><input id="change-new" type="password" autocomplete="new-password" placeholder="New password (at least 8 characters)" required><button type="button" class="pw-eye" data-eye="change-new" aria-label="Show password" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:42px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;font-size:20px;line-height:1;cursor:pointer;z-index:2">👁</button></div>
+<label for="change-confirm">Confirm new password</label>
+<div class="pw-wrap"><input id="change-confirm" type="password" autocomplete="new-password" placeholder="Confirm new password" required><button type="button" class="pw-eye" data-eye="change-confirm" aria-label="Show password" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:42px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;font-size:20px;line-height:1;cursor:pointer;z-index:2">👁</button></div>
+<button type="submit" id="change-password-submit">Change Password</button>
+</form>
+<div id="change-password-status" class="form-status" role="status" aria-live="polite" style="min-height:24px;margin-top:10px;font-weight:700"></div>
+</div>
 <div id="owner-setup" class="notranslate" translate="no" style="display:none;margin-top:14px;padding-top:4px">
 <h2 style="font-size:19px">🔒 Set Owner Password (Rejected tab)</h2>
 <p class="small">Site owner only. Enter the one-time setup code given to you privately, then choose your own owner password (at least 8 characters, different from the admin password). Do not send this password to anyone in chat.</p>
@@ -476,6 +492,43 @@ if(rpb)rpb.addEventListener("click",function(){
  rpb.setAttribute("aria-expanded",open?"false":"true");
  if(!open){var c=document.getElementById("owner-code");if(c)c.focus();}
 });
+var cpb=document.getElementById("change-password-btn");
+if(cpb)cpb.addEventListener("click",function(){
+ var box=document.getElementById("change-password");if(!box)return;
+ var open=box.style.display!=="none";
+ box.style.display=open?"none":"";
+ cpb.setAttribute("aria-expanded",open?"false":"true");
+ if(!open){var os2=document.getElementById("owner-setup");if(os2)os2.style.display="none";var rb3=document.getElementById("recover-password-btn");if(rb3)rb3.setAttribute("aria-expanded","false");var c=document.getElementById("change-current");if(c)c.focus();}
+});
+var cpf=document.getElementById("change-password-form");
+if(cpf)cpf.addEventListener("submit",function(ev){ev.preventDefault();ev.stopImmediatePropagation();
+ var st=document.getElementById("change-password-status"),btn=document.getElementById("change-password-submit");
+ function msg(t,ok){if(st){st.className="form-status "+(ok?"ok":"err");st.textContent=t;}}
+ var which=document.getElementById("change-which").value;
+ var cur=document.getElementById("change-current").value;
+ var nw=document.getElementById("change-new").value;
+ var cf=document.getElementById("change-confirm").value;
+ if(!cur)return msg("Please enter the current password.");
+ if(nw.length<8)return msg("New password must be at least 8 characters.");
+ if(nw!==cf)return msg("The two new passwords do not match. Please check and try again.");
+ if(nw===cur)return msg("New password must be different from the current password.");
+ if(btn){btn.disabled=true;btn.textContent="Changing… please wait";}
+ msg("Changing password… please wait",true);
+ var call=(which==="owner")
+  ? rpc("ald_change_owner_password",{p_current_owner_password:cur,p_new_password:nw})
+  : rpc("ald_change_admin_password",{p_current_password:cur,p_new_password:nw});
+ call.then(function(){
+  document.getElementById("change-current").value="";document.getElementById("change-new").value="";document.getElementById("change-confirm").value="";
+  if(which==="owner"){window.__aldOwnerPw=nw;msg("✅ Owner password changed! Use the new owner password for the Rejected tab.",true);}
+  else{msg("✅ Admin password changed! From now on, log in with the new admin password.",true);if(window.__aldAdminLoad)window.__aldAdminLoad(nw);}
+ }).catch(function(e){
+  if(/wrong owner password/i.test(e.message||""))msg("❌ Current owner password is wrong. Check every letter and try again.");
+  else if(/wrong password/i.test(e.message||""))msg("❌ Current admin password is wrong. Check every letter and try again.");
+  else if(/different from the (admin|owner)/i.test(e.message||""))msg("❌ "+e.message+". Choose another password.");
+  else if(/at least 8/i.test(e.message||""))msg("❌ New password must be at least 8 characters.");
+  else msg("❌ Could not change password: "+e.message);
+ }).then(function(){if(btn){btn.disabled=false;btn.textContent="Change Password";}});
+},true);
 var sf=document.getElementById("owner-setup-form");
 if(sf)sf.addEventListener("submit",function(ev){ev.preventDefault();ev.stopImmediatePropagation();
  var st=document.getElementById("owner-setup-status"),btn=document.getElementById("owner-setup-btn");
@@ -500,7 +553,7 @@ if(sf)sf.addEventListener("submit",function(ev){ev.preventDefault();ev.stopImmed
   else msg("❌ Could not set owner password: "+e.message);
  }).then(function(){if(btn){btn.disabled=false;btn.textContent="Set Owner Password";}});
 },true);
-function lock(){window.__aldOwnerPw="";var os=document.getElementById("owner-setup");if(os)os.style.display="none";var rb2=document.getElementById("recover-password-btn");if(rb2)rb2.setAttribute("aria-expanded","false");var c=document.getElementById("count-rejected");if(c)c.textContent="0";
+function lock(){window.__aldOwnerPw="";var os=document.getElementById("owner-setup");if(os)os.style.display="none";var rb2=document.getElementById("recover-password-btn");if(rb2)rb2.setAttribute("aria-expanded","false");var cp=document.getElementById("change-password");if(cp)cp.style.display="none";var cb2=document.getElementById("change-password-btn");if(cb2)cb2.setAttribute("aria-expanded","false");["change-current","change-new","change-confirm"].forEach(function(id){var f=document.getElementById(id);if(f)f.value="";});var c=document.getElementById("count-rejected");if(c)c.textContent="0";
  var box=document.getElementById("rejected-list");if(box)box.textContent="🔒 Owner only. Tap the Rejected tab and enter the owner password.";}
 var lo=document.getElementById("admin-logout");if(lo)lo.addEventListener("click",lock);
 var tab=document.getElementById("tab-rejected");
