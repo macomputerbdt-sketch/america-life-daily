@@ -225,7 +225,7 @@ function go(){
      var rj=el2("button","reject","✕ Reject");rj.type="button";
      function decide(approve){
       window.aldConfirm(approve,r.title).then(function(yes){if(!yes)return;
-      ap.disabled=rj.disabled=true;ap.textContent=approve?"Publishing…":"✓ Approve & Publish";rj.textContent=approve?"✕ Reject":"Deleting…";
+      ap.disabled=rj.disabled=true;ap.textContent=approve?"Publishing…":"✓ Approve & Publish";rj.textContent=approve?"✕ Reject":"Rejecting…";
       rpcP("ald_admin_decide",{p_id:r.id,p_approve:approve})
       .then(function(){return rpcP("ald_admin_pending",{});})
       .then(function(fresh){renderPending(fresh);loadRejected2();})
@@ -268,9 +268,9 @@ function go(){
      act.appendChild(ap);act.appendChild(del);c.appendChild(act);box.appendChild(c);
     });
    }
-   function loadRejected2(){var box=document.getElementById("rejected-list");if(!window.__aldOwnerPw){var cr0=document.getElementById("count-rejected");if(cr0)cr0.textContent="🔒";if(box)box.textContent="🔒 Owner only. Tap the Rejected tab and enter the owner password.";return;}if(box)box.textContent="Loading rejected news…";
+   function loadRejected2(){var box=document.getElementById("rejected-list");if(!window.__aldOwnerPw){if(box)box.textContent="🔒 Owner only. Tap the Rejected tab and enter the owner password.";rpcP("ald_admin_rejected_count",{}).then(function(n){var cr0=document.getElementById("count-rejected");if(cr0)cr0.textContent=(typeof n==="number"?n:((n&&n.count)||0));}).catch(function(){});return;}if(box)box.textContent="Loading rejected news…";
     rpcP("ald_admin_rejected",{p_owner_password:window.__aldOwnerPw}).then(renderRejected)
-    .catch(function(e){if(/wrong owner/i.test(e.message||"")){window.__aldOwnerPw="";var cr1=document.getElementById("count-rejected");if(cr1)cr1.textContent="🔒";if(box)box.textContent="❌ Wrong owner password. Tap the Rejected tab to try again.";return;}if(box)box.textContent="Rejected news could not load. ("+e.message+") Tap Refresh above.";});}
+    .catch(function(e){if(/wrong owner/i.test(e.message||"")){window.__aldOwnerPw="";rpcP("ald_admin_rejected_count",{}).then(function(n){var cr1=document.getElementById("count-rejected");if(cr1)cr1.textContent=(typeof n==="number"?n:((n&&n.count)||0));}).catch(function(){});if(box)box.textContent="❌ Wrong owner password. Tap the Rejected tab to try again.";return;}if(box)box.textContent="Rejected news could not load. ("+e.message+") Tap Refresh above.";});}
    loadRejected2();
    var rejAll2=document.getElementById("rejected-delete-all");
    if(rejAll2)rejAll2.addEventListener("click",function(){
@@ -382,7 +382,7 @@ if(f)f.addEventListener("submit",function(e){e.preventDefault();e.stopImmediateP
 <div class="admin-tabs" role="tablist" aria-label="Admin sections">
 <button type="button" class="admin-tab" id="tab-pending" role="tab" aria-selected="true">⏳ Waiting for Review<span class="count" id="count-pending">0</span></button>
 <button type="button" class="admin-tab" id="tab-published" role="tab" aria-selected="false">📰 Published Posts<span class="count" id="count-published">0</span></button>
-<button type="button" class="admin-tab" id="tab-rejected" role="tab" aria-selected="false">✕ Rejected<span class="count" id="count-rejected">🔒</span></button>
+<button type="button" class="admin-tab" id="tab-rejected" role="tab" aria-selected="false">✕ Rejected<span class="count" id="count-rejected">0</span></button>
 <button type="button" class="admin-tab" id="tab-contacts" role="tab" aria-selected="false">✉️ Contributor Contacts<span class="count" id="count-contacts">0</span></button>
 </div>
 <input type="search" class="admin-search" id="admin-search" placeholder="🔍 Search by title, author, category or email…" aria-label="Search posts">
@@ -498,7 +498,7 @@ if(sf)sf.addEventListener("submit",function(ev){ev.preventDefault();ev.stopImmed
   else msg("❌ Could not set owner password: "+e.message);
  }).then(function(){if(btn){btn.disabled=false;btn.textContent="Set Owner Password";}});
 },true);
-function lock(){window.__aldOwnerPw="";var os=document.getElementById("owner-setup");if(os)os.style.display="none";var rb2=document.getElementById("recover-password-btn");if(rb2)rb2.setAttribute("aria-expanded","false");var c=document.getElementById("count-rejected");if(c)c.textContent="🔒";
+function lock(){window.__aldOwnerPw="";var os=document.getElementById("owner-setup");if(os)os.style.display="none";var rb2=document.getElementById("recover-password-btn");if(rb2)rb2.setAttribute("aria-expanded","false");var c=document.getElementById("count-rejected");if(c)c.textContent="0";
  var box=document.getElementById("rejected-list");if(box)box.textContent="🔒 Owner only. Tap the Rejected tab and enter the owner password.";}
 var lo=document.getElementById("admin-logout");if(lo)lo.addEventListener("click",lock);
 var tab=document.getElementById("tab-rejected");
@@ -962,7 +962,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
  function stampSearch(card,r){card.setAttribute("data-search",((r.title||"")+" "+(r.name||"")+" "+(CATS[r.category]||r.category||"")+" "+(r.story||"")).toLowerCase());}
  var lo=document.getElementById("admin-logout");if(lo)lo.addEventListener("click",function(){pw="";list.textContent="";if(pub)pub.textContent="";if(contacts)contacts.textContent="";if(rej)rej.textContent="";if(search)search.value="";setCount("count-pending",0);setCount("count-published",0);setCount("count-contacts",0);setCount("count-rejected",0);setTab("pending");st2.className="form-status";st2.textContent="";showLogged(false);});
  var rf=document.getElementById("admin-refresh");if(rf)rf.addEventListener("click",function(){if(pw){load();loadRejected();}});
- function loadRejected(tries){if(!rej||!pw)return;if(!window.__aldOwnerPw){setCount("count-rejected","🔒");rej.textContent="🔒 Owner only. Tap the Rejected tab and enter the owner password.";return;}rej.textContent="Loading rejected news… please wait";setCount("count-rejected","…");
+ function loadRejected(tries){if(!rej||!pw)return;if(!window.__aldOwnerPw){rej.textContent="🔒 Owner only. Tap the Rejected tab and enter the owner password.";rpc("ald_admin_rejected_count",{p_password:pw},30000).then(function(n){setCount("count-rejected",typeof n==="number"?n:((n&&n.count)||0));}).catch(function(){});return;}rej.textContent="Loading rejected news… please wait";setCount("count-rejected","…");
   rpc("ald_admin_rejected",{p_password:pw,p_owner_password:window.__aldOwnerPw},60000).then(function(rows){
    rows=rows||[];rej.textContent="";setCount("count-rejected",rows.length);
    if(!rows.length){rej.appendChild(el("p","admin-empty","No rejected news. All clear!"));retranslate();return;}
@@ -984,7 +984,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
     act.appendChild(ap);act.appendChild(del);c.appendChild(act);rej.appendChild(c);});applySearch();retranslate();
   }).catch(function(e){
    if((tries||0)<2){rej.textContent="Connection slow — loading rejected news again…";setTimeout(function(){loadRejected((tries||0)+1);},1500);return;}
-   rej.textContent="";if(/wrong owner/i.test(e.message||"")){window.__aldOwnerPw="";setCount("count-rejected","🔒");rej.appendChild(el("p",null,"❌ Wrong owner password. Tap the Rejected tab to try again."));return;}setCount("count-rejected",0);
+   rej.textContent="";if(/wrong owner/i.test(e.message||"")){window.__aldOwnerPw="";rpc("ald_admin_rejected_count",{p_password:pw},30000).then(function(n){setCount("count-rejected",typeof n==="number"?n:((n&&n.count)||0));}).catch(function(){});rej.appendChild(el("p",null,"❌ Wrong owner password. Tap the Rejected tab to try again."));return;}setCount("count-rejected",0);
    rej.appendChild(el("p",null,"Rejected news could not load. Check internet and tap Refresh above. ("+e.message+")"));});}
  function loadApproved(tries){if(!pub)return;pub.textContent="Loading published posts… please wait";setCount("count-published","…");
   /* Published payload includes photos and can be several MB: the default
