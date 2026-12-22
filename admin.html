@@ -272,6 +272,7 @@ function go(){
    function loadRejected2(){var box=document.getElementById("rejected-list");if(!window.__aldOwnerPw){if(box)box.textContent="🔒 Owner only. Tap the Rejected tab and enter the owner password.";rpcP("ald_admin_rejected_count",{}).then(function(n){var cr0=document.getElementById("count-rejected");if(cr0)cr0.textContent=(typeof n==="number"?n:((n&&n.count)||0));}).catch(function(){});return;}if(box)box.textContent="Loading rejected news…";
     rpcP("ald_admin_rejected",{p_owner_password:window.__aldOwnerPw}).then(renderRejected)
     .catch(function(e){if(/wrong owner/i.test(e.message||"")){window.__aldOwnerPw="";rpcP("ald_admin_rejected_count",{}).then(function(n){var cr1=document.getElementById("count-rejected");if(cr1)cr1.textContent=(typeof n==="number"?n:((n&&n.count)||0));}).catch(function(){});if(box)box.textContent="❌ Wrong owner password. Tap the Rejected tab to try again.";return;}if(box)box.textContent="Rejected news could not load. ("+e.message+") Tap Refresh above.";});}
+   window.__aldLoadRejected=loadRejected2;
    loadRejected2();
    var rejAll2=document.getElementById("rejected-delete-all");
    if(rejAll2)rejAll2.addEventListener("click",function(){
@@ -283,7 +284,7 @@ function go(){
    var rf2=document.getElementById("admin-refresh");
    if(rf2)rf2.addEventListener("click",function(){
     var list=document.getElementById("pending-list");if(list)list.textContent="Loading…";
-    rpcP("ald_admin_pending",{}).then(renderPending)
+    rpcP("ald_admin_pending",{}).then(renderPending);loadRejected2()
     .catch(function(e){if(list)list.textContent="Could not load pending news. ("+e.message+") Tap Refresh again.";});
    });
    /* Fallback data load: Published/Contacts must not stay at 0 just
@@ -358,7 +359,7 @@ function go(){
    [["tab-pending","admin-sec-pending"],["tab-published","admin-sec-published"],["tab-rejected","admin-sec-rejected"],["tab-contacts","admin-sec-contacts"]].forEach(function(pair,idx,all){
     var tab=document.getElementById(pair[0]);if(!tab)return;
     tab.addEventListener("click",function(){all.forEach(function(p){var s=document.getElementById(p[1]);if(s)s.style.display=(p===pair)?"":"none";
-     var t=document.getElementById(p[0]);if(t)t.setAttribute("aria-selected",p===pair?"true":"false");});});
+     var t=document.getElementById(p[0]);if(t)t.setAttribute("aria-selected",p===pair?"true":"false");});if(pair[0]==="tab-rejected")loadRejected2();});
    });
   }
  }).catch(function(e){
@@ -532,7 +533,7 @@ if(tab)tab.addEventListener("click",function(ev){
  ov.addEventListener("click",function(e){if(e.target===ov)close();});
  cancel.addEventListener("click",close);
  function unlock(){var v=inp.value;if(!v){err.textContent="Please enter the owner password.";return;}
-  window.__aldOwnerPw=v;close();tab.click();}
+  window.__aldOwnerPw=v;close();tab.click();if(window.__aldLoadRejected)window.__aldLoadRejected();}
  ok.addEventListener("click",unlock);
 },true);
 })();
@@ -1097,6 +1098,7 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
    else{st2.textContent="Could not log in yet. ("+e.message+") Please try again.";}
    pw="";var _b=document.querySelector("#admin-login button[type=submit]");if(_b){_b.disabled=false;_b.textContent="Login & Review";}
    var _i=document.getElementById("a-pw");if(_i)_i.focus();});}
+ window.__aldLoadRejected=function(){if(pw)loadRejected();};
  window.__aldAdminLoad=function(p){pw=p;window.__aldPwRetried=false;load();};
  login.addEventListener("submit",function(ev){ev.preventDefault();
   var inp=document.getElementById("a-pw");pw=inp?inp.value:"";window.__aldPwRetried=false;
