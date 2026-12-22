@@ -96,8 +96,8 @@ rows.forEach(function(r){
 var items=Array.prototype.slice.call(feed.querySelectorAll("[data-feed-item]"));
 items.sort(function(x,y){return new Date(y.getAttribute("data-ts")||0)-new Date(x.getAttribute("data-ts")||0);});
 items=items.filter(function(it){if(it.getAttribute("data-type")==="community")return true;it.remove();return false;});
-items.slice(20).forEach(function(it){it.remove();});
-items.slice(0,20).forEach(function(it,idx){it.classList.toggle("feed-top",idx===0);feed.appendChild(it);});
+var _shown=window.__aldHomeShown||20;
+items.forEach(function(it,idx){it.style.display=idx<_shown?"":"none";it.classList.toggle("feed-top",idx===0);feed.appendChild(it);});
 })();
 </script>
 <script>
@@ -289,8 +289,8 @@ function sortFeed(){
     Old static articles never show in this feed (they stay in All News /
     categories / search). */
  items=items.filter(function(it){if(it.getAttribute("data-type")==="community")return true;it.remove();return false;});
- items.slice(20).forEach(function(it){it.remove();});
- items.slice(0,20).forEach(function(it,idx){it.classList.toggle("feed-top",idx===0);feed.appendChild(it);});
+ var _shown=window.__aldHomeShown||20;
+ items.forEach(function(it,idx){it.style.display=idx<_shown?"":"none";it.classList.toggle("feed-top",idx===0);feed.appendChild(it);});
 }
 /* Instant cached community render (Tanvir 2026-12-20): site articles are
    server-rendered, community posts used to arrive later and jump to the
@@ -690,8 +690,8 @@ function sortFeed(){
  var items=Array.prototype.slice.call(feed.querySelectorAll("[data-feed-item]"));
  items.sort(function(x,y){return ts(y.getAttribute("data-ts"))-ts(x.getAttribute("data-ts"));});
  items=items.filter(function(it){if(it.getAttribute("data-type")==="community")return true;it.remove();return false;});
- items.slice(20).forEach(function(it){it.remove();});
- items.slice(0,20).forEach(function(it,idx){it.classList.toggle("feed-top",idx===0);feed.appendChild(it);});
+ var _shown=window.__aldHomeShown||20;
+ items.forEach(function(it,idx){it.style.display=idx<_shown?"":"none";it.classList.toggle("feed-top",idx===0);feed.appendChild(it);});
 }
 function card(r,photo){
  var c=el("div","community-card");
@@ -774,7 +774,63 @@ load(2);
 })();
 </script>
 
-<div class="all-news-btn"><a href="all-news.html">Load More News</a></div>
+<div class="all-news-btn"><a href="all-news.html" id="ald-home-load-more">Load More News</a></div>
+
+<script>
+(function(){
+/* Load More pagination (Tanvir 2026-12-22): homepage shows newest 20;
+   each tap reveals the NEXT stories after those already read, in place.
+   It must never restart from the first story (the old button jumped to
+   All News, which starts again at the top). */
+var feed=document.getElementById("unified-feed"),btn=document.getElementById("ald-home-load-more");
+if(!feed||!btn)return;
+var SB_URL="https://rvbtvnmmztkggtbamxsh.supabase.co",SB_KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo",total=null,busy=false;
+var CATS={"top-headlines":"Top Headlines","money-benefits":"Money & Benefits","jobs-immigration":"Jobs & Immigration","weather-health":"Weather & Health","consumer-alerts":"Consumer Alerts","world":"World","others":"Others"};
+window.__aldHomeShown=window.__aldHomeShown||20;
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function items(){return Array.prototype.slice.call(feed.querySelectorAll('[data-type="community"]'));}
+function apply(){
+ var list=items();
+ list.sort(function(x,y){return new Date(y.getAttribute("data-ts")||0)-new Date(x.getAttribute("data-ts")||0);});
+ list.forEach(function(it,idx){it.style.display=idx<window.__aldHomeShown?"":"none";it.classList.toggle("feed-top",idx===0);feed.appendChild(it);});
+ if(total!==null&&window.__aldHomeShown>=total){btn.textContent="All News";btn.setAttribute("data-done","1");}
+ else{btn.textContent="Load More News";btn.removeAttribute("data-done");}
+}
+function card(r){
+ var c=el("div","community-card");
+ c.setAttribute("data-feed-item","");c.setAttribute("data-type","community");
+ c.setAttribute("data-ts",r.approved_at||r.created_at||"");c.setAttribute("data-id",r.id||"");
+ var b=el("div","badges feed-badges");b.appendChild(el("span","community-badge new feed-newest","★ Newest"));c.appendChild(b);
+ c.appendChild(el("div","kicker",CATS[r.category]||"Community"));
+ var im=document.createElement("img");im.src="assets/share/"+encodeURIComponent(r.id)+".svg";im.alt=r.title||"";im.loading="lazy";im.decoding="async";
+ im.onerror=function(){im.remove();};c.appendChild(im);
+ var h=el("h3");var a=el("a",null,r.title);a.href="community.html?id="+encodeURIComponent(r.id);h.appendChild(a);c.appendChild(h);
+ c.appendChild(el("p",null,(r.story||"").slice(0,180)+((r.story||"").length>180?"…":"")));
+ var d="";try{d=new Date(r.approved_at||r.created_at).toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});}catch(e){}
+ c.appendChild(el("p","meta",d+" · By "+(r.name||"Reader")));
+ return c;
+}
+btn.addEventListener("click",function(ev){
+ if(btn.getAttribute("data-done"))return; /* all fetched shown: All News link */
+ ev.preventDefault();
+ if(busy)return;busy=true;
+ window.__aldHomeShown+=20;apply();
+ if(total!==null&&items().length>=Math.min(window.__aldHomeShown,total)){busy=false;return;}
+ fetch(SB_URL+"/rest/v1/rpc/ald_approved_light",{method:"POST",cache:"no-store",
+  headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},
+  body:JSON.stringify({p_limit:50})})
+ .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+ .then(function(rows){
+  rows=Array.isArray(rows)?rows:[];total=rows.length;
+  var seen={};items().forEach(function(it){seen[it.getAttribute("data-id")]=1;});
+  rows.forEach(function(r){if(r&&r.id&&r.title&&!seen[r.id])feed.appendChild(card(r));});
+  apply();
+ }).catch(function(){/* revealed stories stay; next tap retries fetch */})
+ .then(function(){busy=false;});
+});
+})();
+</script>
+
 <div class="ad-slot" aria-label="Advertisement"><span class="ad-label">Advertisement</span>Advertisement space — reserved for future sponsors.</div>
 <p>America Life Daily puts <strong>U.S. news first</strong> — the benefits, jobs, weather and consumer stories that touch everyday life — and now also brings you the <strong>biggest world news</strong> from Russia, China, Canada, Germany, Europe, Asia and the Middle East, in our own words with sources cited.</p>
 <p><a href="categories/world.html"><strong>More world news &rsaquo;</strong></a></p>
@@ -784,7 +840,7 @@ load(2);
 <div class="box"><h3>More News</h3><ul class="side-list" id="side-older"><li><a href="articles/china-gansu-earthquake-families-prefab-homes.html"><img src="assets/images/gansu-earthquake-prefab-homes-thumb.svg" alt="Huining County in Gansu Province, northwest China, where an earthquake killed 62 people" width="400" height="225" loading="lazy" decoding="async"></a><div><a href="articles/china-gansu-earthquake-families-prefab-homes.html">In Snowy Gansu, Earthquake Families Move Into Prefab Homes</a><span class="side-meta">World · December 18, 2026</span></div></li><li><a href="articles/canada-india-250-billion-investment-trade-deal.html"><img src="assets/images/canada-india-trade-investment-thumb.svg" alt="The Parliament of Canada in Ottawa, as Canada commits to $250 billion of investment in India" width="400" height="225" loading="lazy" decoding="async"></a><div><a href="articles/canada-india-250-billion-investment-trade-deal.html">Canada to Invest $250 Billion in India Under Trade Deal, Minister Says</a><span class="side-meta">World · December 18, 2026</span></div></li><li><a href="articles/social-security-december-payments-2027-cola.html"><img src="assets/images/social-security-retirement-payments-thumb.svg" alt="A retired senior couple at home reviewing their Social Security payments" width="400" height="225" loading="lazy" decoding="async"></a><div><a href="articles/social-security-december-payments-2027-cola.html">Social Security: One December Payment Left, Then the 3.6% Raise Arrives</a><span class="side-meta">Money &amp; Benefits · December 18, 2026</span></div></li><li><a href="articles/jobless-claims-181000-cyberattack-caveat.html"><img src="assets/images/now-hiring-jobless-claims-thumb.svg" alt="A Now Hiring sign outside a workplace, as U.S. jobless claims fall to 181,000" width="400" height="225" loading="lazy" decoding="async"></a><div><a href="articles/jobless-claims-181000-cyberattack-caveat.html">Jobless Claims Fall to 181,000 — but Cyberattacks Cloud the Number</a><span class="side-meta">Jobs &amp; Immigration · December 18, 2026</span></div></li><li><a href="articles/census-net-migration-negative-population-growth.html"><img src="assets/images/statue-of-liberty-us-migration-thumb.svg" alt="The Statue of Liberty on Liberty Island, symbol of immigration to the United States" width="400" height="225" loading="lazy" decoding="async"></a><div><a href="articles/census-net-migration-negative-population-growth.html">More People Left the U.S. Than Arrived, Census Bureau Estimates</a><span class="side-meta">Jobs &amp; Immigration · December 18, 2026</span></div></li><li><a href="articles/cascades-winter-storm-warning-christmas-travel.html"><img src="assets/images/cascades-winter-snow-storm-thumb.svg" alt="Heavy snow covering a Cascade mountain landscape during a winter storm warning" width="400" height="225" loading="lazy" decoding="async"></a><div><a href="articles/cascades-winter-storm-warning-christmas-travel.html">Winter Storm Warning: 1 to 3 Feet of Snow for the Cascades This Weekend</a><span class="side-meta">Weather &amp; Health · December 18, 2026</span></div></li></ul></div>
 <div class="box"><h3>Trending Topics</h3><div class="trend-tags"><a href="search.html?q=Social+Security">Social Security</a><a href="search.html?q=visa">Visa</a><a href="search.html?q=storm">Storm</a><a href="search.html?q=jobs">Jobs</a><a href="search.html?q=immigration">Immigration</a><a href="search.html?q=world">World</a></div></div>
 <div class="box submit-box"><h3>Your News Matters</h3><p>Seen something important? Send it for review.</p><a href="submit.html">✎ Submit News</a></div>
-<div class="box"><h3>Explore Sections</h3><ul class="section-links"><li><a href="categories/money-benefits.html">Money &amp; Benefits<span data-cat-count="money-benefits">8</span></a></li><li><a href="categories/jobs-immigration.html">Jobs &amp; Immigration<span data-cat-count="jobs-immigration">3</span></a></li><li><a href="categories/weather-health.html">Weather &amp; Health<span data-cat-count="weather-health">5</span></a></li><li><a href="categories/consumer-alerts.html">Consumer Alerts<span data-cat-count="consumer-alerts">2</span></a></li><li><a href="categories/top-headlines.html">Top U.S. Headlines<span data-cat-count="top-headlines">4</span></a></li><li><a href="categories/world.html">World<span data-cat-count="world">40</span></a></li></ul></div>
+<div class="box"><h3>Explore Sections</h3><ul class="section-links"><li><a href="categories/money-benefits.html">Money &amp; Benefits<span data-cat-count="money-benefits">8</span></a></li><li><a href="categories/jobs-immigration.html">Jobs &amp; Immigration<span data-cat-count="jobs-immigration">3</span></a></li><li><a href="categories/weather-health.html">Weather &amp; Health<span data-cat-count="weather-health">5</span></a></li><li><a href="categories/consumer-alerts.html">Consumer Alerts<span data-cat-count="consumer-alerts">3</span></a></li><li><a href="categories/top-headlines.html">Top U.S. Headlines<span data-cat-count="top-headlines">4</span></a></li><li><a href="categories/world.html">World<span data-cat-count="world">39</span></a></li></ul></div>
 <div class="box"><h3>Watch — Seeking Insaf</h3><div id="yt-videos"><p><a href="https://www.youtube.com/@SeekingInsaf" target="_blank" rel="noopener"><strong>▶ Seeking Insaf on YouTube</strong></a><br><span class="small">Heart-touching Islamic stories &amp; reminders — new video every day, in shaa Allah.</span></p></div>
 <p><a href="https://www.youtube.com/@SeekingInsaf" target="_blank" rel="noopener"><strong>Visit the channel &rsaquo;</strong></a></p></div>
 <div class="ad-slot" aria-label="Advertisement"><span class="ad-label">Advertisement</span>Advertisement space — reserved for future sponsors.</div>
