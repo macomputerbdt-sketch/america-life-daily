@@ -524,18 +524,19 @@ function render(rows){
   var tb=el("button","reject",a.active?"⛔ Disable":"✅ Enable");tb.type="button";
   tb.addEventListener("click",function(){
    if(!ownerPw())return msg("Please enter the owner password first.");
-   tb.disabled=true;
+   var go=function(){tb.disabled=true;
    rpc("ald_owner_set_admin_active",{p_owner_password:ownerPw(),p_id:a.id,p_active:!a.active})
    .then(function(){msg("✅ "+a.name+(a.active?" disabled. They cannot log in now.":" enabled. They can log in again."),true);load();})
-   .catch(function(e){msg(errText(e));tb.disabled=false;});});
+   .catch(function(e){msg(errText(e));tb.disabled=false;});};
+   if(a.active)window.aldDeleteConfirm("Disable this admin?",a.name,"They cannot log in until you enable them again.","⛔ Disable").then(function(yes){if(yes)go();});else go();});
   var db=el("button","reject","🗑 Delete Admin");db.type="button";
   db.addEventListener("click",function(){
    if(!ownerPw())return msg("Please enter the owner password first.");
-   if(!window.confirm("Delete admin "+a.name+"? They will not be able to log in."))return;
+   window.aldDeleteConfirm("Delete this admin?",a.name,"They will not be able to log in. This cannot be undone.","🗑 Delete Admin").then(function(yes){if(!yes)return;
    db.disabled=true;
    rpc("ald_owner_delete_admin",{p_owner_password:ownerPw(),p_id:a.id})
    .then(function(){msg("✅ Admin "+a.name+" deleted.",true);load();})
-   .catch(function(e){msg(errText(e));db.disabled=false;});});
+   .catch(function(e){msg(errText(e));db.disabled=false;});});});
   act.appendChild(rb);act.appendChild(tb);act.appendChild(db);card.appendChild(act);
   box.appendChild(card);});}
 function load(){
