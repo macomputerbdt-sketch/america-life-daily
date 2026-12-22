@@ -3,11 +3,11 @@
 // revalidate) so the phone shows saved data with no buffering, while new
 // community news still arrives live from Supabase on every visit.
 // Images/CSS/JS = cache-first + background refresh. Admin/submit = fresh.
-var VERSION = 'ald-v172';
+var VERSION = 'ald-v173';
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var SHELL = ['/', '/offline.html', '/manifest.webmanifest',
-  '/assets/style.css', '/assets/style.css?v=20261220-contactphoto1', '/favicon.svg', '/assets/ald-logo.svg',
+  '/assets/style.css', '/assets/style.css?v=20261222-date1', '/favicon.svg', '/assets/ald-logo.svg',
   '/assets/icon-192.svg', '/assets/icon-512.svg',
   '/categories/money-benefits.html', '/categories/jobs-immigration.html',
   '/categories/weather-health.html', '/categories/consumer-alerts.html',
@@ -16,7 +16,7 @@ var SHELL = ['/', '/offline.html', '/manifest.webmanifest',
 self.addEventListener('install', function(e) {
   e.waitUntil(caches.open(STATIC).then(function(c) {
     return Promise.all(SHELL.map(function(u) {
-      return c.add(u).catch(function() {});
+      return c.add(new Request(u,{cache:'reload'})).catch(function() {});
     }));
   }).then(function() { return self.skipWaiting(); }));
 });
@@ -70,6 +70,14 @@ self.addEventListener('fetch', function(e) {
           return res || caches.match('/offline.html');
         });
       }));
+      return;
+    }
+    if (path === '/community.html') {
+      // Opened story must always get fresh HTML (date fixes etc.);
+      // cached copy only if network is slow/down.
+      e.respondWith(fetch(req.url, {cache: 'no-store', credentials: 'same-origin'})
+        .then(function(res) { return put(PAGES, req, res); })
+        .catch(function() { return caches.match(req, {ignoreSearch: true}); }));
       return;
     }
     e.respondWith(caches.match(req, {ignoreSearch: path === '/community.html'}).then(function(hit) {
