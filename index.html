@@ -925,7 +925,7 @@ function merged(rows){
   return {t:a.t,u:a.u,c:a.c,ts:a.ts,img:a.img,label:a.label,comm:false};});
  (rows||[]).forEach(function(r){
   if(!r||!r.id||!r.title)return;
-  items.push({id:r.id,t:r.title,u:PREFIX+"community.html?id="+encodeURIComponent(r.id),c:r.category,
+  items.push({t:r.title,u:PREFIX+"community.html?id="+encodeURIComponent(r.id),c:r.category,
    ts:r.approved_at||r.created_at||"",label:CATS[r.category]||"Community",comm:true,
    img:(r.photo_data&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo_data))?r.photo_data:""});
  });
@@ -1038,7 +1038,7 @@ var mainCol=null;
 for(var i=0;i<grid.children.length;i++){if(grid.children[i]!==aside){mainCol=grid.children[i];break;}}
 if(!mainCol||!aside)return;
 var isStory=!!mainCol.querySelector("h1")&&/article/.test(mainCol.tagName.toLowerCase());
-var pool=[],shown=0,wrap=null,gridEl=null,started=false;
+var pool=[],shown=0,wrap=null,gridEl=null,started=false,used={},sideWrap=null,sideList=null,sideCount=0,extraOffset=50,fetchingExtra=false;
 function photos(){var m={};try{JSON.parse(localStorage.getItem("ald-community-cache-v1")||"[]").forEach(function(r){if(r&&r.id&&r.photo_data)m[r.id]=r.photo_data;});}catch(e){}return m;}
 function buildItems(rows){
  var ph=photos(),items=[],seen={},cur=location.pathname+location.search;
@@ -1046,7 +1046,7 @@ function buildItems(rows){
  var sideHrefs={};aside.querySelectorAll("a[href]").forEach(function(a){sideHrefs[a.getAttribute("href")]=1;});
  var catEl=mainCol.querySelector(".kicker a,.kicker");var cat=catEl?catEl.textContent.trim():"";
  (rows||[]).forEach(function(r){if(!r||!r.id||!r.title)return;
-  items.push({t:r.title,u:PREFIX+"community.html?id="+encodeURIComponent(r.id),c:r.category||"News",
+  items.push({id:r.id,t:r.title,u:PREFIX+"community.html?id="+encodeURIComponent(r.id),c:r.category||"News",
    s:(r.story||"").replace(/\s+/g," ").slice(0,170),img:ph[r.id]||"",ts:r.approved_at||r.created_at||""});});
  SITE.forEach(function(a){items.push({t:a.t,u:a.u,c:a.c,s:a.s||"",img:a.img||"",ts:a.ts||""});});
  items=items.filter(function(r){
@@ -1063,9 +1063,16 @@ function card(r){
  var a=document.createElement("a");a.className="ald-result";a.href=r.u;
  if(r.img&&(/^(data:image\/(jpeg|png|webp);base64,|assets\/|\.\.\/assets\/)/.test(r.img))){
   var im=document.createElement("img");im.src=r.img;im.alt="";im.loading="lazy";im.decoding="async";im.width=400;im.height=225;a.appendChild(im);}
- else if(r.id){var im2=document.createElement("img");im2.alt="";im2.loading="lazy";im2.decoding="async";im2.width=400;im2.height=225;
+ else if(r.id){/* More News photo (Tanvir 2026-12-22): light list has no
+   photo_data, so cards showed no photo unless cached. Use the story's
+   static share image (exists only when it has a photo), lazy-loaded;
+   if missing (newer story), fetch that one story's photo. No photo at
+   all -> image removes itself, card stays clean. */
+  var im2=document.createElement("img");im2.alt="";im2.loading="lazy";im2.decoding="async";im2.width=400;im2.height=225;
   im2.onerror=function(){im2.remove();
-   fetch(SB_URL+"/rest/v1/rpc/ald_community_article",{method:"POST",cache:"no-store",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_id:r.id})})
+   fetch(SB_URL+"/rest/v1/rpc/ald_community_article",{method:"POST",cache:"no-store",
+    headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},
+    body:JSON.stringify({p_id:r.id})})
    .then(function(x){return x.json();})
    .then(function(rows){var ph=rows&&rows[0]&&rows[0].photo_data;
     if(ph&&/^data:image\/(jpeg|png|webp);base64,/.test(ph)&&!a.querySelector("img")){
@@ -1087,10 +1094,75 @@ function ensureWrap(){
  mainCol.appendChild(wrap);
 }
 function add(n){
- if(n<=0||shown>=pool.length)return;
+ if(n<=0)return;
  ensureWrap();
- var end=Math.min(pool.length,shown+n,30);
- for(;shown<end;shown++)gridEl.appendChild(card(pool[shown]));
+ var added=0;
+ while(shown<pool.length&&added<n&&shown<60){
+  var r=pool[shown++];if(used[r.u])continue;used[r.u]=1;
+  gridEl.appendChild(card(r));added++;}
+}
+/* Sidebar auto-fill (Tanvir 2026-12-22): wherever blank, there news.
+   When main column is much taller than sidebar, keep adding small
+   photo+headline cards to sidebar end until heights match. */
+function sideCard(r){
+ var li=document.createElement("li");
+ var a=document.createElement("a");a.href=r.u;
+ function addImg(src){if(!src||li.querySelector("img"))return;
+  var im=document.createElement("img");im.src=src;im.alt="";im.loading="lazy";im.decoding="async";im.width=84;im.height=50;a.appendChild(im);}
+ if(r.img&&(/^(data:image\/(jpeg|png|webp);base64,|assets\/|\.\.\/assets\/)/.test(r.img)))addImg(r.img);
+ else if(r.id){var im2=document.createElement("img");im2.alt="";im2.loading="lazy";im2.decoding="async";im2.width=84;im2.height=50;
+  im2.onerror=function(){im2.remove();
+   fetch(SB_URL+"/rest/v1/rpc/ald_community_article",{method:"POST",cache:"no-store",
+    headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},
+    body:JSON.stringify({p_id:r.id})}).then(function(x){return x.json();})
+   .then(function(rows){var ph=rows&&rows[0]&&rows[0].photo_data;
+    if(ph&&/^data:image\/(jpeg|png|webp);base64,/.test(ph))addImg(ph);}).catch(function(){});};
+  im2.src=PREFIX+"assets/share/"+encodeURIComponent(r.id)+".svg";a.appendChild(im2);}
+ li.appendChild(a);
+ var d=document.createElement("div");
+ var t=document.createElement("a");t.href=r.u;t.textContent=r.t;d.appendChild(t);
+ var m=document.createElement("span");m.className="side-meta";m.textContent=r.c||"News";d.appendChild(m);
+ li.appendChild(d);return li;
+}
+function ensureSide(){
+ if(sideWrap)return;
+ sideWrap=document.createElement("div");sideWrap.className="box ald-sidefill";
+ var h=document.createElement("h3");h.textContent="More News";sideWrap.appendChild(h);
+ sideList=document.createElement("ul");sideWrap.appendChild(sideList);
+ aside.appendChild(sideWrap);
+ aside.style.position="static"; /* tall filled sidebar must not stick/blank */
+}
+function nextUnused(){
+ for(var i=0;i<pool.length;i++){if(!used[pool[i].u]){used[pool[i].u]=1;return pool[i];}}
+ return null;
+}
+function fetchExtra(cb){
+ if(fetchingExtra||extraOffset>400)return;
+ fetchingExtra=true;
+ fetch(SB_URL+"/rest/v1/rpc/ald_approved_light_page",{method:"POST",
+  headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},
+  body:JSON.stringify({p_limit:50,p_offset:extraOffset})})
+ .then(function(r){return r.json();})
+ .then(function(rows){fetchingExtra=false;extraOffset+=50;
+  if(Array.isArray(rows)&&rows.length){
+   var more=buildItems(rows),have={};
+   pool.forEach(function(r){have[r.u]=1;});
+   more.forEach(function(r){if(!have[r.u])pool.push(r);});
+   if(cb)cb();}})
+ .catch(function(){fetchingExtra=false;});
+}
+function fillSidebar(){
+ if(window.innerWidth<=900)return;
+ var blankPx=mainCol.offsetHeight-aside.offsetHeight;
+ if(blankPx<=200)return;
+ ensureSide();
+ var want=Math.min(40,Math.max(1,Math.floor(blankPx/105)));
+ var added=0;
+ while(added<want&&sideCount<120){
+  var r=nextUnused();if(!r)break;
+  sideList.appendChild(sideCard(r));sideCount++;added++;}
+ if(added<want)fetchExtra(fillSidebar);
+ else if(mainCol.offsetHeight-aside.offsetHeight>260)setTimeout(fillSidebar,400);
 }
 function blank(){return aside.offsetHeight-mainCol.offsetHeight;}
 function fill(){
@@ -1100,6 +1172,7 @@ function fill(){
  if(isStory&&shown<6)add(6-shown);
  b=blank();
  if(b>320)add(Math.min(24,Math.ceil(b/300)*2));
+ fillSidebar();
 }
 function attempt(){
  if(started)return;
@@ -1110,7 +1183,7 @@ function attempt(){
   body:JSON.stringify({p_limit:50,p_offset:0})})
   .then(function(r){return r.json();})
   .then(function(rows){pool=buildItems(Array.isArray(rows)?rows:[]);fill();
-   setTimeout(fill,900);setTimeout(fill,2500);})
+   setTimeout(fill,900);setTimeout(fill,2500);setInterval(fillSidebar,3000);})
   .catch(function(){pool=buildItems([]);fill();});
 }
 var rz=null;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(fill,300);},{passive:true});
