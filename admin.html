@@ -435,7 +435,7 @@ lo.addEventListener("click",function(ev){
 <section class="admin-section" id="admin-visitors"><h2>👥 Visitors</h2>
 <div class="visitor-tiles" id="visitor-counts"><div class="visitor-tile today"><span class="vnum" id="v-today">…</span><span class="vlabel">Today</span></div><div class="visitor-tile yesterday"><span class="vnum" id="v-yesterday">…</span><span class="vlabel">Yesterday</span></div><div class="visitor-tile total"><span class="vnum" id="v-total">…</span><span class="vlabel">Total visits</span></div></div>
 <h3 style="font-family:Arial,sans-serif;margin:16px 0 0">🔐 Google sign-ins</h3><div class="visitor-tiles" id="google-signin-counts"><div class="visitor-tile total"><span class="vnum" id="g-total">…</span><span class="vlabel">Total</span></div><div class="visitor-tile today"><span class="vnum" id="g-today">…</span><span class="vlabel">Today</span></div><div class="visitor-tile yesterday"><span class="vnum" id="g-last7">…</span><span class="vlabel">Last 7 days</span></div></div><p class="visitor-note" id="google-signin-note">Log in to see the count.</p>
-<p class="small">Only the number is counted — reader names and Gmails are never stored on the server or shown anywhere.</p>
+<p class="small">🔒 Private: names and Gmails of readers who signed in with Google. <strong>Only you can see this list after admin login</strong> — it is never published on the site.</p><div id="google-signin-list"></div>
 <p><a class="btn" href="https://americalifedaily.goatcounter.com/" target="_blank" rel="noopener" style="display:inline-block;padding:12px 22px;background:#0066ff;color:#fff;text-decoration:none">📊 Open Visitor Dashboard</a></p></section>
 <script>
 (function(){var el=document.getElementById("visitor-counts");if(!el)return;
@@ -462,11 +462,19 @@ function loadCount(){
  function call(p){return fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_admin_google_count",{method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_password:p})})
   .then(function(r){return r.text().then(function(t){var d=null;try{d=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((d&&(d.message||d.hint))||("HTTP "+r.status));return d;});});}
  call(pw).catch(function(e){if(/wrong password/i.test(e.message||"")&&pw.trim()!==pw)return call(pw.trim());throw e;})
- .then(function(d){document.getElementById("g-total").textContent=d.total||0;document.getElementById("g-today").textContent=d.today||0;document.getElementById("g-last7").textContent=d.last7||0;note.textContent="";})
+ .then(function(d){document.getElementById("g-total").textContent=d.total||0;document.getElementById("g-today").textContent=d.today||0;document.getElementById("g-last7").textContent=d.last7||0;note.textContent="";
+  return fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_admin_google_readers",{method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_password:pw})}).then(function(r){return r.json();}).then(function(rows){
+   var box=document.getElementById("google-signin-list");if(!box)return;box.textContent="";
+   if(!rows||!rows.length){var e=document.createElement("p");e.className="visitor-note";e.textContent="No Google sign-ins recorded yet. New sign-ins will appear here.";box.appendChild(e);return;}
+   rows.forEach(function(u){var row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;margin:8px 0;border:1px solid rgba(127,127,127,.35);border-radius:12px;text-align:left";
+    var left=document.createElement("div");var nm=document.createElement("div");nm.style.fontWeight="800";nm.textContent=u.name||"(no name)";var em=document.createElement("div");em.style.cssText="font-size:14px;opacity:.85;word-break:break-all";em.textContent=u.email||"";left.appendChild(nm);left.appendChild(em);
+    var right=document.createElement("div");right.style.cssText="font-size:13px;opacity:.8;text-align:right";var dt=u.last_seen?new Date(u.last_seen):null;right.textContent=(dt?dt.toLocaleDateString():"")+(u.signins>1?" · "+u.signins+" sign-ins":"");
+    row.appendChild(left);row.appendChild(right);box.appendChild(row);});
+  }).catch(function(){});})
  .catch(function(){loaded=false;note.textContent="Count could not load. Refresh after login to try again.";});
 }
 if(window.MutationObserver){new MutationObserver(function(){
- if(panel.style.display==="none"){loaded=false;note.textContent="Log in to see the count.";}
+ if(panel.style.display==="none"){loaded=false;note.textContent="Log in to see the count.";var _b=document.getElementById("google-signin-list");if(_b)_b.textContent="";}
  else loadCount();
 }).observe(panel,{attributes:true,attributeFilter:["style"]});}
 loadCount();})();
