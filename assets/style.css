@@ -48,7 +48,7 @@ footer .subscribe-box h3,footer .subscribe-box p{color:#fff}
 footer .subscribe-box .small{color:#ccc}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;padding:24px 0;align-items:start}
 .grid>section.lead{min-width:0}
-.grid>aside{min-width:0;width:100%;position:sticky;top:64px}
+.grid>aside{min-width:0;width:100%;position:static}
 .kicker{font-family:Arial,sans-serif;font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#8b1a1a}
 .lead h2{font-size:clamp(24px,6vw,38px);line-height:1.18;margin:6px 0}
 .lead p,.card p{color:#333}
@@ -83,7 +83,7 @@ article.body{max-width:720px;margin:0 auto;padding:24px 16px}
 /* Article/community: wide two-column like homepage (Tanvir 2026-12-19: sides looked empty) */
 .article-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;padding:8px 0 28px;align-items:start}
 .article-grid article.body{max-width:none;width:100%;margin:0;padding:24px 0}
-.article-grid aside{padding-top:24px;position:sticky;top:64px;min-width:0}
+.article-grid aside{padding-top:24px;position:static;min-width:0}
 article.body h1{font-size:clamp(26px,7vw,40px);line-height:1.18;margin:8px 0}
 article.body p{font-size:18px;line-height:1.65}
 .sources{border-top:1px solid #ccc;margin-top:28px;padding-top:12px;font-family:Arial,sans-serif;font-size:14px;overflow-wrap:anywhere}

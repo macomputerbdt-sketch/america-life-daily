@@ -1002,15 +1002,19 @@ function ensureSide(){
  sideWrap=document.createElement("div");sideWrap.className="box ald-sidefill";
  var h=document.createElement("h3");h.textContent="More News";sideWrap.appendChild(h);
  sideList=document.createElement("ul");sideWrap.appendChild(sideList);
- aside.appendChild(sideWrap);
+ /* Insert near the top of the sidebar (after the 2nd box), not at the
+    very end: appended at the end it sat below ~4500px of other boxes,
+    so the blank beside the main column stayed blank (Tanvir 18:42). */
+ var boxes=aside.querySelectorAll(":scope > .box");
+ if(boxes.length>1)aside.insertBefore(sideWrap,boxes[1].nextSibling);
+ else aside.appendChild(sideWrap);
  aside.style.position="static"; /* tall filled sidebar must not stick/blank */
 }
 function nextUnused(){
  for(var i=0;i<pool.length;i++){if(!sideUsed[pool[i].u]){sideUsed[pool[i].u]=1;return pool[i];}}
- if(!extraDone)return null; /* more pages may still come */
  /* Pool exhausted but main column is still much taller (homepage big
-    cards): start a fresh cycle through the pool so the right side
-    never ends in a large blank (Tanvir 2026-12-22). */
+    cards): cycle through the pool at once, never wait for a fetch that
+    may hang and block filling forever (Tanvir 2026-12-22 18:42). */
  sideUsed={};
  for(var j=0;j<pool.length;j++){if(!sideUsed[pool[j].u]){sideUsed[pool[j].u]=1;return pool[j];}}
  return null;
@@ -1031,20 +1035,25 @@ function fetchExtra(cb){
   if(cb)cb();})
  .catch(function(){fetchingExtra=false;extraDone=true;if(cb)cb();});
 }
+function contentBottom(el){
+ var b=el.getBoundingClientRect().top;
+ for(var i=0;i<el.children.length;i++){var c=el.children[i];
+  if(c.tagName==="SCRIPT"||c.tagName==="STYLE")continue;
+  var r=c.getBoundingClientRect();if(r.height&&r.bottom>b)b=r.bottom;}
+ return b;}
+function sideGap(){return contentBottom(mainCol)-contentBottom(aside);}
 function fillSidebar(){
- if(window.innerWidth<=900)return;
- var blankPx=mainCol.offsetHeight-aside.offsetHeight;
- if(blankPx<=80)return;
+ if(window.innerWidth<=900||!pool.length)return;
+ if(sideGap()<=60)return;
  ensureSide();
- var want=Math.min(80,Math.max(1,Math.ceil(blankPx/82)));
  var added=0;
- while(added<want&&sideCount<1000){
+ while(sideGap()>60&&added<160&&sideCount<1500){
   var r=nextUnused();if(!r)break;
   sideList.appendChild(sideCard(r));sideCount++;added++;}
- if(added<want)fetchExtra(fillSidebar);
- else if(mainCol.offsetHeight-aside.offsetHeight>120)setTimeout(fillSidebar,350);
+ if(sideGap()>60){if(!extraDone)fetchExtra(fillSidebar);
+  else setTimeout(fillSidebar,400);}
 }
-function blank(){return aside.offsetHeight-mainCol.offsetHeight;}
+function blank(){return contentBottom(aside)-contentBottom(mainCol);}
 function fill(){
  if(!pool.length)return;
  if(window.innerWidth<=900){if(isStory&&shown<6)add(6-shown);return;}
@@ -1058,15 +1067,22 @@ function attempt(){
  if(started)return;
  if(isStory&&/Loading story/.test(mainCol.textContent)){setTimeout(attempt,600);return;}
  started=true;
+ /* Fill at once from cached/site news; never wait for the RPC, which
+    can hang and leave the right side blank (Tanvir 2026-12-22 18:42). */
+ var cached=[];try{cached=JSON.parse(localStorage.getItem("ald-community-cache-v1")||"[]");}catch(e){}
+ pool=buildItems(Array.isArray(cached)?cached:[]);fill();
+ setTimeout(fill,900);setTimeout(fill,2500);setInterval(fillSidebar,1500);
+ window.addEventListener("load",function(){setTimeout(fillSidebar,300);});
+ /* Load More grows the main column: refill sidebar at once */
+ try{var moT=null;new MutationObserver(function(){clearTimeout(moT);moT=setTimeout(fillSidebar,300);}).observe(mainCol,{childList:true,subtree:true});}catch(e){}
  fetch(SB_URL+"/rest/v1/rpc/ald_approved_light_page",{method:"POST",
   headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},
   body:JSON.stringify({p_limit:50,p_offset:0})})
   .then(function(r){return r.json();})
-  .then(function(rows){pool=buildItems(Array.isArray(rows)?rows:[]);fill();
-   setTimeout(fill,900);setTimeout(fill,2500);setInterval(fillSidebar,2000);
-   /* Load More grows the main column: refill sidebar at once */
-   try{var moT=null;new MutationObserver(function(){clearTimeout(moT);moT=setTimeout(fillSidebar,300);}).observe(mainCol,{childList:true,subtree:true});}catch(e){}})
-  .catch(function(){pool=buildItems([]);fill();});
+  .then(function(rows){var have={};pool.forEach(function(r){have[r.u]=1;});
+   buildItems(Array.isArray(rows)?rows:[]).forEach(function(r){if(!have[r.u])pool.push(r);});
+   fill();})
+  .catch(function(){});
 }
 var rz=null;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(fill,300);},{passive:true});
 if(document.readyState!=="loading")attempt();else document.addEventListener("DOMContentLoaded",attempt);
