@@ -487,6 +487,8 @@ lo.addEventListener("click",function(ev){
 <div id="warnings-list"><p class="visitor-note">Log in, then tap 🚨 Warnings.</p></div></section>
 <section class="admin-section" id="admin-copycheck" style="display:none"><h2>🔎 Copy Check — কেউ আমার পোস্ট ব্যবহার করলে (private)</h2>
 <p class="visitor-note">প্রতিটা published post-এর পাশে <strong>Google-এ খুঁজো</strong> চাপলে exact headline দিয়ে Google search খুলবে (আমাদের site বাদ দিয়ে) — কেউ headline/লেখা copy করে অন্য site-এ দিলে সেখানে দেখা যেতে পারে। <strong>সীমা:</strong> এটা auto ধরা নয় — Google-এ index না হলে, headline বদলে দিলে, বা Facebook/private group-এ দিলে search-এ আসবে না। Copy পেলে সেই page-এর link রেখে Google copyright removal-এ report করা যায়।</p>
+<p><button type="button" id="copycheck-all-btn" style="width:100%;padding:16px 20px;border:0;border-radius:999px;background:linear-gradient(135deg,#e8112d,#b3001b);color:#fff;font-weight:900;font-size:18px;cursor:pointer">✅ এক ক্লিকে সব পোস্ট Check করো</button></p>
+<p class="visitor-note" id="copycheck-all-status">একবার চাপলেই সব published post একটার পর একটা Google search-এ auto খুলবে (প্রতি পোস্ট ~10 সেকেন্ড, একই tab-এ)। অন্য site-এ একই headline দেখলে copy হতে পারে। মাঝে থামাতে চাইলে আবার বাটন চাপো।</p>
 <p><input type="search" id="copycheck-manual" placeholder="নিজের headline / লেখার অংশ লিখে খুঁজো…" aria-label="Search copied text" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;margin:6px 0">
 <button type="button" id="copycheck-manual-btn" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;font-size:16px;cursor:pointer">🔎 Google-এ খুঁজো</button>
 <a href="https://www.google.com/alerts" target="_blank" rel="noopener" style="display:inline-block;padding:12px 20px;border:2px solid #0066ff;border-radius:999px;font-weight:800;text-decoration:none">🔔 Google Alerts (free auto email)</a>
@@ -1181,15 +1183,49 @@ function render(rows){
   card.appendChild(act);list.appendChild(card);});
  list.appendChild(el("p","visitor-note","Search-এ আমাদের site বাদ দেওয়া আছে। অন্য site-এ একই headline দেখলে সেটা copy হতে পারে — page খুলে লেখা মিলিয়ে দেখো।"));
 }
+var allRows=null,queueTimer=null,queueIdx=0,queueWin=null;
+function fetchPage(off){return fetch(SB+"ald_approved_light_page",{method:"POST",
+  headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},
+  body:JSON.stringify({p_limit:50,p_offset:off})}).then(function(r){if(!r.ok)throw 0;return r.json();});}
+function loadAll(){if(allRows)return Promise.resolve(allRows);
+ var rows=[];
+ function step(off){return fetchPage(off).then(function(page){
+   page=Array.isArray(page)?page:[];rows=rows.concat(page);
+   if(page.length===50&&rows.length<500)return step(off+50);
+   allRows=rows;return rows;});}
+ return step(0).catch(function(){
+  return fetch(SB+"ald_approved_light",{method:"POST",
+   headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},
+   body:JSON.stringify({p_limit:50})}).then(function(r){return r.json();})
+  .then(function(r){allRows=Array.isArray(r)?r:[];return allRows;});});}
 function load(){if(loaded)return;loaded=true;
  var list=document.getElementById("copycheck-list");
  if(list)list.innerHTML='<p class="visitor-note">Loading published posts…</p>';
- fetch(SB+"ald_approved_light",{method:"POST",
-  headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},
-  body:JSON.stringify({p_limit:50})}).then(function(r){return r.json();})
- .then(function(rows){render(Array.isArray(rows)?rows:[]);})
+ loadAll().then(function(rows){render(rows);})
  .catch(function(){loaded=false;
   if(list)list.innerHTML='<p class="visitor-note">Load হয়নি — আবার Copy Check চাপো।</p>';});}
+function setStatus(t){var e=document.getElementById("copycheck-all-status");if(e)e.textContent=t;}
+function stopQueue(msg){if(queueTimer){clearInterval(queueTimer);queueTimer=null;}
+ var b=document.getElementById("copycheck-all-btn");
+ if(b)b.textContent="✅ এক ক্লিকে সব পোস্ট Check করো";if(msg)setStatus(msg);}
+function openQueueItem(){
+ if(!allRows||queueIdx>=allRows.length){stopQueue("✅ সব পোস্ট check শেষ ("+(allRows?allRows.length:0)+"টা)। অন্য site-এ একই headline দেখলে সেটা copy হতে পারে।");return;}
+ var r=allRows[queueIdx];
+ setStatus("🔎 Check হচ্ছে "+(queueIdx+1)+"/"+allRows.length+": "+(r.title||"")+" — পরেরটা 10 সেকেন্ডে auto আসবে। থামাতে বাটন আবার চাপো।");
+ var url="https://www.google.com/search?q="+q(r.title);
+ try{if(queueWin&&!queueWin.closed){queueWin.location.href=url;queueWin.focus();}
+  else queueWin=window.open(url,"aldCopyCheck");}catch(e){queueWin=window.open(url,"aldCopyCheck");}
+ if(!queueWin){stopQueue("⚠️ Browser popup আটকে দিয়েছে — popup allow করে আবার বাটন চাপো।");return;}
+ queueIdx++;}
+var ab=document.getElementById("copycheck-all-btn");
+if(ab)ab.addEventListener("click",function(){
+ if(queueTimer){stopQueue("⏸️ থামানো হয়েছে ("+queueIdx+"/"+(allRows?allRows.length:0)+" check হয়েছে)। আবার শুরু করতে বাটন চাপো।");return;}
+ ab.textContent="⏸️ থামাও";setStatus("সব published post load হচ্ছে…");
+ loadAll().then(function(rows){
+  if(!rows.length){stopQueue("কোনো published post পাওয়া যায়নি।");return;}
+  render(rows);queueIdx=0;queueWin=null;openQueueItem();
+  if(queueWin)queueTimer=setInterval(openQueueItem,10000);
+ }).catch(function(){stopQueue("Load হয়নি — আবার বাটন চাপো।");});});
 var mb=document.getElementById("copycheck-manual-btn");
 if(mb)mb.addEventListener("click",function(){
  var v=(document.getElementById("copycheck-manual")||{}).value||"";
