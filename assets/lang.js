@@ -1,4 +1,5 @@
-/* America Life Daily language button (Version 2 fix, 2026-12-23).
+/* America Life Daily language button (Version 3, 2026-12-23): auto-open
+   in visitor browser/country language via Google Translate; manual wins.
    Tap globe -> native-name panel; choose -> same page reloads translated
    via Google Translate cookie. URL never gains a language code. */
 (function(){
@@ -71,6 +72,52 @@
       location.replace(url.pathname+url.search+url.hash);
     });
   });
+  /* Version 3 auto-open language: if the visitor never chose manually
+     and no translation cookie exists, use their browser language
+     (which carries their country, e.g. bn-BD, ar-SA, hi-IN, zh-CN).
+     Same page reloads translated; URL gains no language code.
+     English-first browsers stay English. No IP lookup service. */
+  function manualChosen(){
+    try{if(localStorage.getItem('ald-lang-manual'))return true;}catch(e){}
+    return /(^|; *)ald-lang-manual=1/.test(document.cookie);
+  }
+  function autoLang(){
+    if(manualChosen()||current()!=='en')return null;
+    try{if(new URLSearchParams(location.search).get('lang'))return null;}catch(e){}
+    var supported={};
+    panel.querySelectorAll('.ald-lang-item').forEach(function(it){
+      supported[it.getAttribute('data-lang')]=true;});
+    var raw=(navigator.languages&&navigator.languages.length)?
+      navigator.languages:[navigator.language||''];
+    for(var i=0;i<raw.length;i++){
+      var r=String(raw[i]||'').toLowerCase();if(!r)continue;
+      var lang;
+      if(r.indexOf('zh-tw')===0||r.indexOf('zh-hk')===0||r.indexOf('zh-mo')===0)lang='zh-TW';
+      else if(r.indexOf('zh')===0)lang='zh-CN';
+      else{lang=r.split('-')[0];
+        if(lang==='he')lang='iw';else if(lang==='fil')lang='tl';
+        else if(lang==='in')lang='id';
+        else if(lang==='nb'||lang==='nn')lang='no';}
+      if(lang==='en')return null;
+      if(supported[lang])return lang;
+    }
+    return null;
+  }
+  var auto=autoLang();
+  if(auto){
+    var seen=false;
+    try{seen=sessionStorage.getItem('ald-auto-lang')===auto;
+      sessionStorage.setItem('ald-auto-lang',auto);}catch(e){}
+    if(!seen){
+      setCookie(auto);
+      try{localStorage.setItem('ald-lang',auto);}catch(e){}
+      document.documentElement.lang=auto;
+      document.documentElement.dir=
+        (auto==='ar'||auto==='ur'||auto==='fa'||auto==='ps'||auto==='iw')?'rtl':'ltr';
+      location.reload();
+      return;
+    }
+  }
   /* Google Translate widget (hidden): translates this same page when the
      googtrans cookie names a language. Loaded only when needed. */
   if(current()!=='en'&&document.getElementById('google_translate_element')){
