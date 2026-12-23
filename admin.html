@@ -489,7 +489,9 @@ lo.addEventListener("click",function(ev){
 <section class="admin-section" id="admin-messages" style="display:none"><h2>✉️ Messages (private)</h2>
 <p class="visitor-note">Messages sent from the <strong>Contact page</strong> arrive here. Sender name and Gmail are private — admin only, never published. Write your reply in the box, then tap <strong>📧 Send reply from site email</strong> (goes to their Gmail from our site email) or <strong>✉️ Reply in Gmail</strong> (opens your Gmail app with the reply ready). New messages also appear in 🚨 Warnings.</p>
 <p class="visitor-note" id="messages-status" role="status" aria-live="polite">Log in to load messages.</p>
+<p style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" id="messages-tab-inbox" aria-selected="true" style="flex:1;min-width:140px;padding:14px 18px;border:0;border-radius:999px;background:#e8112d;color:#fff;font-weight:900;font-size:17px;cursor:pointer">🆕 Inbox (<span id="messages-inbox-count">0</span>)</button><button type="button" id="messages-tab-replied" aria-selected="false" style="flex:1;min-width:140px;padding:14px 18px;border:2px solid #0a7d2c;border-radius:999px;background:transparent;color:#0a7d2c;font-weight:900;font-size:17px;cursor:pointer">✅ Replied (<span id="messages-replied-count">0</span>)</button></p>
 <p><button type="button" id="messages-refresh" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;font-size:16px;cursor:pointer">↻ Refresh Messages</button></p>
+<p><button type="button" id="messages-delete-all-replied" style="display:none;width:100%;padding:16px 20px;border:0;border-radius:999px;background:linear-gradient(135deg,#e8112d,#b3001b);color:#fff;font-weight:900;font-size:18px;cursor:pointer">🗑 Delete All Replied</button></p>
 <div id="messages-list"></div></section>
 <section class="admin-section" id="admin-copycheck" style="display:none"><h2>🔎 Copy Check — if someone uses our posts (private)</h2>
 <p class="visitor-note">Tap <strong>Search on Google</strong> beside any published post to open a Google search for its exact headline (excluding our site) — if someone copied the headline or text to another site, it may show there. <strong>Limit:</strong> this is not automatic detection — copies that are not indexed by Google, have a changed headline, or sit on Facebook/private groups will not appear. If you find a copy, keep that page link and report it through Google copyright removal.</p>
@@ -1046,7 +1048,7 @@ if(window.MutationObserver)new MutationObserver(function(){
 (function(){var tab=document.getElementById("tab-messages"),sec=document.getElementById("admin-messages"),panel=document.getElementById("admin-panel");
 if(!tab||!sec||!panel)return;
 var SB="https://rvbtvnmmztkggtbamxsh.supabase.co",KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo";
-var pw="",loaded=false,busy=false;
+var pw="",loaded=false,busy=false,msgTab="inbox",lastData=null;
 var others=[["tab-pending","admin-sec-pending"],["tab-published","admin-sec-published"],["tab-rejected","admin-sec-rejected"],["tab-contacts","admin-sec-contacts"],["tab-visitors","admin-visitors"],["tab-copyright","admin-copyright"],["tab-storage","admin-storage"],["tab-security","admin-security"],["tab-warnings","admin-warnings"],["tab-copycheck","admin-copycheck"],["tab-duplicates","admin-duplicates"]];
 function cap(){var i=document.getElementById("a-pw");if(i&&i.value)pw=i.value;}
 var lb=document.getElementById("login-btn");if(lb)lb.addEventListener("click",cap,true);
@@ -1056,10 +1058,19 @@ function rpc(name,args){return fetch(SB+"/rest/v1/rpc/"+name,{method:"POST",head
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function when(t){if(!t)return "—";try{return new Date(t).toLocaleString("en-GB",{day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"});}catch(e){return t;}}
 var TOPICS={"general":"💬 General message","news-tip":"📰 News tip","correction":"✎ Correction request","advertising":"📣 Advertising inquiry","other":"📩 Other"};
+function paintTabs(){var a=document.getElementById("messages-tab-inbox"),b=document.getElementById("messages-tab-replied");if(!a||!b)return;
+ a.setAttribute("aria-selected",msgTab==="inbox"?"true":"false");b.setAttribute("aria-selected",msgTab==="replied"?"true":"false");
+ a.style.background=msgTab==="inbox"?"#e8112d":"transparent";a.style.color=msgTab==="inbox"?"#fff":"#e8112d";a.style.border=msgTab==="inbox"?"0":"2px solid #e8112d";
+ b.style.background=msgTab==="replied"?"#0a7d2c":"transparent";b.style.color=msgTab==="replied"?"#fff":"#0a7d2c";b.style.border=msgTab==="replied"?"0":"2px solid #0a7d2c";}
 function render(data){
+ lastData=data;
  var list=document.getElementById("messages-list"),st=document.getElementById("messages-status"),cnt=document.getElementById("count-messages");
- var rows=(data&&data.messages)||[];if(cnt)cnt.textContent=(data&&data.new_count)||0;
- if(st)st.textContent=rows.length?((data.total||rows.length)+" message(s) · "+((data.new_count)||0)+" new. Newest first."):"No messages yet. When someone sends a message from the Contact page, it will appear here.";
+ var all=(data&&data.messages)||[];if(cnt)cnt.textContent=(data&&data.new_count)||0;
+ var inbox=all.filter(function(m){return m.status!=="replied";}),done=all.filter(function(m){return m.status==="replied";});
+ var ic=document.getElementById("messages-inbox-count"),rc=document.getElementById("messages-replied-count");
+ if(ic)ic.textContent=inbox.length;if(rc)rc.textContent=done.length;paintTabs();var dab=document.getElementById("messages-delete-all-replied");if(dab)dab.style.display=(msgTab==="replied"&&done.length)?"":"none";
+ var rows=msgTab==="replied"?done:inbox;
+ if(st)st.textContent=msgTab==="replied"?(done.length?("✅ Replied: "+done.length+" message(s). Reply finished — kept here separately."):"✅ No replied messages yet. After you reply, the message will move here automatically."):(inbox.length?("🆕 Inbox: "+inbox.length+" message(s) · "+((data.new_count)||0)+" new. After replying, it moves to ✅ Replied."):"🆕 Inbox is empty. New messages will appear here.");
  list.textContent="";
  rows.forEach(function(m){
   var card=el("div","review-card");
@@ -1127,6 +1138,17 @@ function load(){cap();if(busy||loaded||panel.style.display==="none"||!pw)return;
 tab.addEventListener("click",function(){others.forEach(function(p){var x=document.getElementById(p[1]);if(x)x.style.display="none";var t=document.getElementById(p[0]);if(t)t.setAttribute("aria-selected","false");});
  sec.style.display="";tab.setAttribute("aria-selected","true");loaded=false;load();sec.scrollIntoView({behavior:"smooth",block:"start"});});
 others.forEach(function(p){var t=document.getElementById(p[0]);if(t)t.addEventListener("click",function(){sec.style.display="none";tab.setAttribute("aria-selected","false");});});
+var ti=document.getElementById("messages-tab-inbox");if(ti)ti.addEventListener("click",function(){msgTab="inbox";if(lastData)render(lastData);else paintTabs();});
+var tr=document.getElementById("messages-tab-replied");if(tr)tr.addEventListener("click",function(){msgTab="replied";if(lastData)render(lastData);else paintTabs();});
+var dab2=document.getElementById("messages-delete-all-replied");if(dab2)dab2.addEventListener("click",function(){
+ var done=((lastData&&lastData.messages)||[]).filter(function(m){return m.status==="replied";});
+ if(!done.length)return;
+ if(!confirm("Delete all "+done.length+" replied message(s) permanently? This cannot be undone."))return;
+ dab2.disabled=true;var i=0,failed=0;
+ function step(){if(i>=done.length){dab2.disabled=false;dab2.textContent="🗑 Delete All Replied";if(failed)alert(failed+" message(s) could not be deleted.");loaded=false;load();return;}
+  dab2.textContent="Deleting "+(i+1)+" / "+done.length+"…";
+  rpc("ald_admin_contact_message_delete",{p_password:pw,p_id:done[i].id}).then(function(){i++;step();}).catch(function(){failed++;i++;step();});}
+ step();});
 var rf=document.getElementById("messages-refresh");if(rf)rf.addEventListener("click",function(){loaded=false;load();});
 var arf=document.getElementById("admin-refresh");if(arf)arf.addEventListener("click",function(){loaded=false;load();});
 if(window.MutationObserver)new MutationObserver(function(){if(panel.style.display!=="none")load();else{loaded=false;pw="";}}).observe(panel,{attributes:true,attributeFilter:["style"]});
