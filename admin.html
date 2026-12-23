@@ -756,6 +756,62 @@ else loadStatus();
 }).observe(panel,{attributes:true,attributeFilter:["style"]});}
 loadStatus();var _rf=document.getElementById("admin-refresh");if(_rf)_rf.addEventListener("click",function(){statusLoaded=false;loadStatus();});setInterval(function(){var _p=document.getElementById("admin-panel");if(!document.hidden&&_p&&_p.style.display!=="none"){statusLoaded=false;loadStatus();}},45000);})();
 </script>
+<div id="send-push-box" style="margin-top:18px;border:2px solid #e8112d;border-radius:16px;padding:16px;text-align:left">
+<h3 style="font-family:Arial,sans-serif;margin:0 0 8px">🔔 Send Notification</h3>
+<p class="small">Send a phone notification <strong>only to readers who tapped 🔔 and allowed notifications</strong>. <strong>Max 1 notification per day</strong> — the server stops a second one the same day.</p><p class="visitor-note" id="send-push-count"></p>
+<form id="send-push-form" class="news-form" method="post" action="#" onsubmit="return false">
+<label for="send-push-title">Title</label>
+<input id="send-push-title" type="text" autocomplete="off" maxlength="100" placeholder="America Life Daily" style="box-sizing:border-box;border-radius:14px;margin:6px 0 12px">
+<label for="send-push-message">Message</label>
+<textarea id="send-push-message" rows="3" maxlength="300" placeholder="Write the notification message…" style="box-sizing:border-box;border-radius:14px;margin:6px 0 12px"></textarea>
+<label for="send-push-url">Open link (optional)</label>
+<input id="send-push-url" type="text" autocomplete="off" maxlength="300" placeholder="/" style="box-sizing:border-box;border-radius:14px;margin:6px 0 12px">
+<button type="submit" id="send-push-btn" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#e8112d;color:#fff;font-weight:800;font-size:16px;cursor:pointer">🔔 Send Notification</button>
+</form>
+<p class="visitor-note" id="send-push-status" role="status" aria-live="polite"></p>
+</div>
+<script>
+/* Send Notification (Version 13): posts title/message/link + admin
+   password to ald-send-push, which verifies server-side and sends
+   free Web Push only to readers who allowed notifications.
+   Server enforces max 1 notification per day. */
+(function(){var f=document.getElementById("send-push-form");if(!f||f.dataset.wired)return;f.dataset.wired="1";
+var st=document.getElementById("send-push-status"),cnt=document.getElementById("send-push-count");
+var SB="https://rvbtvnmmztkggtbamxsh.supabase.co",KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo";
+var savedPw="",busy=false,armed=false,statusLoaded=false;
+function capturePw(){var i=document.getElementById("a-pw");if(i&&i.value)savedPw=i.value;}
+var lb=document.getElementById("login-btn");if(lb)lb.addEventListener("click",capturePw,true);
+var lf=document.getElementById("admin-login");if(lf)lf.addEventListener("submit",capturePw,true);
+function pw(){capturePw();return savedPw||window.__aldOwnerPw||"";}
+function loadStatus(){var p=pw();if(statusLoaded||!p||!cnt)return;statusLoaded=true;
+ fetch(SB+"/rest/v1/rpc/ald_admin_push_status",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_password:p})})
+ .then(function(r){return r.ok?r.json():null;})
+ .then(function(d){if(d&&typeof d.subscriber_count==="number")cnt.textContent=d.subscriber_count+" reader(s) allowed notifications · "+(d.sent_today||0)+" sent today (max 1/day).";else{statusLoaded=false;}})
+ .catch(function(){statusLoaded=false;});}
+f.addEventListener("submit",function(ev){if(ev)ev.preventDefault();if(busy)return;
+ var t=document.getElementById("send-push-title"),m=document.getElementById("send-push-message"),u=document.getElementById("send-push-url");
+ if(!t.value.trim()||!m.value.trim()){if(st)st.textContent="Please write a title and a message first. Nothing was sent.";return;}
+ if(!pw()){if(st)st.textContent="Please log in again, then try sending. Nothing was sent.";return;}
+ if(!armed){armed=true;if(st)st.textContent="⚠️ Tap Send Notification once more to confirm — it will go only to readers who allowed notifications, and uses today's 1 notification.";setTimeout(function(){armed=false;},15000);return;}
+ armed=false;busy=true;
+ var btn=document.getElementById("send-push-btn");if(btn)btn.disabled=true;
+ if(st)st.textContent="Sending…";
+ fetch(SB+"/functions/v1/ald-send-push",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({password:pw(),title:t.value.trim(),message:m.value.trim(),url:u.value.trim()||"/"})})
+ .then(function(r){return r.text().then(function(x){var d=null;try{d=x?JSON.parse(x):null}catch(e){}
+   if(!r.ok)throw new Error((d&&d.error)||"setup");return d;});})
+ .then(function(d){if(st)st.textContent=(d&&d.message)||"✓ Sent.";statusLoaded=false;loadStatus();})
+ .catch(function(e){var msg=e.message||"";
+   if(st)st.textContent=/setup|not finished|404|failed to fetch/i.test(msg)?"⏳ Notification setup is not finished yet — nothing was sent.":("❌ "+msg);})
+ .then(function(){busy=false;if(btn)btn.disabled=false;});
+});
+var panel=document.getElementById("admin-panel");
+if(panel&&window.MutationObserver){new MutationObserver(function(){
+if(panel.style.display==="none"){var t=document.getElementById("send-push-title"),m=document.getElementById("send-push-message");
+if(t)t.value="";if(m)m.value="";if(st)st.textContent="";if(cnt)cnt.textContent="";savedPw="";armed=false;statusLoaded=false;}
+else loadStatus();
+}).observe(panel,{attributes:true,attributeFilter:["style"]});}
+loadStatus();var _rf=document.getElementById("admin-refresh");if(_rf)_rf.addEventListener("click",function(){statusLoaded=false;loadStatus();});setInterval(function(){var _p=document.getElementById("admin-panel");if(!document.hidden&&_p&&_p.style.display!=="none"){statusLoaded=false;loadStatus();}},45000);})();
+</script>
 <section class="admin-section" id="admin-copyright" style="display:none"><h2>⚖️ Review Copyright (private)</h2>
 <p>Copyright claims are kept here separately for your review. <strong>A claimed community post is auto-deleted from the site to Rejected as soon as a claim arrives.</strong> Check the claim here: <strong>Restore Post</strong> publishes it back if the claim is wrong, or <strong>Keep Deleted / Resolve</strong> if the claim is right. Claimant name and email are private — admin only.</p>
 <p class="visitor-note" id="copyright-status" role="status" aria-live="polite">Log in to load claims.</p>

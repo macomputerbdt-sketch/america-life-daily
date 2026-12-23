@@ -450,3 +450,64 @@
     else document.body.appendChild(document.importNode(n,true));
   });
 }catch(e){}})();
+
+/* Version 13: 🔔 phone-notification opt-in. Small round button only,
+   no popup: reader taps, browser asks permission, subscription is
+   saved privately. Max 1 notification/day is enforced server-side. */
+(function(){try{
+  if(/\/(admin|submit)\.html$/.test(location.pathname))return;
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return;
+  var SB='https://rvbtvnmmztkggtbamxsh.supabase.co';
+  var KEY='sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo';
+  var VAPID='BPugidtzfQ1D2v-ShHPUs-fff1uPsgFlQq7rTQdRj5GattOyCmHMTd3zaWHXlKEGjz7HWBvt6aK2G0DAzRyz4pM';
+  function b64u(s){var p='='.repeat((4-s.length%4)%4);var b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));var o=new Uint8Array(b.length);for(var i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o;}
+  function save(sub){
+    var j=sub.toJSON();
+    return fetch(SB+'/rest/v1/rpc/ald_push_subscribe',{method:'POST',keepalive:true,
+      headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,
+        p_lang:(document.documentElement.lang||'en').slice(0,10)})});
+  }
+  var btn=document.createElement('button');
+  btn.type='button';btn.id='ald-bell';btn.setAttribute('aria-label','Get news notifications');
+  btn.title='Get news notifications';
+  btn.style.cssText='position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:65;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:linear-gradient(135deg,#0066ff,#0047b3);color:#fff;font-size:21px;line-height:1;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center';
+  btn.textContent='\uD83D\uDD14';
+  function toast(msg){
+    var t=document.createElement('div');
+    t.textContent=msg;
+    t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:66;background:#14213d;color:#fff;padding:11px 18px;border-radius:999px;font:600 14px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:92vw;text-align:center';
+    document.body.appendChild(t);setTimeout(function(){t.remove();},3500);
+  }
+  function markOn(){btn.textContent='\u2713';btn.title='Notifications on — tap to turn off';}
+  function markOff(){btn.textContent='\uD83D\uDD14';btn.title='Get news notifications';}
+  navigator.serviceWorker.ready.then(function(reg){
+    return reg.pushManager.getSubscription().then(function(sub){
+      if(sub&&Notification.permission==='granted'){markOn();save(sub).catch(function(){});}
+      btn.addEventListener('click',function(){
+        reg.pushManager.getSubscription().then(function(cur){
+          if(cur&&Notification.permission==='granted'){
+            var ep=cur.endpoint;
+            return cur.unsubscribe().then(function(){
+              fetch(SB+'/rest/v1/rpc/ald_push_unsubscribe',{method:'POST',keepalive:true,
+                headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},
+                body:JSON.stringify({p_endpoint:ep})}).catch(function(){});
+              markOff();toast('Notifications turned off.');
+            });
+          }
+          return Notification.requestPermission().then(function(p){
+            if(p!=='granted'){toast('Notifications not allowed in this browser.');return;}
+            return reg.pushManager.subscribe({userVisibleOnly:true,
+              applicationServerKey:b64u(VAPID)}).then(function(s2){
+              return save(s2).then(function(r){
+                if(r&&r.ok){markOn();toast('\u2713 You will get news notifications (max 1 a day).');}
+                else toast('Could not save. Please try again.');
+              });
+            });
+          });
+        }).catch(function(){toast('Could not turn on notifications.');});
+      });
+      document.body.appendChild(btn);
+    });
+  }).catch(function(){});
+}catch(e){}})();
