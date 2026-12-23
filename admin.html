@@ -431,6 +431,7 @@ lo.addEventListener("click",function(ev){
 <button type="button" class="admin-tab" id="tab-rejected" role="tab" aria-selected="false">✕ Rejected<span class="count" id="count-rejected">0</span></button>
 <button type="button" class="admin-tab" id="tab-contacts" role="tab" aria-selected="false">✉️ Contributor Contacts<span class="count" id="count-contacts">0</span></button>
 <button type="button" class="admin-tab" id="tab-visitors" role="tab" aria-selected="false">👥 Visitors</button>
+<button type="button" class="admin-tab" id="tab-copyright" role="tab" aria-selected="false">© Copyright Claims<span class="count" id="count-copyright">0</span></button>
 </div>
 <input type="search" class="admin-search" id="admin-search" placeholder="🔍 Search by title, author or category…" aria-label="Search posts">
 <section class="admin-section" id="admin-sec-pending"><h2>⏳ Waiting for Review</h2>
@@ -512,11 +513,88 @@ else loadStatus();
 loadStatus();var _rf=document.getElementById("admin-refresh");if(_rf)_rf.addEventListener("click",function(){statusLoaded=false;loadStatus();});setInterval(function(){var _p=document.getElementById("admin-panel");if(!document.hidden&&_p&&_p.style.display!=="none"){statusLoaded=false;loadStatus();}},45000);})();
 </script>
 <p><a class="btn" href="https://americalifedaily.goatcounter.com/" target="_blank" rel="noopener" style="display:inline-block;padding:12px 22px;background:#0066ff;color:#fff;text-decoration:none">📊 Open Visitor Dashboard</a></p></section>
+<section class="admin-section" id="admin-copyright" style="display:none"><h2>© Copyright Claims (private)</h2>
+<p>Copyright / DMCA claims sent from the public Copyright page. <strong>Claimant name and email are private — admin only, never published.</strong> Review each claim, remove infringing material if proven, then set its status.</p>
+<p class="visitor-note" id="copyright-status" role="status" aria-live="polite">Log in to load claims.</p>
+<div id="copyright-list"></div></section>
+<script>
+/* Copyright Claims button/list (2026-12-23, Tanvir): this button opens
+   the private copyright claim list. Full admin/owner password only on
+   server (ald_check_admin); named review-only admins never see it. */
+(function(){var tab=document.getElementById("tab-copyright"),sec=document.getElementById("admin-copyright"),panel=document.getElementById("admin-panel");
+if(!tab||!sec||!panel)return;
+var SB="https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/",KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo";
+var pw="",loaded=false,busy=false;
+var others=[["tab-pending","admin-sec-pending"],["tab-published","admin-sec-published"],["tab-rejected","admin-sec-rejected"],["tab-contacts","admin-sec-contacts"],["tab-visitors","admin-visitors"]];
+function cap(){var i=document.getElementById("a-pw");if(i&&i.value)pw=i.value;}
+var lb=document.getElementById("login-btn");if(lb)lb.addEventListener("click",cap,true);
+var lf=document.getElementById("admin-login");if(lf)lf.addEventListener("submit",cap,true);
+function rpc(name,args){return fetch(SB+name,{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(args)})
+.then(function(r){return r.text().then(function(t){var d=null;try{d=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((d&&(d.message||d.hint))||("HTTP "+r.status));return d;});});}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function link(url,label){if(!/^https:\/\//i.test(url||""))return el("span",null,url||"—");var a=el("a",null,label||url);a.href=url;a.target="_blank";a.rel="noopener nofollow";return a;}
+function render(data){
+ var list=document.getElementById("copyright-list"),st=document.getElementById("copyright-status"),cnt=document.getElementById("count-copyright");
+ var claims=(data&&data.claims)||[];if(cnt)cnt.textContent=(data&&data.new_count)||0;
+ if(st)st.textContent=claims.length?((data.total||claims.length)+" claim(s) · "+(data.new_count||0)+" new. Newest first."):"No copyright claims yet.";
+ list.textContent="";
+ claims.forEach(function(c){
+  var card=el("div","copyright-card");
+  card.appendChild(el("h3",null,"© Claim #"+c.id+" — "+(c.work_title||"")));
+  var meta=el("div","copyright-meta");
+  meta.appendChild(el("div",null,"👤 "+(c.claimant_name||"")+(c.organization?" · "+c.organization:"")));
+  var em=el("div",null,"✉️ ");var ma=el("a",null,c.claimant_email||"");ma.href="mailto:"+(c.claimant_email||"");em.appendChild(ma);meta.appendChild(em);
+  meta.appendChild(el("div",null,"📅 "+(c.created_at?new Date(c.created_at).toLocaleString():"")+" · Status: "+(c.status||"new")));
+  var postBox=el("div",null);postBox.style.cssText="background:rgba(232,17,45,.08);border:1px solid rgba(232,17,45,.35);border-radius:12px;padding:12px;margin:10px 0";
+  postBox.appendChild(el("div",null,"⚠️ Copyright claim on this post:"));
+  var postTitle=el("div",null,"Loading post title…");postTitle.style.cssText="font-weight:800;font-size:17px;margin:5px 0";postBox.appendChild(postTitle);
+  var inf=el("div",null,"🔗 ");inf.appendChild(link(c.infringing_url));postBox.appendChild(inf);
+  var viewBtn=el("a",null,"👀 View Post");viewBtn.href=c.infringing_url;viewBtn.target="_blank";viewBtn.rel="noopener";viewBtn.style.cssText="display:inline-block;margin-top:9px;padding:9px 16px;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;text-decoration:none";postBox.appendChild(viewBtn);
+  meta.appendChild(postBox);
+  var _m=(c.infringing_url||"").match(/[?&]id=([0-9a-fA-F-]{36})/);
+  if(_m){rpc("ald_community_article",{p_id:_m[1]}).then(function(rows){postTitle.textContent=(rows&&rows[0]&&rows[0].title)?rows[0].title:"Post not found / already removed";}).catch(function(){postTitle.textContent="Community post";});}
+  else{try{postTitle.textContent=decodeURIComponent(new URL(c.infringing_url).pathname.replace(/^\//,"").replace(/\.html$/,"").replace(/[-_]/g," "))||"America Life Daily page";}catch(e){postTitle.textContent="America Life Daily page";}}
+  if(c.original_url){var org=el("div",null,"🎨 Original: ");org.appendChild(link(c.original_url));meta.appendChild(org);}
+  card.appendChild(meta);
+  card.appendChild(el("div","copyright-desc",c.description||""));
+  var actions=el("div","copyright-actions");
+  var sel=document.createElement("select");sel.setAttribute("aria-label","Claim status");
+  [["new","🆕 New"],["reviewing","👀 Reviewing"],["removed","🗑 Material removed"],["rejected","✕ Rejected"],["resolved","✅ Resolved"]].forEach(function(o){var op=document.createElement("option");op.value=o[0];op.textContent=o[1];if(o[0]===(c.status||"new"))op.selected=true;sel.appendChild(op);});
+  var save=el("button",null,"Save Status");save.type="button";
+  save.addEventListener("click",function(){save.disabled=true;rpc("ald_admin_copyright_claim_status",{p_password:pw,p_id:c.id,p_status:sel.value})
+   .then(function(){loaded=false;load();}).catch(function(e){alert("Could not save: "+e.message);save.disabled=false;});});
+  var delPost=el("button",null,"🗑 Delete Claimed Post → Rejected");delPost.type="button";delPost.style.cssText="background:#e8112d;color:#fff;border:0";
+  delPost.addEventListener("click",function(){if(!confirm("Delete this claimed post from the site and move it to Rejected? Claim will be marked Material removed."))return;delPost.disabled=true;delPost.textContent="Deleting post…";
+   rpc("ald_admin_copyright_delete_post",{p_password:pw,p_claim_id:c.id}).then(function(){loaded=false;load();alert("✅ Post deleted from site and moved to Rejected.");})
+   .catch(function(e){alert("Could not delete post: "+e.message);delPost.disabled=false;delPost.textContent="🗑 Delete Claimed Post → Rejected";});});
+  var resolveBtn=el("button",null,"✅ Resolve Claim");resolveBtn.type="button";
+  resolveBtn.addEventListener("click",function(){resolveBtn.disabled=true;rpc("ald_admin_copyright_claim_status",{p_password:pw,p_id:c.id,p_status:"resolved"})
+   .then(function(){loaded=false;load();}).catch(function(e){alert("Could not resolve: "+e.message);resolveBtn.disabled=false;});});
+  var del=el("button",null,"Delete Claim");del.type="button";
+  del.addEventListener("click",function(){if(!confirm("Delete copyright claim #"+c.id+" permanently?"))return;del.disabled=true;
+   rpc("ald_admin_copyright_claim_delete",{p_password:pw,p_id:c.id}).then(function(){loaded=false;load();})
+   .catch(function(e){alert("Could not delete: "+e.message);del.disabled=false;});});
+  actions.appendChild(sel);actions.appendChild(save);actions.appendChild(delPost);actions.appendChild(resolveBtn);actions.appendChild(del);card.appendChild(actions);
+  list.appendChild(card);
+ });
+}
+function load(){cap();if(busy||loaded||panel.style.display==="none"||!pw)return;busy=true;loaded=true;
+ var st=document.getElementById("copyright-status");if(st)st.textContent="Loading copyright claims…";
+ rpc("ald_admin_copyright_claims",{p_password:pw}).then(render)
+ .catch(function(e){loaded=false;if(st)st.textContent=/ald_admin_copyright_claims|404|schema cache/i.test(e.message||"")?"⏳ Copyright claim backend is being activated (SQL setup pending).":"Could not load claims. Tap Refresh to retry.";})
+ .then(function(){busy=false;});}
+tab.addEventListener("click",function(){others.forEach(function(p){var x=document.getElementById(p[1]);if(x)x.style.display="none";var t=document.getElementById(p[0]);if(t)t.setAttribute("aria-selected","false");});
+ sec.style.display="";tab.setAttribute("aria-selected","true");load();sec.scrollIntoView({behavior:"smooth",block:"start"});});
+others.forEach(function(p){var t=document.getElementById(p[0]);if(t)t.addEventListener("click",function(){sec.style.display="none";tab.setAttribute("aria-selected","false");});});
+var rf=document.getElementById("admin-refresh");if(rf)rf.addEventListener("click",function(){loaded=false;load();});
+if(window.MutationObserver)new MutationObserver(function(){if(panel.style.display!=="none")load();else{loaded=false;pw="";}}).observe(panel,{attributes:true,attributeFilter:["style"]});
+})();
+</script>
 <script>
 /* Visitors button/tab (2026-12-23, Tanvir): opens the Visitors section
    with daily/month/lifetime, countries, clicks and Gmail data. */
 (function(){var tab=document.getElementById("tab-visitors"),sec=document.getElementById("admin-visitors");if(!tab||!sec)return;
-var others=[["tab-pending","admin-sec-pending"],["tab-published","admin-sec-published"],["tab-rejected","admin-sec-rejected"],["tab-contacts","admin-sec-contacts"]];
+var others=[["tab-pending","admin-sec-pending"],["tab-published","admin-sec-published"],["tab-rejected","admin-sec-rejected"],["tab-contacts","admin-sec-contacts"],["tab-copyright","admin-copyright"]];
 tab.addEventListener("click",function(){others.forEach(function(p){var x=document.getElementById(p[1]);if(x)x.style.display="none";var t=document.getElementById(p[0]);if(t)t.setAttribute("aria-selected","false");});sec.style.display="";tab.setAttribute("aria-selected","true");sec.scrollIntoView({behavior:"smooth",block:"start"});});
 others.forEach(function(p){var t=document.getElementById(p[0]);if(t)t.addEventListener("click",function(){sec.style.display="none";tab.setAttribute("aria-selected","false");});});})();
 /* Visitors auto-refresh (2026-12-23, Tanvir): every 45s while logged in
@@ -739,7 +817,7 @@ window.__aldWhoami=function(pw){
   if(d.role==="owner"&&bar)bar.textContent="✓ Logged in as Site Owner";
   if(d.role==="admin"){
    if(bar)bar.textContent="✓ Logged in as Admin — "+d.name+" (review only)";
-   ["tab-published","tab-rejected","tab-contacts","tab-visitors","admin-visitors",
+   ["tab-published","tab-rejected","tab-contacts","tab-visitors","admin-visitors","tab-copyright","admin-copyright",
     "recover-password-btn","change-password-btn","manage-admins-btn",
     "admin-sec-published","admin-sec-rejected","admin-sec-contacts"]
    .forEach(function(id){var e=document.getElementById(id);if(e)e.style.display="none";});
@@ -895,6 +973,7 @@ if(tab)tab.addEventListener("click",function(ev){
 <li><a href="privacy.html">Privacy Policy</a></li>
 <li><a href="terms.html">Terms of Use</a></li>
 <li><a href="corrections.html">Correction Policy</a></li>
+<li><a href="copyright.html">© Copyright / DMCA</a></li>
 <li><a href="advertise.html">📣 Advertise With Us</a></li>
 <li><a href="disclosure.html">Advertising &amp; Affiliate Disclosure</a></li>
 <li><a href="admin.html">Admin</a></li></ul></nav>
