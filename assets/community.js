@@ -284,7 +284,7 @@ if(art){var id=new URLSearchParams(location.search).get("id")||"";
  function renderStory(r,full){
   art.textContent="";
   document.title=r.title+" | America Life Daily";
-  try{var _cu="https://americalifedaily.online/community.html?id="+encodeURIComponent(r.id||id);
+  try{var _sid=r.id||id;var _cu=(window.__aldShareIds&&window.__aldShareIds.indexOf(_sid)>=0)?"https://americalifedaily.online/share/"+encodeURIComponent(_sid)+".html":"https://americalifedaily.online/community.html?id="+encodeURIComponent(_sid);
    var _can=document.querySelector('link[rel="canonical"]');if(_can)_can.href=_cu;
    var _og=document.querySelector('meta[property="og:url"]');if(_og)_og.setAttribute("content",_cu);
    var _ld=document.getElementById("ald-community-ld");if(_ld)_ld.remove();
