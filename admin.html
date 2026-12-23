@@ -722,7 +722,7 @@ lo.addEventListener("click",function(ev){
 (function(){var f=document.getElementById("send-gmail-form");if(!f||f.dataset.wired)return;f.dataset.wired="1";
 var st=document.getElementById("send-gmail-status"),cnt=document.getElementById("send-gmail-count");
 var SB="https://rvbtvnmmztkggtbamxsh.supabase.co",KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo";
-var savedPw="",busy=false,armed=false,statusLoaded=false;
+var savedPw="",busy=false,armed=false,statusLoaded=false,dailyLimit=1;
 function capturePw(){var i=document.getElementById("a-pw");if(i&&i.value)savedPw=i.value;}
 var lb=document.getElementById("login-btn");if(lb)lb.addEventListener("click",capturePw,true);
 var lf=document.getElementById("admin-login");if(lf)lf.addEventListener("submit",capturePw,true);
@@ -764,12 +764,13 @@ loadStatus();var _rf=document.getElementById("admin-refresh");if(_rf)_rf.addEven
 <section class="admin-section" id="admin-notification" style="display:none;border-radius:18px;border-top:5px solid #e8112d;background:linear-gradient(180deg,#fff5f5,#fff);padding:22px"><h2 style="font-size:26px;margin:0 0 6px;color:#14213d">🔔 Notification</h2><p class="visitor-note">Everything notification-related here together: subscribers, on/off status, sent today and sending. Private — admin only.</p>
 <div class="visitor-tiles" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">
 <div class="visitor-tile total"><span class="vnum" id="notif-subscribers">…</span><span class="vlabel">🔔 Subscribers</span></div>
-<div class="visitor-tile today"><span class="vnum" id="notif-sent-today">…</span><span class="vlabel">📤 Sent today (max 1/day)</span></div>
+<div class="visitor-tile today"><span class="vnum" id="notif-sent-today">…</span><span class="vlabel" id="notif-sent-label">📤 Sent today (max 1/day)</span></div>
 <div class="visitor-tile yesterday"><span class="vnum" id="notif-onoff" style="font-size:22px;padding-top:5px">…</span><span class="vlabel">Notification status</span></div>
 </div>
+<div id="notif-limit-box" style="margin-top:18px;border:2px solid #7c3aed;border-radius:18px;padding:18px;text-align:left;background:linear-gradient(180deg,#ffffff,#f5f3ff);color:#14213d!important;box-shadow:0 8px 24px rgba(20,33,61,.14)"><h3 style="font-family:Arial,sans-serif;margin:0 0 8px;color:#14213d!important;font-size:22px">⚙️ Daily limit per reader</h3><p class="small" style="color:#334155!important;font-size:16px;line-height:1.55">Default is <strong>1 notification per day</strong> for each reader. Admin can increase it here — the server enforces this limit.</p><label for="notif-limit-select" style="color:#14213d!important;font-weight:800">Notifications per reader per day</label><select id="notif-limit-select" style="display:block;box-sizing:border-box;width:100%;max-width:320px;border-radius:14px;margin:6px 0 12px;padding:12px;background:#fff!important;color:#14213d!important;border:2px solid #cbd5e1;font-size:16px;font-weight:700"><option value="1">1 / day (default)</option><option value="2">2 / day</option><option value="3">3 / day</option><option value="5">5 / day</option><option value="10">10 / day</option></select><button type="button" id="notif-limit-save" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#7c3aed;color:#fff;font-weight:800;font-size:16px;cursor:pointer">💾 Save limit</button><p class="visitor-note" id="notif-limit-status" role="status" aria-live="polite" style="color:#14213d!important;font-weight:700"></p></div>
 <div id="send-push-box" style="margin-top:18px;border:2px solid #e8112d;border-radius:18px;padding:18px;text-align:left;background:linear-gradient(180deg,#ffffff,#fff5f5);color:#14213d!important;box-shadow:0 8px 24px rgba(20,33,61,.14)">
 <h3 style="font-family:Arial,sans-serif;margin:0 0 8px;color:#14213d!important;font-size:22px">🔔 Send Notification</h3>
-<p class="small" style="color:#334155!important;font-size:16px;line-height:1.55">Send a phone notification <strong>only to readers who tapped 🔔 and allowed notifications</strong>. <strong>Max 1 notification per day</strong> — the server stops a second one the same day.</p><p class="visitor-note" id="send-push-count" style="color:#334155!important;font-weight:700"></p>
+<p class="small" style="color:#334155!important;font-size:16px;line-height:1.55">Send a phone notification <strong>only to readers who tapped 🔔 and allowed notifications</strong>. <strong id="send-push-max">Max 1 notification per day</strong> — readers get at most the daily limit below; the server stops extra ones the same day. Admin can increase the limit.</p><p class="visitor-note" id="send-push-count" style="color:#334155!important;font-weight:700"></p>
 <form id="send-push-form" class="news-form" method="post" action="#" onsubmit="return false">
 <label for="send-push-title" style="color:#14213d!important;font-weight:800">Title</label>
 <input id="send-push-title" type="text" autocomplete="off" maxlength="100" placeholder="America Life Daily" style="box-sizing:border-box;border-radius:14px;margin:6px 0 12px;background:#fff!important;color:#14213d!important;border:2px solid #cbd5e1">
@@ -797,16 +798,16 @@ function pw(){capturePw();return savedPw||window.__aldOwnerPw||"";}
 function loadStatus(){var p=pw();if(statusLoaded||!p||!cnt)return;statusLoaded=true;
  fetch(SB+"/rest/v1/rpc/ald_admin_push_status",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_password:p})})
  .then(function(r){return r.ok?r.json():null;})
- .then(function(d){if(d&&typeof d.subscriber_count==="number")cnt.textContent=d.subscriber_count+" reader(s) allowed notifications · "+(d.sent_today||0)+" sent today (max 1/day).";var nc=document.getElementById("count-notification");if(nc)nc.textContent=d.subscriber_count;
+ .then(function(d){if(d&&typeof d.subscriber_count==="number")dailyLimit=d.daily_limit||1;cnt.textContent=d.subscriber_count+" reader(s) allowed notifications · "+(d.sent_today||0)+" sent today (max "+dailyLimit+"/day).";var ls=document.getElementById("notif-limit-select");if(ls)ls.value=String(dailyLimit);var sl=document.getElementById("notif-sent-label");if(sl)sl.textContent="📤 Sent today (max "+dailyLimit+"/day)";var mx=document.getElementById("send-push-max");if(mx)mx.textContent="Max "+dailyLimit+" notification(s) per day";var nc=document.getElementById("count-notification");if(nc)nc.textContent=d.subscriber_count;
    var ns=document.getElementById("notif-subscribers");if(ns)ns.textContent=d.subscriber_count;
-   var nt=document.getElementById("notif-sent-today");if(nt)nt.textContent=(d.sent_today||0)+" / 1";
-   var no=document.getElementById("notif-onoff");if(no)no.textContent=d.subscriber_count>0?((d.sent_today||0)>=1?"✓ Sent today":"● ON — ready"):"○ OFF — no subscribers";else{statusLoaded=false;}})
+   var nt=document.getElementById("notif-sent-today");if(nt)nt.textContent=(d.sent_today||0)+" / "+dailyLimit;
+   var no=document.getElementById("notif-onoff");if(no)no.textContent=d.subscriber_count>0?((d.sent_today||0)>=dailyLimit?"✓ Limit reached today":"● ON — ready"):"○ OFF — no subscribers";else{statusLoaded=false;}})
  .catch(function(){statusLoaded=false;});}
 f.addEventListener("submit",function(ev){if(ev)ev.preventDefault();if(busy)return;
  var t=document.getElementById("send-push-title"),m=document.getElementById("send-push-message"),u=document.getElementById("send-push-url");
  if(!t.value.trim()||!m.value.trim()){if(st)st.textContent="Please write a title and a message first. Nothing was sent.";return;}
  if(!pw()){if(st)st.textContent="Please log in again, then try sending. Nothing was sent.";return;}
- if(!armed){armed=true;if(st)st.textContent="⚠️ Tap Send Notification once more to confirm — it will go only to readers who allowed notifications, and uses today's 1 notification.";setTimeout(function(){armed=false;},15000);return;}
+ if(!armed){armed=true;if(st)st.textContent="⚠️ Tap Send Notification once more to confirm — it will go only to readers who allowed notifications, and counts toward today's limit of "+dailyLimit+" per reader.";setTimeout(function(){armed=false;},15000);return;}
  armed=false;busy=true;
  var btn=document.getElementById("send-push-btn");if(btn)btn.disabled=true;
  if(st)st.textContent="Sending…";
@@ -820,6 +821,14 @@ f.addEventListener("submit",function(ev){if(ev)ev.preventDefault();if(busy)retur
 });
 /* Separate Notification button (Version 15, Tanvir): opens the Send
    Notification box (in Visitors) and scrolls straight to it. */
+
+var lsave=document.getElementById("notif-limit-save");
+if(lsave)lsave.addEventListener("click",function(){var ls=document.getElementById("notif-limit-select"),lst=document.getElementById("notif-limit-status");if(!pw()){if(lst)lst.textContent="Please log in again, then save. Nothing was changed.";return;}lsave.disabled=true;if(lst)lst.textContent="Saving…";
+ fetch(SB+"/rest/v1/rpc/ald_admin_push_set_limit",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_password:pw(),p_limit:parseInt(ls.value,10)})})
+ .then(function(r){return r.text().then(function(x){var d=null;try{d=x?JSON.parse(x):null}catch(e){}if(!r.ok)throw new Error((d&&d.message)||"setup");return d;});})
+ .then(function(d){dailyLimit=(d&&d.daily_limit)||parseInt(ls.value,10);if(lst)lst.textContent="✓ Saved: max "+dailyLimit+" notification(s) per reader per day.";statusLoaded=false;loadStatus();})
+ .catch(function(e){if(lst)lst.textContent=/setup|404|failed to fetch|function/i.test(e.message||"")?"⏳ Limit setting setup is not finished yet — limit stays 1/day.":("❌ "+e.message);})
+ .then(function(){lsave.disabled=false;});});
 var ntab=document.getElementById("tab-notification");
 if(ntab){var nsec=document.getElementById("admin-notification");
  ntab.addEventListener("click",function(){
