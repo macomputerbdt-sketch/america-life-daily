@@ -1288,21 +1288,21 @@ function pairs(list){
    out.push({a:A.r,b:B.r,score:score,tj:tj,sj:sj,sameUrl:sameUrl});}
  out.sort(function(x,y){return y.score-x.score;});return out;}
 function postBlock(r,other){
- var d=el("div");d.style.cssText="border:1px solid rgba(120,140,180,.45);border-radius:12px;padding:10px;margin:8px 0";
+ var d=el("div");d.style.cssText="border:1px solid rgba(120,140,180,.45);border-radius:12px;padding:8px;margin:8px 0;min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;overflow-wrap:anywhere;word-break:break-word";
  var im=el("img");im.src="/assets/share/"+encodeURIComponent(r.id)+".svg";
  im.alt=r.title||"News photo";im.loading="lazy";
- im.style.cssText="width:100%;height:110px;object-fit:cover;border-radius:10px;display:block;background:#dbe6f7";
+ im.style.cssText="width:100%;max-width:100%;height:110px;object-fit:cover;border-radius:10px;display:block;background:#dbe6f7;box-sizing:border-box";
  im.onerror=function(){im.style.display="none";};
  d.appendChild(im);
- d.appendChild(el("h3",null,r.title||"(no title)"));
- d.appendChild(el("p","meta",(r.category||"")+(r.approved_at?" · "+new Date(r.approved_at).toLocaleString("en-GB",{day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"}):"")));
- if(r.story)d.appendChild(el("p",null,String(r.story).slice(0,180)+"…"));
+ var th=el("h3",null,r.title||"(no title)");th.style.cssText="font-size:17px;line-height:1.35;margin:10px 0 6px;overflow-wrap:anywhere";d.appendChild(th);
+ var mt=el("p","meta",(r.category||"")+(r.approved_at?" · "+new Date(r.approved_at).toLocaleString("en-GB",{day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"}):""));mt.style.cssText="font-size:13px;overflow-wrap:anywhere";d.appendChild(mt);
+ if(r.story){var sp=el("p",null,String(r.story).slice(0,180)+"…");sp.style.cssText="font-size:14px;line-height:1.5;overflow-wrap:anywhere";d.appendChild(sp);}
  var act=el("div","review-actions");
  var view=el("a","approve","👀 View Post");view.href="/community.html?id="+encodeURIComponent(r.id);
  view.target="_blank";view.rel="noopener";
- view.style.cssText="display:inline-block;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:800;margin:4px 6px 4px 0";
+ view.style.cssText="display:block;width:100%;box-sizing:border-box;padding:10px 8px;border-radius:999px;text-decoration:none;font-weight:800;margin:4px 0;text-align:center;white-space:normal;overflow-wrap:anywhere";
  act.appendChild(view);
- var del=el("button","reject","🗑 Delete — এইটা Duplicate (Move to Rejected)");del.type="button";
+ var del=el("button","reject","🗑 Delete — এইটা Duplicate (Move to Rejected)");del.type="button";del.style.cssText="display:block;width:100%;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;margin:4px 0;padding:10px 8px";
  del.addEventListener("click",function(){
   if(!confirm("Move this post to Rejected?\n\n"+(r.title||"")+"\n\nIt will disappear from the site. You can approve it back from Rejected later."))return;
   cap();del.disabled=true;del.textContent="Moving…";
@@ -1325,11 +1325,11 @@ function render(){
   "✅ কোনো duplicate পাওয়া যায়নি বন্ধু — "+rows.length+"টা published post check হয়েছে।"));return;}
  list.appendChild(el("p","visitor-note","⚠️ সম্ভাব্য duplicate জোড়া: "+ps.length+"টা ("+rows.length+"টা post check করে)। দুইটা post পাশাপাশি আছে — যেকোনো একটা Delete (Move to Rejected) করলেই হবে, সাধারণত পরের/নতুনটা।"));
  ps.forEach(function(p){
-  var card=el("div","review-card");card.style.borderLeft="6px solid #e8112d";
+  var card=el("div","review-card");card.style.cssText="border-left:6px solid #e8112d;max-width:100%;box-sizing:border-box;overflow:hidden;padding:12px 10px";
   card.appendChild(el("h3",null,"⚠️ মিল "+Math.round(p.score*100)+"%"+
    (p.sameUrl?" · একই source link":"")+" · headline মিল "+Math.round(p.tj*100)+
    "% · story মিল "+Math.round(p.sj*100)+"%"));
-  var side=el("div");side.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start";
+  var side=el("div");side.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden";
   side.appendChild(postBlock(p.a,p.b));side.appendChild(postBlock(p.b,p.a));
   card.appendChild(side);
   list.appendChild(card);});}
