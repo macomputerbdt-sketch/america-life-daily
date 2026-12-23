@@ -89,7 +89,7 @@
 var st=document.getElementById("cc-status"),btn=document.getElementById("cc-btn");
 function v(id){var e=document.getElementById(id);return e?e.value.trim():"";}
 function msg(t,ok){st.className="form-status "+(ok?"ok":"err");st.textContent=t;st.scrollIntoView({block:"nearest"});}
-var q=new URLSearchParams(location.search).get("url");if(q)document.getElementById("cc-infringing").value=q;
+var _cp=new URLSearchParams(location.search);var q=_cp.get("url")||_cp.get("post");var qt=_cp.get("title");if(q&&/^https:[/][/]americalifedaily[.]online([/]|$)/.test(q))document.getElementById("cc-infringing").value=q;if(qt){var _note=document.createElement("p");_note.className="form-status ok";_note.textContent="⚠️ Copyright claim about this post: "+qt.slice(0,300);f.insertAdjacentElement("beforebegin",_note);var _d=document.getElementById("cc-desc");if(_d&&!_d.value)_d.placeholder="Explain what material in this post is yours, where it appears, and your proof...";}
 f.addEventListener("submit",function(ev){ev.preventDefault();
 if(btn){btn.disabled=true;btn.textContent="Sending…";}
 fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_submit_copyright_claim",{method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_name:v("cc-name"),p_email:v("cc-email"),p_organization:v("cc-org")||null,p_work_title:v("cc-work"),p_original_url:v("cc-original")||null,p_infringing_url:v("cc-infringing"),p_description:v("cc-desc"),p_good_faith:document.getElementById("cc-good").checked,p_accuracy:document.getElementById("cc-acc").checked,p_website:v("cc-website")})})
