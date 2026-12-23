@@ -767,19 +767,19 @@ loadStatus();var _rf=document.getElementById("admin-refresh");if(_rf)_rf.addEven
 <div class="visitor-tile today"><span class="vnum" id="notif-sent-today">…</span><span class="vlabel">📤 Sent today (max 1/day)</span></div>
 <div class="visitor-tile yesterday"><span class="vnum" id="notif-onoff" style="font-size:22px;padding-top:5px">…</span><span class="vlabel">Notification status</span></div>
 </div>
-<div id="send-push-box" style="margin-top:18px;border:2px solid #e8112d;border-radius:16px;padding:16px;text-align:left">
-<h3 style="font-family:Arial,sans-serif;margin:0 0 8px">🔔 Send Notification</h3>
-<p class="small">Send a phone notification <strong>only to readers who tapped 🔔 and allowed notifications</strong>. <strong>Max 1 notification per day</strong> — the server stops a second one the same day.</p><p class="visitor-note" id="send-push-count"></p>
+<div id="send-push-box" style="margin-top:18px;border:2px solid #e8112d;border-radius:18px;padding:18px;text-align:left;background:linear-gradient(180deg,#ffffff,#fff5f5);color:#14213d!important;box-shadow:0 8px 24px rgba(20,33,61,.14)">
+<h3 style="font-family:Arial,sans-serif;margin:0 0 8px;color:#14213d!important;font-size:22px">🔔 Send Notification</h3>
+<p class="small" style="color:#334155!important;font-size:16px;line-height:1.55">Send a phone notification <strong>only to readers who tapped 🔔 and allowed notifications</strong>. <strong>Max 1 notification per day</strong> — the server stops a second one the same day.</p><p class="visitor-note" id="send-push-count" style="color:#334155!important;font-weight:700"></p>
 <form id="send-push-form" class="news-form" method="post" action="#" onsubmit="return false">
-<label for="send-push-title">Title</label>
-<input id="send-push-title" type="text" autocomplete="off" maxlength="100" placeholder="America Life Daily" style="box-sizing:border-box;border-radius:14px;margin:6px 0 12px">
-<label for="send-push-message">Message</label>
-<textarea id="send-push-message" rows="3" maxlength="300" placeholder="Write the notification message…" style="box-sizing:border-box;border-radius:14px;margin:6px 0 12px"></textarea>
-<label for="send-push-url">Open link (optional)</label>
-<input id="send-push-url" type="text" autocomplete="off" maxlength="300" placeholder="/" style="box-sizing:border-box;border-radius:14px;margin:6px 0 12px">
+<label for="send-push-title" style="color:#14213d!important;font-weight:800">Title</label>
+<input id="send-push-title" type="text" autocomplete="off" maxlength="100" placeholder="America Life Daily" style="box-sizing:border-box;border-radius:14px;margin:6px 0 12px;background:#fff!important;color:#14213d!important;border:2px solid #cbd5e1">
+<label for="send-push-message" style="color:#14213d!important;font-weight:800">Message</label>
+<textarea id="send-push-message" rows="3" maxlength="300" placeholder="Write the notification message…" style="box-sizing:border-box;border-radius:14px;margin:6px 0 12px;background:#fff!important;color:#14213d!important;border:2px solid #cbd5e1"></textarea>
+<label for="send-push-url" style="color:#14213d!important;font-weight:800">Open link (optional)</label>
+<input id="send-push-url" type="text" autocomplete="off" maxlength="300" placeholder="/" style="box-sizing:border-box;border-radius:14px;margin:6px 0 12px;background:#fff!important;color:#14213d!important;border:2px solid #cbd5e1">
 <button type="submit" id="send-push-btn" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#e8112d;color:#fff;font-weight:800;font-size:16px;cursor:pointer">🔔 Send Notification</button>
 </form>
-<p class="visitor-note" id="send-push-status" role="status" aria-live="polite"></p>
+<p class="visitor-note" id="send-push-status" role="status" aria-live="polite" style="color:#14213d!important;font-weight:700"></p>
 </div>
 <script>
 /* Send Notification (Version 13): posts title/message/link + admin
