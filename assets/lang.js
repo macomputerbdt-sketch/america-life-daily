@@ -388,6 +388,56 @@
   }catch(e){}
 })();
 
+/* Version 12: Google sign-in persistence. Signed-in state must survive
+   site/service-worker updates and refreshes: keep it in three places
+   (localStorage + long cookie + IndexedDB), restore from any one,
+   roll the cookie forward on every visit, and ask the browser for
+   persistent storage so updates/cleanup do not evict it. Signed-in
+   readers never see the Google card again (subscribe opt-in excepted,
+   as Version 10). No name/email stored here, only a signed flag. */
+(function(){try{
+  if(/\/(admin|submit)\.html$/.test(location.pathname))return;
+  var KEY='ald-signed-v12';
+  function cookieSigned(){return /(?:^|; )ald_google_signed=1(?:;|$)/.test(document.cookie);}
+  function localSigned(){try{return !!(localStorage.getItem('ald-gmail-stored-v1')||localStorage.getItem('ald-gonetap-done')||localStorage.getItem('ald-gonetap-done2')||localStorage.getItem('ald-reader')||localStorage.getItem('ald-news-optin')||localStorage.getItem(KEY));}catch(e){return false;}}
+  function markSigned(){
+    try{localStorage.setItem(KEY,'1');localStorage.setItem('ald-gonetap-done','1');localStorage.setItem('ald-gonetap-done2','1');localStorage.setItem('ald-gmail-stored-v1','1');}catch(e){}
+    try{document.cookie='ald_google_signed=1; Max-Age=34560000; Path=/; SameSite=Lax; Secure';}catch(e){}
+    idbSet();
+    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+  }
+  function hideCard(){
+    if(/\/subscribe\.html$/.test(location.pathname)){try{if(!localStorage.getItem('ald-news-optin'))return;}catch(e){}}
+    var b=document.getElementById('ald-gonetap');if(b)b.hidden=true;
+    try{sessionStorage.setItem('ald-gonetap-session-done','1');}catch(e){}
+    var hn=0,ht=setInterval(function(){hn++;var c=document.getElementById('ald-gonetap');if(c)c.hidden=true;if(hn>40)clearInterval(ht);},400);
+  }
+  function idbOpen(cb){try{
+    var r=indexedDB.open('ald-reader-db',1);
+    r.onupgradeneeded=function(){try{r.result.createObjectStore('kv');}catch(e){}};
+    r.onsuccess=function(){cb(r.result);};
+    r.onerror=function(){cb(null);};
+  }catch(e){cb(null);}}
+  function idbSet(){idbOpen(function(db){if(!db)return;try{
+    db.transaction('kv','readwrite').objectStore('kv').put('1',KEY);
+  }catch(e){}});}
+  function idbGet(cb){idbOpen(function(db){if(!db)return cb(false);try{
+    var q=db.transaction('kv','readonly').objectStore('kv').get(KEY);
+    q.onsuccess=function(){cb(q.result==='1');};
+    q.onerror=function(){cb(false);};
+  }catch(e){cb(false);}});}
+  if(cookieSigned()||localSigned()){markSigned();hideCard();}
+  else idbGet(function(v){if(v){markSigned();hideCard();}});
+  /* If sign-in happens during this visit, save it to all stores too. */
+  var n=0,t=setInterval(function(){n++;
+    if(cookieSigned()||localSigned()){markSigned();clearInterval(t);}
+    else if(n>24)clearInterval(t);
+  },5000);
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden&&(cookieSigned()||localSigned()))markSigned();
+  });
+}catch(e){}})();
+
 /* Version 9: restore Google sign-in card (lost from pages; build.py footer
    also carries it, this skips if already present). */
 (function(){try{
