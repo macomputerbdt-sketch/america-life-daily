@@ -45,7 +45,7 @@
 <meta name="twitter:image" content="https://americalifedaily.online/assets/images/us-capitol-congress-veto-override.svg">
 <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="icon" href="favicon.ppm" type="image/x-portable-pixmap" sizes="96x96">
-<link rel="apple-touch-icon" href="https://wsrv.nl/?url=americalifedaily.online/assets/icon-192.svg&output=png&w=192&h=192">
+<link rel="apple-touch-icon" href="https://americalifedaily.online/assets/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -220,33 +220,7 @@ if(cached&&cached.length)render(cached);
  }).catch(function(){/* keep cached/server-rendered lists */});
 })();
 </script>
-</aside></div></main><script>
-(function(){
- var box=document.getElementById("yt-videos");if(!box)return;
- var feed="https://www.youtube.com/feeds/videos.xml?channel_id=UCDIYsdR0QWvL_RGnlnmqKnQ";
- var url="https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(feed);
- function load(tries){return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
- .catch(function(e){if(tries>0)return new Promise(function(res){setTimeout(res,2500);}).then(function(){return load(tries-1);});throw e;});}
- load(1)
- .then(function(d){
-  var items=(d&&d.items)||[];items=items.slice(0,4);if(!items.length)return;
-  var ul=document.createElement("ul");ul.className="yt-list";
-  items.forEach(function(it){
-   if(!it.link||it.link.indexOf("https://www.youtube.com/")!==0)return;
-   var li=document.createElement("li");
-   var a=document.createElement("a");a.href=it.link;a.target="_blank";a.rel="noopener";
-   if(it.thumbnail&&/^https:\/\/i\d*\.ytimg\.com\//.test(it.thumbnail)){
-    var img=document.createElement("img");img.src=it.thumbnail;img.alt="";
-    img.width=84;img.height=50;img.loading="lazy";a.appendChild(img);}
-   var t=document.createElement("a");t.href=it.link;t.target="_blank";t.rel="noopener";
-   t.textContent=it.title||"Watch on YouTube";
-   var s=document.createElement("span");s.className="yt-play";s.textContent="▶ YouTube";
-   var div=document.createElement("div");div.appendChild(t);div.appendChild(s);
-   li.appendChild(a);li.appendChild(div);ul.appendChild(li);});
-  if(ul.children.length){box.textContent="";box.appendChild(ul);}
- }).catch(function(){/* keep fallback channel link */});
-})();
-</script><footer><div class="wrap"><div class="footer-grid">
+</aside></div></main><footer><div class="wrap"><div class="footer-grid">
 <div class="footer-brand"><a class="footer-home" href="index.html" aria-label="America Life Daily — Home"><img class="ald" src="assets/ald-logo.svg" alt="ALD — America Life Daily" width="440" height="140">
 <div class="fname">America Life Daily (ALD)</div></a>
 <p class="footer-tagline"><span class="footer-tagline-title">🌍 Global Reporting, Grounded in Clarity</span>From major developments across the Americas to stories shaping every corner of the globe, we deliver timely international coverage without the noise — written in a clear, accessible voice, verified with care, and backed by transparent source citations. So you know not only what happened, but how we know it.</p>

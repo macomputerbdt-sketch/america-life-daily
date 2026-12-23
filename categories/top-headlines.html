@@ -45,7 +45,7 @@
 <meta name="twitter:image" content="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/United_States_Capitol_-_west_front.jpg/1200px-United_States_Capitol_-_west_front.jpg">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="icon" href="../favicon.ppm" type="image/x-portable-pixmap" sizes="96x96">
-<link rel="apple-touch-icon" href="https://wsrv.nl/?url=americalifedaily.online/assets/icon-192.svg&output=png&w=192&h=192">
+<link rel="apple-touch-icon" href="https://americalifedaily.online/assets/icon-192.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -470,32 +470,6 @@ fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_approved_light",
   });
  }).catch(function(){});
 }).catch(function(){});
-})();
-</script><script>
-(function(){
- var box=document.getElementById("yt-videos");if(!box)return;
- var feed="https://www.youtube.com/feeds/videos.xml?channel_id=UCDIYsdR0QWvL_RGnlnmqKnQ";
- var url="https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(feed);
- function load(tries){return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
- .catch(function(e){if(tries>0)return new Promise(function(res){setTimeout(res,2500);}).then(function(){return load(tries-1);});throw e;});}
- load(1)
- .then(function(d){
-  var items=(d&&d.items)||[];items=items.slice(0,4);if(!items.length)return;
-  var ul=document.createElement("ul");ul.className="yt-list";
-  items.forEach(function(it){
-   if(!it.link||it.link.indexOf("https://www.youtube.com/")!==0)return;
-   var li=document.createElement("li");
-   var a=document.createElement("a");a.href=it.link;a.target="_blank";a.rel="noopener";
-   if(it.thumbnail&&/^https:\/\/i\d*\.ytimg\.com\//.test(it.thumbnail)){
-    var img=document.createElement("img");img.src=it.thumbnail;img.alt="";
-    img.width=84;img.height=50;img.loading="lazy";a.appendChild(img);}
-   var t=document.createElement("a");t.href=it.link;t.target="_blank";t.rel="noopener";
-   t.textContent=it.title||"Watch on YouTube";
-   var s=document.createElement("span");s.className="yt-play";s.textContent="▶ YouTube";
-   var div=document.createElement("div");div.appendChild(t);div.appendChild(s);
-   li.appendChild(a);li.appendChild(div);ul.appendChild(li);});
-  if(ul.children.length){box.textContent="";box.appendChild(ul);}
- }).catch(function(){/* keep fallback channel link */});
 })();
 </script><footer><div class="wrap"><div class="footer-grid">
 <div class="footer-brand"><a class="footer-home" href="../index.html" aria-label="America Life Daily — Home"><img class="ald" src="../assets/ald-logo.svg" alt="ALD — America Life Daily" width="440" height="140">

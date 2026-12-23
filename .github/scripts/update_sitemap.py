@@ -363,13 +363,10 @@ def update_share_pages(rows):
             continue  # already built; approved stories do not change
         desc = re.sub(r"\s+", " ", r.get("story") or "")[:200]
         target = BASE + "community.html?id=" + rid
-        og_img = ("https://wsrv.nl/?url=" + DOMAIN +
-                  "/assets/images/us-capitol-congress-veto-override.svg"
-                  "&output=jpg&w=1200&h=675&fit=cover")
+        og_img = BASE + "assets/images/us-capitol-congress-veto-override.svg"
         has_photo = os.path.exists(os.path.join(ROOT, svg_rel))
         if has_photo:
-            og_img = ("https://wsrv.nl/?url=" + DOMAIN +
-                      f"/assets/share/{rid}.svg&output=jpg&w=1200&h=675&fit=cover")
+            og_img = BASE + f"assets/share/{rid}.svg"
         ph = "" if has_photo else share_photo(rid)
         if re.fullmatch(r"data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+", ph or ""):
             try:  # shrink preview photo so the repo stays small
@@ -389,8 +386,7 @@ def update_share_pages(rows):
                 'xmlns:xlink="http://www.w3.org/1999/xlink" '
                 'viewBox="0 0 1200 675"><image width="1200" height="675" '
                 f'preserveAspectRatio="xMidYMid slice" xlink:href="{ph}"/></svg>')
-            og_img = ("https://wsrv.nl/?url=" + DOMAIN +
-                      f"/assets/share/{rid}.svg&output=jpg&w=1200&h=675&fit=cover")
+            og_img = BASE + f"assets/share/{rid}.svg"
         if ph: has_photo=True
         changed |= write_if_changed(share_rel, story_page(r, og_img, has_photo))
         ids.append(rid)
