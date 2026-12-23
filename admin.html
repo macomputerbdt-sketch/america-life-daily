@@ -455,6 +455,7 @@ lo.addEventListener("click",function(ev){
 <button type="button" class="admin-tab" id="tab-copyright" role="tab" aria-selected="false">⚖️ Review Copyright<span class="count" id="count-copyright">0</span></button>
 <button type="button" class="admin-tab" id="tab-storage" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#0a7d4f,#0066ff);color:#fff;border-color:#0a7d4f">💾 Storage Space</button>
 <button type="button" class="admin-tab" id="tab-security" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#8b1a1a,#e8112d);color:#fff;border-color:#8b1a1a">🔐 Security<span class="count" id="count-security">0</span></button>
+<button type="button" class="admin-tab" id="tab-copycheck" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#14213d,#0066ff);color:#fff;border-color:#0066ff">🔎 Copy Check</button>
 <button type="button" class="admin-tab" id="tab-warnings" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#b45309,#e8112d);color:#fff;border-color:#b45309">🚨 Warnings<span class="count" id="count-warnings">0</span></button>
 </div>
 <input type="search" class="admin-search" id="admin-search" placeholder="🔍 Search by title, author or category…" aria-label="Search posts">
@@ -482,6 +483,14 @@ lo.addEventListener("click",function(ev){
 <p class="visitor-note">সাইটের জরুরি সমস্যা এখানে auto দেখা যাবে — copyright claim, blocked device, storage প্রায় ভরা, পুরনো pending review, email limit। প্রতি মিনিটে auto check হয়, আমার (Mohammad) credit লাগে না। কোনো warning-এ tap করলে সেই section খুলবে। Private — admin only.</p>
 <p><button type="button" id="warnings-refresh" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#b45309;color:#fff;font-weight:800;font-size:16px;cursor:pointer">↻ Refresh Warnings</button></p>
 <div id="warnings-list"><p class="visitor-note">Log in, then tap 🚨 Warnings.</p></div></section>
+<section class="admin-section" id="admin-copycheck" style="display:none"><h2>🔎 Copy Check — কেউ আমার পোস্ট ব্যবহার করলে (private)</h2>
+<p class="visitor-note">প্রতিটা published post-এর পাশে <strong>Google-এ খুঁজো</strong> চাপলে exact headline দিয়ে Google search খুলবে (আমাদের site বাদ দিয়ে) — কেউ headline/লেখা copy করে অন্য site-এ দিলে সেখানে দেখা যেতে পারে। <strong>সীমা:</strong> এটা auto ধরা নয় — Google-এ index না হলে, headline বদলে দিলে, বা Facebook/private group-এ দিলে search-এ আসবে না। Copy পেলে সেই page-এর link রেখে Google copyright removal-এ report করা যায়।</p>
+<p><input type="search" id="copycheck-manual" placeholder="নিজের headline / লেখার অংশ লিখে খুঁজো…" aria-label="Search copied text" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;margin:6px 0">
+<button type="button" id="copycheck-manual-btn" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;font-size:16px;cursor:pointer">🔎 Google-এ খুঁজো</button>
+<a href="https://www.google.com/alerts" target="_blank" rel="noopener" style="display:inline-block;padding:12px 20px;border:2px solid #0066ff;border-radius:999px;font-weight:800;text-decoration:none">🔔 Google Alerts (free auto email)</a>
+<a href="https://support.google.com/legal/answer/3110420" target="_blank" rel="noopener" style="display:inline-block;padding:12px 20px;border:2px solid #8b1a1a;border-radius:999px;font-weight:800;text-decoration:none;color:#8b1a1a">⚖️ Google Copyright Removal</a></p>
+<p class="visitor-note">Google Alerts-এ নিজের site-এর নাম / headline দিয়ে alert বানালে Google নতুন copy পেলে email পাঠাবে — free, আমার credit লাগে না।</p>
+<div id="copycheck-list"><p class="visitor-note">Log in, then tap 🔎 Copy Check.</p></div></section>
 <section class="admin-section" id="admin-visitors" style="display:none"><h2>👥 Visitors</h2><p class="visitor-note">All visitor data here: daily / month / lifetime, countries, clicks, Google sign-ins, Gmail list and Send Gmail. Private — admin only.</p>
 <h3 style="font-family:Arial,sans-serif;margin:16px 0 0">📊 GoatCounter visits</h3><div class="visitor-tiles" id="visitor-counts"><div class="visitor-tile today"><span class="vnum" id="v-today">…</span><span class="vlabel">Today</span></div><div class="visitor-tile yesterday"><span class="vnum" id="v-yesterday">…</span><span class="vlabel">Yesterday</span></div><div class="visitor-tile yesterday"><span class="vnum" id="v-month">…</span><span class="vlabel">This month</span></div><div class="visitor-tile total"><span class="vnum" id="v-total">…</span><span class="vlabel">Lifetime total</span></div></div><p class="visitor-note">GoatCounter can lag a few hours. Month = this calendar month (Saudi time).</p>
 <h3 style="font-family:Arial,sans-serif;margin:16px 0 0">🔴 Live visitors (own counter)</h3><div class="visitor-tiles" id="live-counts"><div class="visitor-tile today"><span class="vnum" id="live-today">…</span><span class="vlabel">Today</span></div><div class="visitor-tile yesterday"><span class="vnum" id="live-yesterday">…</span><span class="vlabel">Yesterday</span></div><div class="visitor-tile yesterday"><span class="vnum" id="live-month">…</span><span class="vlabel">This month</span></div><div class="visitor-tile total"><span class="vnum" id="live-total">…</span><span class="vlabel">Lifetime total</span></div></div><p class="visitor-note">Anonymous: one browser/phone counted once a day (month/lifetime = sum of daily counts). Auto-refreshes every 15 seconds.</p><h3 style="font-family:Arial,sans-serif;margin:16px 0 0">🌍 Visitor countries</h3><h4 style="font-family:Arial,sans-serif;margin:10px 0 4px">Today (daily)</h4><div id="countries-today"><p class="visitor-note">Loading…</p></div><h4 style="font-family:Arial,sans-serif;margin:10px 0 4px">This month</h4><div id="countries-month"><p class="visitor-note">Loading…</p></div><h4 style="font-family:Arial,sans-serif;margin:10px 0 4px">Lifetime total</h4><div id="countries-total"><p class="visitor-note">Loading…</p></div><p class="visitor-note">Country only — no IP, city, name or email. One phone/browser once a day; month/lifetime = sum of daily counts. Countries start counting from when this was added. A visitor from a new country is added automatically.</p><h3 style="font-family:Arial,sans-serif;margin:16px 0 0">🖱️ Unique clicks — anywhere on the site, one mobile once a day</h3><div class="visitor-tiles" id="unique-click-summary"><div class="visitor-tile today"><span class="vnum" id="unique-today">…</span><span class="vlabel">Today (daily)</span></div><div class="visitor-tile yesterday"><span class="vnum" id="unique-month">…</span><span class="vlabel">This month</span></div><div class="visitor-tile total"><span class="vnum" id="unique-total">…</span><span class="vlabel">Lifetime total</span></div></div><p class="visitor-note">First click anywhere counts; 10 clicks in 10 places still count 1 that day. Month/lifetime = sum of daily unique mobiles.</p><h4 style="font-family:Arial,sans-serif;margin:10px 0 0">Today's first click was on:</h4><div class="visitor-tiles" id="click-counts"><div class="visitor-tile today"><span class="vnum" id="click-logo">…</span><span class="vlabel">Logo today</span></div><div class="visitor-tile yesterday"><span class="vnum" id="click-home">…</span><span class="vlabel">Home today</span></div><div class="visitor-tile total"><span class="vnum" id="click-sitename">…</span><span class="vlabel">Site name today</span></div><div class="visitor-tile today"><span class="vnum" id="click-news">…</span><span class="vlabel">News today</span></div><div class="visitor-tile yesterday"><span class="vnum" id="click-other">…</span><span class="vlabel">Other today</span></div></div><p class="visitor-note" id="click-total-note">One mobile counted once a day, however many clicks. Counts before this rule stay as they were.</p><h3 style="font-family:Arial,sans-serif;margin:16px 0 0">🔗 Share counts — one mobile once per post per day</h3><div class="visitor-tiles" id="share-counts"><div class="visitor-tile today"><span class="vnum" id="share-today">…</span><span class="vlabel">Today (daily)</span></div><div class="visitor-tile yesterday"><span class="vnum" id="share-month">…</span><span class="vlabel">This month</span></div><div class="visitor-tile total"><span class="vnum" id="share-total">…</span><span class="vlabel">Lifetime total</span></div></div><p class="visitor-note" id="share-note">Anonymous share-button taps. Month/lifetime = sum of daily counts. Counting starts when this was added.</p><h4 style="font-family:Arial,sans-serif;margin:10px 0 4px">Most shared today</h4><div id="share-top-today"><p class="visitor-note">Loading…</p></div><h4 style="font-family:Arial,sans-serif;margin:10px 0 4px">Most shared this month</h4><div id="share-top-month"><p class="visitor-note">Loading…</p></div><h4 style="font-family:Arial,sans-serif;margin:10px 0 4px">Most shared lifetime</h4><div id="share-top-total"><p class="visitor-note">Loading…</p></div><h3 style="font-family:Arial,sans-serif;margin:16px 0 0">🔐 Google sign-ins &amp; Gmail</h3><div class="visitor-tiles" id="google-signin-counts"><div class="visitor-tile total"><span class="vnum" id="g-total">…</span><span class="vlabel">Total</span></div><div class="visitor-tile today"><span class="vnum" id="g-today">…</span><span class="vlabel">Today</span></div><div class="visitor-tile yesterday"><span class="vnum" id="g-last7">…</span><span class="vlabel">Last 7 days</span></div></div><p class="visitor-note" id="google-signin-note">Log in to see the count.</p>
@@ -872,7 +881,7 @@ window.__aldWhoami=function(pw){
   if(d.role==="owner"&&bar)bar.textContent="✓ Logged in as Site Owner";
   if(d.role==="admin"){
    if(bar)bar.textContent="✓ Logged in as Admin — "+d.name+" (review only)";
-   ["tab-published","tab-rejected","tab-contacts","tab-visitors","admin-visitors","tab-copyright","admin-copyright","tab-storage","admin-storage","tab-security","admin-security","tab-warnings","admin-warnings",
+   ["tab-published","tab-rejected","tab-contacts","tab-visitors","admin-visitors","tab-copyright","admin-copyright","tab-storage","admin-storage","tab-security","admin-security","tab-warnings","admin-warnings","tab-copycheck","admin-copycheck",
     "recover-password-btn","change-password-btn","manage-admins-btn",
     "admin-sec-published","admin-sec-rejected","admin-sec-contacts"]
    .forEach(function(id){var e=document.getElementById(id);if(e)e.style.display="none";});
@@ -1133,6 +1142,65 @@ document.addEventListener("visibilitychange",sync);
 if(window.MutationObserver)new MutationObserver(sync)
  .observe(panel,{attributes:true,attributeFilter:["style"]});
 sync();
+})();
+</script>
+<script>
+/* Copy Check (2026-12-23, Tanvir): see if someone copied/used our posts
+   elsewhere. One tap opens Google/Bing exact-headline search excluding
+   our own site. NOT automatic detection: unindexed, reworded, or
+   Facebook/private copies will not appear. Google Alerts link = free
+   automatic email alerts. Public approved-light RPC only, no password,
+   no private data. Named review-only admins don't see this tab. */
+(function(){var tab=document.getElementById("tab-copycheck"),sec=document.getElementById("admin-copycheck"),
+ panel=document.getElementById("admin-panel");if(!tab||!sec||!panel)return;
+var KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo",
+ SB="https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/",loaded=false;
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;
+ if(text!=null)e.textContent=text;return e;}
+function q(title){return encodeURIComponent('"'+String(title||"").replace(/"/g,"")+'" -site:americalifedaily.online');}
+function linkBtn(label,href){var a=el("a","approve",label);a.href=href;a.target="_blank";
+ a.rel="noopener";a.style.cssText="display:inline-block;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:800;margin:4px 6px 4px 0";return a;}
+function render(rows){
+ var list=document.getElementById("copycheck-list");if(!list)return;list.textContent="";
+ if(!rows.length){list.appendChild(el("p","admin-empty","No published posts found."));return;}
+ rows.forEach(function(r){
+  var card=el("div","review-card");
+  card.appendChild(el("h3",null,r.title||"(no title)"));
+  var meta=el("p","meta",r.approved_at?new Date(r.approved_at).toLocaleString():"");
+  card.appendChild(meta);
+  var act=el("div","review-actions");
+  act.appendChild(linkBtn("🔎 Google-এ খুঁজো","https://www.google.com/search?q="+q(r.title)));
+  act.appendChild(linkBtn("Bing","https://www.bing.com/search?q="+q(r.title)));
+  if(r.id)act.appendChild(linkBtn("👀 Our Post","/community.html?id="+encodeURIComponent(r.id)));
+  card.appendChild(act);list.appendChild(card);});
+ list.appendChild(el("p","visitor-note","Search-এ আমাদের site বাদ দেওয়া আছে। অন্য site-এ একই headline দেখলে সেটা copy হতে পারে — page খুলে লেখা মিলিয়ে দেখো।"));
+}
+function load(){if(loaded)return;loaded=true;
+ var list=document.getElementById("copycheck-list");
+ if(list)list.innerHTML='<p class="visitor-note">Loading published posts…</p>';
+ fetch(SB+"ald_approved_light",{method:"POST",
+  headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},
+  body:JSON.stringify({p_limit:50})}).then(function(r){return r.json();})
+ .then(function(rows){render(Array.isArray(rows)?rows:[]);})
+ .catch(function(){loaded=false;
+  if(list)list.innerHTML='<p class="visitor-note">Load হয়নি — আবার Copy Check চাপো।</p>';});}
+var mb=document.getElementById("copycheck-manual-btn");
+if(mb)mb.addEventListener("click",function(){
+ var v=(document.getElementById("copycheck-manual")||{}).value||"";
+ v=v.trim();if(!v)return;
+ window.open("https://www.google.com/search?q="+q(v),"_blank","noopener");});
+var allTabs=["tab-pending","tab-published","tab-rejected","tab-contacts",
+ "tab-visitors","tab-copyright","tab-storage","tab-security","tab-warnings"];
+var allSecs=["admin-sec-pending","admin-sec-published","admin-sec-rejected",
+ "admin-sec-contacts","admin-visitors","admin-copyright","admin-storage","admin-security","admin-warnings"];
+tab.addEventListener("click",function(){
+ allSecs.forEach(function(id){var x=document.getElementById(id);if(x)x.style.display="none";});
+ allTabs.forEach(function(id){var t=document.getElementById(id);if(t)t.setAttribute("aria-selected","false");});
+ sec.style.display="";tab.setAttribute("aria-selected","true");load();
+ sec.scrollIntoView({behavior:"smooth",block:"start"});});
+allTabs.forEach(function(id){var t=document.getElementById(id);
+ if(t)t.addEventListener("click",function(){sec.style.display="none";
+  tab.setAttribute("aria-selected","false");});});
 })();
 </script>
 <div id="owner-setup" class="notranslate" translate="no" style="display:none;margin-top:14px;padding-top:4px">
