@@ -3,11 +3,11 @@
 // revalidate) so the phone shows saved data with no buffering, while new
 // community news still arrives live from Supabase on every visit.
 // Images/CSS/JS = cache-first + background refresh. Admin/submit = fresh.
-var VERSION = 'ald-v216';
+var VERSION = 'ald-v217';
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var SHELL = ['/', '/offline.html', '/manifest.webmanifest',
-  '/assets/style.css', '/assets/style.css?v=20261223-copyright1', '/assets/community.js?v=179', '/favicon.svg', '/assets/ald-logo.svg',
+  '/assets/style.css', '/assets/style.css?v=20261223-copyright1', '/assets/community.js?v=180', '/favicon.svg', '/assets/ald-logo.svg',
   '/assets/icon-192.svg', '/assets/icon-512.svg',
   '/categories/money-benefits.html', '/categories/jobs-immigration.html',
   '/categories/weather-health.html', '/categories/consumer-alerts.html',

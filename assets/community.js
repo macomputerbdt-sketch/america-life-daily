@@ -28,7 +28,13 @@ function cacheStory(r){
 }
 function cacheStories(rows){(rows||[]).forEach(cacheStory);}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
-function photoImg(r,cls){if(!r.photo_data||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo_data))return null;var i=document.createElement("img");i.className=cls||"";i.src=r.photo_data;i.alt=r.title||"Reader photo";i.loading="lazy";i.decoding="async";return i;}
+function photoImg(r,cls){var src=null;if(r.photo_data&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo_data))src=r.photo_data;else if(r.photo&&/^assets\/share\/[A-Za-z0-9-]+\.svg$/.test(r.photo))src=(typeof PREFIX!=="undefined"?PREFIX:"")+r.photo;if(!src)return null;var i=document.createElement("img");i.className=cls||"";i.src=src;i.alt=r.title||"Reader photo";i.loading="lazy";i.decoding="async";return i;}
+/* GitHub primary store (Tanvir 2026-12-23): approved story+photo live
+   on GitHub (news/latest.json + archive/YYYY-MM.json + assets/share);
+   Supabase keeps a light stub. Fill missing story/photo from GitHub. */
+window.__aldGhLatest=null;
+function aldGhLatest(){if(!window.__aldGhLatest)window.__aldGhLatest=fetch((typeof PREFIX!=="undefined"?PREFIX:"")+"news/latest.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(d){var m={};((d&&d.posts)||[]).forEach(function(p){m[p.id]=p;});return m;}).catch(function(){return {};});return window.__aldGhLatest;}
+function aldGhFill(rows,map){(rows||[]).forEach(function(r){var g=r&&map[r.id];if(!g)return;if(!r.photo_data&&g.photo)r.photo=g.photo;if((r.story||"").length<(g.story||"").length)r.story=g.story;if(!r.source_url&&g.source_url)r.source_url=g.source_url;});return rows;}
 /* Contributor Contacts: small story photo above its Delete button.
    Photo comes from admin Approved/Pending rows already loaded (or cache),
    so no extra server call and no other part of the site changes. */
@@ -278,6 +284,8 @@ if(feed){
  window.__aldApproved=rpc("ald_approved_light",{p_limit:50},20000)
   .catch(function(){return fetchApproved(1);});
  window.__aldApproved.then(function(rows){
+  return aldGhLatest().then(function(map){return aldGhFill(rows||[],map);});
+ }).then(function(rows){
   rows=rows||[];
   try{var _cp={};JSON.parse(localStorage.getItem(FEED_CACHE_KEY)||"[]").forEach(function(r){if(r&&r.id&&r.photo_data)_cp[r.id]=r.photo_data;});
    rows.forEach(function(r){if(r&&!r.photo_data&&_cp[r.id])r.photo_data=_cp[r.id];});}catch(e){}
@@ -333,11 +341,13 @@ if(art){var id=new URLSearchParams(location.search).get("id")||"";
     art.textContent="";art.appendChild(el("h1",null,"Story Not Found"));
     art.appendChild(el("p",null,"This story is not published. It may still be under review."));retranslate();return;
    }
-   var r=rows[0];cacheStory(r);
+   var r=rows[0];
+   var _fillGh=((r.story||"").length<=230||!r.photo_data)?fetch("archive/"+String(r.approved_at||r.created_at||"").slice(0,7)+".json",{cache:"no-store"}).then(function(x){return x.ok?x.json():[];}).then(function(list){var g=(list||[]).filter(function(p){return String(p.id)===String(r.id);})[0];if(g){if((g.story||"").length>(r.story||"").length)r.story=g.story;if(!r.photo_data&&g.photo)r.photo=g.photo;if(!r.source_url&&g.source_url)r.source_url=g.source_url;}}).catch(function(){}):Promise.resolve();
+   return _fillGh.then(function(){cacheStory(r);
    try{var _ex=(r.story||"").replace(/\s+/g," ").slice(0,200);[['meta[property="og:title"]',r.title],['meta[property="og:description"]',_ex],['meta[name="twitter:title"]',r.title],['meta[name="twitter:description"]',_ex],['meta[name="description"]',_ex]].forEach(function(pair){var m=document.querySelector(pair[0]);if(m)m.setAttribute("content",pair[1]);});}catch(e){}
    renderStory(r,true);
    translateText(r.title,targetLang()).then(function(t){if(t)document.title=t+" | America Life Daily";});
-   retranslate();
+   retranslate();});
   }).catch(function(e){
    if(tries>0)return new Promise(function(res){setTimeout(res,800);}).then(function(){return loadStory(tries-1);});
    if(art.querySelector("h1"))return;

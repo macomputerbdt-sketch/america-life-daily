@@ -1,5 +1,37 @@
 [
  {
+  "id": "8a441137-983e-4a8f-afbc-1d4f21439b70",
+  "title": "United States: Trump to Sign First Farm Bill Since 2018",
+  "category": "top-headlines",
+  "story": "President Donald Trump is set to sign a new farm bill on Wednesday at his Mar-a-Lago club in Florida, a White House official said. It will be the first five-year farm bill in the United States since 2018, after years of temporary extensions. The package is expected to cost nearly $1.4 trillion over ten years. It updates support for farmers, raises limits on farm loans, and allows year-round sales of E15 gasoline, which contains 15 percent ethanol. It also delays some planned cuts to SNAP, the food assistance program used by many low-income families. Congress passed the bill with strong support from both parties. The Senate approved it 88 to 9, after the House passed it earlier this month.",
+  "name": "Md",
+  "source_url": "https://www.reuters.com/world/us/trump-sign-farm-bill-wednesday-white-house-official-says-2026-12-22/",
+  "created_at": "2026-12-23T07:39:51.070031+00:00",
+  "approved_at": "2026-12-23T09:01:50.430413+00:00"
+ },
+ {
+  "id": "4864cc60-9426-4fe4-9e5f-ab11bb5635a8",
+  "title": "Ukraine Says Its New FP-7 Missile Hit a Russian Target",
+  "category": "world",
+  "story": "Ukraine has carried out its first successful strike on a Russian military target with its new home-grown FP-7 ballistic missile, President Volodymyr Zelenskiy said on Tuesday. He posted black-and-white footage on X that appeared to show the missile hitting a target, but did not say what was struck or where. The FP-7 is built by Fire Point, a private company founded after Russia's full-scale invasion in 2022 that has become Ukraine's biggest maker of long-range drones and now also builds cruise and ballistic missiles. The company says the FP-7 can fly 250 kilometres and that a larger missile, the FP-9, is being developed to reach Moscow.",
+  "name": "Md",
+  "source_url": "https://www.reuters.com/business/aerospace-defense/ukraine-claims-first-successful-fp-7-ballistic-missile-strike-2026-12-22/",
+  "created_at": "2026-12-23T07:24:03.281264+00:00",
+  "approved_at": "2026-12-23T07:28:24.376341+00:00",
+  "photo": "assets/share/4864cc60-9426-4fe4-9e5f-ab11bb5635a8.svg"
+ },
+ {
+  "id": "067f5531-eabb-4d14-ad41-68eae3c01f15",
+  "title": "SpaceX Catches Both Starship Stages in a First for Rocketry",
+  "category": "others",
+  "story": "SpaceX has recovered every major part of an orbital rocket for the first time, catching both its Starship spacecraft and its booster with the giant arms of its Texas launch tower. The booster returned minutes after Monday's liftoff from Starbase, and the spacecraft came back from orbit about 22 hours later, after 14 laps of Earth, to be grabbed by the same tower on Tuesday. It was the 16th test flight of Starship, the world's biggest and most powerful rocket. Founder Elon Musk said both ship and booster are in good shape and will fly again. Full reusability could lower launch costs and is central to NASA's plans to return astronauts to the Moon.",
+  "name": "Md",
+  "source_url": "https://www.wvlt.tv/2026/12/22/spacex-scores-its-first-double-catch-starship-elon-musks-drive-full-rocket-reusability/",
+  "created_at": "2026-12-23T07:23:18.678213+00:00",
+  "approved_at": "2026-12-23T07:28:23.681326+00:00",
+  "photo": "assets/share/067f5531-eabb-4d14-ad41-68eae3c01f15.svg"
+ },
+ {
   "id": "17626f63-3ddb-4eb4-9aa1-d2032a46b3c3",
   "title": "Bank of Japan Rate Rises to 1.5%, Highest Since 1995",
   "category": "world",

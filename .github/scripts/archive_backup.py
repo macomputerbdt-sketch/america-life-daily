@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """America Life Daily archive backup (Tanvir 2026-12-23).
 
-Copies PUBLIC approved community news from Supabase to GitHub so old
-data does not pile up only in Supabase, and builds static archive
-pages for posts older than ARCHIVE_AFTER_DAYS so they can later be
-removed from Supabase while still showing on the site.
+GitHub is the PRIMARY store for approved news (Tanvir 2026-12-23:
+news text + photo live on GitHub, Supabase stays minimal). Runs
+every 30 minutes: copies PUBLIC approved posts to archive/YYYY-MM.json
+(full text), assets/share/<id>.svg (photo) and news/latest.json
+(light list the homepage reads), and removes posts that are no
+longer approved (deleted / rejected / copyright) from GitHub too.
+Supabase keeps only a light stub per approved post (id/title/date/
+excerpt) so deletions take effect instantly; the heavy story+photo
+are stripped there by github-primary-storage.sql after export.
 
 Privacy (hard rule): public GitHub must NEVER receive private data.
 Only whitelisted public fields of APPROVED posts are written:
@@ -233,6 +238,24 @@ def static_page(p):
 def main():
     rows = fetch_approved()
     posts = load_existing()
+    # Deletion sync: a post no longer approved (admin delete, reject,
+    # copyright claim) must also leave GitHub. Safety: if the approved
+    # list suddenly shrank a lot, something is wrong upstream -- abort
+    # removals rather than wipe the archive on a partial fetch.
+    approved_ids = {str(r["id"]) for r in rows}
+    gone = [rid for rid in posts if rid not in approved_ids]
+    if gone and len(rows) < max(10, len(posts) // 2):
+        raise RuntimeError(
+            f"approved list shrank suspiciously ({len(rows)} vs "
+            f"{len(posts)} archived); refusing deletion sync")
+    for rid in gone:
+        del posts[rid]
+        for rel in (f"share/{rid}.html", f"assets/share/{rid}.svg",
+                    f"archive/{rid}.html"):
+            fp = os.path.join(ROOT, rel)
+            if os.path.exists(fp):
+                os.remove(fp)
+                print("removed (no longer approved)", rel)
     for p in posts.values():
         if p.get("photo_data") and write_share_svg(str(p["id"]), p["photo_data"]):
             p["photo"] = "assets/share/" + str(p["id"]) + ".svg"
@@ -279,6 +302,21 @@ def main():
         if d <= cutoff:
             changed |= write_if_changed(f"archive/{p['id']}.html", static_page(p))
             static += 1
+    # Light list for the homepage: newest 200, excerpt + GitHub photo.
+    latest = [{"id": p["id"], "title": p["title"],
+               "category": p.get("category"),
+               "story": re.sub(r"\s+", " ", p.get("story") or "")[:220],
+               "name": p.get("name"), "source_url": p.get("source_url"),
+               "photo": p.get("photo"),
+               "created_at": p.get("created_at"),
+               "approved_at": p.get("approved_at")}
+              for p in sorted(posts.values(),
+                              key=lambda p: str(p.get("approved_at") or ""),
+                              reverse=True)[:200]]
+    changed |= write_if_changed(
+        "news/latest.json",
+        json.dumps({"count": len(latest), "posts": latest},
+                   ensure_ascii=False, indent=1) + "\n")
     changed |= write_if_changed("archive/README.md", README)
     print(f"archived posts: {len(posts)} (new {new}) | static old pages: {static} "
           f"| changed: {changed}")
@@ -287,11 +325,12 @@ def main():
 README = """# America Life Daily — News Archive
 
 Automatic backup of PUBLIC approved community news from Supabase,
-written daily by `.github/scripts/archive_backup.py` (free, GitHub
+written every 30 minutes by `.github/scripts/archive_backup.py` (free, GitHub
 Actions, no Muse credit).
 
 - `YYYY-MM.json` — full public story text for that month.
 - `index.json` — list of every archived post.
+- `../news/latest.json` — light newest-200 list the homepage reads.
 - `<id>.html` — static page for posts older than 180 days, so the
   news still shows after its Supabase row is removed.
 
