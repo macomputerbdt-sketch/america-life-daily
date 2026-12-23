@@ -473,11 +473,31 @@
   btn.className='ald-lang-btn notranslate';btn.setAttribute('translate','no');
   btn.style.cssText='position:absolute!important;right:0!important;left:auto!important;top:calc(100% + 8px)!important;bottom:auto!important;z-index:999!important;visibility:visible!important;display:flex;align-items:center;justify-content:center';
   btn.textContent='\uD83D\uDD14';
-  function toast(msg){
-    var t=document.createElement('div');
-    t.textContent=msg;
-    t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:66;background:#14213d;color:#fff;padding:11px 18px;border-radius:999px;font:600 14px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:92vw;text-align:center';
-    document.body.appendChild(t);setTimeout(function(){t.remove();},3500);
+  function pageLang(){
+    var m=location.pathname.match(/^\/([a-z]{2}(?:-[a-z]{2})?)\//i);
+    if(m)return m[1].toLowerCase();
+    var c=document.cookie.match(/(?:^|; *)googtrans=\/en\/([^;]+)/);
+    if(c)return decodeURIComponent(c[1]).toLowerCase();
+    return (document.documentElement.lang||'en').toLowerCase();
+  }
+  var MSG={
+    en:{secure:'Notifications need the secure https site.',unsupported:'Notifications are not supported in this browser. Please open in Chrome.',blocked:'Notifications are blocked. Please allow them in browser settings.',off:'Notifications turned off.',offFail:'Could not turn off. Please tap again.',turning:'Turning on notifications…',allow:'Please tap Allow to turn on notifications.',on:'Notifications on — max 1 a day.',saveFail:'Could not save. Please tap again.',fail:'Could not turn on notifications.'},
+    bn:{secure:'Notification-এর জন্য secure https link লাগবে।',unsupported:'এই browser-এ notification চলবে না। Chrome দিয়ে খুলুন।',blocked:'Notification বন্ধ করা আছে। Browser setting থেকে Allow করুন।',off:'Notification বন্ধ হয়েছে।',offFail:'বন্ধ হয়নি, আবার চাপ দিন।',turning:'Notification অন হচ্ছে…',allow:'Allow না দিলে notification অন হবে না।',on:'Notification অন হয়েছে — দিনে সর্বোচ্চ 1টা।',saveFail:'Save হয়নি, আবার চাপ দিন।',fail:'Notification অন হয়নি।'},
+    ar:{secure:'تحتاج الإشعارات إلى موقع https الآمن.',unsupported:'الإشعارات غير مدعومة في هذا المتصفح.',blocked:'الإشعارات محظورة. اسمح بها من إعدادات المتصفح.',off:'تم إيقاف الإشعارات.',offFail:'تعذر الإيقاف. حاول مرة أخرى.',turning:'جارٍ تشغيل الإشعارات…',allow:'اضغط سماح لتشغيل الإشعارات.',on:'الإشعارات مفعلة — بحد أقصى 1 يوميًا.',saveFail:'تعذر الحفظ. حاول مرة أخرى.',fail:'تعذر تشغيل الإشعارات.'},
+    hi:{secure:'सूचनाओं के लिए सुरक्षित https साइट चाहिए।',unsupported:'इस ब्राउज़र में सूचनाएँ समर्थित नहीं हैं।',blocked:'सूचनाएँ बंद हैं। ब्राउज़र सेटिंग से अनुमति दें।',off:'सूचनाएँ बंद हो गईं।',offFail:'बंद नहीं हुआ। फिर से दबाएँ।',turning:'सूचनाएँ चालू हो रही हैं…',allow:'सूचनाएँ चालू करने के लिए Allow दबाएँ।',on:'सूचनाएँ चालू हैं — दिन में अधिकतम 1।',saveFail:'सेव नहीं हुआ। फिर से दबाएँ।',fail:'सूचनाएँ चालू नहीं हुईं।'},
+    ur:{secure:'اطلاعات کے لیے محفوظ https سائٹ چاہیے۔',unsupported:'اس براؤزر میں اطلاعات سپورٹ نہیں ہیں۔',blocked:'اطلاعات بند ہیں۔ براؤزر سیٹنگ سے اجازت دیں۔',off:'اطلاعات بند ہو گئیں۔',offFail:'بند نہیں ہوا۔ دوبارہ دبائیں۔',turning:'اطلاعات آن ہو رہی ہیں…',allow:'اطلاعات آن کرنے کے لیے Allow دبائیں۔',on:'اطلاعات آن ہیں — دن میں زیادہ سے زیادہ 1۔',saveFail:'محفوظ نہیں ہوا۔ دوبارہ دبائیں۔',fail:'اطلاعات آن نہیں ہوئیں۔'}
+  };
+  function toast(key){
+    var lang=pageLang();var dict=MSG[lang]||MSG[lang.split('-')[0]]||MSG.en;
+    var msg=dict[key]||MSG.en[key]||key;
+    var old=document.getElementById('ald-toast');if(old)old.remove();
+    var t=document.createElement('div');t.id='ald-toast';t.className='notranslate';t.setAttribute('translate','no');
+    t.innerHTML='<span style="font-size:16px;line-height:1">\uD83D\uDD14</span><span></span>';
+    t.lastChild.textContent=msg;
+    t.style.cssText='position:fixed;left:50%;transform:translate(-50%,12px);opacity:0;transition:opacity .3s,transform .3s;bottom:calc(78px + env(safe-area-inset-bottom));z-index:1002;display:flex;align-items:center;gap:9px;background:linear-gradient(135deg,#14213d,#1d3260);color:#fff;padding:11px 16px;border:1.5px solid #f2c14e;border-radius:16px;font:600 13.5px/1.4 system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.4);max-width:min(340px,92vw);text-align:left';
+    document.body.appendChild(t);
+    requestAnimationFrame(function(){t.style.opacity='1';t.style.transform='translate(-50%,0)';});
+    setTimeout(function(){t.style.opacity='0';t.style.transform='translate(-50%,12px)';setTimeout(function(){t.remove();},320);},3400);
   }
   function markOn(){btn.textContent='\u2713';btn.title='Notifications on — tap to turn off';}
   function markOff(){btn.textContent='\uD83D\uDD14';btn.title='Get news notifications';}
@@ -490,24 +510,24 @@
     });
   }
   btn.addEventListener('click',function(){
-    if(!window.isSecureContext){toast('Notification অন হবে না: secure (https) link লাগবে। / Notifications need the secure https site.');return;}
-    if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){toast('এই browser-এ notification চলবে না। Chrome দিয়ে খুলুন। / Notifications are not supported in this browser.');return;}
-    if(Notification.permission==='denied'){toast('Notification বন্ধ করা আছে। Browser setting থেকে Allow করুন। / Notifications are blocked in browser settings.');return;}
+    if(!window.isSecureContext){toast('secure');return;}
+    if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){toast('unsupported');return;}
+    if(Notification.permission==='denied'){toast('blocked');return;}
     if(btn.textContent==='\u2713'){
       regSW().then(function(reg){return reg.pushManager.getSubscription();}).then(function(cur){
         if(!cur){markOff();return;}
         var ep=cur.endpoint;
         return cur.unsubscribe().then(function(){
           fetch(SB+'/rest/v1/rpc/ald_push_unsubscribe',{method:'POST',keepalive:true,headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_endpoint:ep})}).catch(function(){});
-          markOff();toast('Notification বন্ধ হয়েছে। / Notifications turned off.');
+          markOff();toast('off');
         });
-      }).catch(function(){toast('বন্ধ হয়নি, আবার চাপ দিন। / Could not turn off.');});
+      }).catch(function(){toast('offFail');});
       return;
     }
-    toast('Notification অন হচ্ছে… / Turning on…');
+    toast('turning');
     var perm=(Notification.permission==='granted')?Promise.resolve('granted'):Notification.requestPermission();
     perm.then(function(p){
-      if(p!=='granted'){toast('Allow না দিলে notification অন হবে না। / Please tap Allow to turn on notifications.');return null;}
+      if(p!=='granted'){toast('allow');return null;}
       return regSW();
     }).then(function(reg){
       if(!reg)return null;
@@ -518,11 +538,11 @@
     }).then(function(sub){
       if(!sub)return;
       return save(sub).then(function(r){
-        if(r&&r.ok){markOn();toast('\u2713 Notification অন হয়েছে (দিনে সর্বোচ্চ 1টা)। / Notifications on (max 1 a day).');}
-        else toast('Save হয়নি, আবার চাপ দিন। / Could not save. Please tap again.');
+        if(r&&r.ok){markOn();toast('on');}
+        else toast('saveFail');
       });
     }).catch(function(err){
-      toast('Notification অন হয়নি: '+((err&&err.message)||err)+' / Could not turn on notifications.');
+      toast('fail');
     });
   });
   if('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&Notification.permission==='granted'){
