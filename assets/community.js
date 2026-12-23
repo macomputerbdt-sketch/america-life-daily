@@ -67,6 +67,8 @@ function targetLang(){
  try{var q=new URLSearchParams(location.search).get("lang");if(q){q=q.trim().toLowerCase();if(q==="he")q="iw";else if(q==="zh"||q==="zh-cn")q="zh-CN";else if(q==="zh-tw"||q==="zh-hk")q="zh-TW";else if(q==="fil")q="tl";return q;}
   var pm=location.pathname.match(/^\/(bn|hi|zh-cn|ar|ur|es|fr|de|ru|pt|ja|ko|tr|id)\/$/);
   if(pm)return pm[1]==="zh-cn"?"zh-CN":pm[1];}catch(e){}
+ try{if(localStorage.getItem("ald-lang-manual-v4")){
+   var _ml=localStorage.getItem("ald-lang");if(_ml)return _ml;}}catch(e){}
  var m=document.cookie.match(/(?:^|; *)googtrans=\/en\/([^;]+)/);
  if(m)return decodeURIComponent(m[1]);
  try{

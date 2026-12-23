@@ -1,4 +1,4 @@
-/* America Life Daily language (Version 6, 2026-12-24): auto-open in
+/* America Life Daily language (Version 6.1, 2026-12-24): auto-open in
    visitor country language via Google Translate; manual wins. Language
    change also changes the link: /bn/ /hi/ /ar/ style, English = main
    link. Same main website everywhere, no separate landing design. */
@@ -74,6 +74,32 @@
   }
   var early=window.__aldTrEarly||null;
   var parts=pathParts();
+  /* Version 6.1 (Tanvir): explicit choice wins for the WHOLE page.
+     English = original English everywhere, Bangla = everything
+     Bangla, Arabic = everything Arabic, including dynamic content.
+     A stale googtrans/geo cache must never re-translate after an
+     explicit English choice, and auto country language must not
+     override it. */
+  var manualLang=null;
+  try{if(localStorage.getItem('ald-lang-manual-v4'))
+    manualLang=localStorage.getItem('ald-lang');}catch(e){}
+  if(manualLang&&!parts.lang){
+    if(manualLang==='en'){
+      setCookie('en');
+      try{localStorage.setItem('ald-lang-manual','1');
+        localStorage.removeItem('ald-geo-lang');
+        sessionStorage.removeItem('ald-auto-lang');
+        sessionStorage.removeItem('ald-geo-applied');}catch(e){}
+      document.cookie='ald-lang-manual=1;path=/;max-age=31536000;SameSite=Lax'+
+        (location.protocol==='https:'?';Secure':'');
+      early=null;window.__aldTrEarly=null;
+      window.googleTranslateElementInit=function(){};
+      document.documentElement.lang='en';
+      document.documentElement.dir='ltr';
+    }else if(current()!==manualLang){
+      setCookie(manualLang);
+    }
+  }
   if(parts.lang&&parts.lang!=='en'){
     /* Opened a /bn/ style link: that language wins. */
     document.documentElement.lang=parts.lang;
@@ -98,8 +124,14 @@
       var lang=it.getAttribute('data-lang')||'en';
       try{
         localStorage.setItem('ald-lang-manual-v4','1');
+        localStorage.setItem('ald-lang-manual','1');
         localStorage.setItem('ald-lang',lang);
+        localStorage.removeItem('ald-geo-lang');
+        sessionStorage.removeItem('ald-auto-lang');
+        sessionStorage.removeItem('ald-geo-applied');
       }catch(e){}
+      document.cookie='ald-lang-manual=1;path=/;max-age=31536000;SameSite=Lax'+
+        (location.protocol==='https:'?';Secure':'');
       document.cookie='ald-lang-manual-v4=1;path=/;max-age=31536000;SameSite=Lax'+
         (location.protocol==='https:'?';Secure':'');
       setCookie(lang);
