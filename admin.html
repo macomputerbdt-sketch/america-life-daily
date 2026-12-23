@@ -459,6 +459,7 @@ lo.addEventListener("click",function(ev){
 <button type="button" class="admin-tab" id="tab-copycheck" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#14213d,#0066ff);color:#fff;border-color:#0066ff">🔎 Copy Check</button>
 <button type="button" class="admin-tab" id="tab-duplicates" role="tab" aria-selected="false" style="position:relative;overflow:visible;background:linear-gradient(135deg,#6d28d9,#e8112d);color:#fff;border-color:#6d28d9">👥 Duplicate News<span class="count" id="count-duplicates" title="Duplicate pairs" aria-label="Duplicate pairs" style="position:absolute;top:-11px;right:-7px;z-index:3;min-width:30px;margin:0;padding:3px 8px;border:2px solid #fff;border-radius:999px;background:#e8112d;color:#fff;font-size:14px;font-weight:900;line-height:1.2;box-shadow:0 3px 10px rgba(0,0,0,.35)">…</span></button>
 <button type="button" class="admin-tab" id="tab-warnings" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#b45309,#e8112d);color:#fff;border-color:#b45309">🚨 Warnings<span class="count" id="count-warnings">0</span></button>
+<button type="button" class="admin-tab" id="tab-messages" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#0066ff,#0a7d4f);color:#fff;border-color:#0066ff">✉️ Messages<span class="count" id="count-messages">0</span></button>
 </div>
 <input type="search" class="admin-search" id="admin-search" placeholder="🔍 Search by title, author or category…" aria-label="Search posts">
 <section class="admin-section" id="admin-sec-pending"><h2>⏳ Waiting for Review</h2>
@@ -485,6 +486,11 @@ lo.addEventListener("click",function(ev){
 <p class="visitor-note">Urgent site problems appear here automatically — copyright claims, blocked devices, storage nearly full, old pending reviews, email limit. Checked automatically every minute, with no credit cost. Tap a warning to open that section. Private — admin only.</p>
 <p><button type="button" id="warnings-refresh" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#b45309;color:#fff;font-weight:800;font-size:16px;cursor:pointer">↻ Refresh Warnings</button></p>
 <div id="warnings-list"><p class="visitor-note">Log in, then tap 🚨 Warnings.</p></div></section>
+<section class="admin-section" id="admin-messages" style="display:none"><h2>✉️ Messages (private)</h2>
+<p class="visitor-note">Messages sent from the <strong>Contact page</strong> arrive here. Sender name and Gmail are private — admin only, never published. Write your reply in the box, then tap <strong>📧 Send reply from site email</strong> (goes to their Gmail from our site email) or <strong>✉️ Reply in Gmail</strong> (opens your Gmail app with the reply ready). New messages also appear in 🚨 Warnings.</p>
+<p class="visitor-note" id="messages-status" role="status" aria-live="polite">Log in to load messages.</p>
+<p><button type="button" id="messages-refresh" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;font-size:16px;cursor:pointer">↻ Refresh Messages</button></p>
+<div id="messages-list"></div></section>
 <section class="admin-section" id="admin-copycheck" style="display:none"><h2>🔎 Copy Check — if someone uses our posts (private)</h2>
 <p class="visitor-note">Tap <strong>Search on Google</strong> beside any published post to open a Google search for its exact headline (excluding our site) — if someone copied the headline or text to another site, it may show there. <strong>Limit:</strong> this is not automatic detection — copies that are not indexed by Google, have a changed headline, or sit on Facebook/private groups will not appear. If you find a copy, keep that page link and report it through Google copyright removal.</p>
 <p><button type="button" id="copycheck-all-btn" style="width:100%;padding:16px 20px;border:0;border-radius:999px;background:linear-gradient(135deg,#e8112d,#b3001b);color:#fff;font-weight:900;font-size:18px;cursor:pointer">✅ Check all posts in one click</button></p>
@@ -891,7 +897,7 @@ window.__aldWhoami=function(pw){
   if(d.role==="owner"&&bar)bar.textContent="✓ Logged in as Site Owner";
   if(d.role==="admin"){
    if(bar)bar.textContent="✓ Logged in as Admin — "+d.name+" (review only)";
-   ["tab-published","tab-rejected","tab-contacts","tab-visitors","admin-visitors","tab-copyright","admin-copyright","tab-storage","admin-storage","tab-security","admin-security","tab-warnings","admin-warnings","tab-copycheck","admin-copycheck","tab-duplicates","admin-duplicates",
+   ["tab-published","tab-rejected","tab-contacts","tab-visitors","admin-visitors","tab-copyright","admin-copyright","tab-storage","admin-storage","tab-security","admin-security","tab-warnings","admin-warnings","tab-copycheck","admin-copycheck","tab-duplicates","admin-duplicates","tab-messages","admin-messages",
     "recover-password-btn","change-password-btn","manage-admins-btn",
     "admin-sec-published","admin-sec-rejected","admin-sec-contacts"]
    .forEach(function(id){var e=document.getElementById(id);if(e)e.style.display="none";});
@@ -1031,6 +1037,102 @@ if(window.MutationObserver)new MutationObserver(function(){
 })();
 </script>
 <script>
+/* Contact Messages (2026-12-23, Tanvir): Contact page messages arrive
+   in Admin > Messages. Sender Gmail private, admin only. Reply two
+   ways: Gmail app (mailto, works now) or site email via the separate
+   ald-reply-message Edge Function (recipient from DB server-side;
+   until deployed it 404s and nothing is sent). Full admin/owner only
+   on server (ald_check_admin); named review-only admins never see it. */
+(function(){var tab=document.getElementById("tab-messages"),sec=document.getElementById("admin-messages"),panel=document.getElementById("admin-panel");
+if(!tab||!sec||!panel)return;
+var SB="https://rvbtvnmmztkggtbamxsh.supabase.co",KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo";
+var pw="",loaded=false,busy=false;
+var others=[["tab-pending","admin-sec-pending"],["tab-published","admin-sec-published"],["tab-rejected","admin-sec-rejected"],["tab-contacts","admin-sec-contacts"],["tab-visitors","admin-visitors"],["tab-copyright","admin-copyright"],["tab-storage","admin-storage"],["tab-security","admin-security"],["tab-warnings","admin-warnings"],["tab-copycheck","admin-copycheck"],["tab-duplicates","admin-duplicates"]];
+function cap(){var i=document.getElementById("a-pw");if(i&&i.value)pw=i.value;}
+var lb=document.getElementById("login-btn");if(lb)lb.addEventListener("click",cap,true);
+var lf=document.getElementById("admin-login");if(lf)lf.addEventListener("submit",cap,true);
+function rpc(name,args){return fetch(SB+"/rest/v1/rpc/"+name,{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(args)})
+.then(function(r){return r.text().then(function(t){var d=null;try{d=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((d&&(d.message||d.hint))||("HTTP "+r.status));return d;});});}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function when(t){if(!t)return "—";try{return new Date(t).toLocaleString("en-GB",{day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"});}catch(e){return t;}}
+var TOPICS={"general":"💬 General message","news-tip":"📰 News tip","correction":"✎ Correction request","advertising":"📣 Advertising inquiry","other":"📩 Other"};
+function render(data){
+ var list=document.getElementById("messages-list"),st=document.getElementById("messages-status"),cnt=document.getElementById("count-messages");
+ var rows=(data&&data.messages)||[];if(cnt)cnt.textContent=(data&&data.new_count)||0;
+ if(st)st.textContent=rows.length?((data.total||rows.length)+" message(s) · "+((data.new_count)||0)+" new. Newest first."):"No messages yet. When someone sends a message from the Contact page, it will appear here.";
+ list.textContent="";
+ rows.forEach(function(m){
+  var card=el("div","review-card");
+  card.style.borderLeft="6px solid "+(m.status==="new"?"#e8112d":(m.status==="replied"?"#0a7d2c":"#0066ff"));
+  card.appendChild(el("h3",null,(m.status==="new"?"🆕 ":"✉️ ")+(m.subject||TOPICS[m.topic]||"Message")));
+  var meta=el("div",null);
+  meta.appendChild(el("div",null,"👤 "+(m.sender_name||"")+" · "+(TOPICS[m.topic]||m.topic||"")));
+  var em=el("div",null,"✉️ Gmail (private): ");var ma=el("a",null,m.sender_email||"");ma.href="mailto:"+(m.sender_email||"");em.appendChild(ma);meta.appendChild(em);
+  meta.appendChild(el("div",null,"📅 "+when(m.created_at)+" · Status: "+(m.status||"new")));
+  card.appendChild(meta);
+  var box=el("div",null);box.style.cssText="background:rgba(0,102,255,.07);border:1px solid rgba(0,102,255,.3);border-radius:12px;padding:12px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere";
+  box.appendChild(el("div",null,m.message||""));card.appendChild(box);
+  if(m.reply_message){var rb=el("div",null);rb.style.cssText="background:rgba(10,125,44,.08);border:1px solid rgba(10,125,44,.35);border-radius:12px;padding:12px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere";
+   rb.appendChild(el("div",null,"✅ Your reply"+(m.replied_at?" ("+when(m.replied_at)+")":"")+": "+(m.reply_subject||"")));
+   rb.appendChild(el("div",null,m.reply_message));card.appendChild(rb);}
+  var rSubject=document.createElement("input");rSubject.type="text";rSubject.maxLength=200;
+  rSubject.value=m.reply_subject||("Re: "+(m.subject||"Your message to America Life Daily"));
+  rSubject.setAttribute("aria-label","Reply subject");rSubject.style.cssText="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;margin:6px 0";
+  var rText=document.createElement("textarea");rText.rows=5;rText.maxLength=5000;
+  rText.placeholder="Write your reply here…";rText.setAttribute("aria-label","Reply message");
+  rText.style.cssText="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;margin:6px 0";
+  card.appendChild(el("label",null,"Reply subject"));card.appendChild(rSubject);
+  card.appendChild(el("label",null,"Reply message"));card.appendChild(rText);
+  var note=el("p","visitor-note","");note.setAttribute("role","status");
+  var actions=el("div","review-actions");
+  var sendBtn=el("button","approve","📧 Send reply from site email");sendBtn.type="button";
+  sendBtn.addEventListener("click",function(){
+   if(!rSubject.value.trim()||!rText.value.trim()){note.textContent="Please write a reply subject and message first. Nothing was sent.";return;}
+   if(!confirm("Send this reply to "+m.sender_email+" from the site email?"))return;
+   sendBtn.disabled=true;sendBtn.textContent="Sending reply…";note.textContent="";
+   fetch(SB+"/functions/v1/ald-reply-message",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({password:pw,message_id:m.id,subject:rSubject.value.trim(),message:rText.value.trim()})})
+   .then(function(r){return r.text().then(function(t){var d=null;try{d=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((d&&d.error)||("HTTP "+r.status));return d;});})
+   .then(function(d){note.textContent=(d&&d.message)||"✓ Reply sent to the sender's Gmail.";loaded=false;load();})
+   .catch(function(e){var msg=e.message||"";note.textContent=/404|not found|failed to fetch/i.test(msg)?"⏳ Site-email reply is being activated — nothing was sent. Use ✉️ Reply in Gmail below.":"❌ "+msg;sendBtn.disabled=false;sendBtn.textContent="📧 Send reply from site email";});
+  });
+  var gmailBtn=el("button",null,"✉️ Reply in Gmail");gmailBtn.type="button";
+  gmailBtn.addEventListener("click",function(){
+   var body=rText.value.trim()||("Hello "+(m.sender_name||"")+",\n\nThank you for your message to America Life Daily.\n\n");
+   location.href="mailto:"+encodeURIComponent(m.sender_email||"")+"?subject="+encodeURIComponent(rSubject.value.trim())+"&body="+encodeURIComponent(body);
+   note.textContent="Gmail opened with your reply ready. After sending there, tap ✅ Mark replied.";
+  });
+  var markBtn=el("button",null,"✅ Mark replied");markBtn.type="button";
+  markBtn.addEventListener("click",function(){markBtn.disabled=true;
+   rpc("ald_admin_contact_mark_replied",{p_password:pw,p_id:m.id,p_reply_subject:rSubject.value.trim(),p_reply_message:rText.value.trim()})
+   .then(function(){loaded=false;load();}).catch(function(e){alert("Could not mark replied: "+e.message);markBtn.disabled=false;});});
+  var sel=document.createElement("select");sel.setAttribute("aria-label","Message status");
+  [["new","🆕 New"],["read","👀 Read"],["replied","✅ Replied"],["archived","🗄 Archived"]].forEach(function(o){var op=document.createElement("option");op.value=o[0];op.textContent=o[1];if(o[0]===(m.status||"new"))op.selected=true;sel.appendChild(op);});
+  var save=el("button",null,"Save Status");save.type="button";
+  save.addEventListener("click",function(){save.disabled=true;rpc("ald_admin_contact_message_status",{p_password:pw,p_id:m.id,p_status:sel.value})
+   .then(function(){loaded=false;load();}).catch(function(e){alert("Could not save: "+e.message);save.disabled=false;});});
+  var del=el("button",null,"🗑 Delete Message");del.type="button";
+  del.addEventListener("click",function(){if(!confirm("Delete this message permanently?"))return;del.disabled=true;
+   rpc("ald_admin_contact_message_delete",{p_password:pw,p_id:m.id}).then(function(){loaded=false;load();})
+   .catch(function(e){alert("Could not delete: "+e.message);del.disabled=false;});});
+  actions.appendChild(sendBtn);actions.appendChild(gmailBtn);actions.appendChild(markBtn);
+  actions.appendChild(sel);actions.appendChild(save);actions.appendChild(del);
+  card.appendChild(actions);card.appendChild(note);list.appendChild(card);
+ });
+}
+function load(){cap();if(busy||loaded||panel.style.display==="none"||!pw)return;busy=true;loaded=true;
+ var st=document.getElementById("messages-status");if(st)st.textContent="Loading messages…";
+ rpc("ald_admin_contact_messages",{p_password:pw}).then(render)
+ .catch(function(e){loaded=false;if(st)st.textContent=/ald_admin_contact_messages|404|schema cache/i.test(e.message||"")?"⏳ Contact message backend is being activated (SQL setup pending).":"Could not load messages. Tap Refresh Messages to retry.";})
+ .then(function(){busy=false;});}
+tab.addEventListener("click",function(){others.forEach(function(p){var x=document.getElementById(p[1]);if(x)x.style.display="none";var t=document.getElementById(p[0]);if(t)t.setAttribute("aria-selected","false");});
+ sec.style.display="";tab.setAttribute("aria-selected","true");loaded=false;load();sec.scrollIntoView({behavior:"smooth",block:"start"});});
+others.forEach(function(p){var t=document.getElementById(p[0]);if(t)t.addEventListener("click",function(){sec.style.display="none";tab.setAttribute("aria-selected","false");});});
+var rf=document.getElementById("messages-refresh");if(rf)rf.addEventListener("click",function(){loaded=false;load();});
+var arf=document.getElementById("admin-refresh");if(arf)arf.addEventListener("click",function(){loaded=false;load();});
+if(window.MutationObserver)new MutationObserver(function(){if(panel.style.display!=="none")load();else{loaded=false;pw="";}}).observe(panel,{attributes:true,attributeFilter:["style"]});
+})();
+</script>
+<script>
 /* Urgent Warnings (2026-12-23, Tanvir): one Admin button auto-showing
    copyright waiting, blocked devices, storage near full, old pending
    review, email limit, domain expiry. Existing RPCs only, no new SQL,
@@ -1081,6 +1183,11 @@ function check(){
   if(n>0)add("urgent","Copyright claim waiting: "+n,
    "Claimed post auto-deleted from the site. Open Review Copyright, read the reason, then Restore or Keep Deleted.","tab-copyright");
  }).catch(function(){add("warn","Copyright check failed","Copyright list did not load — tap Refresh and check again.","tab-copyright");}));
+ jobs.push(rpc("ald_admin_contact_messages").then(function(d){
+   var n=(d&&d.new_count)||0;
+   if(n>0)add("warn","New contact message: "+n,
+    "Someone sent a message from the Contact page. Open Messages and reply to their Gmail.","tab-messages");
+  }).catch(function(){}));
  jobs.push(rpc("ald_admin_login_devices").then(function(d){
   var b=(d&&d.blocked_count)||0;
   if(b>0)add("urgent","Blocked device: "+b,
