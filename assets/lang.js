@@ -1,4 +1,4 @@
-/* America Life Daily language (Version 4, 2026-12-24): auto-open in
+/* America Life Daily language (Version 5, 2026-12-24): auto-open in
    visitor country language via Google Translate; manual wins. Language
    change also changes the link: /bn/ /hi/ /ar/ style, English = main
    link. Same main website everywhere, no separate landing design. */
@@ -72,6 +72,7 @@
     if(rest==='/'||rest==='/index.html')return '/'+codeOf(lang)+'/';
     return '/'+codeOf(lang)+rest;
   }
+  var early=window.__aldTrEarly||null;
   var parts=pathParts();
   if(parts.lang&&parts.lang!=='en'){
     /* Opened a /bn/ style link: that language wins. */
@@ -79,7 +80,7 @@
     document.documentElement.dir=
       (parts.lang==='ar'||parts.lang==='ur'||parts.lang==='fa'||
        parts.lang==='ps'||parts.lang==='iw')?'rtl':'ltr';
-    if(current()!==parts.lang){
+    if(current()!==parts.lang&&!early){
       try{localStorage.setItem('ald-lang-manual-v4','1');
         localStorage.setItem('ald-lang',parts.lang);}catch(e){}
       setCookie(parts.lang);
@@ -121,7 +122,7 @@
   /* Version 4: one-time reset of stale manual/cookie from testing,
      so auto country language can run. Future manual choice sets v4. */
   try{
-    if(!localStorage.getItem('ald-lang-v4-reset')){
+    if(!early&&!localStorage.getItem('ald-lang-v4-reset')){
       localStorage.setItem('ald-lang-v4-reset','1');
       localStorage.removeItem('ald-lang-manual');
       localStorage.removeItem('ald-lang');
@@ -191,7 +192,7 @@
     }
     return null;
   }
-  var auto=autoLang();
+  var auto=early?null:autoLang();
   if(auto){
     var seen=false;
     try{seen=sessionStorage.getItem('ald-auto-lang')===auto;
@@ -208,7 +209,7 @@
   }
   /* Google Translate widget (hidden): translates this same page when the
      googtrans cookie names a language. Loaded only when needed. */
-  if(current()!=='en'&&document.getElementById('google_translate_element')){
+  if(!early&&current()!=='en'&&document.getElementById('google_translate_element')){
     var langs=[];
     panel.querySelectorAll('.ald-lang-item').forEach(function(it){
       var l=it.getAttribute('data-lang');

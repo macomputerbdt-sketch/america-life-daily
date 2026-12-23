@@ -3,6 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/*ALD early translate (Version 5): decide language + start Google
+Translate download in <head>, no reload, so translation is fast.*/
+(function(){try{
+var SUP='en,bn,hi,ur,ar,es,fr,de,ru,zh-CN,zh-TW,pt,ja,ko,tr,id,ms,ta,te,ml,pa,gu,mr,ne,si,my,th,vi,fa,ps,sw,ha,yo,am,iw,el,nl,it,pl,uk,ro,cs,sv,da,fi,no,hu,bg,hr,sk,sl,lt,lv,et,sr,ka,hy,az,kk,uz,mn,km,lo,tl,af,sq,as,be,bs,ca,ceb,co,eo,eu,gl,ht,ig,ga,kn,ku,ky,lb,mk,mg,mt,or,sm,gd,sd,so,st,su,tg,tt,cy,xh,yi,zu'.split(',');
+function norm(q){if(!q)return null;q=String(q).trim();var l=q.toLowerCase();
+ if(l==='he')return 'iw';if(l==='zh'||l==='zh-cn')return 'zh-CN';
+ if(l==='zh-tw'||l==='zh-hk'||l==='zh-mo')return 'zh-TW';
+ if(l==='fil')return 'tl';if(l==='in')return 'id';
+ for(var i=0;i<SUP.length;i++)if(SUP[i].toLowerCase()===l)return SUP[i];
+ return null;}
+function setCookie(lang){var sec=location.protocol==='https:'?';Secure':'';
+ var ds=['',';domain='+location.hostname,';domain=.'+location.hostname];
+ for(var i=0;i<ds.length;i++)document.cookie='googtrans=;path=/'+ds[i]+';max-age=0'+sec;
+ if(lang&&lang!=='en')for(var j=0;j<ds.length;j++)
+  document.cookie='googtrans=/en/'+lang+';path=/'+ds[j]+';max-age=31536000;SameSite=Lax'+sec;}
+try{if(!localStorage.getItem('ald-lang-v4-reset')){
+ localStorage.setItem('ald-lang-v4-reset','1');
+ localStorage.removeItem('ald-lang-manual');localStorage.removeItem('ald-lang');
+ document.cookie='ald-lang-manual=;path=/;max-age=0';setCookie('en');
+ try{sessionStorage.removeItem('ald-auto-lang');}catch(e){}}}catch(e){}
+var manual=false;
+try{manual=!!localStorage.getItem('ald-lang-manual-v4');}catch(e){}
+if(/(^|; *)ald-lang-manual-v4=1/.test(document.cookie))manual=true;
+var pm=location.pathname.match(/^\/([a-z]{2}(?:-[a-z]{2})?)(\/|$)/);
+var pathLang=pm?norm(pm[1]):null;
+var q=null;try{q=norm(new URLSearchParams(location.search).get('lang'));}catch(e){}
+var cm=document.cookie.match(/(?:^|; *)googtrans=\/en\/([^;]+)/);
+var cookieLang=cm?norm(decodeURIComponent(cm[1])):null;
+var target=pathLang||q||null;
+if(!target&&!manual){
+ var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+ var map={
+      'Asia/Riyadh':'ar','Asia/Dubai':'ar','Asia/Qatar':'ar','Asia/Kuwait':'ar',
+      'Asia/Bahrain':'ar','Asia/Muscat':'ar','Asia/Baghdad':'ar','Asia/Amman':'ar',
+      'Asia/Beirut':'ar','Asia/Damascus':'ar','Asia/Jerusalem':'iw','Asia/Hebron':'ar',
+      'Africa/Cairo':'ar','Africa/Casablanca':'ar','Africa/Algiers':'ar','Africa/Tunis':'ar',
+      'Africa/Tripoli':'ar','Africa/Khartoum':'ar',
+      'Asia/Dhaka':'bn','Asia/Kolkata':'hi','Asia/Calcutta':'hi','Asia/Karachi':'ur',
+      'Asia/Kathmandu':'ne','Asia/Colombo':'si','Asia/Shanghai':'zh-CN','Asia/Chongqing':'zh-CN',
+      'Asia/Hong_Kong':'zh-TW','Asia/Taipei':'zh-TW','Asia/Tokyo':'ja','Asia/Seoul':'ko',
+      'Asia/Jakarta':'id','Asia/Makassar':'id','Asia/Jayapura':'id','Asia/Kuala_Lumpur':'ms',
+      'Asia/Bangkok':'th','Asia/Ho_Chi_Minh':'vi','Asia/Saigon':'vi','Asia/Yangon':'my',
+      'Asia/Rangoon':'my','Asia/Tehran':'fa','Asia/Kabul':'ps','Asia/Tashkent':'uz',
+      'Asia/Almaty':'kk','Asia/Qyzylorda':'kk','Asia/Baku':'az','Asia/Tbilisi':'ka',
+      'Asia/Yerevan':'hy','Asia/Ulaanbaatar':'mn','Asia/Phnom_Penh':'km','Asia/Vientiane':'lo',
+      'Asia/Manila':'tl','Europe/Istanbul':'tr','Asia/Istanbul':'tr','Europe/Moscow':'ru',
+      'Europe/Kyiv':'uk','Europe/Kiev':'uk','Europe/Berlin':'de','Europe/Vienna':'de',
+      'Europe/Zurich':'de','Europe/Paris':'fr','Europe/Brussels':'fr','Europe/Madrid':'es',
+      'Europe/Lisbon':'pt','Europe/Rome':'it','Europe/Amsterdam':'nl','Europe/Warsaw':'pl',
+      'Europe/Prague':'cs','Europe/Bratislava':'sk','Europe/Budapest':'hu','Europe/Bucharest':'ro',
+      'Europe/Sofia':'bg','Europe/Zagreb':'hr','Europe/Ljubljana':'sl','Europe/Vilnius':'lt',
+      'Europe/Riga':'lv','Europe/Tallinn':'et','Europe/Belgrade':'sr','Europe/Stockholm':'sv',
+      'Europe/Copenhagen':'da','Europe/Helsinki':'fi','Europe/Oslo':'no','Europe/Athens':'el',
+      'America/Sao_Paulo':'pt','America/Mexico_City':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Argentina/Buenos_Aires':'es',
+      'Africa/Lagos':'en','Africa/Nairobi':'sw','Africa/Addis_Ababa':'am'
+    };
+ target=map[tz]||null;
+ if(!target&&!cookieLang){
+  var raw=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+  for(var i=0;i<raw.length;i++){var r=String(raw[i]||'').toLowerCase();if(!r)continue;
+   var bl=norm(r.split('-')[0]==='zh'?r:r.split('-')[0]);
+   if(bl==='en')break;if(bl){target=bl;break;}}}
+}
+if(!target)target=cookieLang;
+if(!target||target==='en')return;
+if(cookieLang!==target)setCookie(target);
+try{localStorage.setItem('ald-lang',target);
+ if(pathLang){localStorage.setItem('ald-lang-manual-v4','1');}}catch(e){}
+document.documentElement.lang=target;
+document.documentElement.dir=(target==='ar'||target==='ur'||target==='fa'||target==='ps'||target==='iw')?'rtl':'ltr';
+window.__aldTrEarly=target;
+window.googleTranslateElementInit=function(){
+ function init(){try{new google.translate.TranslateElement({pageLanguage:'en',
+  includedLanguages:SUP.slice(1).join(','),autoDisplay:false},
+  'google_translate_element');}catch(e){}}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+ else init();};
+var s=document.createElement('script');s.async=true;s.fetchPriority='high';
+s.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+document.head.appendChild(s);
+}catch(e){}})();</script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Top U.S. Headlines News | America Life Daily</title>
 <meta name="description" content="The top U.S. headlines of the day from Washington and across America, reported in our own words with sources cited so you can verify every fact yourself.">
@@ -52,10 +134,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ALD">
 <link rel="alternate" type="application/rss+xml" title="America Life Daily RSS" href="../feed.xml">
-<link rel="preconnect" href="https://rvbtvnmmztkggtbamxsh.supabase.co" crossorigin><link rel="dns-prefetch" href="https://translate.google.com"><link rel="dns-prefetch" href="https://translate.googleapis.com"><link rel="dns-prefetch" href="https://accounts.google.com">
+<link rel="preconnect" href="https://rvbtvnmmztkggtbamxsh.supabase.co" crossorigin><link rel="preconnect" href="https://translate.google.com" crossorigin><link rel="preconnect" href="https://translate.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com">
 <link rel="preload" href="../assets/style.css?v=20261223-copyright1" as="style">
 <link rel="stylesheet" href="../assets/style.css?v=20261223-copyright1">
-<script type="speculationrules">{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/admin.html"}},{"not":{"href_matches":"/submit.html"}}]},"eagerness":"moderate"}]}</script>
+<script type="speculationrules">{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/admin.html"}},{"not":{"href_matches":"/submit.html"}}]},"eagerness":"conservative"}]}</script>
 <style>.ald-share{display:flex!important;visibility:visible!important;opacity:1!important;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:center;margin:14px 0 18px;box-sizing:border-box;max-width:100%}.ald-share-label{display:none!important}.ald-share button,.ald-share a{display:inline-flex!important;align-items:center;justify-content:center;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;max-height:36px!important;box-sizing:border-box;padding:0!important;white-space:nowrap;flex:none!important;border-radius:50%!important;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer;overflow:hidden}.ald-share-end{flex-wrap:nowrap!important;overflow:hidden;padding:10px 8px;border:1.5px solid rgba(0,102,255,.45);border-radius:16px;background:rgba(0,102,255,.07)}.ald-share svg{width:19px;height:19px;display:block}.ald-voice-gender-fab{width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;min-height:38px!important;max-height:38px!important;padding:0!important;border-radius:50%!important;aspect-ratio:1/1!important;overflow:hidden!important;line-height:1!important}.ald-top-search{max-width:720px;margin:12px auto 2px}.ald-top-search form{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px;align-items:center;width:100%}.ald-top-search input{flex:1 1 auto!important;width:auto!important;min-width:0!important;min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid rgba(120,140,180,.6);font-size:16px;box-sizing:border-box}.ald-top-search button{flex:0 0 auto!important;width:auto!important;white-space:nowrap;min-height:44px;padding:10px 16px;border-radius:999px;border:0;background:linear-gradient(135deg,#e8112d,#b3001b);color:#fff;font-weight:700;cursor:pointer}.ald-search-box{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px}.ald-search-box input{flex:1 1 auto!important;width:auto!important;min-width:0!important}.ald-search-box button{flex:0 0 auto!important;width:auto!important;white-space:nowrap}</style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "CollectionPage", "name": "Top U.S. Headlines | America Life Daily", "description": "The top U.S. headlines of the day from Washington and across America, reported in our own words with sources cited so you can verify every fact yourself.", "url": "https://americalifedaily.online/categories/top-headlines.html", "isPartOf": {"@id": "https://americalifedaily.online/#website"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://americalifedaily.online/"}, {"@type": "ListItem", "position": 2, "name": "Top U.S. Headlines"}]}]}</script>
 </head>
@@ -526,4 +608,4 @@ window.addEventListener('scroll',function(){var y=window.scrollY||0;if(y<lastY-8
 var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&/safari/i.test(navigator.userAgent)&&!/crios|fxios/i.test(navigator.userAgent);
 if(ios&&!installed)show();
 document.addEventListener('click',function(e){if(!note.hidden&&!note.contains(e.target)&&e.target!==btn&&e.target!==dl)note.hidden=true;});window.addEventListener('appinstalled',hideInstallUI);
-})();</script><script src="../assets/lang.js?v=4" defer></script></body></html>
+})();</script><script src="../assets/lang.js?v=5" defer></script></body></html>
