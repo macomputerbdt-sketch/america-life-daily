@@ -1,4 +1,4 @@
-/* America Life Daily language (Version 6.1, 2026-12-24): auto-open in
+/* America Life Daily language (Version 7, 2026-12-24): auto-open in
    visitor country language via Google Translate; manual wins. Language
    change also changes the link: /bn/ /hi/ /ar/ style, English = main
    link. Same main website everywhere, no separate landing design. */
@@ -326,4 +326,64 @@
     }).observe(document.body,{childList:true,subtree:true});
   })();
   mark();
+})();
+
+/* Version 7 (2026-12-24): live visitor / unique click / country counter.
+   The ping script had been lost, so counts stopped. Anonymous only:
+   SHA-256 hash of random browser id, one phone/browser once a day,
+   country code only. Admin/Submit not counted. */
+(function(){
+  try{
+    if(/\/(admin|submit)\.html$/.test(location.pathname))return;
+    var KEY='sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo';
+    var URL='https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_live_ping';
+    var vid=null;
+    try{vid=localStorage.getItem('ald-visitor-id');
+      if(!vid){vid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now()+'-'+Math.random());
+        localStorage.setItem('ald-visitor-id',vid);}}catch(e){return;}
+    if(!(window.crypto&&crypto.subtle&&crypto.subtle.digest))return;
+    function country(){
+      try{var g=JSON.parse(localStorage.getItem('ald-geo-lang')||'null');
+        if(g&&/^[A-Z]{2}$/.test(g.cc||''))return g.cc;}catch(e){}
+      var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+      var TZ={'Asia/Riyadh':'SA','Asia/Dubai':'AE','Asia/Qatar':'QA','Asia/Kuwait':'KW','Asia/Bahrain':'BH','Asia/Muscat':'OM','Asia/Dhaka':'BD','Asia/Kolkata':'IN','Asia/Calcutta':'IN','Asia/Karachi':'PK','Asia/Kathmandu':'NP','Asia/Colombo':'LK','Asia/Shanghai':'CN','Asia/Hong_Kong':'HK','Asia/Taipei':'TW','Asia/Tokyo':'JP','Asia/Seoul':'KR','Asia/Jakarta':'ID','Asia/Kuala_Lumpur':'MY','Asia/Bangkok':'TH','Asia/Ho_Chi_Minh':'VN','Asia/Yangon':'MM','Asia/Tehran':'IR','Asia/Kabul':'AF','Europe/Istanbul':'TR','Asia/Istanbul':'TR','Europe/Moscow':'RU','Europe/Kyiv':'UA','Europe/Berlin':'DE','Europe/Paris':'FR','Europe/Madrid':'ES','Europe/Lisbon':'PT','Europe/Rome':'IT','Europe/Amsterdam':'NL','Europe/London':'GB','America/Sao_Paulo':'BR','America/Mexico_City':'MX','Africa/Cairo':'EG','Africa/Lagos':'NG','Africa/Nairobi':'KE','Australia/Sydney':'AU','Pacific/Auckland':'NZ'};
+      if(TZ[tz])return TZ[tz];
+      if(/^America\/(New_York|Chicago|Denver|Los_Angeles|Anchorage|Phoenix|Detroit|Boise|Indiana|Kentucky|North_Dakota)/.test(tz))return 'US';
+      if(/^America\/(Toronto|Vancouver|Montreal|Winnipeg|Edmonton|Halifax)/.test(tz))return 'CA';
+      var m=String(navigator.language||'').match(/-([A-Za-z]{2})$/);
+      return m?m[1].toUpperCase():null;
+    }
+    var cc=country();
+    function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),
+      function(b){return ('0'+b.toString(16)).slice(-2);}).join('');}
+    var hashP=crypto.subtle.digest('SHA-256',new TextEncoder().encode(vid)).then(hex);
+    function ping(click){
+      hashP.then(function(h){
+        fetch(URL,{method:'POST',keepalive:true,
+          headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},
+          body:JSON.stringify({p_hash:h,p_click:click||null,p_country:cc})}).catch(function(){});
+      }).catch(function(){});
+    }
+    ping(null);
+    function riyadhDay(){
+      try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',
+        year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
+      catch(e){return new Date().toDateString();}
+    }
+    document.addEventListener('click',function(e){
+      try{
+        var day=riyadhDay();
+        if(localStorage.getItem('ald-count-click-day')===day)return;
+        localStorage.setItem('ald-count-click-day',day);
+        var t=e.target,kind='other';
+        var a=t&&t.closest?t.closest('a'):null;
+        if(t&&t.closest&&t.closest('img.ald,.brandrow img'))kind='logo';
+        else if(t&&t.closest&&t.closest('.sitename'))kind='sitename';
+        else if(a&&/index\.html$|\/$/.test(a.getAttribute('href')||'')&&
+          /home/i.test(a.textContent||''))kind='home';
+        else if(a&&/(articles\/|community\.html|share\/)/.test(a.getAttribute('href')||''))kind='news';
+        ping(kind);
+      }catch(err){}
+    },true);
+  }catch(e){}
 })();
