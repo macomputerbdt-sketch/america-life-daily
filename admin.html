@@ -509,7 +509,7 @@ if(panel.style.display==="none"){var s=document.getElementById("send-gmail-subje
 if(s)s.value="";if(m)m.value="";if(st)st.textContent="";if(cnt)cnt.textContent="";savedPw="";armed=false;statusLoaded=false;}
 else loadStatus();
 }).observe(panel,{attributes:true,attributeFilter:["style"]});}
-loadStatus();})();
+loadStatus();var _rf=document.getElementById("admin-refresh");if(_rf)_rf.addEventListener("click",function(){statusLoaded=false;loadStatus();});setInterval(function(){var _p=document.getElementById("admin-panel");if(!document.hidden&&_p&&_p.style.display!=="none"){statusLoaded=false;loadStatus();}},45000);})();
 </script>
 <p><a class="btn" href="https://americalifedaily.goatcounter.com/" target="_blank" rel="noopener" style="display:inline-block;padding:12px 22px;background:#0066ff;color:#fff;text-decoration:none">📊 Open Visitor Dashboard</a></p></section>
 <script>
@@ -539,7 +539,7 @@ function stop(){if(timer){clearInterval(timer);timer=null;}}
 function sync(){if(document.hidden||(panel&&panel.style.display==="none"))stop();else start();}
 document.addEventListener("visibilitychange",sync);
 if(panel&&window.MutationObserver)new MutationObserver(sync).observe(panel,{attributes:true,attributeFilter:["style"]});
-sync();})();
+sync();var _rf=document.getElementById("admin-refresh");if(_rf)_rf.addEventListener("click",refresh);})();
 </script>
 <script>
 /* Live visitor + click counts (2026-12-23): admin only, 15s refresh. */
@@ -556,7 +556,7 @@ fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_admin_live_count
 function sync(){if(document.hidden||panel.style.display==="none"){if(timer){clearInterval(timer);timer=null;}}else if(!timer){refresh();timer=setInterval(refresh,15000);}}
 document.addEventListener("visibilitychange",sync);
 if(window.MutationObserver)new MutationObserver(sync).observe(panel,{attributes:true,attributeFilter:["style"]});
-sync();})();
+sync();var _rf=document.getElementById("admin-refresh");if(_rf)_rf.addEventListener("click",refresh);})();
 /* Google sign-in count (2026-12-22, Tanvir): numbers only, admin only.
    Independent script: watches the admin panel open after login, then
    asks the server with the admin password already typed. No reader
@@ -594,14 +594,14 @@ function refreshGoogle(){if(gBusy||document.hidden||panel.style.display==="none"
  .then(function(r){return r.ok?r.json():null;})
  .then(function(d){if(d){document.getElementById("g-total").textContent=d.total||0;document.getElementById("g-today").textContent=d.today||0;document.getElementById("g-last7").textContent=d.last7||0;}})
  .catch(function(){}).then(function(){gBusy=false;});}
-function gStart(){if(!gTimer)gTimer=setInterval(refreshGoogle,45000);}
+function gStart(){if(!gTimer)gTimer=setInterval(function(){loaded=false;listLoaded=false;loadCount();},45000);}
 function gStop(){if(gTimer){clearInterval(gTimer);gTimer=null;}}
 document.addEventListener("visibilitychange",function(){if(document.hidden)gStop();else if(panel.style.display!=="none"){refreshGoogle();gStart();}});
 if(window.MutationObserver){new MutationObserver(function(){
  if(panel.style.display==="none"){gStop();loaded=false;savedPw="";listLoaded=false;note.textContent="Log in to see the count.";var _b=document.getElementById("google-signin-list");if(_b){_b.textContent="";_b.hidden=true;}var _gb2=document.getElementById("google-gmail-btn");if(_gb2){_gb2.textContent="✉️ Show Gmail List";_gb2.setAttribute("aria-expanded","false");}var _ex2=document.getElementById("google-gmail-explain");if(_ex2)_ex2.textContent="";}
  else{loadCount();if(!document.hidden)gStart();}
 }).observe(panel,{attributes:true,attributeFilter:["style"]});}
-loadCount();if(panel.style.display!=="none"&&!document.hidden)gStart();})();
+loadCount();if(panel.style.display!=="none"&&!document.hidden)gStart();var _rf=document.getElementById("admin-refresh");if(_rf)_rf.addEventListener("click",function(){loaded=false;listLoaded=false;loadCount();});})();
 </script>
 <!-- OWNER SETUP FORM 2026-12-21: inside logged-in admin panel only (Tanvir); keep for future password change with a fresh one-time code. Hidden behind Recover Password button at panel bottom (Tanvir 2026-12-21). -->
 <div style="margin-top:18px;border-top:2px solid #e8112d;padding-top:14px;text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button type="button" id="recover-password-btn" aria-expanded="false" aria-controls="owner-setup" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#e8112d;color:#fff;font-weight:800;font-size:16px;cursor:pointer">🔑 Recover Password</button><button type="button" id="manage-admins-btn" aria-expanded="false" aria-controls="manage-admins" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#0a7d42;color:#fff;font-weight:800;font-size:16px;cursor:pointer">👥 Manage Admins</button><button type="button" id="change-password-btn" aria-expanded="false" aria-controls="change-password" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;font-size:16px;cursor:pointer">🔐 Change Password</button></div>
