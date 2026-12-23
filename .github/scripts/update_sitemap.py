@@ -255,7 +255,7 @@ main{{max-width:760px;margin:18px auto;background:#fff;border-radius:18px;paddin
 <p class="date">{esc(fmt_day(when))} · {esc(cat)} · By {esc(r.get("name") or "Reader")}</p>
 {img}{paras}{src_html}
 <p><a class="btn" href="/">← Latest News</a></p>
-</main></body></html>
+</main><script src="../assets/share.js?v=20261223-share2"></script></body></html>
 """
 
 def update_share_pages(rows):
