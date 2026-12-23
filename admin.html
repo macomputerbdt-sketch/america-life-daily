@@ -326,7 +326,7 @@ function go(){
  busy=true;if(btn){btn.disabled=true;btn.textContent="Checking…";}
  msg("Checking password… please wait",true);
  attempt(pw,false).then(function(rows){
-  msg("✅ Logged in. Loading review panel…",true);if(window.__aldWhoami)window.__aldWhoami(pw);
+  msg("✅ Logged in. Loading review panel…",true);try{sessionStorage.setItem("ald-admin-session-pw",pw);}catch(e){}if(window.__aldWhoami)window.__aldWhoami(pw);
   /* Owner password opens BOTH places (2026-12-22, Tanvir): if the
      password just used is also the owner password, unlock Rejected
      automatically so he is not asked twice. Admin password fails
@@ -528,13 +528,15 @@ if(f)f.addEventListener("submit",function(e){e.preventDefault();e.stopImmediateP
 /* Independent Logout (2026-12-22, Tanvir: named-admin Logout did not
    work): tiny script by the bar so Logout always works even if the
    large main script stalls/fails and the fallback login was used.
-   Passwords are memory-only, so reloading returns to the login form
-   and clears named-admin review-only restrictions for the next login. */
+   Logout clears the session-stored password (refresh stays logged in,
+   2026-12-23) and reloads to the login form, also clearing named-admin
+   review-only restrictions for the next login. */
 (function(){var lo=document.getElementById("admin-logout");
 if(!lo||lo.__aldLogoutBound)return;lo.__aldLogoutBound=true;
 lo.addEventListener("click",function(ev){
  if(ev){ev.preventDefault();ev.stopPropagation();}
  window.__aldOwnerPw="";
+ try{sessionStorage.removeItem("ald-admin-session-pw");}catch(e){}
  var inp=document.getElementById("a-pw");if(inp)inp.value="";
  location.reload();
 },true);})();
@@ -1733,7 +1735,7 @@ if(cpf)cpf.addEventListener("submit",function(ev){ev.preventDefault();ev.stopImm
  call.then(function(){
   document.getElementById("change-current").value="";document.getElementById("change-new").value="";document.getElementById("change-confirm").value="";
   if(which==="owner"){window.__aldOwnerPw=nw;msg("✅ Owner password changed! Use the new owner password for the Rejected tab.",true);}
-  else{msg("✅ Admin password changed! From now on, log in with the new admin password.",true);if(window.__aldAdminLoad)window.__aldAdminLoad(nw);}
+  else{msg("✅ Admin password changed! From now on, log in with the new admin password.",true);try{sessionStorage.setItem("ald-admin-session-pw",nw);}catch(e){}if(window.__aldAdminLoad)window.__aldAdminLoad(nw);}
  }).catch(function(e){
   if(/wrong owner password/i.test(e.message||""))msg("❌ Current owner password is wrong. Check every letter and try again.");
   else if(/wrong password/i.test(e.message||""))msg("❌ Current admin password is wrong. Check every letter and try again.");
@@ -1805,7 +1807,26 @@ if(tab)tab.addEventListener("click",function(ev){
 })();
 </script>
 <!-- reset form removed 2026-12-19 after use; backend RPC kept for privately generated codes -->
-</article></main><script src="assets/community.js?v=180"></script><footer><div class="wrap"><div class="footer-grid">
+</article></main>
+<script src="assets/community.js?v=180"></script><script>
+/* Admin refresh stays logged in (2026-12-23, Tanvir): password kept in
+   sessionStorage only (same tab; tab/browser close clears it, Logout
+   clears it). On refresh it is re-checked by the normal login flow;
+   if it is now wrong (password changed) the stored copy is removed. */
+(function(){var pw="";try{pw=sessionStorage.getItem("ald-admin-session-pw")||"";}catch(e){}
+ if(!pw)return;
+ var inp=document.getElementById("a-pw"),btn=document.getElementById("login-btn"),
+     st=document.getElementById("admin-status");
+ if(!inp||!btn)return;
+ if(st&&window.MutationObserver){var mo=new MutationObserver(function(){
+   if(/wrong.*password/i.test(st.textContent||"")){
+     try{sessionStorage.removeItem("ald-admin-session-pw");}catch(e){}
+     inp.value="";mo.disconnect();}});
+  mo.observe(st,{childList:true,characterData:true,subtree:true});
+  setTimeout(function(){mo.disconnect();},60000);}
+ inp.value=pw;btn.click();})();
+</script>
+<footer><div class="wrap"><div class="footer-grid">
 <div class="footer-brand"><a class="footer-home" href="index.html" aria-label="America Life Daily — Home"><img class="ald" src="assets/ald-logo.svg" alt="ALD — America Life Daily" width="440" height="140">
 <div class="fname">America Life Daily (ALD)</div></a>
 <p class="footer-tagline"><span class="footer-tagline-title">🌍 Global Reporting, Grounded in Clarity</span>From major developments across the Americas to stories shaping every corner of the globe, we deliver timely international coverage without the noise — written in a clear, accessible voice, verified with care, and backed by transparent source citations. So you know not only what happened, but how we know it.</p>
