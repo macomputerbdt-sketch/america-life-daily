@@ -1,4 +1,4 @@
-/* America Life Daily language (Version 5, 2026-12-24): auto-open in
+/* America Life Daily language (Version 6, 2026-12-24): auto-open in
    visitor country language via Google Translate; manual wins. Language
    change also changes the link: /bn/ /hi/ /ar/ style, English = main
    link. Same main website everywhere, no separate landing design. */
@@ -229,5 +229,69 @@
     s.async=true;
     document.head.appendChild(s);
   }
+  /* Version 6 (Tanvir): poster/byline names translate too. Only the
+     name part of a byline line is touched — date/category/"By" stay
+     as they are. Dynamic cards added after Translate ran are caught
+     by the observer. Names are direct-translated (cached) and marked
+     notranslate so the widget never double-translates them. */
+  (function(){
+    var target=(parts.lang&&parts.lang!=='en')?parts.lang:(early||current());
+    if(!target||target==='en')return;
+    var inflight={};
+    function trName(name){
+      var key='ald-name-tr-'+target+'-'+name;
+      try{var c=localStorage.getItem(key);if(c)return Promise.resolve(c);}catch(e){}
+      if(inflight[key])return inflight[key];
+      inflight[key]=fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+
+        encodeURIComponent(target)+'&dt=t&q='+encodeURIComponent(name))
+        .then(function(r){return r.json();})
+        .then(function(d){
+          var out='';
+          if(d&&d[0])d[0].forEach(function(p){if(p&&p[0])out+=p[0];});
+          out=(out||name).trim()||name;
+          try{localStorage.setItem(key,out);}catch(e){}
+          delete inflight[key];
+          return out;
+        }).catch(function(){delete inflight[key];return name;});
+      return inflight[key];
+    }
+    function processEl(el){
+      if(!el||el.querySelector('.ald-byline-name'))return;
+      var text=el.textContent||'';
+      var m=text.match(/^(.*\bBy\s+)([^·]+?)(\s*·.*)?$/);
+      if(!m&&el.classList.contains('ald-article-date'))
+        m=text.match(/^(.*·\s*)(America Life Daily Staff)()$/);
+      if(!m)return;
+      var name=m[2].trim();
+      if(!name||name.length>80)return;
+      el.textContent=m[1];
+      var span=document.createElement('span');
+      span.className='ald-byline-name notranslate';
+      span.setAttribute('translate','no');
+      span.textContent=name;
+      el.appendChild(span);
+      if(m[3])el.appendChild(document.createTextNode(m[3]));
+      trName(name).then(function(t){
+        if(span.isConnected&&t)span.textContent=t;
+      });
+    }
+    function scan(root){
+      if(!root||root.nodeType!==1)return;
+      if(root.matches&&root.matches('.meta,.ald-article-date,.date'))processEl(root);
+      if(root.querySelectorAll)
+        root.querySelectorAll('.meta,.ald-article-date,.date').forEach(processEl);
+    }
+    scan(document.body);
+    var timer=null;
+    new MutationObserver(function(muts){
+      var nodes=[];
+      muts.forEach(function(mu){
+        mu.addedNodes.forEach(function(n){if(n.nodeType===1)nodes.push(n);});
+      });
+      if(!nodes.length)return;
+      clearTimeout(timer);
+      timer=setTimeout(function(){nodes.forEach(scan);},60);
+    }).observe(document.body,{childList:true,subtree:true});
+  })();
   mark();
 })();
