@@ -19,7 +19,9 @@ write nothing. This script never deletes anything in Supabase;
 removing archived approved rows is a separate admin-only step
 (archive-prune-setup.sql) after the static page is verified live.
 """
+import base64
 import html
+import io
 import json
 import os
 import re
@@ -131,13 +133,41 @@ def full_post(light):
     src = got[0] if got else light
     post = {k: src.get(k) for k in PUBLIC_FIELDS}
     post["id"] = rid
-    # Photo: prefer the already-public shrunk share image on GitHub;
-    # only embed photo_data when no share image exists yet.
+    # Photo: reference the shrunk share image on GitHub; never embed
+    # base64 photo_data in the archive JSON (duplicates Supabase and
+    # bloats GitHub). If no share image exists yet, build a shrunk one.
     if os.path.exists(os.path.join(ROOT, "assets", "share", rid + ".svg")):
         post["photo"] = "assets/share/" + rid + ".svg"
     elif src.get("photo_data"):
-        post["photo_data"] = src["photo_data"]
+        if write_share_svg(rid, src["photo_data"]):
+            post["photo"] = "assets/share/" + rid + ".svg"
     return post
+
+
+def write_share_svg(rid, photo_data):
+    """Shrunk 640px share SVG from a data-URI photo (text, pushable)."""
+    if not re.fullmatch(r"data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+",
+                        photo_data or ""):
+        return False
+    ph = photo_data
+    try:
+        from PIL import Image
+        im = Image.open(io.BytesIO(
+            base64.b64decode(ph.split(",", 1)[1]))).convert("RGB")
+        im.thumbnail((640, 360))
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=55, optimize=True)
+        ph = ("data:image/jpeg;base64," +
+              base64.b64encode(buf.getvalue()).decode())
+    except Exception:
+        pass  # no Pillow on this runner: embed original, still no JSON bloat
+    write_if_changed(
+        f"assets/share/{rid}.svg",
+        '<svg xmlns="http://www.w3.org/2000/svg" '
+        'xmlns:xlink="http://www.w3.org/1999/xlink" '
+        'viewBox="0 0 1200 675"><image width="1200" height="675" '
+        f'preserveAspectRatio="xMidYMid slice" xlink:href="{ph}"/></svg>')
+    return True
 
 
 def post_date(p):
@@ -183,6 +213,10 @@ def static_page(p):
 def main():
     rows = fetch_approved()
     posts = load_existing()
+    for p in posts.values():
+        if p.get("photo_data") and write_share_svg(str(p["id"]), p["photo_data"]):
+            p["photo"] = "assets/share/" + str(p["id"]) + ".svg"
+            del p["photo_data"]
     new = 0
     for r in rows:
         rid = str(r["id"])

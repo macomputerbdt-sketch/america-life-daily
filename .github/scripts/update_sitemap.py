@@ -237,9 +237,9 @@ def update_share_pages(rows):
                 from PIL import Image
                 im = Image.open(io.BytesIO(
                     base64.b64decode(ph.split(",", 1)[1]))).convert("RGB")
-                im.thumbnail((800, 450))
+                im.thumbnail((640, 360))
                 buf = io.BytesIO()
-                im.save(buf, "JPEG", quality=62, optimize=True)
+                im.save(buf, "JPEG", quality=55, optimize=True)
                 ph = ("data:image/jpeg;base64," +
                       base64.b64encode(buf.getvalue()).decode())
             except Exception:

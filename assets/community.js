@@ -361,10 +361,10 @@ if(form){try{var _ct=new URLSearchParams(location.search).get("contact");
  var url=URL.createObjectURL(file);var img=new Image();
  img.onload=function(){URL.revokeObjectURL(url);st.className="form-status";st.textContent="Compressing photo…";
   /* Photo compression (Tanvir 2026-12-20): a 3 MB photo must become small KB
-     so the site stays fast for years. Max 1000px, then step JPEG quality
-     down, then shrink dimensions, until base64 <=150000 chars (~112 KB). */
-  var TARGET=150000,data=null;
-  var dims=[1000,850,700,550,450],quals=[0.78,0.68,0.58,0.48,0.38];
+     so the site stays fast for years. Max 850px, then step JPEG quality
+     down, then shrink dimensions, until base64 <=80000 chars (~60 KB). */
+  var TARGET=80000,data=null;
+  var dims=[850,700,550,450,360],quals=[0.78,0.68,0.58,0.48,0.38];
   outer:for(var d=0;d<dims.length;d++){
    var scale=Math.min(1,dims[d]/Math.max(img.width,img.height));
    var cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(img.width*scale));cv.height=Math.max(1,Math.round(img.height*scale));
