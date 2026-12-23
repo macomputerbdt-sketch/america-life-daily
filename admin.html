@@ -540,6 +540,12 @@ lo.addEventListener("click",function(ev){
 },true);})();
 </script>
 <div id="admin-panel" class="admin-panel" style="display:none">
+<section id="storage-always" aria-label="GitHub and Supabase storage" style="margin:0 0 16px;padding:18px;border-radius:22px;background:linear-gradient(135deg,#071a33,#0a3d2e);color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.28);font-family:Arial,sans-serif">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><strong style="font-size:21px">💾 GitHub + Supabase Storage</strong><span id="storage-updated" style="font-size:13px;opacity:.9">Updating…</span></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:14px">
+<div style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:16px"><div style="display:flex;justify-content:space-between;gap:10px"><strong>🐙 GitHub</strong><strong id="storage-github-pct">…</strong></div><div style="height:14px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden;margin:12px 0"><div id="storage-github-bar" style="height:100%;width:0;background:linear-gradient(90deg,#22c55e,#38bdf8);border-radius:999px;transition:width .6s"></div></div><div id="storage-github-detail" style="font-size:14px;line-height:1.5">Loading…</div></div>
+<div style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:16px"><div style="display:flex;justify-content:space-between;gap:10px"><strong>🗄️ Supabase</strong><strong id="storage-supabase-pct">…</strong></div><div style="height:14px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden;margin:12px 0"><div id="storage-supabase-bar" style="height:100%;width:0;background:linear-gradient(90deg,#22c55e,#a3e635);border-radius:999px;transition:width .6s"></div></div><div id="storage-supabase-detail" style="font-size:14px;line-height:1.5">Loading…</div></div>
+</div><p style="margin:12px 0 0;font-size:13px;opacity:.92">Auto update every minute · At 95% full, one oldest post is removed for each new post.</p></section>
 <div class="admin-tabs" role="tablist" aria-label="Admin sections">
 <button type="button" class="admin-tab" id="tab-pending" role="tab" aria-selected="true">⏳ Waiting for Review<span class="count" id="count-pending">0</span></button>
 <button type="button" class="admin-tab" id="tab-published" role="tab" aria-selected="false">📰 Published Posts<span class="count" id="count-published">0</span></button>
@@ -680,7 +686,7 @@ loadStatus();var _rf=document.getElementById("admin-refresh");if(_rf)_rf.addEven
 if(!tab||!sec||!panel)return;
 var SB="https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/",KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo";
 var pw="",loaded=false,busy=false;
-var others=[["tab-pending","admin-sec-pending"],["tab-published","admin-sec-published"],["tab-rejected","admin-sec-rejected"],["tab-contacts","admin-sec-contacts"],["tab-visitors","admin-visitors"],["tab-storage","admin-storage"],["tab-security","admin-security"]];
+var others=[["tab-pending","admin-sec-pending"],["tab-published","admin-sec-published"],["tab-rejected","admin-sec-rejected"],["tab-contacts","admin-sec-contacts"],["tab-visitors","admin-visitors"],["tab-storage","admin-storage","storage-always"],["tab-security","admin-security"]];
 function cap(){var i=document.getElementById("a-pw");if(i&&i.value)pw=i.value;}
 var lb=document.getElementById("login-btn");if(lb)lb.addEventListener("click",cap,true);
 var lf=document.getElementById("admin-login");if(lf)lf.addEventListener("submit",cap,true);
@@ -758,7 +764,7 @@ if(window.MutationObserver)new MutationObserver(function(){if(panel.style.displa
 /* Visitors button/tab (2026-12-23, Tanvir): opens the Visitors section
    with daily/month/lifetime, countries, clicks and Gmail data. */
 (function(){var tab=document.getElementById("tab-visitors"),sec=document.getElementById("admin-visitors");if(!tab||!sec)return;
-var others=[["tab-pending","admin-sec-pending"],["tab-published","admin-sec-published"],["tab-rejected","admin-sec-rejected"],["tab-contacts","admin-sec-contacts"],["tab-copyright","admin-copyright"],["tab-storage","admin-storage"],["tab-security","admin-security"]];
+var others=[["tab-pending","admin-sec-pending"],["tab-published","admin-sec-published"],["tab-rejected","admin-sec-rejected"],["tab-contacts","admin-sec-contacts"],["tab-copyright","admin-copyright"],["tab-storage","admin-storage","storage-always"],["tab-security","admin-security"]];
 tab.addEventListener("click",function(){others.forEach(function(p){var x=document.getElementById(p[1]);if(x)x.style.display="none";var t=document.getElementById(p[0]);if(t)t.setAttribute("aria-selected","false");});sec.style.display="";tab.setAttribute("aria-selected","true");sec.scrollIntoView({behavior:"smooth",block:"start"});});
 others.forEach(function(p){var t=document.getElementById(p[0]);if(t)t.addEventListener("click",function(){sec.style.display="none";tab.setAttribute("aria-selected","false");});});})();
 /* Storage Space separate button (2026-12-23, Tanvir) */
@@ -798,9 +804,10 @@ function set(id,v){var e=document.getElementById(id);if(e)e.textContent=(v==null
 function renderShareTop(id,list){var e=document.getElementById(id);if(!e)return;e.textContent="";if(!list||!list.length){var p=document.createElement("p");p.className="visitor-note";p.textContent="No shares counted yet.";e.appendChild(p);return;}list.forEach(function(x){var row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;gap:10px;padding:8px 12px;margin:6px 0;border:1px solid rgba(127,127,127,.35);border-radius:12px;text-align:left";var t=document.createElement("div");t.textContent=x.title||x.post_key||"Post";var n=document.createElement("strong");n.textContent=x.count;row.appendChild(t);row.appendChild(n);e.appendChild(row);});}
 function refreshShare(){fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_admin_share_counts",{method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_password:pw})}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){set("share-today",j.today);set("share-month",j.month);set("share-total",j.total);renderShareTop("share-top-today",j.top_today);renderShareTop("share-top-month",j.top_month);renderShareTop("share-top-total",j.top_total);var k=j.kinds_today||{};var note=document.getElementById("share-note");if(note)note.textContent="Anonymous share-button taps — one mobile once per post per day. Today by button: Share "+(k.share||0)+" · WhatsApp "+(k.whatsapp||0)+" · Facebook "+(k.facebook||0)+" · X "+(k.x||0)+" · Telegram "+(k.telegram||0)+" · Copy link "+(k.copy||0)+".";}).catch(function(){var note=document.getElementById("share-note");if(note)note.textContent="Share counting is being activated — counts will appear here.";});}
 var storageAt=0;function mb(b){return b==null?"—":(b>=1073741824?(b/1073741824).toFixed(2)+" GB":(b/1048576).toFixed(1)+" MB");}
-function refreshStorage(){if(Date.now()-storageAt<300000)return;storageAt=Date.now();
-fetch("https://api.github.com/repos/macomputerbdt-sketch/america-life-daily").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){var used=(j.size||0)*1024;set("storage-github",mb(used));set("storage-github-free",mb(Math.max(0,1073741824-used)));}).catch(function(){set("storage-github","—");});
-fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_admin_storage",{method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_password:pw})}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){set("storage-supabase",mb(j.db_bytes));set("storage-supabase-free",mb(Math.max(0,(j.limit_bytes||524288000)-j.db_bytes)));var n=document.getElementById("storage-note");if(n)n.textContent="Supabase: news data "+mb(j.news_bytes)+" (photos "+mb(j.photo_bytes)+") · Approved "+j.approved+" · Pending "+j.pending+" · Rejected "+j.rejected+". Public news backed up to GitHub daily; private emails stay only in Supabase.";}).catch(function(){var n=document.getElementById("storage-note");if(n)n.textContent="Supabase space is being activated — GitHub space above is live. Public news is backed up to GitHub daily; private emails stay only in Supabase.";});}
+function paintStorage(kind,used,limit){var pct=limit?Math.min(100,used/limit*100):0;set("storage-"+kind+"-pct",pct.toFixed(pct<10?1:0)+"% used");var bar=document.getElementById("storage-"+kind+"-bar");if(bar){bar.style.width=Math.max(pct,.7)+"%";bar.style.background=pct>=95?"linear-gradient(90deg,#ef4444,#f97316)":pct>=75?"linear-gradient(90deg,#f59e0b,#facc15)":kind==="github"?"linear-gradient(90deg,#22c55e,#38bdf8)":"linear-gradient(90deg,#22c55e,#a3e635)";}set("storage-"+kind+"-detail",mb(used)+" used · "+mb(Math.max(0,limit-used))+" free / "+mb(limit));var u=document.getElementById("storage-updated");if(u)u.textContent="Updated "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});}
+function refreshStorage(force){if(!force&&Date.now()-storageAt<60000)return;storageAt=Date.now();
+fetch("https://api.github.com/repos/macomputerbdt-sketch/america-life-daily").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){var used=(j.size||0)*1024;set("storage-github",mb(used));set("storage-github-free",mb(Math.max(0,1073741824-used)));paintStorage("github",used,1073741824);}).catch(function(){set("storage-github","—");});
+fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_admin_storage",{method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_password:pw})}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){set("storage-supabase",mb(j.db_bytes));set("storage-supabase-free",mb(Math.max(0,(j.limit_bytes||524288000)-j.db_bytes)));paintStorage("supabase",j.db_bytes||0,j.limit_bytes||524288000);var n=document.getElementById("storage-note");if(n)n.textContent="Supabase: news data "+mb(j.news_bytes)+" (photos "+mb(j.photo_bytes)+") · Approved "+j.approved+" · Pending "+j.pending+" · Rejected "+j.rejected+". Public news backed up to GitHub daily; private emails stay only in Supabase.";}).catch(function(){var n=document.getElementById("storage-note");if(n)n.textContent="Supabase space is being activated — GitHub space above is live. Public news is backed up to GitHub daily; private emails stay only in Supabase.";});}
 function refresh(){if(busy||document.hidden||panel.style.display==="none"||!pw)return;busy=true;refreshShare();refreshStorage();
 fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_admin_live_counts",{method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_password:pw})})
 .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){renderCountries("countries-today",j.countries_today);renderCountries("countries-month",j.countries_month);renderCountries("countries-total",j.countries_total);set("live-today",j.today);set("live-yesterday",j.yesterday);set("live-month",j.month==null?"—":j.month);set("live-total",j.total);set("unique-today",j.unique_today==null?"—":j.unique_today);set("unique-month",j.unique_month==null?"—":j.unique_month);set("unique-total",j.unique_total==null?"—":j.unique_total);var c=j.clicks_today||{},t=j.clicks_total||{};set("click-logo",c.logo||0);set("click-home",c.home||0);set("click-sitename",c.sitename||0);set("click-news",c.news||0);set("click-other",c.other||0);var n=document.getElementById("click-total-note");if(n)n.textContent="Lifetime by first click — Logo: "+(t.logo||0)+" · Home: "+(t.home||0)+" · Site name: "+(t.sitename||0)+" · News: "+(t.news||0)+" · Other: "+(t.other||0)+". Counts before this rule stay as they were.";})
@@ -809,7 +816,7 @@ fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_admin_live_count
 function sync(){if(document.hidden||panel.style.display==="none"){if(timer){clearInterval(timer);timer=null;}}else if(!timer){refresh();timer=setInterval(refresh,15000);}}
 document.addEventListener("visibilitychange",sync);
 if(window.MutationObserver)new MutationObserver(sync).observe(panel,{attributes:true,attributeFilter:["style"]});
-sync();var _rf=document.getElementById("admin-refresh");if(_rf)_rf.addEventListener("click",refresh);})();
+sync();var _rf=document.getElementById("admin-refresh");if(_rf)_rf.addEventListener("click",function(){refreshStorage(true);refresh();});})();
 /* Google sign-in count (2026-12-22, Tanvir): numbers only, admin only.
    Independent script: watches the admin panel open after login, then
    asks the server with the admin password already typed. No reader
@@ -992,7 +999,7 @@ window.__aldWhoami=function(pw){
   if(d.role==="owner"&&bar)bar.textContent="✓ Logged in as Site Owner";
   if(d.role==="admin"){
    if(bar)bar.textContent="✓ Logged in as Admin — "+d.name+" (review only)";
-   ["tab-published","tab-rejected","tab-contacts","tab-visitors","admin-visitors","tab-copyright","admin-copyright","tab-storage","admin-storage","tab-security","admin-security","tab-warnings","admin-warnings","tab-copycheck","admin-copycheck","tab-duplicates","admin-duplicates","tab-messages","admin-messages",
+   ["tab-published","tab-rejected","tab-contacts","tab-visitors","admin-visitors","tab-copyright","admin-copyright","tab-storage","admin-storage","storage-always","tab-security","admin-security","tab-warnings","admin-warnings","tab-copycheck","admin-copycheck","tab-duplicates","admin-duplicates","tab-messages","admin-messages",
     "recover-password-btn","change-password-btn","manage-admins-btn",
     "admin-sec-published","admin-sec-rejected","admin-sec-contacts"]
    .forEach(function(id){var e=document.getElementById(id);if(e)e.style.display="none";});
@@ -1112,7 +1119,7 @@ function load(){cap();if(busy||panel.style.display==="none"||!pw)return;busy=tru
 var others=[["tab-pending","admin-sec-pending"],["tab-published","admin-sec-published"],
  ["tab-rejected","admin-sec-rejected"],["tab-contacts","admin-sec-contacts"],
  ["tab-visitors","admin-visitors"],["tab-copyright","admin-copyright"],
- ["tab-storage","admin-storage"]];
+ ["tab-storage","admin-storage","storage-always"]];
 tab.addEventListener("click",function(){
  others.forEach(function(p){var x=document.getElementById(p[1]);if(x)x.style.display="none";
   var t=document.getElementById(p[0]);if(t)t.setAttribute("aria-selected","false");});
@@ -1141,7 +1148,7 @@ if(window.MutationObserver)new MutationObserver(function(){
 if(!tab||!sec||!panel)return;
 var SB="https://rvbtvnmmztkggtbamxsh.supabase.co",KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo";
 var pw="",loaded=false,busy=false,msgTab="inbox",lastData=null;
-var others=[["tab-pending","admin-sec-pending"],["tab-published","admin-sec-published"],["tab-rejected","admin-sec-rejected"],["tab-contacts","admin-sec-contacts"],["tab-visitors","admin-visitors"],["tab-copyright","admin-copyright"],["tab-storage","admin-storage"],["tab-security","admin-security"],["tab-warnings","admin-warnings"],["tab-copycheck","admin-copycheck"],["tab-duplicates","admin-duplicates"]];
+var others=[["tab-pending","admin-sec-pending"],["tab-published","admin-sec-published"],["tab-rejected","admin-sec-rejected"],["tab-contacts","admin-sec-contacts"],["tab-visitors","admin-visitors"],["tab-copyright","admin-copyright"],["tab-storage","admin-storage","storage-always"],["tab-security","admin-security"],["tab-warnings","admin-warnings"],["tab-copycheck","admin-copycheck"],["tab-duplicates","admin-duplicates"]];
 function cap(){var i=document.getElementById("a-pw");if(i&&i.value)pw=i.value;}
 var lb=document.getElementById("login-btn");if(lb)lb.addEventListener("click",cap,true);
 var lf=document.getElementById("admin-login");if(lf)lf.addEventListener("submit",cap,true);
@@ -1798,7 +1805,7 @@ if(tab)tab.addEventListener("click",function(ev){
 })();
 </script>
 <!-- reset form removed 2026-12-19 after use; backend RPC kept for privately generated codes -->
-</article></main><script src="assets/community.js?v=179"></script><footer><div class="wrap"><div class="footer-grid">
+</article></main><script src="assets/community.js?v=180"></script><footer><div class="wrap"><div class="footer-grid">
 <div class="footer-brand"><a class="footer-home" href="index.html" aria-label="America Life Daily — Home"><img class="ald" src="assets/ald-logo.svg" alt="ALD — America Life Daily" width="440" height="140">
 <div class="fname">America Life Daily (ALD)</div></a>
 <p class="footer-tagline"><span class="footer-tagline-title">🌍 Global Reporting, Grounded in Clarity</span>From major developments across the Americas to stories shaping every corner of the globe, we deliver timely international coverage without the noise — written in a clear, accessible voice, verified with care, and backed by transparent source citations. So you know not only what happened, but how we know it.</p>
