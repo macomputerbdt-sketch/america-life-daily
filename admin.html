@@ -457,7 +457,7 @@ lo.addEventListener("click",function(ev){
 <button type="button" class="admin-tab" id="tab-storage" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#0a7d4f,#0066ff);color:#fff;border-color:#0a7d4f">💾 Storage Space</button>
 <button type="button" class="admin-tab" id="tab-security" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#8b1a1a,#e8112d);color:#fff;border-color:#8b1a1a">🔐 Security<span class="count" id="count-security">0</span></button>
 <button type="button" class="admin-tab" id="tab-copycheck" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#14213d,#0066ff);color:#fff;border-color:#0066ff">🔎 Copy Check</button>
-<button type="button" class="admin-tab" id="tab-duplicates" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#6d28d9,#e8112d);color:#fff;border-color:#6d28d9">👥 Duplicate News<span class="count" id="count-duplicates">0</span></button>
+<button type="button" class="admin-tab" id="tab-duplicates" role="tab" aria-selected="false" style="position:relative;overflow:visible;background:linear-gradient(135deg,#6d28d9,#e8112d);color:#fff;border-color:#6d28d9">👥 Duplicate News<span class="count" id="count-duplicates" title="Duplicate pairs" aria-label="Duplicate pairs" style="position:absolute;top:-11px;right:-7px;z-index:3;min-width:30px;margin:0;padding:3px 8px;border:2px solid #fff;border-radius:999px;background:#e8112d;color:#fff;font-size:14px;font-weight:900;line-height:1.2;box-shadow:0 3px 10px rgba(0,0,0,.35)">…</span></button>
 <button type="button" class="admin-tab" id="tab-warnings" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#b45309,#e8112d);color:#fff;border-color:#b45309">🚨 Warnings<span class="count" id="count-warnings">0</span></button>
 </div>
 <input type="search" class="admin-search" id="admin-search" placeholder="🔍 Search by title, author or category…" aria-label="Search posts">
@@ -1270,24 +1270,30 @@ function postBlock(r,other){
   .catch(function(e){alert("Could not move: "+e.message);del.disabled=false;
    del.textContent="🗑 Delete — এইটা Duplicate (Move to Rejected)";});});
  act.appendChild(del);d.appendChild(act);return d;}
+function setBadge(n){var cnt=document.getElementById("count-duplicates");if(!cnt)return;
+ cnt.textContent=n;cnt.title=n+" duplicate pair"+(n===1?"":"s");
+ cnt.setAttribute("aria-label",cnt.title);
+ cnt.style.background=n>0?"#e8112d":"#0a7d4f";}
 function render(){
  var list=document.getElementById("duplicates-list");if(!list)return;list.textContent="";
  var ps=pairs(rows);
- var cnt=document.getElementById("count-duplicates");if(cnt)cnt.textContent=ps.length;
+ setBadge(ps.length);
  if(!ps.length){list.appendChild(el("p","admin-empty",
   "✅ কোনো duplicate পাওয়া যায়নি বন্ধু — "+rows.length+"টা published post check হয়েছে।"));return;}
- list.appendChild(el("p","visitor-note","⚠️ সম্ভাব্য duplicate জোড়া: "+ps.length+"টা ("+rows.length+"টা post check করে)। যেটা duplicate সেটা Move to Rejected করো — সাধারণত পরের/নতুনটা।"));
+ list.appendChild(el("p","visitor-note","⚠️ সম্ভাব্য duplicate জোড়া: "+ps.length+"টা ("+rows.length+"টা post check করে)। দুইটা post পাশাপাশি আছে — যেকোনো একটা Delete (Move to Rejected) করলেই হবে, সাধারণত পরের/নতুনটা।"));
  ps.forEach(function(p){
   var card=el("div","review-card");card.style.borderLeft="6px solid #e8112d";
   card.appendChild(el("h3",null,"⚠️ মিল "+Math.round(p.score*100)+"%"+
    (p.sameUrl?" · একই source link":"")+" · headline মিল "+Math.round(p.tj*100)+
    "% · story মিল "+Math.round(p.sj*100)+"%"));
-  card.appendChild(postBlock(p.a,p.b));card.appendChild(postBlock(p.b,p.a));
+  var side=el("div");side.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start";
+  side.appendChild(postBlock(p.a,p.b));side.appendChild(postBlock(p.b,p.a));
+  card.appendChild(side);
   list.appendChild(card);});}
-function load(){
+function load(silent){
  if(busy)return;busy=true;
  var list=document.getElementById("duplicates-list");
- if(list)list.innerHTML='<p class="visitor-note">সব published post check হচ্ছে…</p>';
+ if(list&&!silent)list.innerHTML='<p class="visitor-note">সব published post check হচ্ছে…</p>';
  var all=[],off=0;
  function page(){
   return rpc("ald_approved_light_page",{p_limit:50,p_offset:off})
@@ -1297,7 +1303,7 @@ function load(){
    .then(function(d){return Array.isArray(d)?d:[];});return all;});}
  page().then(function(r){rows=r;busy=false;render();})
  .catch(function(){busy=false;
-  if(list)list.innerHTML='<p class="visitor-note">Load হয়নি — আবার Duplicate News চাপো।</p>';});}
+  if(list&&!silent)list.innerHTML='<p class="visitor-note">Load হয়নি — আবার Duplicate News চাপো।</p>';});}
 tab.addEventListener("click",function(){
  document.querySelectorAll(".admin-section").forEach(function(x){x.style.display="none";});
  document.querySelectorAll(".admin-tab").forEach(function(t){t.setAttribute("aria-selected","false");});
@@ -1307,7 +1313,19 @@ document.querySelectorAll(".admin-tab").forEach(function(t){
  if(t!==tab)t.addEventListener("click",function(){sec.style.display="none";
   tab.setAttribute("aria-selected","false");});});
 var rf=document.getElementById("duplicates-refresh");
-if(rf)rf.addEventListener("click",load);
+if(rf)rf.addEventListener("click",function(){load();});
+/* Badge count on top of the button: auto-check after login (no need
+   to open the section first), on Admin Refresh, and every 5 minutes
+   while Admin stays open. Named review-only admins never see tab. */
+function badgeVisible(){return panel.style.display!=="none"&&
+ tab.style.display!=="none";}
+var badgeStarted=false;
+setInterval(function(){if(badgeVisible()){
+ if(!badgeStarted){badgeStarted=true;load(true);}}},1000);
+setInterval(function(){if(badgeStarted&&badgeVisible()&&!document.hidden)load(true);},300000);
+var ar=document.getElementById("admin-refresh");
+if(ar)ar.addEventListener("click",function(){
+ setTimeout(function(){if(badgeVisible())load(true);},600);});
 })();
 </script>
 <div id="owner-setup" class="notranslate" translate="no" style="display:none;margin-top:14px;padding-top:4px">
