@@ -451,7 +451,7 @@
   });
 }catch(e){}})();
 
-/* Version 13.3: 🔔 bell at bottom-left corner, small round, dims on scroll (Tanvir: not on right side). Version 13.2 visibility fix kept. Version 13 opt-in. Small round button only,
+/* Version 13.4: bell tap registers service worker first (was never registered, ready never resolved, bell did nothing). Version 13.3: 🔔 bell at bottom-left corner, small round, dims on scroll (Tanvir: not on right side). Version 13.2 visibility fix kept. Version 13 opt-in. Small round button only,
    no popup: reader taps, browser asks permission, subscription is
    saved privately. Max 1 notification/day is enforced server-side. */
 (function(){try{
@@ -485,36 +485,51 @@
   place();setInterval(place,2000);
   var scrollT=null;
   addEventListener('scroll',function(){btn.style.setProperty('opacity','.45','important');btn.style.transform='translateY(4px) scale(.82)';clearTimeout(scrollT);scrollT=setTimeout(function(){btn.style.setProperty('opacity','1','important');btn.style.transform='';},800);},{passive:true});
+  function regSW(){
+    return navigator.serviceWorker.register('/sw.js',{scope:'/'}).then(function(reg){
+      return navigator.serviceWorker.ready.then(function(){return reg;});
+    });
+  }
   btn.addEventListener('click',function(){
-    if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){toast('Notifications are not supported in this browser.');return;}
-    navigator.serviceWorker.ready.then(function(reg){
-        reg.pushManager.getSubscription().then(function(cur){
-          if(cur&&Notification.permission==='granted'){
-            var ep=cur.endpoint;
-            return cur.unsubscribe().then(function(){
-              fetch(SB+'/rest/v1/rpc/ald_push_unsubscribe',{method:'POST',keepalive:true,
-                headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},
-                body:JSON.stringify({p_endpoint:ep})}).catch(function(){});
-              markOff();toast('Notifications turned off.');
-            });
-          }
-          return Notification.requestPermission().then(function(p){
-            if(p!=='granted'){toast('Notifications not allowed in this browser.');return;}
-            return reg.pushManager.subscribe({userVisibleOnly:true,
-              applicationServerKey:b64u(VAPID)}).then(function(s2){
-              return save(s2).then(function(r){
-                if(r&&r.ok){markOn();toast('\u2713 You will get news notifications (max 1 a day).');}
-                else toast('Could not save. Please try again.');
-              });
-            });
-          });
-        }).catch(function(){toast('Could not turn on notifications.');});
-    }).catch(function(){toast('Could not turn on notifications.');});
+    if(!window.isSecureContext){toast('Notification অন হবে না: secure (https) link লাগবে। / Notifications need the secure https site.');return;}
+    if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){toast('এই browser-এ notification চলবে না। Chrome দিয়ে খুলুন। / Notifications are not supported in this browser.');return;}
+    if(Notification.permission==='denied'){toast('Notification বন্ধ করা আছে। Browser setting থেকে Allow করুন। / Notifications are blocked in browser settings.');return;}
+    if(btn.textContent==='\u2713'){
+      regSW().then(function(reg){return reg.pushManager.getSubscription();}).then(function(cur){
+        if(!cur){markOff();return;}
+        var ep=cur.endpoint;
+        return cur.unsubscribe().then(function(){
+          fetch(SB+'/rest/v1/rpc/ald_push_unsubscribe',{method:'POST',keepalive:true,headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_endpoint:ep})}).catch(function(){});
+          markOff();toast('Notification বন্ধ হয়েছে। / Notifications turned off.');
+        });
+      }).catch(function(){toast('বন্ধ হয়নি, আবার চাপ দিন। / Could not turn off.');});
+      return;
+    }
+    toast('Notification অন হচ্ছে… / Turning on…');
+    var perm=(Notification.permission==='granted')?Promise.resolve('granted'):Notification.requestPermission();
+    perm.then(function(p){
+      if(p!=='granted'){toast('Allow না দিলে notification অন হবে না। / Please tap Allow to turn on notifications.');return null;}
+      return regSW();
+    }).then(function(reg){
+      if(!reg)return null;
+      return reg.pushManager.getSubscription().then(function(cur){
+        if(cur)return cur;
+        return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+      });
+    }).then(function(sub){
+      if(!sub)return;
+      return save(sub).then(function(r){
+        if(r&&r.ok){markOn();toast('\u2713 Notification অন হয়েছে (দিনে সর্বোচ্চ 1টা)। / Notifications on (max 1 a day).');}
+        else toast('Save হয়নি, আবার চাপ দিন। / Could not save. Please tap again.');
+      });
+    }).catch(function(err){
+      toast('Notification অন হয়নি: '+((err&&err.message)||err)+' / Could not turn on notifications.');
+    });
   });
-  if('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window){
-    navigator.serviceWorker.ready.then(function(reg){
+  if('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&Notification.permission==='granted'){
+    regSW().then(function(reg){
       return reg.pushManager.getSubscription().then(function(sub){
-        if(sub&&Notification.permission==='granted'){markOn();save(sub).catch(function(){});}
+        if(sub){markOn();save(sub).catch(function(){});}
       });
     }).catch(function(){});
   }
