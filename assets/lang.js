@@ -451,7 +451,7 @@
   });
 }catch(e){}})();
 
-/* Version 13.4: bell tap registers service worker first (was never registered, ready never resolved, bell did nothing). Version 13.3: 🔔 bell at bottom-left corner, small round, dims on scroll (Tanvir: not on right side). Version 13.2 visibility fix kept. Version 13 opt-in. Small round button only,
+/* Version 13.4: bell below language button, same style/size; bell tap registers service worker first (was never registered, ready never resolved, bell did nothing). Version 13.3: 🔔 bell at bottom-left corner, small round, dims on scroll (Tanvir: not on right side). Version 13.2 visibility fix kept. Version 13 opt-in. Small round button only,
    no popup: reader taps, browser asks permission, subscription is
    saved privately. Max 1 notification/day is enforced server-side. */
 (function(){try{
@@ -470,7 +470,8 @@
   var btn=document.createElement('button');
   btn.type='button';btn.id='ald-bell';btn.setAttribute('aria-label','Get news notifications');
   btn.title='Get news notifications';
-  btn.style.cssText='position:fixed!important;left:10px!important;right:auto!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;z-index:999!important;visibility:visible!important;opacity:1!important;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:linear-gradient(135deg,#0066ff,#0047b3);color:#fff;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;transition:opacity .18s ease,transform .18s ease,bottom .18s ease';
+  btn.className='ald-lang-btn notranslate';btn.setAttribute('translate','no');
+  btn.style.cssText='position:absolute!important;right:12px!important;left:auto!important;top:52px!important;bottom:auto!important;z-index:1000!important;visibility:visible!important;display:flex;align-items:center;justify-content:center';
   btn.textContent='\uD83D\uDD14';
   function toast(msg){
     var t=document.createElement('div');
@@ -481,8 +482,6 @@
   function markOn(){btn.textContent='\u2713';btn.title='Notifications on — tap to turn off';}
   function markOff(){btn.textContent='\uD83D\uDD14';btn.title='Get news notifications';}
   document.body.appendChild(btn);
-  function place(){try{var w=document.querySelector('.ald-install-wrap');var up=w&&!w.hidden;btn.style.setProperty('bottom',up?'calc(64px + env(safe-area-inset-bottom))':'calc(10px + env(safe-area-inset-bottom))','important');}catch(e){}}
-  place();setInterval(place,2000);
   var scrollT=null;
   addEventListener('scroll',function(){btn.style.setProperty('opacity','.45','important');btn.style.transform='translateY(4px) scale(.82)';clearTimeout(scrollT);scrollT=setTimeout(function(){btn.style.setProperty('opacity','1','important');btn.style.transform='';},800);},{passive:true});
   function regSW(){
