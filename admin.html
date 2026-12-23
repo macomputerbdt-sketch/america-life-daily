@@ -457,6 +457,7 @@ lo.addEventListener("click",function(ev){
 <button type="button" class="admin-tab" id="tab-storage" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#0a7d4f,#0066ff);color:#fff;border-color:#0a7d4f">💾 Storage Space</button>
 <button type="button" class="admin-tab" id="tab-security" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#8b1a1a,#e8112d);color:#fff;border-color:#8b1a1a">🔐 Security<span class="count" id="count-security">0</span></button>
 <button type="button" class="admin-tab" id="tab-copycheck" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#14213d,#0066ff);color:#fff;border-color:#0066ff">🔎 Copy Check</button>
+<button type="button" class="admin-tab" id="tab-duplicates" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#6d28d9,#e8112d);color:#fff;border-color:#6d28d9">👥 Duplicate News<span class="count" id="count-duplicates">0</span></button>
 <button type="button" class="admin-tab" id="tab-warnings" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#b45309,#e8112d);color:#fff;border-color:#b45309">🚨 Warnings<span class="count" id="count-warnings">0</span></button>
 </div>
 <input type="search" class="admin-search" id="admin-search" placeholder="🔍 Search by title, author or category…" aria-label="Search posts">
@@ -492,6 +493,10 @@ lo.addEventListener("click",function(ev){
 <a href="https://support.google.com/legal/answer/3110420" target="_blank" rel="noopener" style="display:inline-block;padding:12px 20px;border:2px solid #8b1a1a;border-radius:999px;font-weight:800;text-decoration:none;color:#8b1a1a">⚖️ Google Copyright Removal</a></p>
 <p class="visitor-note">Google Alerts-এ নিজের site-এর নাম / headline দিয়ে alert বানালে Google নতুন copy পেলে email পাঠাবে — free, আমার credit লাগে না।</p>
 <div id="copycheck-list"><p class="visitor-note">Log in, then tap 🔎 Copy Check.</p></div></section>
+<section class="admin-section" id="admin-duplicates" style="display:none"><h2>👥 Duplicate News — একই খবর দুইবার আছে কি (private)</h2>
+<p class="visitor-note">সব published post নিজে নিজে মিলিয়ে দেখা হয় — একই <strong>source link</strong>, headline-এর মূল শব্দ, আর story-র মূল অংশ মিললে সম্ভাব্য duplicate জোড়া এখানে আসবে, মিলের শতাংশসহ। <strong>Auto delete হবে না</strong> — তুমি দেখে যেটা duplicate সেটার <strong>🗑 Move to Rejected</strong> চাপলে সেটা site থেকে সরে Rejected-এ যাবে (পরে ফেরত আনা যাবে)। Headline একদম বদলে লিখলে মিল কম দেখাতে পারে।</p>
+<p><button type="button" id="duplicates-refresh" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#6d28d9;color:#fff;font-weight:800;font-size:16px;cursor:pointer">↻ আবার Check করো</button></p>
+<div id="duplicates-list"><p class="visitor-note">Log in, then tap 👥 Duplicate News.</p></div></section>
 <section class="admin-section" id="admin-visitors" style="display:none"><h2>👥 Visitors</h2><p class="visitor-note">All visitor data here: daily / month / lifetime, countries, clicks, Google sign-ins, Gmail list and Send Gmail. Private — admin only.</p>
 <h3 style="font-family:Arial,sans-serif;margin:16px 0 0">📊 GoatCounter visits</h3><div class="visitor-tiles" id="visitor-counts"><div class="visitor-tile today"><span class="vnum" id="v-today">…</span><span class="vlabel">Today</span></div><div class="visitor-tile yesterday"><span class="vnum" id="v-yesterday">…</span><span class="vlabel">Yesterday</span></div><div class="visitor-tile yesterday"><span class="vnum" id="v-month">…</span><span class="vlabel">This month</span></div><div class="visitor-tile total"><span class="vnum" id="v-total">…</span><span class="vlabel">Lifetime total</span></div></div><p class="visitor-note">GoatCounter can lag a few hours. Month = this calendar month (Saudi time).</p>
 <h3 style="font-family:Arial,sans-serif;margin:16px 0 0">🔴 Live visitors (own counter)</h3><div class="visitor-tiles" id="live-counts"><div class="visitor-tile today"><span class="vnum" id="live-today">…</span><span class="vlabel">Today</span></div><div class="visitor-tile yesterday"><span class="vnum" id="live-yesterday">…</span><span class="vlabel">Yesterday</span></div><div class="visitor-tile yesterday"><span class="vnum" id="live-month">…</span><span class="vlabel">This month</span></div><div class="visitor-tile total"><span class="vnum" id="live-total">…</span><span class="vlabel">Lifetime total</span></div></div><p class="visitor-note">Anonymous: one browser/phone counted once a day (month/lifetime = sum of daily counts). Auto-refreshes every 15 seconds.</p><h3 style="font-family:Arial,sans-serif;margin:16px 0 0">🌍 Visitor countries</h3><h4 style="font-family:Arial,sans-serif;margin:10px 0 4px">Today (daily)</h4><div id="countries-today"><p class="visitor-note">Loading…</p></div><h4 style="font-family:Arial,sans-serif;margin:10px 0 4px">This month</h4><div id="countries-month"><p class="visitor-note">Loading…</p></div><h4 style="font-family:Arial,sans-serif;margin:10px 0 4px">Lifetime total</h4><div id="countries-total"><p class="visitor-note">Loading…</p></div><p class="visitor-note">Country only — no IP, city, name or email. One phone/browser once a day; month/lifetime = sum of daily counts. Countries start counting from when this was added. A visitor from a new country is added automatically.</p><h3 style="font-family:Arial,sans-serif;margin:16px 0 0">🖱️ Unique clicks — anywhere on the site, one mobile once a day</h3><div class="visitor-tiles" id="unique-click-summary"><div class="visitor-tile today"><span class="vnum" id="unique-today">…</span><span class="vlabel">Today (daily)</span></div><div class="visitor-tile yesterday"><span class="vnum" id="unique-month">…</span><span class="vlabel">This month</span></div><div class="visitor-tile total"><span class="vnum" id="unique-total">…</span><span class="vlabel">Lifetime total</span></div></div><p class="visitor-note">First click anywhere counts; 10 clicks in 10 places still count 1 that day. Month/lifetime = sum of daily unique mobiles.</p><h4 style="font-family:Arial,sans-serif;margin:10px 0 0">Today's first click was on:</h4><div class="visitor-tiles" id="click-counts"><div class="visitor-tile today"><span class="vnum" id="click-logo">…</span><span class="vlabel">Logo today</span></div><div class="visitor-tile yesterday"><span class="vnum" id="click-home">…</span><span class="vlabel">Home today</span></div><div class="visitor-tile total"><span class="vnum" id="click-sitename">…</span><span class="vlabel">Site name today</span></div><div class="visitor-tile today"><span class="vnum" id="click-news">…</span><span class="vlabel">News today</span></div><div class="visitor-tile yesterday"><span class="vnum" id="click-other">…</span><span class="vlabel">Other today</span></div></div><p class="visitor-note" id="click-total-note">One mobile counted once a day, however many clicks. Counts before this rule stay as they were.</p><h3 style="font-family:Arial,sans-serif;margin:16px 0 0">🔗 Share counts — one mobile once per post per day</h3><div class="visitor-tiles" id="share-counts"><div class="visitor-tile today"><span class="vnum" id="share-today">…</span><span class="vlabel">Today (daily)</span></div><div class="visitor-tile yesterday"><span class="vnum" id="share-month">…</span><span class="vlabel">This month</span></div><div class="visitor-tile total"><span class="vnum" id="share-total">…</span><span class="vlabel">Lifetime total</span></div></div><p class="visitor-note" id="share-note">Anonymous share-button taps. Month/lifetime = sum of daily counts. Counting starts when this was added.</p><h4 style="font-family:Arial,sans-serif;margin:10px 0 4px">Most shared today</h4><div id="share-top-today"><p class="visitor-note">Loading…</p></div><h4 style="font-family:Arial,sans-serif;margin:10px 0 4px">Most shared this month</h4><div id="share-top-month"><p class="visitor-note">Loading…</p></div><h4 style="font-family:Arial,sans-serif;margin:10px 0 4px">Most shared lifetime</h4><div id="share-top-total"><p class="visitor-note">Loading…</p></div><h3 style="font-family:Arial,sans-serif;margin:16px 0 0">🔐 Google sign-ins &amp; Gmail</h3><div class="visitor-tiles" id="google-signin-counts"><div class="visitor-tile total"><span class="vnum" id="g-total">…</span><span class="vlabel">Total</span></div><div class="visitor-tile today"><span class="vnum" id="g-today">…</span><span class="vlabel">Today</span></div><div class="visitor-tile yesterday"><span class="vnum" id="g-last7">…</span><span class="vlabel">Last 7 days</span></div></div><p class="visitor-note" id="google-signin-note">Log in to see the count.</p>
@@ -882,7 +887,7 @@ window.__aldWhoami=function(pw){
   if(d.role==="owner"&&bar)bar.textContent="✓ Logged in as Site Owner";
   if(d.role==="admin"){
    if(bar)bar.textContent="✓ Logged in as Admin — "+d.name+" (review only)";
-   ["tab-published","tab-rejected","tab-contacts","tab-visitors","admin-visitors","tab-copyright","admin-copyright","tab-storage","admin-storage","tab-security","admin-security","tab-warnings","admin-warnings","tab-copycheck","admin-copycheck",
+   ["tab-published","tab-rejected","tab-contacts","tab-visitors","admin-visitors","tab-copyright","admin-copyright","tab-storage","admin-storage","tab-security","admin-security","tab-warnings","admin-warnings","tab-copycheck","admin-copycheck","tab-duplicates","admin-duplicates",
     "recover-password-btn","change-password-btn","manage-admins-btn",
     "admin-sec-published","admin-sec-rejected","admin-sec-contacts"]
    .forEach(function(id){var e=document.getElementById(id);if(e)e.style.display="none";});
@@ -1202,6 +1207,107 @@ tab.addEventListener("click",function(){
 allTabs.forEach(function(id){var t=document.getElementById(id);
  if(t)t.addEventListener("click",function(){sec.style.display="none";
   tab.setAttribute("aria-selected","false");});});
+})();
+</script>
+<script>
+/* Duplicate News checker (2026-12-23, Tanvir): likely duplicate
+   published posts by same source link, headline core words and story
+   core words (Jaccard), shown as pairs with % match. Nothing is
+   auto-deleted: owner taps Move to Rejected on the duplicate
+   (existing ald_admin_move_published_to_rejected, restorable from
+   Rejected). Public approved-light-page RPC for listing; delete uses
+   captured admin password. Named review-only admins don't see tab. */
+(function(){var tab=document.getElementById("tab-duplicates"),sec=document.getElementById("admin-duplicates"),
+ panel=document.getElementById("admin-panel");if(!tab||!sec||!panel)return;
+var KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo",
+ SB="https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/",pw="",busy=false,rows=[];
+function cap(){var i=document.getElementById("a-pw");if(i&&i.value)pw=i.value;}
+var lb=document.getElementById("login-btn");if(lb)lb.addEventListener("click",cap,true);
+var lf=document.getElementById("admin-login");if(lf)lf.addEventListener("submit",cap,true);
+function rpc(name,args){return fetch(SB+name,{method:"POST",
+ headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},
+ body:JSON.stringify(args)}).then(function(r){return r.text().then(function(t){
+  var d=null;try{d=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok)throw new Error((d&&(d.message||d.hint))||("HTTP "+r.status));return d;});});}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;
+ if(text!=null)e.textContent=text;return e;}
+var STOP={the:1,a:1,an:1,and:1,or:1,of:1,to:1,in:1,on:1,for:1,with:1,at:1,by:1,from:1,as:1,is:1,are:1,was:1,were:1,be:1,been:1,will:1,would:1,can:1,could:1,has:1,have:1,had:1,this:1,that:1,it:1,its:1,after:1,before:1,over:1,under:1,about:1,into:1,than:1,then:1,now:1,new:1,says:1,said:1};
+function words(t){var m={},out=[];String(t||"").toLowerCase().replace(/[^a-z0-9 ]+/g," ")
+ .split(/\s+/).forEach(function(w){if(w.length>2&&!STOP[w]&&!m[w]){m[w]=1;out.push(w);}});return out;}
+function jac(a,b){if(!a.length||!b.length)return 0;var m={},inter=0;
+ a.forEach(function(w){m[w]=1;});b.forEach(function(w){if(m[w])inter++;});
+ return inter/(a.length+b.length-inter);}
+function normUrl(u){return String(u||"").trim().toLowerCase().replace(/^https?:\/\/(www\.)?/,"").replace(/[?#].*$/,"").replace(/\/+$/,"");}
+function pairs(list){
+ var prep=list.map(function(r){return{r:r,tw:words(r.title),sw:words(r.story),url:normUrl(r.source_url)};});
+ var out=[];
+ for(var i=0;i<prep.length;i++)for(var j=i+1;j<prep.length;j++){
+  var A=prep[i],B=prep[j],tj=jac(A.tw,B.tw),sj=jac(A.sw,B.sw);
+  var sameUrl=!!(A.url&&B.url&&A.url===B.url);
+  var score=Math.max(tj,sj*0.92);
+  if(sameUrl)score=Math.max(score,0.85);
+  if(sameUrl||tj>=0.45||sj>=0.55||(tj>=0.3&&sj>=0.35))
+   out.push({a:A.r,b:B.r,score:score,tj:tj,sj:sj,sameUrl:sameUrl});}
+ out.sort(function(x,y){return y.score-x.score;});return out;}
+function postBlock(r,other){
+ var d=el("div");d.style.cssText="border:1px solid rgba(120,140,180,.45);border-radius:12px;padding:10px;margin:8px 0";
+ d.appendChild(el("h3",null,r.title||"(no title)"));
+ d.appendChild(el("p","meta",(r.category||"")+(r.approved_at?" · "+new Date(r.approved_at).toLocaleString():"")));
+ if(r.story)d.appendChild(el("p",null,String(r.story).slice(0,180)+"…"));
+ var act=el("div","review-actions");
+ var view=el("a","approve","👀 View Post");view.href="/community.html?id="+encodeURIComponent(r.id);
+ view.target="_blank";view.rel="noopener";
+ view.style.cssText="display:inline-block;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:800;margin:4px 6px 4px 0";
+ act.appendChild(view);
+ var del=el("button","reject","🗑 এইটা Duplicate — Move to Rejected");del.type="button";
+ del.addEventListener("click",function(){
+  if(!confirm("Move this post to Rejected?\n\n"+(r.title||"")+"\n\nIt will disappear from the site. You can approve it back from Rejected later."))return;
+  cap();del.disabled=true;del.textContent="Moving…";
+  rpc("ald_admin_move_published_to_rejected",{p_password:pw,p_id:r.id})
+  .then(function(){rows=rows.filter(function(x){return x.id!==r.id;});render();
+   var c=document.getElementById("count-published");
+   if(c)c.textContent=Math.max(0,(parseInt(c.textContent,10)||1)-1);})
+  .catch(function(e){alert("Could not move: "+e.message);del.disabled=false;
+   del.textContent="🗑 এইটা Duplicate — Move to Rejected";});});
+ act.appendChild(del);d.appendChild(act);return d;}
+function render(){
+ var list=document.getElementById("duplicates-list");if(!list)return;list.textContent="";
+ var ps=pairs(rows);
+ var cnt=document.getElementById("count-duplicates");if(cnt)cnt.textContent=ps.length;
+ if(!ps.length){list.appendChild(el("p","admin-empty",
+  "✅ কোনো duplicate পাওয়া যায়নি বন্ধু — "+rows.length+"টা published post check হয়েছে।"));return;}
+ list.appendChild(el("p","visitor-note","⚠️ সম্ভাব্য duplicate জোড়া: "+ps.length+"টা ("+rows.length+"টা post check করে)। যেটা duplicate সেটা Move to Rejected করো — সাধারণত পরের/নতুনটা।"));
+ ps.forEach(function(p){
+  var card=el("div","review-card");card.style.borderLeft="6px solid #e8112d";
+  card.appendChild(el("h3",null,"⚠️ মিল "+Math.round(p.score*100)+"%"+
+   (p.sameUrl?" · একই source link":"")+" · headline মিল "+Math.round(p.tj*100)+
+   "% · story মিল "+Math.round(p.sj*100)+"%"));
+  card.appendChild(postBlock(p.a,p.b));card.appendChild(postBlock(p.b,p.a));
+  list.appendChild(card);});}
+function load(){
+ if(busy)return;busy=true;
+ var list=document.getElementById("duplicates-list");
+ if(list)list.innerHTML='<p class="visitor-note">সব published post check হচ্ছে…</p>';
+ var all=[],off=0;
+ function page(){
+  return rpc("ald_approved_light_page",{p_limit:50,p_offset:off})
+  .then(function(d){var r=Array.isArray(d)?d:[];all=all.concat(r);
+   if(r.length===50&&off<450){off+=50;return page();}return all;})
+  .catch(function(){if(off===0)return rpc("ald_approved_light",{p_limit:50})
+   .then(function(d){return Array.isArray(d)?d:[];});return all;});}
+ page().then(function(r){rows=r;busy=false;render();})
+ .catch(function(){busy=false;
+  if(list)list.innerHTML='<p class="visitor-note">Load হয়নি — আবার Duplicate News চাপো।</p>';});}
+tab.addEventListener("click",function(){
+ document.querySelectorAll(".admin-section").forEach(function(x){x.style.display="none";});
+ document.querySelectorAll(".admin-tab").forEach(function(t){t.setAttribute("aria-selected","false");});
+ sec.style.display="";tab.setAttribute("aria-selected","true");load();
+ sec.scrollIntoView({behavior:"smooth",block:"start"});});
+document.querySelectorAll(".admin-tab").forEach(function(t){
+ if(t!==tab)t.addEventListener("click",function(){sec.style.display="none";
+  tab.setAttribute("aria-selected","false");});});
+var rf=document.getElementById("duplicates-refresh");
+if(rf)rf.addEventListener("click",load);
 })();
 </script>
 <div id="owner-setup" class="notranslate" translate="no" style="display:none;margin-top:14px;padding-top:4px">
