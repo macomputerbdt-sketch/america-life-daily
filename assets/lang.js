@@ -451,12 +451,11 @@
   });
 }catch(e){}})();
 
-/* Version 13: 🔔 phone-notification opt-in. Small round button only,
+/* Version 13.2: 🔔 bell always visible on mobile (appended at once, above other corner buttons, no cache/SW-ready gate). Version 13 opt-in. Small round button only,
    no popup: reader taps, browser asks permission, subscription is
    saved privately. Max 1 notification/day is enforced server-side. */
 (function(){try{
   if(/\/(admin|submit)\.html$/.test(location.pathname))return;
-  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return;
   var SB='https://rvbtvnmmztkggtbamxsh.supabase.co';
   var KEY='sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo';
   var VAPID='BPugidtzfQ1D2v-ShHPUs-fff1uPsgFlQq7rTQdRj5GattOyCmHMTd3zaWHXlKEGjz7HWBvt6aK2G0DAzRyz4pM';
@@ -471,7 +470,7 @@
   var btn=document.createElement('button');
   btn.type='button';btn.id='ald-bell';btn.setAttribute('aria-label','Get news notifications');
   btn.title='Get news notifications';
-  btn.style.cssText='position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:65;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:linear-gradient(135deg,#0066ff,#0047b3);color:#fff;font-size:21px;line-height:1;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center';
+  btn.style.cssText='position:fixed!important;right:10px!important;bottom:calc(118px + env(safe-area-inset-bottom))!important;z-index:999!important;visibility:visible!important;opacity:1!important;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:linear-gradient(135deg,#0066ff,#0047b3);color:#fff;font-size:21px;line-height:1;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center';
   btn.textContent='\uD83D\uDD14';
   function toast(msg){
     var t=document.createElement('div');
@@ -481,10 +480,10 @@
   }
   function markOn(){btn.textContent='\u2713';btn.title='Notifications on — tap to turn off';}
   function markOff(){btn.textContent='\uD83D\uDD14';btn.title='Get news notifications';}
-  navigator.serviceWorker.ready.then(function(reg){
-    return reg.pushManager.getSubscription().then(function(sub){
-      if(sub&&Notification.permission==='granted'){markOn();save(sub).catch(function(){});}
-      btn.addEventListener('click',function(){
+  document.body.appendChild(btn);
+  btn.addEventListener('click',function(){
+    if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){toast('Notifications are not supported in this browser.');return;}
+    navigator.serviceWorker.ready.then(function(reg){
         reg.pushManager.getSubscription().then(function(cur){
           if(cur&&Notification.permission==='granted'){
             var ep=cur.endpoint;
@@ -506,8 +505,13 @@
             });
           });
         }).catch(function(){toast('Could not turn on notifications.');});
+    }).catch(function(){toast('Could not turn on notifications.');});
+  });
+  if('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window){
+    navigator.serviceWorker.ready.then(function(reg){
+      return reg.pushManager.getSubscription().then(function(sub){
+        if(sub&&Notification.permission==='granted'){markOn();save(sub).catch(function(){});}
       });
-      document.body.appendChild(btn);
-    });
-  }).catch(function(){});
+    }).catch(function(){});
+  }
 }catch(e){}})();
