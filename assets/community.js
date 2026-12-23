@@ -1,5 +1,18 @@
 
 (function(){
+if(!window.aldAlert){window.aldAlert=function(message){var text=String(message==null?"":message);var okMsg=/^✅/.test(text);
+var ov=document.createElement("div");ov.setAttribute("role","alertdialog");ov.setAttribute("aria-modal","true");
+ov.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(8,15,35,.55);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Arial,Helvetica,sans-serif";
+var card=document.createElement("div");card.style.cssText="background:#fff;color:#14213d;width:100%;max-width:400px;border-radius:22px;padding:26px 24px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);border-top:6px solid "+(okMsg?"#0a7d42":"#e8112d");
+var icon=document.createElement("div");icon.textContent=okMsg?"✓":"⚠️";icon.style.cssText="width:64px;height:64px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;color:#fff;background:"+(okMsg?"linear-gradient(135deg,#27a844,#1e7a34)":"linear-gradient(135deg,#e8112d,#b3001b)");card.appendChild(icon);
+var h=document.createElement("h3");h.textContent=okMsg?"Done":"Please check";h.style.cssText="margin:0 0 8px;font-size:21px";card.appendChild(h);
+var sub=document.createElement("p");sub.textContent=text.replace(/^✅\s*/,"");sub.style.cssText="margin:0 0 20px;color:#5a6a86;font-size:14px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere";card.appendChild(sub);
+var ok=document.createElement("button");ok.type="button";ok.textContent="✓ OK";ok.style.cssText="width:100%;min-height:50px;border:0;border-radius:999px;font-size:16px;font-weight:bold;cursor:pointer;color:#fff;background:"+(okMsg?"linear-gradient(135deg,#27a844,#1e7a34)":"linear-gradient(135deg,#0066ff,#003d99)");card.appendChild(ok);
+ov.appendChild(card);document.body.appendChild(ov);ok.focus();
+function done(){document.removeEventListener("keydown",onKey,true);ov.remove();}
+function onKey(e){if(e.key==="Escape"||e.key==="Enter"){e.preventDefault();done();}}
+document.addEventListener("keydown",onKey,true);ok.addEventListener("click",done);
+ov.addEventListener("click",function(e){if(e.target===ov)done();});};}
 var SB_URL="https://rvbtvnmmztkggtbamxsh.supabase.co",SB_KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo";
 function rpc(name,body,timeoutMs){
  var ctl=(window.AbortController)?new AbortController():null;
@@ -406,7 +419,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
   rejAll.disabled=true;rejAll.textContent="Deleting…";
   rpc("ald_admin_delete_all_rejected",{p_password:pw,p_owner_password:window.__aldOwnerPw},60000)
   .then(function(){loadRejected();loadContacts();})
-  .catch(function(e){alert(e.message);})
+  .catch(function(e){window.aldAlert(e.message);})
   .then(function(){rejAll.disabled=false;rejAll.textContent="🗑 Delete All Rejected";});}); });
  function setCount(id,n){var e=document.getElementById(id);if(e)e.textContent=n;}
  function applySearch(){
@@ -438,11 +451,11 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
     var ap=el("button","approve","✓ Approve & Publish");ap.type="button";
     var del=el("button","reject","🗑 Delete");del.type="button";
     ap.addEventListener("click",function(){window.aldConfirm(true,r.title).then(function(yes){if(!yes)return;ap.disabled=del.disabled=true;
-     rpc("ald_owner_approve_rejected",{p_password:pw,p_owner_password:window.__aldOwnerPw,p_id:r.id}).then(function(){loadRejected();loadApproved();loadContacts();}).catch(function(e){alert(e.message);ap.disabled=del.disabled=false;});});});
+     rpc("ald_owner_approve_rejected",{p_password:pw,p_owner_password:window.__aldOwnerPw,p_id:r.id}).then(function(){loadRejected();loadApproved();loadContacts();}).catch(function(e){window.aldAlert(e.message);ap.disabled=del.disabled=false;});});});
     del.addEventListener("click",function(){
      window.aldDeleteConfirm("Delete this rejected news permanently?",r.title||"Untitled","This cannot be undone.","🗑 Delete").then(function(yes){if(!yes)return;
      del.disabled=ap.disabled=true;del.textContent="Deleting…";
-     rpc("ald_admin_delete_rejected",{p_password:pw,p_owner_password:window.__aldOwnerPw,p_id:r.id}).then(function(){loadRejected();loadContacts();}).catch(function(e){alert(e.message);del.disabled=ap.disabled=false;del.textContent="🗑 Delete";});}); });
+     rpc("ald_admin_delete_rejected",{p_password:pw,p_owner_password:window.__aldOwnerPw,p_id:r.id}).then(function(){loadRejected();loadContacts();}).catch(function(e){window.aldAlert(e.message);del.disabled=ap.disabled=false;del.textContent="🗑 Delete";});}); });
     act.appendChild(ap);act.appendChild(del);c.appendChild(act);rej.appendChild(c);});applySearch();retranslate();
   }).catch(function(e){
    if((tries||0)<2){rej.textContent="Connection slow — loading rejected news again…";setTimeout(function(){loadRejected((tries||0)+1);},1500);return;}
@@ -467,7 +480,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
     act.appendChild(view);
     var del=el("button","reject pub-del","🗑 Delete");del.type="button";
     del.addEventListener("click",function(){window.aldDeleteConfirm("Move this published news to Rejected?",r.title||"Untitled","It will disappear from the site and go to the Rejected tab. You can approve it again later from there.","🗑 Move to Rejected").then(function(yes){if(!yes)return;del.disabled=true;
-     rpc("ald_admin_move_published_to_rejected",{p_password:pw,p_id:r.id}).then(function(){loadApproved();loadRejected();}).catch(function(e){alert(e.message);del.disabled=false;});}); });
+     rpc("ald_admin_move_published_to_rejected",{p_password:pw,p_id:r.id}).then(function(){loadApproved();loadRejected();}).catch(function(e){window.aldAlert(e.message);del.disabled=false;});}); });
     act.appendChild(del);main.appendChild(act);c.appendChild(main);pub.appendChild(c);});applySearch();retranslate();
   }).catch(function(e){
    if((tries||0)<2){pub.textContent="Connection slow — loading published posts again…";setTimeout(function(){loadApproved((tries||0)+1);},1500);return;}
@@ -518,7 +531,7 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
        .catch(function(e2){if(!/not found/i.test(e2.message||""))throw e2;});
       })
       .then(function(){loadContacts();loadApproved();loadRejected();})
-      .catch(function(e){alert(e.message);sdel.disabled=false;sdel.textContent="🗑 Delete story";});
+      .catch(function(e){window.aldAlert(e.message);sdel.disabled=false;sdel.textContent="🗑 Delete story";});
      }); });
      var side=el("div","contact-story-side");side.appendChild(contactPhotoSlot(r));side.appendChild(sdel);li.appendChild(side);ul.appendChild(li);});
     det.appendChild(ul);c.appendChild(det);
@@ -526,7 +539,7 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
     del.addEventListener("click",function(){window.aldDeleteConfirm("Delete this contributor contact?",null,"All "+g.items.length+" saved record(s) for this Gmail will be removed. The news stories will stay on the site.","🗑 Delete contact").then(function(yes){if(!yes)return;del.disabled=true;
      var chain=Promise.resolve();
      g.items.forEach(function(r){chain=chain.then(function(){return rpc("ald_admin_delete_contact",{p_password:pw,p_id:r.id});});});
-     chain.then(loadContacts).catch(function(e){alert(e.message);del.disabled=false;});}); });
+     chain.then(loadContacts).catch(function(e){window.aldAlert(e.message);del.disabled=false;});}); });
     act.appendChild(del);c.appendChild(act);contacts.appendChild(c);});applySearch();
   }).catch(function(e){
    if((tries||0)<2){contacts.textContent="Connection slow — loading contacts again…";setTimeout(function(){loadContacts((tries||0)+1);},1500);return;}
@@ -547,9 +560,9 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
     var ap=el("button","approve","✓ Approve & Publish");ap.type="button";
     var rj=el("button","reject","✕ Reject");rj.type="button";
     ap.addEventListener("click",function(){window.aldConfirm(true,r.title).then(function(yes){if(!yes)return;ap.disabled=rj.disabled=true;
-     rpc("ald_admin_decide",{p_password:pw,p_id:r.id,p_approve:true}).then(function(){load();loadRejected();}).catch(function(e){alert(e.message);ap.disabled=rj.disabled=false;});});});
+     rpc("ald_admin_decide",{p_password:pw,p_id:r.id,p_approve:true}).then(function(){load();loadRejected();}).catch(function(e){window.aldAlert(e.message);ap.disabled=rj.disabled=false;});});});
     rj.addEventListener("click",function(){window.aldConfirm(false,r.title).then(function(yes){if(!yes)return;ap.disabled=rj.disabled=true;
-     rpc("ald_admin_decide",{p_password:pw,p_id:r.id,p_approve:false,p_note:(window.__aldRejectNote||null)}).then(function(){load();loadRejected();}).catch(function(e){alert(e.message);ap.disabled=rj.disabled=false;});});});
+     rpc("ald_admin_decide",{p_password:pw,p_id:r.id,p_approve:false,p_note:(window.__aldRejectNote||null)}).then(function(){load();loadRejected();}).catch(function(e){window.aldAlert(e.message);ap.disabled=rj.disabled=false;});});});
     act.appendChild(ap);act.appendChild(rj);c.appendChild(act);list.appendChild(c);});applySearch();retranslate();
   }).catch(function(e){list.textContent="";showLogged(false);st2.className="form-status err";
    if(/wrong password/i.test(e.message||"")&&pw&&pw.trim()!==pw&&!window.__aldPwRetried){window.__aldPwRetried=true;pw=pw.trim();st2.className="form-status";st2.textContent="Checking again without extra spaces…";load();return;}

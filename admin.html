@@ -60,6 +60,15 @@
 .ald-confirm-ok.blue{background:linear-gradient(135deg,#0066ff,#003d99);box-shadow:0 6px 18px rgba(0,102,255,.35)}
 .ald-confirm-card{border-top:6px solid #e8112d}
 .ald-confirm-detail{background:rgba(0,102,255,.08);border:1.5px solid rgba(0,102,255,.35);border-radius:14px;padding:12px 14px;margin:0 0 18px;font-weight:700;color:#0066ff;overflow-wrap:anywhere;font-size:15px}
+.ald-confirm-card.tone-ok{border-top-color:#0a7d42}.ald-confirm-card.tone-blue{border-top-color:#0066ff}.ald-confirm-card.tone-no{border-top-color:#e8112d}
+.ald-confirm-detail{white-space:pre-line;line-height:1.55}
+.ald-confirm-sub{white-space:pre-line}
+.copyright-actions{gap:10px}.copyright-actions button,.copyright-actions select{flex:1 1 160px;min-height:52px;border-radius:999px;padding:13px 18px;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 6px 16px rgba(20,33,61,.20);transition:transform .15s ease,box-shadow .15s ease}
+.copyright-actions button:hover:not(:disabled){transform:translateY(-1px)}
+.copyright-actions button:disabled{opacity:.55;cursor:wait}
+.review-actions .approve{background:linear-gradient(135deg,#12a150,#0a6b2e)!important;color:#fff!important;border:0!important;box-shadow:0 6px 16px rgba(10,125,44,.32)}
+.review-actions .reject{background:linear-gradient(135deg,#e8112d,#a30d20)!important;color:#fff!important;border:0!important;box-shadow:0 6px 16px rgba(232,17,45,.32)}
+@media(max-width:640px){.copyright-actions button,.copyright-actions select{flex:1 1 100%}}
 /* Admin Messages beautiful cards/buttons (2026-12-23, Tanvir: Design) */
 #admin-messages .msg-card{border-radius:20px;padding:20px 18px;box-shadow:0 8px 26px rgba(20,33,61,.13)}
 #admin-messages .msg-card h3{font-size:21px;line-height:1.35;margin:0 0 10px}
@@ -191,14 +200,15 @@ window.aldDeleteConfirm=function(heading,storyTitle,subText,okLabel){
  });
 };
 /* Custom action confirm (2026-12-23, Tanvir: Design): beautiful ALD
-   modal instead of plain browser confirm(), e.g. sending a reply. */
+   modal instead of plain browser confirm popup, e.g. sending a reply. */
 window.aldActionConfirm=function(opts){
  opts=opts||{};
  return new Promise(function(resolve){
   var ov=document.createElement("div");ov.className="ald-confirm-overlay notranslate";ov.setAttribute("translate","no");
   ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
-  var card=document.createElement("div");card.className="ald-confirm-card";
-  var icon=document.createElement("div");icon.className="ald-confirm-icon blue";
+  var tone=opts.tone==="ok"?"ok":(opts.tone==="no"?"no":"blue");
+  var card=document.createElement("div");card.className="ald-confirm-card tone-"+tone;
+  var icon=document.createElement("div");icon.className="ald-confirm-icon "+tone;
   icon.textContent=opts.icon||"✉️";card.appendChild(icon);
   var h=document.createElement("h3");h.textContent=opts.heading||"Are you sure?";card.appendChild(h);
   if(opts.detail){var d=document.createElement("p");d.className="ald-confirm-detail";d.textContent=opts.detail;card.appendChild(d);}
@@ -207,19 +217,42 @@ window.aldActionConfirm=function(opts){
   var cancel=document.createElement("button");cancel.type="button";
   cancel.className="ald-confirm-cancel";cancel.textContent=opts.cancelLabel||"Cancel";
   var ok=document.createElement("button");ok.type="button";
-  ok.className="ald-confirm-ok blue";ok.textContent=opts.okLabel||"✓ Yes, send";
+  ok.className="ald-confirm-ok "+tone;ok.textContent=opts.okLabel||"✓ Yes";
   btns.appendChild(cancel);btns.appendChild(ok);card.appendChild(btns);
   ov.appendChild(card);document.body.appendChild(ov);
-  requestAnimationFrame(function(){ov.classList.add("on");ok.focus();});
+  requestAnimationFrame(function(){ov.classList.add("on");(tone==="no"?cancel:ok).focus();});
   function done(v){document.removeEventListener("keydown",onKey,true);
    ov.classList.remove("on");setTimeout(function(){ov.remove();},180);resolve(v);}
   function onKey(e){if(e.key==="Escape"){e.preventDefault();done(false);}
-   if(e.key==="Enter"){e.preventDefault();done(true);}}
+   if(e.key==="Enter"&&tone!=="no"){e.preventDefault();done(true);}}
   document.addEventListener("keydown",onKey,true);
   cancel.addEventListener("click",function(){done(false);});
   ok.addEventListener("click",function(){done(true);});
   ov.addEventListener("click",function(e){if(e.target===ov)done(false);});
  });
+};
+/* Beautiful ALD notice (2026-12-23, Tanvir: Design): replaces plain
+   browser window.aldAlert() everywhere in Admin. */
+window.aldAlert=function(message){
+ var text=String(message==null?"":message);
+ var okMsg=/^✅/.test(text);
+ var ov=document.createElement("div");ov.className="ald-confirm-overlay notranslate";ov.setAttribute("translate","no");
+ ov.setAttribute("role","alertdialog");ov.setAttribute("aria-modal","true");
+ var card=document.createElement("div");card.className="ald-confirm-card tone-"+(okMsg?"ok":"no");
+ var icon=document.createElement("div");icon.className="ald-confirm-icon "+(okMsg?"ok":"no");
+ icon.textContent=okMsg?"✓":"⚠️";card.appendChild(icon);
+ var h=document.createElement("h3");h.textContent=okMsg?"Done":"Please check";card.appendChild(h);
+ var sub=document.createElement("p");sub.className="ald-confirm-sub";sub.textContent=text.replace(/^✅\s*/,"");card.appendChild(sub);
+ var btns=document.createElement("div");btns.className="ald-confirm-btns";
+ var ok=document.createElement("button");ok.type="button";
+ ok.className="ald-confirm-ok "+(okMsg?"ok":"blue");ok.textContent="✓ OK";
+ btns.appendChild(ok);card.appendChild(btns);ov.appendChild(card);document.body.appendChild(ov);
+ requestAnimationFrame(function(){ov.classList.add("on");ok.focus();});
+ function done(){document.removeEventListener("keydown",onKey,true);ov.classList.remove("on");setTimeout(function(){ov.remove();},180);}
+ function onKey(e){if(e.key==="Escape"||e.key==="Enter"){e.preventDefault();done();}}
+ document.addEventListener("keydown",onKey,true);
+ ok.addEventListener("click",done);
+ ov.addEventListener("click",function(e){if(e.target===ov)done();});
 };
 </script>
 <main><article class="body">
@@ -339,7 +372,7 @@ function go(){
       rpcP("ald_admin_decide",{p_id:r.id,p_approve:approve,p_note:approve?null:(window.__aldRejectNote||null)})
       .then(function(){return rpcP("ald_admin_pending",{});})
       .then(function(fresh){renderPending(fresh);loadRejected2();})
-      .catch(function(e){alert(e.message);ap.disabled=rj.disabled=false;ap.textContent="✓ Approve & Publish";rj.textContent="✕ Reject";});
+      .catch(function(e){window.aldAlert(e.message);ap.disabled=rj.disabled=false;ap.textContent="✓ Approve & Publish";rj.textContent="✕ Reject";});
       });}
      ap.addEventListener("click",function(){decide(true);});
      rj.addEventListener("click",function(){decide(false);});
@@ -370,12 +403,12 @@ function go(){
      var del=el2("button","reject","🗑 Delete");del.type="button";
      ap.addEventListener("click",function(){window.aldConfirm(true,r.title).then(function(yes){if(!yes)return;ap.disabled=del.disabled=true;
       rpcP("ald_owner_approve_rejected",{p_owner_password:window.__aldOwnerPw,p_id:r.id}).then(function(){return rpcP("ald_admin_rejected",{p_owner_password:window.__aldOwnerPw});}).then(renderRejected)
-      .catch(function(e){alert(e.message);ap.disabled=del.disabled=false;});});});
+      .catch(function(e){window.aldAlert(e.message);ap.disabled=del.disabled=false;});});});
      del.addEventListener("click",function(){
       window.aldDeleteConfirm("Delete this rejected news permanently?",r.title||"Untitled","This cannot be undone.","🗑 Delete").then(function(yes){if(!yes)return;
       del.disabled=ap.disabled=true;del.textContent="Deleting…";
       rpcP("ald_admin_delete_rejected",{p_owner_password:window.__aldOwnerPw,p_id:r.id}).then(function(){return rpcP("ald_admin_rejected",{p_owner_password:window.__aldOwnerPw});}).then(renderRejected)
-      .catch(function(e){alert(e.message);del.disabled=ap.disabled=false;del.textContent="🗑 Delete";});}); });
+      .catch(function(e){window.aldAlert(e.message);del.disabled=ap.disabled=false;del.textContent="🗑 Delete";});}); });
      act.appendChild(ap);act.appendChild(del);c.appendChild(act);box.appendChild(c);
     });
    }
@@ -389,7 +422,7 @@ function go(){
     window.aldDeleteConfirm("Delete ALL rejected news permanently?",null,"All rejected news will be deleted forever. This cannot be undone.","🗑 Delete All").then(function(yes){if(!yes)return;
     rejAll2.disabled=true;rejAll2.textContent="Deleting…";
     rpcP("ald_admin_delete_all_rejected",{p_owner_password:window.__aldOwnerPw}).then(loadRejected2)
-    .catch(function(e){alert(e.message);})
+    .catch(function(e){window.aldAlert(e.message);})
     .then(function(){rejAll2.disabled=false;rejAll2.textContent="🗑 Delete All Rejected";});}); });
    var rf2=document.getElementById("admin-refresh");
    if(rf2)rf2.addEventListener("click",function(){
@@ -413,7 +446,7 @@ function go(){
      var a=document.createElement("a");a.className="view";a.href="community.html?id="+encodeURIComponent(r.id);a.target="_blank";a.rel="noopener";a.textContent="👁 View Post";act.appendChild(a);
      var del=document.createElement("button");del.type="button";del.className="reject pub-del";del.textContent="🗑 Delete";
      del.addEventListener("click",function(){window.aldDeleteConfirm("Move this published news to Rejected?",r.title||"Untitled","It will disappear from the site and go to the Rejected tab. You can approve it again later from there.","🗑 Move to Rejected").then(function(yes){if(!yes)return;del.disabled=true;del.textContent="Deleting…";
-      rpcP("ald_admin_move_published_to_rejected",{p_id:r.id}).then(function(){loadRejected2();d.remove();var c2=document.getElementById("count-published");if(c2)c2.textContent=Math.max(0,(parseInt(c2.textContent,10)||1)-1);}).catch(function(e){alert(e.message);del.disabled=false;del.textContent="🗑 Delete";});}); });
+      rpcP("ald_admin_move_published_to_rejected",{p_id:r.id}).then(function(){loadRejected2();d.remove();var c2=document.getElementById("count-published");if(c2)c2.textContent=Math.max(0,(parseInt(c2.textContent,10)||1)-1);}).catch(function(e){window.aldAlert(e.message);del.disabled=false;del.textContent="🗑 Delete";});}); });
      act.appendChild(del);main.appendChild(act);d.appendChild(main);box.appendChild(d);});
    }).catch(function(){});
    rpc2("ald_admin_contacts").then(function(conRows){
@@ -456,7 +489,7 @@ function go(){
         sum.textContent="Show "+g.items.length+(g.items.length===1?" story":" stories");
         if(!g.items.length){d.remove();var cc=document.getElementById("count-contacts");if(cc)cc.textContent=Math.max(0,(parseInt(cc.textContent,10)||1)-1);}
        })
-       .catch(function(e){alert(e.message);sdel.disabled=false;sdel.textContent="🗑 Delete story";});
+       .catch(function(e){window.aldAlert(e.message);sdel.disabled=false;sdel.textContent="🗑 Delete story";});
       }); });
       var side=document.createElement("div");side.className="contact-story-side";
       var slot=document.createElement("div");slot.className="contact-story-photo-slot";slot.setAttribute("data-story-id",r.submission_id||r.id||"");slot.setAttribute("data-title",r.title||"");
@@ -689,22 +722,22 @@ function render(data){
   [["new","🆕 New"],["reviewing","👀 Reviewing"],["removed","🗑 Material removed"],["rejected","✕ Rejected"],["resolved","✅ Resolved"]].forEach(function(o){var op=document.createElement("option");op.value=o[0];op.textContent=o[1];if(o[0]===(c.status||"new"))op.selected=true;sel.appendChild(op);});
   var save=el("button",null,"Save Status");save.type="button";
   save.addEventListener("click",function(){save.disabled=true;rpc("ald_admin_copyright_claim_status",{p_password:pw,p_id:c.id,p_status:sel.value})
-   .then(function(){loaded=false;load();}).catch(function(e){alert("Could not save: "+e.message);save.disabled=false;});});
+   .then(function(){loaded=false;load();}).catch(function(e){window.aldAlert("Could not save: "+e.message);save.disabled=false;});});
   var delPost=el("button",null,"🗑 Delete Claimed Post → Rejected");delPost.type="button";delPost.style.cssText="background:#e8112d;color:#fff;border:0";
-  delPost.addEventListener("click",function(){if(!confirm("Delete this claimed post from the site and move it to Rejected? Claim will be marked Material removed."))return;delPost.disabled=true;delPost.textContent="Deleting post…";
-   rpc("ald_admin_copyright_delete_post",{p_password:pw,p_claim_id:c.id}).then(function(){loaded=false;load();alert("✅ Post deleted from site and moved to Rejected.");})
-   .catch(function(e){alert("Could not delete post: "+e.message);delPost.disabled=false;delPost.textContent="🗑 Delete Claimed Post → Rejected";});});
+  delPost.addEventListener("click",function(){window.aldActionConfirm({icon:"🗑",tone:"no",heading:"Delete this claimed post?",sub:"It will be removed from the site and moved to Rejected. The claim will be marked Material removed.",okLabel:"🗑 Yes, delete post"}).then(function(yes){if(!yes)return;delPost.disabled=true;delPost.textContent="Deleting post…";
+   rpc("ald_admin_copyright_delete_post",{p_password:pw,p_claim_id:c.id}).then(function(){loaded=false;load();window.aldAlert("✅ Post deleted from site and moved to Rejected.");})
+   .catch(function(e){window.aldAlert("Could not delete post: "+e.message);delPost.disabled=false;delPost.textContent="🗑 Delete Claimed Post → Rejected";});});});
   var restoreBtn=el("button",null,"↩️ Restore Post (publish back)");restoreBtn.type="button";restoreBtn.style.cssText="background:#0a7d2c;color:#fff;border:0";
-  restoreBtn.addEventListener("click",function(){if(!confirm("Restore this post to the site? Use this only if the copyright claim is wrong."))return;restoreBtn.disabled=true;restoreBtn.textContent="Restoring…";
-rpc("ald_admin_copyright_restore_post",{p_password:pw,p_claim_id:c.id}).then(function(){loaded=false;load();alert("✅ Post restored and published back.");})
-   .catch(function(e){alert("Could not restore: "+e.message);restoreBtn.disabled=false;restoreBtn.textContent="↩️ Restore Post (publish back)";});});
+  restoreBtn.addEventListener("click",function(){window.aldActionConfirm({icon:"↩️",tone:"ok",heading:"Restore this post to the site?",sub:"Use this only if the copyright claim is wrong. The post will be published back for all readers.",okLabel:"↩️ Yes, restore post"}).then(function(yes){if(!yes)return;restoreBtn.disabled=true;restoreBtn.textContent="Restoring…";
+rpc("ald_admin_copyright_restore_post",{p_password:pw,p_claim_id:c.id}).then(function(){loaded=false;load();window.aldAlert("✅ Post restored and published back.");})
+   .catch(function(e){window.aldAlert("Could not restore: "+e.message);restoreBtn.disabled=false;restoreBtn.textContent="↩️ Restore Post (publish back)";});});});
   var resolveBtn=el("button",null,"✅ Keep Deleted / Resolve");resolveBtn.type="button";
   resolveBtn.addEventListener("click",function(){resolveBtn.disabled=true;rpc("ald_admin_copyright_claim_status",{p_password:pw,p_id:c.id,p_status:"resolved"})
-   .then(function(){loaded=false;load();}).catch(function(e){alert("Could not resolve: "+e.message);resolveBtn.disabled=false;});});
+   .then(function(){loaded=false;load();}).catch(function(e){window.aldAlert("Could not resolve: "+e.message);resolveBtn.disabled=false;});});
   var del=el("button",null,"Delete Claim");del.type="button";
-  del.addEventListener("click",function(){if(!confirm("Delete copyright claim #"+c.id+" permanently?"))return;del.disabled=true;
+  del.addEventListener("click",function(){window.aldActionConfirm({icon:"🗑",tone:"no",heading:"Delete this copyright claim?",detail:"Claim #"+c.id,sub:"This claim will be deleted permanently. This cannot be undone.",okLabel:"🗑 Yes, delete claim"}).then(function(yes){if(!yes)return;del.disabled=true;
    rpc("ald_admin_copyright_claim_delete",{p_password:pw,p_id:c.id}).then(function(){loaded=false;load();})
-   .catch(function(e){alert("Could not delete: "+e.message);del.disabled=false;});});
+   .catch(function(e){window.aldAlert("Could not delete: "+e.message);del.disabled=false;});});});
   actions.appendChild(sel);actions.appendChild(save);if(c.auto_removed||c.status==="reviewing")actions.appendChild(restoreBtn);actions.appendChild(delPost);actions.appendChild(resolveBtn);actions.appendChild(del);card.appendChild(actions);
   list.appendChild(card);
  });
@@ -1033,19 +1066,18 @@ function render(d){
   if(v.blocked){
    var un=el("button","approve","✅ Unblock Device");un.type="button";
    un.addEventListener("click",function(){
-    if(!confirm("Unblock this device? It will be able to try logging in again."))return;
+    window.aldActionConfirm({icon:"✅",tone:"ok",heading:"Unblock this device?",sub:"It will be able to try logging in again.",okLabel:"✅ Yes, unblock"}).then(function(yes){if(!yes)return;
     un.disabled=true;un.textContent="Unblocking…";
     rpc("ald_admin_unblock_device",{p_password:pw,p_device_hash:v.device_hash})
-    .then(load).catch(function(e){alert("Could not unblock: "+e.message);un.disabled=false;});});
+    .then(load).catch(function(e){window.aldAlert("Could not unblock: "+e.message);un.disabled=false;});});});
    act.appendChild(un);
   }else{
    var bl=el("button","reject","⛔ Block Device");bl.type="button";
    bl.addEventListener("click",function(){
-    if(!confirm("Block this device permanently? Waiting will not open it. Only you can unblock it here."+
-      (v.trusted?" Warning: this is a TRUSTED device (logged in successfully before). Blocking it may lock that phone/computer out.":"")))return;
+    window.aldActionConfirm({icon:"⛔",tone:"no",heading:"Block this device permanently?",sub:"Waiting will not open it. Only you can unblock it here."+(v.trusted?" Warning: this is a TRUSTED device (logged in successfully before). Blocking it may lock that phone/computer out.":""),okLabel:"⛔ Yes, block device"}).then(function(yes){if(!yes)return;
     bl.disabled=true;bl.textContent="Blocking…";
     rpc("ald_admin_block_device",{p_password:pw,p_device_hash:v.device_hash})
-    .then(load).catch(function(e){alert("Could not block: "+e.message);bl.disabled=false;});});
+    .then(load).catch(function(e){window.aldAlert("Could not block: "+e.message);bl.disabled=false;});});});
    act.appendChild(bl);
   }
   card.appendChild(act);list.appendChild(card);
@@ -1061,10 +1093,10 @@ function render(d){
     (v.blocked_at?" · Blocked at: "+when(v.blocked_at):"")));
    var un=el("button","approve","✅ Unblock Connection");un.type="button";
    un.addEventListener("click",function(){
-    if(!confirm("Unblock this internet connection?"))return;
+    window.aldActionConfirm({icon:"✅",tone:"ok",heading:"Unblock this internet connection?",sub:"Devices on this connection will be able to try logging in again.",okLabel:"✅ Yes, unblock"}).then(function(yes){if(!yes)return;
     un.disabled=true;
     rpc("ald_admin_unblock_ip",{p_password:pw,p_ip_hash:v.ip_hash})
-    .then(load).catch(function(e){alert("Could not unblock: "+e.message);un.disabled=false;});});
+    .then(load).catch(function(e){window.aldAlert("Could not unblock: "+e.message);un.disabled=false;});});});
    var act=el("div","review-actions");act.appendChild(un);
    card.appendChild(act);list.appendChild(card);
   });
@@ -1159,7 +1191,7 @@ function render(data){
   var sendBtn=el("button","msg-send","📧 Send reply from site email");sendBtn.type="button";
   sendBtn.addEventListener("click",function(){
    if(!rSubject.value.trim()||!rText.value.trim()){note.textContent="Please write a reply subject and message first. Nothing was sent.";return;}
-   var ask=window.aldActionConfirm?window.aldActionConfirm({icon:"📧",heading:"Send this reply?",detail:m.sender_email,sub:"Your reply will go to this Gmail from our site email (news@americalifedaily.online).",okLabel:"📧 Yes, send reply"}):Promise.resolve(confirm("Send this reply to "+m.sender_email+" from the site email?"));
+   var ask=window.aldActionConfirm({icon:"📧",heading:"Send this reply?",detail:m.sender_email,sub:"Your reply will go to this Gmail from our site email (news@americalifedaily.online).",okLabel:"📧 Yes, send reply"});
    ask.then(function(yes){if(!yes)return;
    sendBtn.disabled=true;sendBtn.textContent="Sending reply…";note.textContent="";
    fetch(SB+"/functions/v1/ald-reply-message",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({password:pw,message_id:m.id,subject:rSubject.value.trim(),message:rText.value.trim()})})
@@ -1177,15 +1209,15 @@ function render(data){
   var markBtn=el("button","msg-mark","✅ Mark replied");markBtn.type="button";
   markBtn.addEventListener("click",function(){markBtn.disabled=true;
    rpc("ald_admin_contact_mark_replied",{p_password:pw,p_id:m.id,p_reply_subject:rSubject.value.trim(),p_reply_message:rText.value.trim()})
-   .then(function(){loaded=false;load();}).catch(function(e){alert("Could not mark replied: "+e.message);markBtn.disabled=false;});});
+   .then(function(){loaded=false;load();}).catch(function(e){window.aldAlert("Could not mark replied: "+e.message);markBtn.disabled=false;});});
   var sel=document.createElement("select");sel.className="msg-status-sel";sel.setAttribute("aria-label","Message status");
   [["new","🆕 New"],["read","👀 Read"],["replied","✅ Replied"],["archived","🗄 Archived"]].forEach(function(o){var op=document.createElement("option");op.value=o[0];op.textContent=o[1];if(o[0]===(m.status||"new"))op.selected=true;sel.appendChild(op);});
   var save=el("button","msg-save","💾 Save Status");save.type="button";
   save.addEventListener("click",function(){save.disabled=true;rpc("ald_admin_contact_message_status",{p_password:pw,p_id:m.id,p_status:sel.value})
-   .then(function(){loaded=false;load();}).catch(function(e){alert("Could not save: "+e.message);save.disabled=false;});});
+   .then(function(){loaded=false;load();}).catch(function(e){window.aldAlert("Could not save: "+e.message);save.disabled=false;});});
   var del=el("button","msg-delete","🗑 Delete Message");del.type="button";
   del.addEventListener("click",function(){
-   var ask=window.aldDeleteConfirm?window.aldDeleteConfirm("Delete this message?",m.subject||"","This message will be deleted permanently. This cannot be undone.","🗑 Delete"):Promise.resolve(confirm("Delete this message permanently?"));
+   var ask=window.aldDeleteConfirm("Delete this message?",m.subject||"","This message will be deleted permanently. This cannot be undone.","🗑 Delete");
    ask.then(function(yes){if(!yes)return;del.disabled=true;
    rpc("ald_admin_contact_message_delete",{p_password:pw,p_id:m.id}).then(function(){loaded=false;load();})
    .catch(function(e){note.textContent="❌ Could not delete: "+e.message;del.disabled=false;});
@@ -1208,10 +1240,10 @@ var tr=document.getElementById("messages-tab-replied");if(tr)tr.addEventListener
 var dab2=document.getElementById("messages-delete-all-replied");if(dab2)dab2.addEventListener("click",function(){
  var done=((lastData&&lastData.messages)||[]).filter(function(m){return m.status==="replied";});
  if(!done.length)return;
- var askAll=window.aldDeleteConfirm?window.aldDeleteConfirm("Delete all replied messages?","","All "+done.length+" replied message(s) will be deleted permanently. This cannot be undone.","🗑 Delete All"):Promise.resolve(confirm("Delete all "+done.length+" replied message(s) permanently? This cannot be undone."));
+ var askAll=window.aldDeleteConfirm("Delete all replied messages?","","All "+done.length+" replied message(s) will be deleted permanently. This cannot be undone.","🗑 Delete All");
  askAll.then(function(yes){if(!yes)return;
  dab2.disabled=true;var i=0,failed=0;
- function step(){if(i>=done.length){dab2.disabled=false;dab2.textContent="🗑 Delete All Replied";if(failed)alert(failed+" message(s) could not be deleted.");loaded=false;load();return;}
+ function step(){if(i>=done.length){dab2.disabled=false;dab2.textContent="🗑 Delete All Replied";if(failed)window.aldAlert(failed+" message(s) could not be deleted.");loaded=false;load();return;}
   dab2.textContent="Deleting "+(i+1)+" / "+done.length+"…";
   rpc("ald_admin_contact_message_delete",{p_password:pw,p_id:done[i].id}).then(function(){i++;step();}).catch(function(){failed++;i++;step();});}
  step();});});
@@ -1499,14 +1531,14 @@ function postBlock(r,other){
  act.appendChild(view);
  var del=el("button","reject","🗑 Delete");del.type="button";del.style.cssText="display:block;width:100%;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;margin:4px 0;padding:10px 8px";
  del.addEventListener("click",function(){
-  if(!confirm("Move this post to Rejected?\n\n"+(r.title||"")+"\n\nIt will disappear from the site. You can approve it back from Rejected later."))return;
+  window.aldDeleteConfirm("Move this post to Rejected?",r.title||"","It will disappear from the site. You can approve it back from Rejected later.","🗑 Delete").then(function(yes){if(!yes)return;
   cap();del.disabled=true;del.textContent="Moving…";
   rpc("ald_admin_move_published_to_rejected",{p_password:pw,p_id:r.id})
   .then(function(){rows=rows.filter(function(x){return x.id!==r.id;});render();
    var c=document.getElementById("count-published");
    if(c)c.textContent=Math.max(0,(parseInt(c.textContent,10)||1)-1);})
-  .catch(function(e){alert("Could not move: "+e.message);del.disabled=false;
-   del.textContent="🗑 Delete";});});
+  .catch(function(e){window.aldAlert("Could not move: "+e.message);del.disabled=false;
+   del.textContent="🗑 Delete";});});});
  act.appendChild(del);d.appendChild(act);return d;}
 function setBadge(n){var cnt=document.getElementById("count-duplicates");if(!cnt)return;
  cnt.textContent=n;cnt.title=n+" duplicate pair"+(n===1?"":"s");
@@ -1588,12 +1620,7 @@ function deleteAllDuplicates(){
  var st=document.getElementById("duplicates-delete-all-status");
  var btn=document.getElementById("duplicates-delete-all");
  if(!remove.length){if(st)st.textContent="✅ No duplicates — nothing to delete.";return;}
- var NL=String.fromCharCode(10);
- if(!confirm("Delete all duplicates in one click?"+NL+NL+
-  "Duplicate pairs: "+ps.length+", groups: "+clusters.length+"."+NL+
-  "In each group the oldest post stays; "+remove.length+
-  " post(s) will move to Rejected."+NL+
-  "If this is a mistake, they can be approved back from Rejected."))return;
+ window.aldActionConfirm({icon:"🗑",tone:"no",heading:"Delete all duplicates in one click?",detail:"Duplicate pairs: "+ps.length+" · Groups: "+clusters.length,sub:"In each group the oldest post stays; "+remove.length+" post(s) will move to Rejected. If this is a mistake, they can be approved back from Rejected.",okLabel:"🗑 Yes, delete duplicates"}).then(function(yes){if(!yes)return;
  cap();
  deletingAll=true;if(btn){btn.disabled=true;btn.textContent="Deleting…";}
  var done=0,failed=[];
@@ -1614,7 +1641,7 @@ function deleteAllDuplicates(){
   rpc("ald_admin_move_published_to_rejected",{p_password:pw,p_id:remove[i].id})
    .then(function(){done++;step(i+1);})
    .catch(function(){failed.push(remove[i]);step(i+1);});}
- step(0);}
+ step(0);});}
 var dab=document.getElementById("duplicates-delete-all");
 if(dab)dab.addEventListener("click",deleteAllDuplicates);
 var rf=document.getElementById("duplicates-refresh");
