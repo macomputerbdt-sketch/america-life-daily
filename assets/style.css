@@ -767,3 +767,5 @@ html[data-theme="dark"] nav.cats .ald-cat-panel a:hover{background:#1c2a44}
 #admin-panel .admin-search{padding-left:44px!important}
 
 @media print{body{background:#fff!important;color:#000!important}}
+/* share small one line logo only */
+.ald-share .ald-share-grid{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:5px!important;align-items:center!important;justify-content:center!important;width:auto!important;max-width:100%!important}.ald-share button,.ald-share a{width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important;flex:0 0 34px!important;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}.ald-share svg{width:18px!important;height:18px!important;flex:none!important}.ald-share .ald-save-btn{background:linear-gradient(135deg,#f6c945,#e8a90c)!important;color:#14213d!important}
