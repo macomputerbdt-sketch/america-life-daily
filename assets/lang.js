@@ -1,4 +1,4 @@
-/* America Life Daily language button (Version 3, 2026-12-23): auto-open
+/* America Life Daily language button (Version 4, 2026-12-24): auto-open
    in visitor browser/country language via Google Translate; manual wins.
    Tap globe -> native-name panel; choose -> same page reloads translated
    via Google Translate cookie. URL never gains a language code. */
@@ -60,10 +60,10 @@
     it.addEventListener('click',function(){
       var lang=it.getAttribute('data-lang')||'en';
       try{
-        localStorage.setItem('ald-lang-manual','1');
+        localStorage.setItem('ald-lang-manual-v4','1');
         localStorage.setItem('ald-lang',lang);
       }catch(e){}
-      document.cookie='ald-lang-manual=1;path=/;max-age=31536000;SameSite=Lax'+
+      document.cookie='ald-lang-manual-v4=1;path=/;max-age=31536000;SameSite=Lax'+
         (location.protocol==='https:'?';Secure':'');
       setCookie(lang);
       setOpen(false);
@@ -77,16 +77,63 @@
      (which carries their country, e.g. bn-BD, ar-SA, hi-IN, zh-CN).
      Same page reloads translated; URL gains no language code.
      English-first browsers stay English. No IP lookup service. */
+  /* Version 4: one-time reset of stale manual/cookie from testing,
+     so auto country language can run. Future manual choice sets v4. */
+  try{
+    if(!localStorage.getItem('ald-lang-v4-reset')){
+      localStorage.setItem('ald-lang-v4-reset','1');
+      localStorage.removeItem('ald-lang-manual');
+      localStorage.removeItem('ald-lang');
+      document.cookie='ald-lang-manual=;path=/;max-age=0';
+      setCookie('en');
+      try{sessionStorage.removeItem('ald-auto-lang');}catch(e){}
+    }
+  }catch(e){}
   function manualChosen(){
-    try{if(localStorage.getItem('ald-lang-manual'))return true;}catch(e){}
-    return /(^|; *)ald-lang-manual=1/.test(document.cookie);
+    try{if(localStorage.getItem('ald-lang-manual-v4'))return true;}catch(e){}
+    return /(^|; *)ald-lang-manual-v4=1/.test(document.cookie);
+  }
+  function tzLang(){
+    var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+    var map={
+      'Asia/Riyadh':'ar','Asia/Dubai':'ar','Asia/Qatar':'ar','Asia/Kuwait':'ar',
+      'Asia/Bahrain':'ar','Asia/Muscat':'ar','Asia/Baghdad':'ar','Asia/Amman':'ar',
+      'Asia/Beirut':'ar','Asia/Damascus':'ar','Asia/Jerusalem':'iw','Asia/Hebron':'ar',
+      'Africa/Cairo':'ar','Africa/Casablanca':'ar','Africa/Algiers':'ar','Africa/Tunis':'ar',
+      'Africa/Tripoli':'ar','Africa/Khartoum':'ar',
+      'Asia/Dhaka':'bn','Asia/Kolkata':'hi','Asia/Calcutta':'hi','Asia/Karachi':'ur',
+      'Asia/Kathmandu':'ne','Asia/Colombo':'si','Asia/Shanghai':'zh-CN','Asia/Chongqing':'zh-CN',
+      'Asia/Hong_Kong':'zh-TW','Asia/Taipei':'zh-TW','Asia/Tokyo':'ja','Asia/Seoul':'ko',
+      'Asia/Jakarta':'id','Asia/Makassar':'id','Asia/Jayapura':'id','Asia/Kuala_Lumpur':'ms',
+      'Asia/Bangkok':'th','Asia/Ho_Chi_Minh':'vi','Asia/Saigon':'vi','Asia/Yangon':'my',
+      'Asia/Rangoon':'my','Asia/Tehran':'fa','Asia/Kabul':'ps','Asia/Tashkent':'uz',
+      'Asia/Almaty':'kk','Asia/Qyzylorda':'kk','Asia/Baku':'az','Asia/Tbilisi':'ka',
+      'Asia/Yerevan':'hy','Asia/Ulaanbaatar':'mn','Asia/Phnom_Penh':'km','Asia/Vientiane':'lo',
+      'Asia/Manila':'tl','Europe/Istanbul':'tr','Asia/Istanbul':'tr','Europe/Moscow':'ru',
+      'Europe/Kyiv':'uk','Europe/Kiev':'uk','Europe/Berlin':'de','Europe/Vienna':'de',
+      'Europe/Zurich':'de','Europe/Paris':'fr','Europe/Brussels':'fr','Europe/Madrid':'es',
+      'Europe/Lisbon':'pt','Europe/Rome':'it','Europe/Amsterdam':'nl','Europe/Warsaw':'pl',
+      'Europe/Prague':'cs','Europe/Bratislava':'sk','Europe/Budapest':'hu','Europe/Bucharest':'ro',
+      'Europe/Sofia':'bg','Europe/Zagreb':'hr','Europe/Ljubljana':'sl','Europe/Vilnius':'lt',
+      'Europe/Riga':'lv','Europe/Tallinn':'et','Europe/Belgrade':'sr','Europe/Stockholm':'sv',
+      'Europe/Copenhagen':'da','Europe/Helsinki':'fi','Europe/Oslo':'no','Europe/Athens':'el',
+      'America/Sao_Paulo':'pt','America/Mexico_City':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Argentina/Buenos_Aires':'es',
+      'Africa/Lagos':'en','Africa/Nairobi':'sw','Africa/Addis_Ababa':'am'
+    };
+    return map[tz]||null;
   }
   function autoLang(){
-    if(manualChosen()||current()!=='en')return null;
+    if(manualChosen())return null;
     try{if(new URLSearchParams(location.search).get('lang'))return null;}catch(e){}
     var supported={};
     panel.querySelectorAll('.ald-lang-item').forEach(function(it){
       supported[it.getAttribute('data-lang')]=true;});
+    /* Country (phone timezone) first: Saudi Arabia -> Arabic even if
+       browser is English/Bangla. Then browser language. */
+    var tz=tzLang();
+    if(tz&&supported[tz])return current()===tz?null:tz;
+    if(current()!=='en')return null;
     var raw=(navigator.languages&&navigator.languages.length)?
       navigator.languages:[navigator.language||''];
     for(var i=0;i<raw.length;i++){
