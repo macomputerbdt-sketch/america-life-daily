@@ -28,7 +28,7 @@ function cacheStory(r){
 }
 function cacheStories(rows){(rows||[]).forEach(cacheStory);}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
-function photoImg(r,cls){var src=null;if(r.photo_data&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo_data))src=r.photo_data;else if(r.photo&&/^assets\/share\/[A-Za-z0-9-]+\.svg$/.test(r.photo))src=(typeof PREFIX!=="undefined"?PREFIX:"")+r.photo;if(!src)return null;var i=document.createElement("img");i.className=cls||"";i.src=src;i.alt=r.title||"Reader photo";i.loading="lazy";i.decoding="async";return i;}
+function photoImg(r,cls){var src=null;if(r.photo_data&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo_data))src=r.photo_data;else if(r.photo&&/^assets\/share\/[A-Za-z0-9-]+\.svg$/.test(r.photo))src=(typeof PREFIX!=="undefined"?PREFIX:"")+r.photo;if(!src)return null;var i=document.createElement("img");i.className=cls||"";i.src=src;i.alt=r.title||"Reader photo";i.loading="lazy";i.decoding="async";i.onerror=function(){i.remove();};return i;}
 /* GitHub primary store (Tanvir 2026-12-23): approved story+photo live
    on GitHub (news/latest.json + archive/YYYY-MM.json + assets/share);
    Supabase keeps a light stub. Fill missing story/photo from GitHub. */
@@ -452,7 +452,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
  var rf=document.getElementById("admin-refresh");if(rf)rf.addEventListener("click",function(){if(pw){load();loadRejected();}});
  function loadRejected(tries){if(!rej||!pw)return;if(!window.__aldOwnerPw){rej.textContent="🔒 Owner only. Tap the Rejected tab and enter the owner password.";rpc("ald_admin_rejected_count",{p_password:pw},30000).then(function(n){setCount("count-rejected",typeof n==="number"?n:((n&&n.count)||0));}).catch(function(){});return;}rej.textContent="Loading rejected news… please wait";setCount("count-rejected","…");
   rpc("ald_admin_rejected",{p_password:pw,p_owner_password:window.__aldOwnerPw},60000).then(function(rows){
-   rows=rows||[];rej.textContent="";setCount("count-rejected",rows.length);
+   rows=rows||[];rej.textContent="";setCount("count-rejected",rows.length);rpc("ald_admin_rejected_count",{p_password:pw},30000).then(function(n){setCount("count-rejected",typeof n==="number"?n:((n&&n.count)||rows.length));}).catch(function(){});
    if(!rows.length){rej.appendChild(el("p","admin-empty","No rejected news. All clear!"));retranslate();return;}
    rows.forEach(function(r){var c=el("div","review-card");stampSearch(c,r);
     c.appendChild(el("div","kicker",CATS[r.category]||r.category));
@@ -475,11 +475,12 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
    if((tries||0)<2){rej.textContent="Connection slow — loading rejected news again…";setTimeout(function(){loadRejected((tries||0)+1);},1500);return;}
    rej.textContent="";if(/wrong owner/i.test(e.message||"")){window.__aldOwnerPw="";rpc("ald_admin_rejected_count",{p_password:pw},30000).then(function(n){setCount("count-rejected",typeof n==="number"?n:((n&&n.count)||0));}).catch(function(){});rej.appendChild(el("p",null,"❌ Wrong owner password. Tap the Rejected tab to try again."));return;}setCount("count-rejected",0);
    rej.appendChild(el("p",null,"Rejected news could not load. Check internet and tap Refresh above. ("+e.message+")"));});}
+ function aldPublishedAll(){var all=[],seen={};function page(off){return rpc("ald_approved_light_page",{p_limit:50,p_offset:off},30000).then(function(d){d=Array.isArray(d)?d:[];d.forEach(function(r){if(r&&r.id&&!seen[r.id]){seen[r.id]=r;all.push(r);}});if(d.length===50)return page(off+50);return all;}).catch(function(){return all;});}return Promise.all([rpc("ald_admin_approved",{p_password:pw},60000).catch(function(){return[];}),page(0)]).then(function(res){(res[0]||[]).forEach(function(r){if(!r||!r.id)return;if(seen[r.id]){Object.keys(r).forEach(function(k){if(r[k]!=null&&r[k]!=="")seen[r.id][k]=r[k];});}else{seen[r.id]=r;all.push(r);}});all.sort(function(a,b){return new Date(b.approved_at||b.created_at||0)-new Date(a.approved_at||a.created_at||0);});all.forEach(function(r){if(!r.photo_data&&!r.photo)r.photo="assets/share/"+r.id+".svg";});return all;});}
  function loadApproved(tries){if(!pub)return;pub.textContent="Loading published posts… please wait";setCount("count-published","…");
   /* Published payload includes photos and can be several MB: the default
      20s timeout aborted it, leaving the count stuck at 0. Give it 60s and
      retry, and reload when the tab is opened if it is still empty. */
-  rpc("ald_admin_approved",{p_password:pw},60000).then(function(rows){rows=rows||[];
+  aldPublishedAll().then(function(rows){rows=rows||[];
    pub.textContent="";setCount("count-published",rows.length);aldRememberPhotos(rows);
    if(!rows.length){pub.appendChild(el("p","admin-empty","No published community news yet."));retranslate();return;}
    rows.forEach(function(r){var c=el("div","review-card pub-card");stampSearch(c,r);
