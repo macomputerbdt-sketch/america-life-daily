@@ -33,7 +33,7 @@ function photoImg(r,cls){var src=null;if(r.photo_data&&/^data:image\/(jpeg|png|w
    on GitHub (news/latest.json + archive/YYYY-MM.json + assets/share);
    Supabase keeps a light stub. Fill missing story/photo from GitHub. */
 window.__aldGhLatest=null;
-function aldGhLatest(){if(!window.__aldGhLatest)window.__aldGhLatest=fetch((typeof PREFIX!=="undefined"?PREFIX:"")+"news/latest.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(d){var m={};((d&&d.posts)||[]).forEach(function(p){m[p.id]=p;});return m;}).catch(function(){return {};});return window.__aldGhLatest;}
+function aldGhLatest(){if(!window.__aldGhLatest)window.__aldGhLatest=fetch((typeof PREFIX!=="undefined"?PREFIX:"")+"share/latest.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(d){var m={};((d&&d.posts)||[]).forEach(function(p){m[p.id]=p;});return m;}).catch(function(){return {};});return window.__aldGhLatest;}
 function aldGhFill(rows,map){(rows||[]).forEach(function(r){var g=r&&map[r.id];if(!g)return;if(!r.photo_data&&g.photo)r.photo=g.photo;if((r.story||"").length<(g.story||"").length)r.story=g.story;if(!r.source_url&&g.source_url)r.source_url=g.source_url;});return rows;}
 /* Contributor Contacts: small story photo above its Delete button.
    Photo comes from admin Approved/Pending rows already loaded (or cache),
@@ -342,7 +342,7 @@ if(art){var id=new URLSearchParams(location.search).get("id")||"";
     art.appendChild(el("p",null,"This story is not published. It may still be under review."));retranslate();return;
    }
    var r=rows[0];
-   var _fillGh=((r.story||"").length<=230||!r.photo_data)?fetch("archive/"+String(r.approved_at||r.created_at||"").slice(0,7)+".json",{cache:"no-store"}).then(function(x){return x.ok?x.json():[];}).then(function(list){var g=(list||[]).filter(function(p){return String(p.id)===String(r.id);})[0];if(g){if((g.story||"").length>(r.story||"").length)r.story=g.story;if(!r.photo_data&&g.photo)r.photo=g.photo;if(!r.source_url&&g.source_url)r.source_url=g.source_url;}}).catch(function(){}):Promise.resolve();
+   var _fillGh=((r.story||"").length<=230||!r.photo_data)?fetch("share/archive-"+String(r.approved_at||r.created_at||"").slice(0,7)+".json",{cache:"no-store"}).then(function(x){return x.ok?x.json():[];}).then(function(list){var g=(list||[]).filter(function(p){return String(p.id)===String(r.id);})[0];if(g){if((g.story||"").length>(r.story||"").length)r.story=g.story;if(!r.photo_data&&g.photo)r.photo=g.photo;if(!r.source_url&&g.source_url)r.source_url=g.source_url;}}).catch(function(){}):Promise.resolve();
    return _fillGh.then(function(){cacheStory(r);
    try{var _ex=(r.story||"").replace(/\s+/g," ").slice(0,200);[['meta[property="og:title"]',r.title],['meta[property="og:description"]',_ex],['meta[name="twitter:title"]',r.title],['meta[name="twitter:description"]',_ex],['meta[name="description"]',_ex]].forEach(function(pair){var m=document.querySelector(pair[0]);if(m)m.setAttribute("content",pair[1]);});}catch(e){}
    renderStory(r,true);

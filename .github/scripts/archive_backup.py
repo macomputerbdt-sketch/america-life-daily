@@ -313,10 +313,17 @@ def main():
               for p in sorted(posts.values(),
                               key=lambda p: str(p.get("approved_at") or ""),
                               reverse=True)[:200]]
+    # share/ is committed by the 30-min sitemap workflow, so the
+    # auto-updated copies live there (workflow files cannot be
+    # edited through the connector: 403).
     changed |= write_if_changed(
-        "news/latest.json",
+        "share/latest.json",
         json.dumps({"count": len(latest), "posts": latest},
                    ensure_ascii=False, indent=1) + "\n")
+    for month, items in by_month.items():
+        changed |= write_if_changed(
+            f"share/archive-{month}.json",
+            json.dumps(items, ensure_ascii=False, indent=1) + "\n")
     changed |= write_if_changed("archive/README.md", README)
     print(f"archived posts: {len(posts)} (new {new}) | static old pages: {static} "
           f"| changed: {changed}")

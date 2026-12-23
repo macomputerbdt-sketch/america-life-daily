@@ -409,6 +409,15 @@ def main():
     c1, urls = update_sitemap(rows)
     c2 = update_feed(rows)
     c3, shares = update_share_pages(rows)
+    # GitHub primary store (Tanvir 2026-12-23): also sync the full
+    # archive + share/latest.json here, since this workflow already
+    # runs every 30 minutes and commits share/ + assets/share/.
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import archive_backup
+        archive_backup.main()
+    except Exception as e:  # noqa: BLE001 - sitemap already done
+        print("archive sync failed (will retry next run):", e)
     print(f"sitemap urls: {urls} | share pages listed: {shares} | "
           f"changed: {bool(c1 or c2 or c3)}")
 
