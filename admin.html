@@ -431,7 +431,7 @@ lo.addEventListener("click",function(ev){
 <button type="button" class="admin-tab" id="tab-rejected" role="tab" aria-selected="false">✕ Rejected<span class="count" id="count-rejected">0</span></button>
 <button type="button" class="admin-tab" id="tab-contacts" role="tab" aria-selected="false">✉️ Contributor Contacts<span class="count" id="count-contacts">0</span></button>
 <button type="button" class="admin-tab" id="tab-visitors" role="tab" aria-selected="false">👥 Visitors</button>
-<button type="button" class="admin-tab" id="tab-copyright" role="tab" aria-selected="false">© Copyright Claims<span class="count" id="count-copyright">0</span></button>
+<button type="button" class="admin-tab" id="tab-copyright" role="tab" aria-selected="false">⚖️ Review Copyright<span class="count" id="count-copyright">0</span></button>
 </div>
 <input type="search" class="admin-search" id="admin-search" placeholder="🔍 Search by title, author or category…" aria-label="Search posts">
 <section class="admin-section" id="admin-sec-pending"><h2>⏳ Waiting for Review</h2>
@@ -513,8 +513,8 @@ else loadStatus();
 loadStatus();var _rf=document.getElementById("admin-refresh");if(_rf)_rf.addEventListener("click",function(){statusLoaded=false;loadStatus();});setInterval(function(){var _p=document.getElementById("admin-panel");if(!document.hidden&&_p&&_p.style.display!=="none"){statusLoaded=false;loadStatus();}},45000);})();
 </script>
 <p><a class="btn" href="https://americalifedaily.goatcounter.com/" target="_blank" rel="noopener" style="display:inline-block;padding:12px 22px;background:#0066ff;color:#fff;text-decoration:none">📊 Open Visitor Dashboard</a></p></section>
-<section class="admin-section" id="admin-copyright" style="display:none"><h2>© Copyright Claims (private)</h2>
-<p>Copyright / DMCA claims sent from the public Copyright page. <strong>Claimant name and email are private — admin only, never published.</strong> Review each claim, remove infringing material if proven, then set its status.</p>
+<section class="admin-section" id="admin-copyright" style="display:none"><h2>⚖️ Review Copyright (private)</h2>
+<p>Copyright claims are kept here separately for your review. <strong>A claimed community post is auto-deleted from the site to Rejected as soon as a claim arrives.</strong> Check the claim here: <strong>Restore Post</strong> publishes it back if the claim is wrong, or <strong>Keep Deleted / Resolve</strong> if the claim is right. Claimant name and email are private — admin only.</p>
 <p class="visitor-note" id="copyright-status" role="status" aria-live="polite">Log in to load claims.</p>
 <div id="copyright-list"></div></section>
 <script>
@@ -535,28 +535,33 @@ function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=c
 function link(url,label){if(!/^https:\/\//i.test(url||""))return el("span",null,url||"—");var a=el("a",null,label||url);a.href=url;a.target="_blank";a.rel="noopener nofollow";return a;}
 function render(data){
  var list=document.getElementById("copyright-list"),st=document.getElementById("copyright-status"),cnt=document.getElementById("count-copyright");
- var claims=(data&&data.claims)||[];if(cnt)cnt.textContent=(data&&data.new_count)||0;
- if(st)st.textContent=claims.length?((data.total||claims.length)+" claim(s) · "+(data.new_count||0)+" new. Newest first."):"No copyright claims yet.";
+ var claims=(data&&data.claims)||[];if(cnt)cnt.textContent=(data&&(data.review_count!=null?data.review_count:data.new_count))||0;
+ if(st)st.textContent=claims.length?((data.total||claims.length)+" claim(s) · "+((data.review_count!=null?data.review_count:data.new_count)||0)+" waiting for your review. Auto-deleted posts are in Rejected. Newest first."):"No copyright claims yet.";
  list.textContent="";
  claims.forEach(function(c){
   var card=el("div","copyright-card");
-  card.appendChild(el("h3",null,"© Claim #"+c.id+" — "+(c.work_title||"")));
+  card.appendChild(el("h3",null,"© Claim #"+c.id+" — কিসের copyright: "+(c.work_title||"")));
   var meta=el("div","copyright-meta");
   meta.appendChild(el("div",null,"👤 "+(c.claimant_name||"")+(c.organization?" · "+c.organization:"")));
   var em=el("div",null,"✉️ ");var ma=el("a",null,c.claimant_email||"");ma.href="mailto:"+(c.claimant_email||"");em.appendChild(ma);meta.appendChild(em);
-  meta.appendChild(el("div",null,"📅 "+(c.created_at?new Date(c.created_at).toLocaleString():"")+" · Status: "+(c.status||"new")));
+  meta.appendChild(el("div",null,"📅 "+(c.created_at?new Date(c.created_at).toLocaleString():"")+" · Status: "+(c.status||"new")+(c.auto_removed?" · 🗑 Auto-deleted to Rejected — waiting for your review":"")));
   var postBox=el("div",null);postBox.style.cssText="background:rgba(232,17,45,.08);border:1px solid rgba(232,17,45,.35);border-radius:12px;padding:12px;margin:10px 0";
   postBox.appendChild(el("div",null,"⚠️ Copyright claim on this post:"));
-  var postTitle=el("div",null,"Loading post title…");postTitle.style.cssText="font-weight:800;font-size:17px;margin:5px 0";postBox.appendChild(postTitle);
+  var postTitle=el("div",null,c.post_title||"Loading post title…");postTitle.style.cssText="font-weight:800;font-size:17px;margin:5px 0";postBox.appendChild(postTitle);
   var inf=el("div",null,"🔗 ");inf.appendChild(link(c.infringing_url));postBox.appendChild(inf);
   var viewBtn=el("a",null,"👀 View Post");viewBtn.href=c.infringing_url;viewBtn.target="_blank";viewBtn.rel="noopener";viewBtn.style.cssText="display:inline-block;margin-top:9px;padding:9px 16px;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;text-decoration:none";postBox.appendChild(viewBtn);
   meta.appendChild(postBox);
   var _m=(c.infringing_url||"").match(/[?&]id=([0-9a-fA-F-]{36})/);
-  if(_m){rpc("ald_community_article",{p_id:_m[1]}).then(function(rows){postTitle.textContent=(rows&&rows[0]&&rows[0].title)?rows[0].title:"Post not found / already removed";}).catch(function(){postTitle.textContent="Community post";});}
+  if(_m&&!c.post_title){rpc("ald_community_article",{p_id:_m[1]}).then(function(rows){postTitle.textContent=(rows&&rows[0]&&rows[0].title)?rows[0].title:"Post not found / already removed";}).catch(function(){postTitle.textContent="Community post";});}
   else{try{postTitle.textContent=decodeURIComponent(new URL(c.infringing_url).pathname.replace(/^\//,"").replace(/\.html$/,"").replace(/[-_]/g," "))||"America Life Daily page";}catch(e){postTitle.textContent="America Life Daily page";}}
   if(c.original_url){var org=el("div",null,"🎨 Original: ");org.appendChild(link(c.original_url));meta.appendChild(org);}
   card.appendChild(meta);
-  card.appendChild(el("div","copyright-desc",c.description||""));
+  var reasonBox=el("div",null);reasonBox.style.cssText="background:rgba(255,193,7,.12);border:1px solid rgba(255,193,7,.55);border-radius:12px;padding:12px;margin:10px 0";
+  reasonBox.appendChild(el("div",null,"📌 Reason — কেন copyright claim এসেছে:"));reasonBox.children[0].style.cssText="font-weight:800;margin-bottom:6px";
+  reasonBox.appendChild(el("div",null,"🎨 কিসের copyright (claimant-এর কাজ): "+(c.work_title||"—")));
+  if(c.original_url){var _ro=el("div",null,"🔗 Original কাজের link: ");_ro.appendChild(link(c.original_url));reasonBox.appendChild(_ro);}
+  var _rd=el("div","copyright-desc",c.description||"");reasonBox.appendChild(_rd);
+  card.appendChild(reasonBox);
   var actions=el("div","copyright-actions");
   var sel=document.createElement("select");sel.setAttribute("aria-label","Claim status");
   [["new","🆕 New"],["reviewing","👀 Reviewing"],["removed","🗑 Material removed"],["rejected","✕ Rejected"],["resolved","✅ Resolved"]].forEach(function(o){var op=document.createElement("option");op.value=o[0];op.textContent=o[1];if(o[0]===(c.status||"new"))op.selected=true;sel.appendChild(op);});
@@ -567,14 +572,18 @@ function render(data){
   delPost.addEventListener("click",function(){if(!confirm("Delete this claimed post from the site and move it to Rejected? Claim will be marked Material removed."))return;delPost.disabled=true;delPost.textContent="Deleting post…";
    rpc("ald_admin_copyright_delete_post",{p_password:pw,p_claim_id:c.id}).then(function(){loaded=false;load();alert("✅ Post deleted from site and moved to Rejected.");})
    .catch(function(e){alert("Could not delete post: "+e.message);delPost.disabled=false;delPost.textContent="🗑 Delete Claimed Post → Rejected";});});
-  var resolveBtn=el("button",null,"✅ Resolve Claim");resolveBtn.type="button";
+  var restoreBtn=el("button",null,"↩️ Restore Post (publish back)");restoreBtn.type="button";restoreBtn.style.cssText="background:#0a7d2c;color:#fff;border:0";
+  restoreBtn.addEventListener("click",function(){if(!confirm("Restore this post to the site? Use this only if the copyright claim is wrong."))return;restoreBtn.disabled=true;restoreBtn.textContent="Restoring…";
+rpc("ald_admin_copyright_restore_post",{p_password:pw,p_claim_id:c.id}).then(function(){loaded=false;load();alert("✅ Post restored and published back.");})
+   .catch(function(e){alert("Could not restore: "+e.message);restoreBtn.disabled=false;restoreBtn.textContent="↩️ Restore Post (publish back)";});});
+  var resolveBtn=el("button",null,"✅ Keep Deleted / Resolve");resolveBtn.type="button";
   resolveBtn.addEventListener("click",function(){resolveBtn.disabled=true;rpc("ald_admin_copyright_claim_status",{p_password:pw,p_id:c.id,p_status:"resolved"})
    .then(function(){loaded=false;load();}).catch(function(e){alert("Could not resolve: "+e.message);resolveBtn.disabled=false;});});
   var del=el("button",null,"Delete Claim");del.type="button";
   del.addEventListener("click",function(){if(!confirm("Delete copyright claim #"+c.id+" permanently?"))return;del.disabled=true;
    rpc("ald_admin_copyright_claim_delete",{p_password:pw,p_id:c.id}).then(function(){loaded=false;load();})
    .catch(function(e){alert("Could not delete: "+e.message);del.disabled=false;});});
-  actions.appendChild(sel);actions.appendChild(save);actions.appendChild(delPost);actions.appendChild(resolveBtn);actions.appendChild(del);card.appendChild(actions);
+  actions.appendChild(sel);actions.appendChild(save);if(c.auto_removed||c.status==="reviewing")actions.appendChild(restoreBtn);actions.appendChild(delPost);actions.appendChild(resolveBtn);actions.appendChild(del);card.appendChild(actions);
   list.appendChild(card);
  });
 }
