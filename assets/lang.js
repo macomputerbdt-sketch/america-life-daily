@@ -1,7 +1,7 @@
-/* America Life Daily language button (Version 4, 2026-12-24): auto-open
-   in visitor browser/country language via Google Translate; manual wins.
-   Tap globe -> native-name panel; choose -> same page reloads translated
-   via Google Translate cookie. URL never gains a language code. */
+/* America Life Daily language (Version 4, 2026-12-24): auto-open in
+   visitor country language via Google Translate; manual wins. Language
+   change also changes the link: /bn/ /hi/ /ar/ style, English = main
+   link. Same main website everywhere, no separate landing design. */
 (function(){
   var wrap=document.querySelector('.ald-lang');
   if(!wrap)return;
@@ -56,6 +56,42 @@
         document.cookie='googtrans=/en/'+lang+';path=/'+domains[j]+
           ';max-age=31536000;SameSite=Lax'+secure;
   }
+
+  /* Version 4: language code in the link (/bn/ style). */
+  var supportedMap={};
+  panel.querySelectorAll('.ald-lang-item').forEach(function(it){
+    var l=it.getAttribute('data-lang'); if(l)supportedMap[l.toLowerCase()]=l;});
+  function codeOf(lang){return String(lang).toLowerCase();}
+  function pathParts(){
+    var m=location.pathname.match(/^\/([a-z]{2}(?:-[a-z]{2})?)(\/.*)?$/);
+    if(m&&supportedMap[m[1]])return{lang:supportedMap[m[1]],rest:m[2]||'/'};
+    return{lang:null,rest:location.pathname};
+  }
+  function prefixedPath(lang,rest){
+    if(!lang||lang==='en')return rest;
+    if(rest==='/'||rest==='/index.html')return '/'+codeOf(lang)+'/';
+    return '/'+codeOf(lang)+rest;
+  }
+  var parts=pathParts();
+  if(parts.lang&&parts.lang!=='en'){
+    /* Opened a /bn/ style link: that language wins. */
+    document.documentElement.lang=parts.lang;
+    document.documentElement.dir=
+      (parts.lang==='ar'||parts.lang==='ur'||parts.lang==='fa'||
+       parts.lang==='ps'||parts.lang==='iw')?'rtl':'ltr';
+    if(current()!==parts.lang){
+      try{localStorage.setItem('ald-lang-manual-v4','1');
+        localStorage.setItem('ald-lang',parts.lang);}catch(e){}
+      setCookie(parts.lang);
+      location.reload();
+      return;
+    }
+  }else if(current()!=='en'&&!/\/admin\.html$/.test(location.pathname)){
+    /* Translated page: show its language code in the link at once. */
+    var target=prefixedPath(current(),location.pathname);
+    if(target!==location.pathname)
+      history.replaceState(null,'',target+location.search+location.hash);
+  }
   panel.querySelectorAll('.ald-lang-item').forEach(function(it){
     it.addEventListener('click',function(){
       var lang=it.getAttribute('data-lang')||'en';
@@ -67,15 +103,20 @@
         (location.protocol==='https:'?';Secure':'');
       setCookie(lang);
       setOpen(false);
-      var url=new URL(location.href);
-      url.searchParams.delete('lang');
-      location.replace(url.pathname+url.search+url.hash);
+      var rest=pathParts().rest;
+      if(rest==='/'||rest==='/index.html'){
+        location.replace(lang==='en'?'/':'/'+codeOf(lang)+'/');
+      }else{
+        var url=new URL(location.href);
+        url.searchParams.delete('lang');
+        location.replace(rest+url.search+url.hash);
+      }
     });
   });
   /* Version 3 auto-open language: if the visitor never chose manually
      and no translation cookie exists, use their browser language
      (which carries their country, e.g. bn-BD, ar-SA, hi-IN, zh-CN).
-     Same page reloads translated; URL gains no language code.
+     Same page reloads translated; link gains its language code.
      English-first browsers stay English. No IP lookup service. */
   /* Version 4: one-time reset of stale manual/cookie from testing,
      so auto country language can run. Future manual choice sets v4. */
