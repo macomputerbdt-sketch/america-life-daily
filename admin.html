@@ -1251,6 +1251,11 @@ function pairs(list){
  out.sort(function(x,y){return y.score-x.score;});return out;}
 function postBlock(r,other){
  var d=el("div");d.style.cssText="border:1px solid rgba(120,140,180,.45);border-radius:12px;padding:10px;margin:8px 0";
+ var im=el("img");im.src="/assets/share/"+encodeURIComponent(r.id)+".svg";
+ im.alt=r.title||"News photo";im.loading="lazy";
+ im.style.cssText="width:100%;height:110px;object-fit:cover;border-radius:10px;display:block;background:#dbe6f7";
+ im.onerror=function(){im.style.display="none";};
+ d.appendChild(im);
  d.appendChild(el("h3",null,r.title||"(no title)"));
  d.appendChild(el("p","meta",(r.category||"")+(r.approved_at?" · "+new Date(r.approved_at).toLocaleString():"")));
  if(r.story)d.appendChild(el("p",null,String(r.story).slice(0,180)+"…"));
