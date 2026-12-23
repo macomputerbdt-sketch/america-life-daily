@@ -1409,7 +1409,7 @@ function postBlock(r,other){
  view.target="_blank";view.rel="noopener";
  view.style.cssText="display:block;width:100%;box-sizing:border-box;padding:10px 8px;border-radius:999px;text-decoration:none;font-weight:800;margin:4px 0;text-align:center;white-space:normal;overflow-wrap:anywhere";
  act.appendChild(view);
- var del=el("button","reject","🗑 Delete — this is the duplicate (Move to Rejected)");del.type="button";del.style.cssText="display:block;width:100%;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;margin:4px 0;padding:10px 8px";
+ var del=el("button","reject","🗑 Delete");del.type="button";del.style.cssText="display:block;width:100%;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;margin:4px 0;padding:10px 8px";
  del.addEventListener("click",function(){
   if(!confirm("Move this post to Rejected?\n\n"+(r.title||"")+"\n\nIt will disappear from the site. You can approve it back from Rejected later."))return;
   cap();del.disabled=true;del.textContent="Moving…";
@@ -1418,7 +1418,7 @@ function postBlock(r,other){
    var c=document.getElementById("count-published");
    if(c)c.textContent=Math.max(0,(parseInt(c.textContent,10)||1)-1);})
   .catch(function(e){alert("Could not move: "+e.message);del.disabled=false;
-   del.textContent="🗑 Delete — this is the duplicate (Move to Rejected)";});});
+   del.textContent="🗑 Delete";});});
  act.appendChild(del);d.appendChild(act);return d;}
 function setBadge(n){var cnt=document.getElementById("count-duplicates");if(!cnt)return;
  cnt.textContent=n;cnt.title=n+" duplicate pair"+(n===1?"":"s");
