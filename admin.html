@@ -191,15 +191,35 @@ eye.addEventListener("click",toggle);})();
 (function(){var busy=false;
 function msg(t,ok){var st=document.getElementById("admin-status");if(!st)return;
  st.className="form-status "+(ok?"ok":"err");st.textContent=t;st.scrollIntoView({block:"nearest"});}
+function deviceHash(){
+ var id="";try{id=localStorage.getItem("ald-device-id")||"";
+  if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now()+"-"+Math.random()+"-"+Math.random());
+   localStorage.setItem("ald-device-id",id);}}catch(e){id="no-storage-"+navigator.userAgent;}
+ function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(b){return ("0"+b.toString(16)).slice(-2);}).join("");}
+ if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
+  return crypto.subtle.digest("SHA-256",new TextEncoder().encode("ald-device:"+id)).then(hex).catch(function(){return null;});}
+ return Promise.resolve(null);
+}
 function attempt(pw,retried){
  var ctl=(window.AbortController)?new AbortController():null;
  var timer=ctl?setTimeout(function(){ctl.abort();},20000):null;
- var opts={method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_password:pw})};
- if(ctl)opts.signal=ctl.signal;
- return fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_admin_pending",opts)
- .then(function(r){if(timer)clearTimeout(timer);return r.text().then(function(t){
-   var d=null;try{d=t?JSON.parse(t):null}catch(e){}
-   if(!r.ok)throw new Error((d&&(d.message||d.hint))||("HTTP "+r.status));return d;});})
+ function post(name,body){
+  var opts={method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify(body)};
+  if(ctl)opts.signal=ctl.signal;
+  return fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/"+name,opts)
+  .then(function(r){return r.text().then(function(t){
+    var d=null;try{d=t?JSON.parse(t):null}catch(e){}
+    if(!r.ok)throw new Error((d&&(d.message||d.hint))||("HTTP "+r.status));return d;});});}
+ var cc="";try{var g=JSON.parse(localStorage.getItem("ald-geo-lang")||"null");if(g&&g.cc)cc=g.cc;}catch(e){}
+ return deviceHash().then(function(dh){
+  return post("ald_admin_login",{p_password:pw,p_device_hash:dh,
+    p_user_agent:(navigator.userAgent||"").slice(0,300),p_country:cc||null})
+  .catch(function(e){
+   /* Guard SQL not run yet: old login still works, owner never locked out. */
+   if(/PGRST202|ald_admin_login|function.*not found|schema cache/i.test(e.message||""))
+    return post("ald_admin_pending",{p_password:pw});
+   throw e;});
+ }).then(function(d){if(timer)clearTimeout(timer);return d;})
  .catch(function(e){if(timer)clearTimeout(timer);
    if(!retried&&/wrong password/i.test(e.message||"")&&pw.trim()!==pw)return attempt(pw.trim(),true);
    throw e;});
@@ -393,7 +413,8 @@ function go(){
   }
  }).catch(function(e){
   var m=e.message||"";
-  if(/wrong password/i.test(m))msg("❌ Wrong admin password. Tap the eye, check every letter and Caps Lock, then try again. Use the new password you just reset.");
+  if(/device blocked/i.test(m))msg("⛔ This device is blocked after too many wrong password attempts. Waiting will not open it. The site owner can unblock it in Admin → 🔐 Security.");
+  else if(/wrong password/i.test(m))msg("❌ Wrong admin password. Tap the eye, check every letter and Caps Lock, then try again. Use the new password you just reset.");
   else if(/abort/i.test(m))msg("⏳ Connection was slow and timed out. Please tap Login again.");
   else if(/failed to fetch|network/i.test(m))msg("❌ No connection. Check your internet and tap Login again.");
   else msg("❌ Could not log in: "+m+". Please try again.");
@@ -433,6 +454,7 @@ lo.addEventListener("click",function(ev){
 <button type="button" class="admin-tab" id="tab-visitors" role="tab" aria-selected="false">👥 Visitors</button>
 <button type="button" class="admin-tab" id="tab-copyright" role="tab" aria-selected="false">⚖️ Review Copyright<span class="count" id="count-copyright">0</span></button>
 <button type="button" class="admin-tab" id="tab-storage" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#0a7d4f,#0066ff);color:#fff;border-color:#0a7d4f">💾 Storage Space</button>
+<button type="button" class="admin-tab" id="tab-security" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#8b1a1a,#e8112d);color:#fff;border-color:#8b1a1a">🔐 Security<span class="count" id="count-security">0</span></button>
 </div>
 <input type="search" class="admin-search" id="admin-search" placeholder="🔍 Search by title, author or category…" aria-label="Search posts">
 <section class="admin-section" id="admin-sec-pending"><h2>⏳ Waiting for Review</h2>
@@ -451,6 +473,10 @@ lo.addEventListener("click",function(ev){
 <section class="admin-section" id="admin-storage" style="display:none"><h2>💾 Storage Space</h2><p class="visitor-note">Supabase + GitHub space here. Private — admin only.</p>
 <h3 style="font-family:Arial,sans-serif;margin:16px 0 0">💾 Storage space — Supabase + GitHub</h3><div class="visitor-tiles"><div class="visitor-tile today"><span class="vnum" id="storage-supabase">…</span><span class="vlabel">Supabase used / 500 MB free</span></div><div class="visitor-tile yesterday"><span class="vnum" id="storage-supabase-free">…</span><span class="vlabel">Supabase free</span></div><div class="visitor-tile total"><span class="vnum" id="storage-github">…</span><span class="vlabel">GitHub used / 1 GB free</span></div><div class="visitor-tile yesterday"><span class="vnum" id="storage-github-free">…</span><span class="vlabel">GitHub free</span></div></div><p class="visitor-note" id="storage-note">Loading space… Public news is backed up to GitHub daily; private emails stay only in Supabase.</p>
 </section>
+<section class="admin-section" id="admin-security" style="display:none"><h2>🔐 Security — Blocked Devices (private)</h2>
+<p class="visitor-note">A device that tries the admin password wrong <strong>10 times</strong> is blocked permanently — waiting does not open it. Only you can unblock it here. You can also block a device yourself. A device that logged in successfully before is trusted and is never auto-blocked, so your own phone cannot lock you out by typos. Shown: hashed device ID, hashed IP (raw IP is never stored), browser/device, country, attempts and times. <strong>Tried passwords are never stored.</strong></p>
+<p><button type="button" id="security-refresh" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#8b1a1a;color:#fff;font-weight:800;font-size:16px;cursor:pointer">↻ Refresh Security</button></p>
+<div id="security-list"><p class="visitor-note">Log in, then tap 🔐 Security.</p></div></section>
 <section class="admin-section" id="admin-visitors" style="display:none"><h2>👥 Visitors</h2><p class="visitor-note">All visitor data here: daily / month / lifetime, countries, clicks, Google sign-ins, Gmail list and Send Gmail. Private — admin only.</p>
 <h3 style="font-family:Arial,sans-serif;margin:16px 0 0">📊 GoatCounter visits</h3><div class="visitor-tiles" id="visitor-counts"><div class="visitor-tile today"><span class="vnum" id="v-today">…</span><span class="vlabel">Today</span></div><div class="visitor-tile yesterday"><span class="vnum" id="v-yesterday">…</span><span class="vlabel">Yesterday</span></div><div class="visitor-tile yesterday"><span class="vnum" id="v-month">…</span><span class="vlabel">This month</span></div><div class="visitor-tile total"><span class="vnum" id="v-total">…</span><span class="vlabel">Lifetime total</span></div></div><p class="visitor-note">GoatCounter can lag a few hours. Month = this calendar month (Saudi time).</p>
 <h3 style="font-family:Arial,sans-serif;margin:16px 0 0">🔴 Live visitors (own counter)</h3><div class="visitor-tiles" id="live-counts"><div class="visitor-tile today"><span class="vnum" id="live-today">…</span><span class="vlabel">Today</span></div><div class="visitor-tile yesterday"><span class="vnum" id="live-yesterday">…</span><span class="vlabel">Yesterday</span></div><div class="visitor-tile yesterday"><span class="vnum" id="live-month">…</span><span class="vlabel">This month</span></div><div class="visitor-tile total"><span class="vnum" id="live-total">…</span><span class="vlabel">Lifetime total</span></div></div><p class="visitor-note">Anonymous: one browser/phone counted once a day (month/lifetime = sum of daily counts). Auto-refreshes every 15 seconds.</p><h3 style="font-family:Arial,sans-serif;margin:16px 0 0">🌍 Visitor countries</h3><h4 style="font-family:Arial,sans-serif;margin:10px 0 4px">Today (daily)</h4><div id="countries-today"><p class="visitor-note">Loading…</p></div><h4 style="font-family:Arial,sans-serif;margin:10px 0 4px">This month</h4><div id="countries-month"><p class="visitor-note">Loading…</p></div><h4 style="font-family:Arial,sans-serif;margin:10px 0 4px">Lifetime total</h4><div id="countries-total"><p class="visitor-note">Loading…</p></div><p class="visitor-note">Country only — no IP, city, name or email. One phone/browser once a day; month/lifetime = sum of daily counts. Countries start counting from when this was added. A visitor from a new country is added automatically.</p><h3 style="font-family:Arial,sans-serif;margin:16px 0 0">🖱️ Unique clicks — anywhere on the site, one mobile once a day</h3><div class="visitor-tiles" id="unique-click-summary"><div class="visitor-tile today"><span class="vnum" id="unique-today">…</span><span class="vlabel">Today (daily)</span></div><div class="visitor-tile yesterday"><span class="vnum" id="unique-month">…</span><span class="vlabel">This month</span></div><div class="visitor-tile total"><span class="vnum" id="unique-total">…</span><span class="vlabel">Lifetime total</span></div></div><p class="visitor-note">First click anywhere counts; 10 clicks in 10 places still count 1 that day. Month/lifetime = sum of daily unique mobiles.</p><h4 style="font-family:Arial,sans-serif;margin:10px 0 0">Today's first click was on:</h4><div class="visitor-tiles" id="click-counts"><div class="visitor-tile today"><span class="vnum" id="click-logo">…</span><span class="vlabel">Logo today</span></div><div class="visitor-tile yesterday"><span class="vnum" id="click-home">…</span><span class="vlabel">Home today</span></div><div class="visitor-tile total"><span class="vnum" id="click-sitename">…</span><span class="vlabel">Site name today</span></div><div class="visitor-tile today"><span class="vnum" id="click-news">…</span><span class="vlabel">News today</span></div><div class="visitor-tile yesterday"><span class="vnum" id="click-other">…</span><span class="vlabel">Other today</span></div></div><p class="visitor-note" id="click-total-note">One mobile counted once a day, however many clicks. Counts before this rule stay as they were.</p><h3 style="font-family:Arial,sans-serif;margin:16px 0 0">🔗 Share counts — one mobile once per post per day</h3><div class="visitor-tiles" id="share-counts"><div class="visitor-tile today"><span class="vnum" id="share-today">…</span><span class="vlabel">Today (daily)</span></div><div class="visitor-tile yesterday"><span class="vnum" id="share-month">…</span><span class="vlabel">This month</span></div><div class="visitor-tile total"><span class="vnum" id="share-total">…</span><span class="vlabel">Lifetime total</span></div></div><p class="visitor-note" id="share-note">Anonymous share-button taps. Month/lifetime = sum of daily counts. Counting starts when this was added.</p><h4 style="font-family:Arial,sans-serif;margin:10px 0 4px">Most shared today</h4><div id="share-top-today"><p class="visitor-note">Loading…</p></div><h4 style="font-family:Arial,sans-serif;margin:10px 0 4px">Most shared this month</h4><div id="share-top-month"><p class="visitor-note">Loading…</p></div><h4 style="font-family:Arial,sans-serif;margin:10px 0 4px">Most shared lifetime</h4><div id="share-top-total"><p class="visitor-note">Loading…</p></div><h3 style="font-family:Arial,sans-serif;margin:16px 0 0">🔐 Google sign-ins &amp; Gmail</h3><div class="visitor-tiles" id="google-signin-counts"><div class="visitor-tile total"><span class="vnum" id="g-total">…</span><span class="vlabel">Total</span></div><div class="visitor-tile today"><span class="vnum" id="g-today">…</span><span class="vlabel">Today</span></div><div class="visitor-tile yesterday"><span class="vnum" id="g-last7">…</span><span class="vlabel">Last 7 days</span></div></div><p class="visitor-note" id="google-signin-note">Log in to see the count.</p>
@@ -529,7 +555,7 @@ loadStatus();var _rf=document.getElementById("admin-refresh");if(_rf)_rf.addEven
 if(!tab||!sec||!panel)return;
 var SB="https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/",KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo";
 var pw="",loaded=false,busy=false;
-var others=[["tab-pending","admin-sec-pending"],["tab-published","admin-sec-published"],["tab-rejected","admin-sec-rejected"],["tab-contacts","admin-sec-contacts"],["tab-visitors","admin-visitors"],["tab-storage","admin-storage"]];
+var others=[["tab-pending","admin-sec-pending"],["tab-published","admin-sec-published"],["tab-rejected","admin-sec-rejected"],["tab-contacts","admin-sec-contacts"],["tab-visitors","admin-visitors"],["tab-storage","admin-storage"],["tab-security","admin-security"]];
 function cap(){var i=document.getElementById("a-pw");if(i&&i.value)pw=i.value;}
 var lb=document.getElementById("login-btn");if(lb)lb.addEventListener("click",cap,true);
 var lf=document.getElementById("admin-login");if(lf)lf.addEventListener("submit",cap,true);
@@ -607,12 +633,12 @@ if(window.MutationObserver)new MutationObserver(function(){if(panel.style.displa
 /* Visitors button/tab (2026-12-23, Tanvir): opens the Visitors section
    with daily/month/lifetime, countries, clicks and Gmail data. */
 (function(){var tab=document.getElementById("tab-visitors"),sec=document.getElementById("admin-visitors");if(!tab||!sec)return;
-var others=[["tab-pending","admin-sec-pending"],["tab-published","admin-sec-published"],["tab-rejected","admin-sec-rejected"],["tab-contacts","admin-sec-contacts"],["tab-copyright","admin-copyright"],["tab-storage","admin-storage"]];
+var others=[["tab-pending","admin-sec-pending"],["tab-published","admin-sec-published"],["tab-rejected","admin-sec-rejected"],["tab-contacts","admin-sec-contacts"],["tab-copyright","admin-copyright"],["tab-storage","admin-storage"],["tab-security","admin-security"]];
 tab.addEventListener("click",function(){others.forEach(function(p){var x=document.getElementById(p[1]);if(x)x.style.display="none";var t=document.getElementById(p[0]);if(t)t.setAttribute("aria-selected","false");});sec.style.display="";tab.setAttribute("aria-selected","true");sec.scrollIntoView({behavior:"smooth",block:"start"});});
 others.forEach(function(p){var t=document.getElementById(p[0]);if(t)t.addEventListener("click",function(){sec.style.display="none";tab.setAttribute("aria-selected","false");});});})();
 /* Storage Space separate button (2026-12-23, Tanvir) */
 (function(){var tab=document.getElementById("tab-storage"),sec=document.getElementById("admin-storage");if(!tab||!sec)return;
-var others=[["tab-pending","admin-sec-pending"],["tab-published","admin-sec-published"],["tab-rejected","admin-sec-rejected"],["tab-contacts","admin-sec-contacts"],["tab-visitors","admin-visitors"],["tab-copyright","admin-copyright"]];
+var others=[["tab-pending","admin-sec-pending"],["tab-published","admin-sec-published"],["tab-rejected","admin-sec-rejected"],["tab-contacts","admin-sec-contacts"],["tab-visitors","admin-visitors"],["tab-copyright","admin-copyright"],["tab-security","admin-security"]];
 tab.addEventListener("click",function(){others.forEach(function(p){var x=document.getElementById(p[1]);if(x)x.style.display="none";var t=document.getElementById(p[0]);if(t)t.setAttribute("aria-selected","false");});sec.style.display="";tab.setAttribute("aria-selected","true");sec.scrollIntoView({behavior:"smooth",block:"start"});});
 others.forEach(function(p){var t=document.getElementById(p[0]);if(t)t.addEventListener("click",function(){sec.style.display="none";tab.setAttribute("aria-selected","false");});});})();
 /* Visitors auto-refresh (2026-12-23, Tanvir): every 45s while logged in
@@ -841,12 +867,143 @@ window.__aldWhoami=function(pw){
   if(d.role==="owner"&&bar)bar.textContent="✓ Logged in as Site Owner";
   if(d.role==="admin"){
    if(bar)bar.textContent="✓ Logged in as Admin — "+d.name+" (review only)";
-   ["tab-published","tab-rejected","tab-contacts","tab-visitors","admin-visitors","tab-copyright","admin-copyright","tab-storage","admin-storage",
+   ["tab-published","tab-rejected","tab-contacts","tab-visitors","admin-visitors","tab-copyright","admin-copyright","tab-storage","admin-storage","tab-security","admin-security",
     "recover-password-btn","change-password-btn","manage-admins-btn",
     "admin-sec-published","admin-sec-rejected","admin-sec-contacts"]
    .forEach(function(id){var e=document.getElementById(id);if(e)e.style.display="none";});
   }
  }).catch(function(){});};
+})();
+</script>
+<script>
+/* Security tab (2026-12-23, Tanvir): blocked/trusted login devices,
+   owner Block/Unblock. Hashed IDs only; tried passwords never stored. */
+(function(){var tab=document.getElementById("tab-security"),sec=document.getElementById("admin-security"),
+ panel=document.getElementById("admin-panel");if(!tab||!sec||!panel)return;
+var KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo",
+ SB="https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/",pw="",busy=false;
+function cap(){var i=document.getElementById("a-pw");if(i&&i.value)pw=i.value;}
+var lb=document.getElementById("login-btn");if(lb)lb.addEventListener("click",cap,true);
+var lf=document.getElementById("admin-login");if(lf)lf.addEventListener("submit",cap,true);
+function rpc(name,args){return fetch(SB+name,{method:"POST",
+ headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},
+ body:JSON.stringify(args)}).then(function(r){return r.text().then(function(t){
+  var d=null;try{d=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok)throw new Error((d&&(d.message||d.hint))||("HTTP "+r.status));return d;});});}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;
+ if(text!=null)e.textContent=text;return e;}
+function when(t){if(!t)return "—";try{return new Date(t).toLocaleString();}catch(e){return t;}}
+function flag(cc){if(!cc||cc.length!==2)return "🌍";
+ return String.fromCodePoint.apply(null,cc.toUpperCase().split("").map(function(c){return 127397+c.charCodeAt(0);}));}
+function deviceName(ua){ua=ua||"";
+ var os=/Android/i.test(ua)?"Android":/iPhone|iPad/i.test(ua)?"iPhone/iPad":
+  /Windows/i.test(ua)?"Windows":/Mac OS/i.test(ua)?"Mac":/Linux/i.test(ua)?"Linux":"Unknown device";
+ var br=/Edg\//i.test(ua)?"Edge":/OPR\//i.test(ua)?"Opera":/Chrome\//i.test(ua)?"Chrome":
+  /Firefox\//i.test(ua)?"Firefox":/Safari\//i.test(ua)?"Safari":"Unknown browser";
+ return os+" · "+br;}
+function render(d){
+ var list=document.getElementById("security-list");if(!list)return;list.textContent="";
+ var cnt=document.getElementById("count-security");
+ if(cnt)cnt.textContent=(d&&d.blocked_count)||0;
+ var devs=(d&&d.devices)||[];
+ /* Country list: flag + country name + device count, blocked first. */
+ if(devs.length){
+  var byC={};devs.forEach(function(v){var cc=(v.country||"??").toUpperCase();
+   if(!byC[cc])byC[cc]={n:0,blocked:0};byC[cc].n++;if(v.blocked)byC[cc].blocked++;});
+  var dn=null;try{dn=new Intl.DisplayNames(["en"],{type:"region"});}catch(e){}
+  var box=el("div","review-card");
+  box.appendChild(el("h3",null,"🌍 Countries (login devices)"));
+  Object.keys(byC).sort(function(a,b){return byC[b].blocked-byC[a].blocked||byC[b].n-byC[a].n;})
+  .forEach(function(cc){
+   var nm=cc;try{if(dn&&cc!=="??")nm=dn.of(cc)||cc;}catch(e){}
+   box.appendChild(el("p","meta",flag(cc==="??"?null:cc)+" "+nm+" ("+cc+") — "+
+    byC[cc].n+" device"+(byC[cc].n>1?"s":"")+
+    (byC[cc].blocked?" · ⛔ "+byC[cc].blocked+" blocked":"")));});
+  list.appendChild(box);
+ }
+ if(!devs.length){list.appendChild(el("p","admin-empty",
+  "🎉 No login devices recorded yet. Devices appear here after admin login attempts."));}
+ devs.forEach(function(v){
+  var card=el("div","review-card");
+  card.appendChild(el("h3",null,(v.blocked?"⛔ BLOCKED":(v.trusted?"✅ Trusted":"👀 Seen"))+
+   " — "+deviceName(v.user_agent)));
+  card.appendChild(el("p","meta",flag(v.country)+" "+(v.country||"Country unknown")+
+   " · Wrong attempts: "+(v.total_fails||0)+" total ("+(v.fail_count||0)+" since last success/unblock)"));
+  card.appendChild(el("p","meta","Device ID (hashed): "+(v.device_id||"—")+
+   " · IP ID (hashed): "+(v.ip_id||"—")));
+  card.appendChild(el("p","meta","First seen: "+when(v.first_seen)+
+   " · Last seen: "+when(v.last_seen)));
+  card.appendChild(el("p","meta","Last wrong try: "+when(v.last_fail)+
+   (v.blocked_at?" · Blocked at: "+when(v.blocked_at):"")+
+   (v.last_success?" · Last successful login: "+when(v.last_success):"")));
+  if(v.user_agent)card.appendChild(el("p","small",v.user_agent));
+  var act=el("div","review-actions");
+  if(v.blocked){
+   var un=el("button","approve","✅ Unblock Device");un.type="button";
+   un.addEventListener("click",function(){
+    if(!confirm("Unblock this device? It will be able to try logging in again."))return;
+    un.disabled=true;un.textContent="Unblocking…";
+    rpc("ald_admin_unblock_device",{p_password:pw,p_device_hash:v.device_hash})
+    .then(load).catch(function(e){alert("Could not unblock: "+e.message);un.disabled=false;});});
+   act.appendChild(un);
+  }else{
+   var bl=el("button","reject","⛔ Block Device");bl.type="button";
+   bl.addEventListener("click",function(){
+    if(!confirm("Block this device permanently? Waiting will not open it. Only you can unblock it here."+
+      (v.trusted?" Warning: this is a TRUSTED device (logged in successfully before). Blocking it may lock that phone/computer out.":"")))return;
+    bl.disabled=true;bl.textContent="Blocking…";
+    rpc("ald_admin_block_device",{p_password:pw,p_device_hash:v.device_hash})
+    .then(load).catch(function(e){alert("Could not block: "+e.message);bl.disabled=false;});});
+   act.appendChild(bl);
+  }
+  card.appendChild(act);list.appendChild(card);
+ });
+ var ips=(d&&d.blocked_ips)||[];
+ if(ips.length){
+  list.appendChild(el("h3",null,"⛔ Blocked internet connections (hashed IP)"));
+  ips.forEach(function(v){
+   var card=el("div","review-card");
+   card.appendChild(el("p","meta","IP ID (hashed): "+(v.ip_id||"—")+
+    " · Wrong attempts: "+(v.total_fails||0)+
+    " · Last wrong try: "+when(v.last_fail)+
+    (v.blocked_at?" · Blocked at: "+when(v.blocked_at):"")));
+   var un=el("button","approve","✅ Unblock Connection");un.type="button";
+   un.addEventListener("click",function(){
+    if(!confirm("Unblock this internet connection?"))return;
+    un.disabled=true;
+    rpc("ald_admin_unblock_ip",{p_password:pw,p_ip_hash:v.ip_hash})
+    .then(load).catch(function(e){alert("Could not unblock: "+e.message);un.disabled=false;});});
+   var act=el("div","review-actions");act.appendChild(un);
+   card.appendChild(act);list.appendChild(card);
+  });
+ }
+}
+function load(){cap();if(busy||panel.style.display==="none"||!pw)return;busy=true;
+ rpc("ald_admin_login_devices",{p_password:pw}).then(render)
+ .catch(function(e){var list=document.getElementById("security-list");
+  if(list)list.textContent=/ald_admin_login_devices|404|schema cache/i.test(e.message||"")?
+   "⏳ Security backend is being activated (SQL setup pending).":
+   "Could not load security devices. Tap Refresh Security to retry.";})
+ .then(function(){busy=false;});}
+var others=[["tab-pending","admin-sec-pending"],["tab-published","admin-sec-published"],
+ ["tab-rejected","admin-sec-rejected"],["tab-contacts","admin-sec-contacts"],
+ ["tab-visitors","admin-visitors"],["tab-copyright","admin-copyright"],
+ ["tab-storage","admin-storage"]];
+tab.addEventListener("click",function(){
+ others.forEach(function(p){var x=document.getElementById(p[1]);if(x)x.style.display="none";
+  var t=document.getElementById(p[0]);if(t)t.setAttribute("aria-selected","false");});
+ sec.style.display="";tab.setAttribute("aria-selected","true");load();
+ sec.scrollIntoView({behavior:"smooth",block:"start"});});
+others.forEach(function(p){var t=document.getElementById(p[0]);
+ if(t)t.addEventListener("click",function(){sec.style.display="none";
+  tab.setAttribute("aria-selected","false");});});
+var rf=document.getElementById("security-refresh");
+if(rf)rf.addEventListener("click",load);
+var arf=document.getElementById("admin-refresh");
+if(arf)arf.addEventListener("click",load);
+if(window.MutationObserver)new MutationObserver(function(){
+ if(panel.style.display!=="none")load();else pw="";})
+ .observe(panel,{attributes:true,attributeFilter:["style"]});
 })();
 </script>
 <div id="owner-setup" class="notranslate" translate="no" style="display:none;margin-top:14px;padding-top:4px">
