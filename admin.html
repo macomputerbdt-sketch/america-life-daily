@@ -1331,20 +1331,29 @@ function render(){
   side.appendChild(postBlock(p.a,p.b));side.appendChild(postBlock(p.b,p.a));
   card.appendChild(side);
   list.appendChild(card);});}
+var pendingLoad=null,lastOk=0;
 function load(silent){
- if(busy)return;busy=true;
+ /* Badge and inside list must always come from the SAME complete
+    load: never render/badge from a partial page set (that showed
+    badge 0 / fewer pairs while inside showed 20). A failed page
+    retries, then the whole load retries by itself. */
+ if(busy){pendingLoad=pendingLoad===false?false:!!silent;return;}
+ busy=true;
  var list=document.getElementById("duplicates-list");
  if(list&&!silent)list.innerHTML='<p class="visitor-note">সব published post check হচ্ছে…</p>';
- var all=[],off=0;
- function page(){
+ var all=[],seen={},off=0;
+ function page(tries){
   return rpc("ald_approved_light_page",{p_limit:50,p_offset:off})
-  .then(function(d){var r=Array.isArray(d)?d:[];all=all.concat(r);
-   if(r.length===50&&off<450){off+=50;return page();}return all;})
-  .catch(function(){if(off===0)return rpc("ald_approved_light",{p_limit:50})
-   .then(function(d){return Array.isArray(d)?d:[];});return all;});}
- page().then(function(r){rows=r;busy=false;render();})
+  .then(function(d){if(!Array.isArray(d))throw new Error("bad data");
+   d.forEach(function(r){if(r&&r.id&&!seen[r.id]){seen[r.id]=1;all.push(r);}});
+   if(d.length===50&&off<950){off+=50;return page(0);}return all;})
+  .catch(function(e){if(tries<2)return new Promise(function(res){
+    setTimeout(function(){res(page(tries+1));},1200*(tries+1));});throw e;});}
+ page(0).then(function(r){rows=r;busy=false;lastOk=Date.now();render();})
  .catch(function(){busy=false;
-  if(list&&!silent)list.innerHTML='<p class="visitor-note">Load হয়নি — আবার Duplicate News চাপো।</p>';});}
+  if(list&&!silent)list.innerHTML='<p class="visitor-note">Load হয়নি — নিজে আবার try হচ্ছে…</p>';
+  setTimeout(function(){if(badgeVisible())load(true);},15000);})
+ .then(function(){if(pendingLoad!==null){var s=pendingLoad;pendingLoad=null;load(s);}});}
 tab.addEventListener("click",function(){
  document.querySelectorAll(".admin-section").forEach(function(x){x.style.display="none";});
  document.querySelectorAll(".admin-tab").forEach(function(t){t.setAttribute("aria-selected","false");});
@@ -1360,10 +1369,12 @@ if(rf)rf.addEventListener("click",function(){load();});
    while Admin stays open. Named review-only admins never see tab. */
 function badgeVisible(){return panel.style.display!=="none"&&
  tab.style.display!=="none";}
-var badgeStarted=false;
-setInterval(function(){if(badgeVisible()){
- if(!badgeStarted){badgeStarted=true;load(true);}}},1000);
-setInterval(function(){if(badgeStarted&&badgeVisible()&&!document.hidden)load(true);},300000);
+/* Until the first complete load succeeds the badge stays "…"
+   (never a wrong 0) and retries every 15s; after that it
+   refreshes every 5 minutes while Admin stays open. */
+setInterval(function(){if(badgeVisible()&&!document.hidden&&
+ (!lastOk||Date.now()-lastOk>=300000))load(true);},15000);
+setTimeout(function(){if(badgeVisible())load(true);},800);
 var ar=document.getElementById("admin-refresh");
 if(ar)ar.addEventListener("click",function(){
  setTimeout(function(){if(badgeVisible())load(true);},600);});
