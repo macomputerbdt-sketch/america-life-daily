@@ -295,7 +295,7 @@ if(art){var id=new URLSearchParams(location.search).get("id")||"";
     "articleSection":CATS[r.category]||"Community News","inLanguage":"en-US",
     "author":{"@type":"Person","name":r.name||"Reader"},
     "publisher":{"@type":"Organization","name":"America Life Daily","url":"https://americalifedaily.online/"},
-    "mainEntityOfPage":{"@type":"WebPage","@id":_cu}});
+    "isAccessibleForFree":true,"image":["https://americalifedaily.online/assets/share/"+encodeURIComponent(r.id||id)+".svg"],"mainEntityOfPage":{"@type":"WebPage","@id":_cu}});
    document.head.appendChild(_sc);}catch(e){}
   art.appendChild(el("div","kicker",CATS[r.category]||"Community News"));
   art.appendChild(trNode(el("h1",null,r.title)));
