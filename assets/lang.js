@@ -451,7 +451,7 @@
   });
 }catch(e){}})();
 
-/* Version 13.4: bell below language button, same style/size; bell tap registers service worker first (was never registered, ready never resolved, bell did nothing). Version 13.3: 🔔 bell at bottom-left corner, small round, dims on scroll (Tanvir: not on right side). Version 13.2 visibility fix kept. Version 13 opt-in. Small round button only,
+/* Version 13.5: bell inside language wrap below globe with 8px gap, no overlap. Version 13.4: bell below language button, same style/size; bell tap registers service worker first (was never registered, ready never resolved, bell did nothing). Version 13.3: 🔔 bell at bottom-left corner, small round, dims on scroll (Tanvir: not on right side). Version 13.2 visibility fix kept. Version 13 opt-in. Small round button only,
    no popup: reader taps, browser asks permission, subscription is
    saved privately. Max 1 notification/day is enforced server-side. */
 (function(){try{
@@ -471,7 +471,7 @@
   btn.type='button';btn.id='ald-bell';btn.setAttribute('aria-label','Get news notifications');
   btn.title='Get news notifications';
   btn.className='ald-lang-btn notranslate';btn.setAttribute('translate','no');
-  btn.style.cssText='position:absolute!important;right:12px!important;left:auto!important;top:52px!important;bottom:auto!important;z-index:1000!important;visibility:visible!important;display:flex;align-items:center;justify-content:center';
+  btn.style.cssText='position:absolute!important;right:0!important;left:auto!important;top:calc(100% + 8px)!important;bottom:auto!important;z-index:999!important;visibility:visible!important;display:flex;align-items:center;justify-content:center';
   btn.textContent='\uD83D\uDD14';
   function toast(msg){
     var t=document.createElement('div');
@@ -481,7 +481,7 @@
   }
   function markOn(){btn.textContent='\u2713';btn.title='Notifications on — tap to turn off';}
   function markOff(){btn.textContent='\uD83D\uDD14';btn.title='Get news notifications';}
-  document.body.appendChild(btn);
+  var langWrap=document.querySelector('.ald-lang');if(langWrap){var st=document.createElement('style');st.textContent='.ald-lang-panel{z-index:1001!important}';document.head.appendChild(st);langWrap.appendChild(btn);}else{document.body.appendChild(btn);btn.style.setProperty('right','12px','important');btn.style.setProperty('top','92px','important');}
   var scrollT=null;
   addEventListener('scroll',function(){btn.style.setProperty('opacity','.45','important');btn.style.transform='translateY(4px) scale(.82)';clearTimeout(scrollT);scrollT=setTimeout(function(){btn.style.setProperty('opacity','1','important');btn.style.transform='';},800);},{passive:true});
   function regSW(){
