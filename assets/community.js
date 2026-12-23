@@ -172,7 +172,7 @@ function retranslate(){
   })();
  },150);
 }
-function fmtDate(v){try{return new Date(v).toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});}catch(e){return "";}}
+function fmtDate(v){try{return new Date(v).toLocaleDateString("en-GB",{year:"numeric",month:"long",day:"numeric"});}catch(e){return "";}}
 var CATS={"top-headlines":"Top Headlines","money-benefits":"Money & Benefits","jobs-immigration":"Jobs & Immigration","weather-health":"Weather & Health","consumer-alerts":"Consumer Alerts","world":"World","others":"Others"};
 /* Homepage unified newest-first feed (Tanvir 2026-12-20): approved
    community posts merge with site articles in ONE chronological feed;

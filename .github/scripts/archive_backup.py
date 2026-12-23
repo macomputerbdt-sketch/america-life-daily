@@ -178,7 +178,7 @@ def static_page(p):
     rid = str(p["id"])
     date = post_date(p)
     try:
-        pretty = datetime.strptime(date, "%Y-%m-%d").strftime("%B %d, %Y")
+        pretty = datetime.strptime(date, "%Y-%m-%d").strftime("%-d %B %Y")
     except ValueError:
         pretty = date
     photo = ""
