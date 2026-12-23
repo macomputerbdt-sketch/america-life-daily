@@ -1,0 +1,254 @@
+#!/usr/bin/env python3
+"""America Life Daily archive backup (Tanvir 2026-12-23).
+
+Copies PUBLIC approved community news from Supabase to GitHub so old
+data does not pile up only in Supabase, and builds static archive
+pages for posts older than ARCHIVE_AFTER_DAYS so they can later be
+removed from Supabase while still showing on the site.
+
+Privacy (hard rule): public GitHub must NEVER receive private data.
+Only whitelisted public fields of APPROVED posts are written:
+id, title, category, story, name (pen name shown on site),
+source_url, created_at, approved_at, photo reference.
+Submitter email, Gmail sign-in lists, email opt-ins, copyright
+claimant details, pending/rejected posts and passwords/hashes are
+never fetched or written here.
+
+Safety: if the fetch fails or returns nothing, exit non-zero and
+write nothing. This script never deletes anything in Supabase;
+removing archived approved rows is a separate admin-only step
+(archive-prune-setup.sql) after the static page is verified live.
+"""
+import html
+import json
+import os
+import re
+import subprocess
+import sys
+import urllib.request
+from datetime import datetime, timezone, timedelta
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+BASE = "https://americalifedaily.online/"
+SUPABASE_URL = "https://rvbtvnmmztkggtbamxsh.supabase.co"
+SUPABASE_KEY = "sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo"  # public by design
+ARCHIVE_AFTER_DAYS = 180
+PUBLIC_FIELDS = ("id", "title", "category", "story", "name",
+                 "source_url", "created_at", "approved_at")
+CATNAME = {
+    "top-headlines": "Top U.S. Headlines", "money-benefits": "Money & Benefits",
+    "jobs-immigration": "Jobs & Immigration", "weather-health": "Weather & Health",
+    "consumer-alerts": "Consumer Alerts", "world": "World",
+    "others": "Community News",
+}
+
+
+def rpc(name, body):
+    last = None
+    for _ in range(3):
+        try:
+            req = urllib.request.Request(
+                SUPABASE_URL + "/rest/v1/rpc/" + name,
+                data=json.dumps(body).encode(),
+                headers={"apikey": SUPABASE_KEY,
+                         "Authorization": "Bearer " + SUPABASE_KEY,
+                         "Content-Type": "application/json",
+                         "Accept-Encoding": "identity", "Connection": "close"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+        except Exception as e:  # noqa: BLE001
+            last = e
+        try:
+            out = subprocess.run(
+                ["curl", "-s", "--retry", "3", "-X", "POST",
+                 SUPABASE_URL + "/rest/v1/rpc/" + name,
+                 "-H", "apikey: " + SUPABASE_KEY,
+                 "-H", "Authorization: Bearer " + SUPABASE_KEY,
+                 "-H", "Content-Type: application/json",
+                 "-d", json.dumps(body)],
+                capture_output=True, text=True, timeout=60)
+            return json.loads(out.stdout)
+        except Exception as e:  # noqa: BLE001
+            last = e
+    raise RuntimeError(f"RPC {name} failed: {last}")
+
+
+def fetch_approved():
+    rows, seen = [], set()
+    for offset in range(0, 5000, 50):
+        page = rpc("ald_approved_light_page", {"p_limit": 50, "p_offset": offset})
+        if not isinstance(page, list):
+            raise RuntimeError("unexpected RPC response")
+        for r in page:
+            rid = str(r.get("id") or "")
+            if rid and r.get("title") and rid not in seen \
+                    and re.fullmatch(r"[A-Za-z0-9-]+", rid):
+                seen.add(rid)
+                rows.append(r)
+        if len(page) < 50:
+            break
+    if not rows:
+        raise RuntimeError("no approved stories returned; refusing to write")
+    return rows
+
+
+def esc(s):
+    return html.escape(str(s or ""), quote=True)
+
+
+def write_if_changed(rel, content):
+    path = os.path.join(ROOT, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    try:
+        with open(path, encoding="utf-8") as f:
+            if f.read() == content:
+                return False
+    except FileNotFoundError:
+        pass
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
+    print("updated", rel)
+    return True
+
+
+def load_existing():
+    """Previously archived posts by id (so posts already removed from
+    Supabase stay in the archive forever)."""
+    posts = {}
+    adir = os.path.join(ROOT, "archive")
+    if os.path.isdir(adir):
+        for fn in sorted(os.listdir(adir)):
+            if re.fullmatch(r"\d{4}-\d{2}\.json", fn):
+                with open(os.path.join(adir, fn), encoding="utf-8") as f:
+                    for p in json.load(f):
+                        posts[str(p["id"])] = p
+    return posts
+
+
+def full_post(light):
+    rid = str(light["id"])
+    got = rpc("ald_community_article", {"p_id": rid})
+    src = got[0] if got else light
+    post = {k: src.get(k) for k in PUBLIC_FIELDS}
+    post["id"] = rid
+    # Photo: prefer the already-public shrunk share image on GitHub;
+    # only embed photo_data when no share image exists yet.
+    if os.path.exists(os.path.join(ROOT, "assets", "share", rid + ".svg")):
+        post["photo"] = "assets/share/" + rid + ".svg"
+    elif src.get("photo_data"):
+        post["photo_data"] = src["photo_data"]
+    return post
+
+
+def post_date(p):
+    return str(p.get("approved_at") or p.get("created_at") or "")[:10]
+
+
+def static_page(p):
+    rid = str(p["id"])
+    date = post_date(p)
+    try:
+        pretty = datetime.strptime(date, "%Y-%m-%d").strftime("%B %d, %Y")
+    except ValueError:
+        pretty = date
+    photo = ""
+    if p.get("photo"):
+        photo = f'<img src="../{esc(p["photo"])}" alt="{esc(p["title"])}" style="width:100%;border-radius:12px">'
+    elif p.get("photo_data"):
+        photo = f'<img src="{esc(p["photo_data"])}" alt="{esc(p["title"])}" style="width:100%;border-radius:12px">'
+    paras = "".join(f"<p>{esc(x.strip())}</p>"
+                    for x in re.split(r"\n\s*\n", p.get("story") or "") if x.strip())
+    source = ""
+    if p.get("source_url") and re.match(r"https://", str(p["source_url"])):
+        source = (f'<div style="border:1px solid #ccc;border-radius:10px;padding:12px">'
+                  f'<strong>Source</strong><br><a href="{esc(p["source_url"])}" '
+                  f'rel="noopener nofollow">{esc(p["source_url"])}</a></div>')
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(p['title'])} | America Life Daily</title>
+<link rel="canonical" href="{BASE}archive/{rid}.html">
+</head><body style="font-family:Arial,sans-serif;max-width:760px;margin:0 auto;padding:20px;line-height:1.65">
+<p><a href="../index.html">America Life Daily</a> · {esc(CATNAME.get(p.get('category'), 'Community News'))}</p>
+<h1>{esc(p['title'])}</h1>
+<p style="font-weight:700;color:#8b1a1a">📅 {esc(pretty)} · By {esc(p.get('name') or 'Reader')}</p>
+{photo}
+{paras}
+{source}
+<p><a href="../index.html">← Latest News</a></p>
+</body></html>
+"""
+
+
+def main():
+    rows = fetch_approved()
+    posts = load_existing()
+    new = 0
+    for r in rows:
+        rid = str(r["id"])
+        if rid not in posts:
+            posts[rid] = full_post(r)
+            new += 1
+    # Safety: never write anything that looks like a private email field.
+    blob = json.dumps(list(posts.values()))
+    if '"email"' in blob or "claimant" in blob:
+        raise RuntimeError("private field detected; refusing to write")
+    changed = False
+    by_month = {}
+    for p in posts.values():
+        by_month.setdefault(post_date(p)[:7] or "unknown", []).append(p)
+    for month, items in by_month.items():
+        items.sort(key=lambda p: str(p.get("approved_at") or ""), reverse=True)
+        changed |= write_if_changed(
+            f"archive/{month}.json",
+            json.dumps(items, ensure_ascii=False, indent=1) + "\n")
+    index = [{"id": p["id"], "title": p["title"], "category": p.get("category"),
+              "date": post_date(p), "author": p.get("name"),
+              "url": f"community.html?id={p['id']}",
+              "archive_url": f"archive/{p['id']}.html"}
+             for p in sorted(posts.values(),
+                             key=lambda p: str(p.get("approved_at") or ""),
+                             reverse=True)]
+    changed |= write_if_changed(
+        "archive/index.json",
+        json.dumps({"count": len(index), "posts": index},
+                   ensure_ascii=False, indent=1) + "\n")
+    # Static pages for old posts: after these are live, the Supabase
+    # row may be removed by the admin-only prune RPC; news still shows.
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=ARCHIVE_AFTER_DAYS)).date()
+    static = 0
+    for p in posts.values():
+        try:
+            d = datetime.strptime(post_date(p), "%Y-%m-%d").date()
+        except ValueError:
+            continue
+        if d <= cutoff:
+            changed |= write_if_changed(f"archive/{p['id']}.html", static_page(p))
+            static += 1
+    changed |= write_if_changed("archive/README.md", README)
+    print(f"archived posts: {len(posts)} (new {new}) | static old pages: {static} "
+          f"| changed: {changed}")
+
+
+README = """# America Life Daily — News Archive
+
+Automatic backup of PUBLIC approved community news from Supabase,
+written daily by `.github/scripts/archive_backup.py` (free, GitHub
+Actions, no Muse credit).
+
+- `YYYY-MM.json` — full public story text for that month.
+- `index.json` — list of every archived post.
+- `<id>.html` — static page for posts older than 180 days, so the
+  news still shows after its Supabase row is removed.
+
+Private data is NEVER archived here: no submitter email, no Gmail
+sign-in list, no email opt-ins, no copyright claimant details, no
+pending/rejected posts, no passwords. Those stay only in Supabase.
+"""
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as e:  # noqa: BLE001
+        print("ERROR:", e, file=sys.stderr)
+        sys.exit(1)
