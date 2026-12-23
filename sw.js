@@ -3,7 +3,7 @@
 // revalidate) so the phone shows saved data with no buffering, while new
 // community news still arrives live from Supabase on every visit.
 // Images/CSS/JS = cache-first + background refresh. Admin/submit = fresh.
-var VERSION = 'ald-v231';
+var VERSION = 'ald-v232';
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var SHELL = ['/', '/offline.html', '/manifest.webmanifest',
@@ -53,14 +53,6 @@ self.addEventListener('fetch', function(e) {
     if (/\/admin\.html$/.test(path)) {
       e.respondWith(fetch(req.url, {cache: 'no-store', credentials: 'same-origin'})
         .catch(function() { return caches.match('/offline.html'); }));
-      return;
-    }
-    if (/^\/(bn|hi|zh-cn|ar|ur|es|fr|de|ru|pt|ja|ko|tr|id)\/$/.test(path) || url.searchParams.has('lang')) {
-      // Language pages fresh (Tanvir 2026-12-23): never show a stale cached
-      // language/settings copy; same page, current design.
-      e.respondWith(fetch(req.url, {cache: 'no-store', credentials: 'same-origin'})
-        .then(function(res) { return put(PAGES, req, res); })
-        .catch(function() { return caches.match(req).then(function(h){return h||caches.match('/offline.html');}); }));
       return;
     }
     if (path === '/' || path === '/index.html') {

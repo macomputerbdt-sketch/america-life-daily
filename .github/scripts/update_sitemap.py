@@ -232,7 +232,9 @@ def update_sitemap(rows):
                 continue
         loc = re.search(r"<loc>([^<]+)</loc>", line)
         url = loc.group(1) if loc else ""
-        if url in (BASE, BASE + "all-news.html") or "/categories/" in url or re.search(r"/(bn|hi|zh-cn|ar|ur|es|fr|de|ru|pt|ja|ko|tr|id)/$", url):
+        if re.search(r"/(bn|hi|zh-cn|ar|ur|es|fr|de|ru|pt|ja|ko|tr|id)/$", url):
+            continue  # language pages removed 2026-12-23 (Tanvir revert)
+        if url in (BASE, BASE + "all-news.html") or "/categories/" in url:
             line = re.sub(r"<lastmod>[^<]*</lastmod>",
                           f"<lastmod>{fresh}</lastmod>", line, count=1)
         keep.append(line)
