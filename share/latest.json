@@ -1,6 +1,215 @@
 {
- "count": 108,
+ "count": 113,
  "posts": [
+  {
+   "id": "869ffbdd-28fa-4f2a-9122-6db513ec5187",
+   "title": "Canada Economy Grows 0.2 Percent in October, Data Show",
+   "category": "money-benefits",
+   "story": "Canada's economy expanded by 0.2 percent in October, matching what analysts expected, Statistics Canada data showed on Wednesday. The increase followed a 0.3 percent contraction in September and gave the final quarter of",
+   "name": "Hannan",
+   "source_url": "https://www.reuters.com/world/americas/canadas-economy-posts-modest-02-growth-october-matching-expectations-2026-12-23/",
+   "photo": "assets/share/869ffbdd-28fa-4f2a-9122-6db513ec5187.svg",
+   "created_at": "2026-12-23T16:32:08.973403+00:00",
+   "approved_at": "2026-12-23T16:58:44.60521+00:00"
+  },
+  {
+   "id": "45fb1924-b856-4662-af41-8357f57e24f4",
+   "title": "Canada Tells People to Keep Cash Ready as Banks Fight Cyber Threats",
+   "category": "consumer-alerts",
+   "story": "Canadian banks are spending heavily on cyber security as warnings grow that attacks could disrupt payments and daily services. Reuters reported on 23 December that Prime Minister Mark Carney has said cyberattacks could s",
+   "name": "Mojib",
+   "source_url": "https://www.reuters.com/legal/government/canadas-banks-bolster-cyberattack-defenses-government-tells-consumers-keep-cash-2026-12-23/",
+   "photo": "assets/share/45fb1924-b856-4662-af41-8357f57e24f4.svg",
+   "created_at": "2026-12-23T16:19:45.270739+00:00",
+   "approved_at": "2026-12-23T16:28:32.076876+00:00"
+  },
+  {
+   "id": "5084f243-bad4-4509-b300-c20341365df8",
+   "title": "China Weighs Wider Rare Earth Curbs in Clash Over US Chip Bill",
+   "category": "world",
+   "story": "China is considering much wider limits on rare earth exports, and possibly a full ban, in response to new United States legislation aimed at restricting its access to advanced artificial intelligence chips and chipmaking",
+   "name": "Ea Munna",
+   "source_url": "https://www.reuters.com/world/china/china-weighs-broader-rare-earth-export-curbs-showdown-over-us-chip-bill-sources-2026-12-23/",
+   "photo": "assets/share/5084f243-bad4-4509-b300-c20341365df8.svg",
+   "created_at": "2026-12-23T16:17:56.091683+00:00",
+   "approved_at": "2026-12-23T16:28:31.616497+00:00"
+  },
+  {
+   "id": "ad823fe6-b994-49d9-8a87-49b797422e2d",
+   "title": "South Korea Births Rise for 28th Straight Month",
+   "category": "world",
+   "story": "The number of babies born in South Korea rose again in October, extending a long run of gains. A total of 24,417 babies were born that month, up 11 percent from a year earlier, government data showed on Wednesday, Yonhap",
+   "name": "Tk",
+   "source_url": "https://en.yna.co.kr/view/AEN20261223002400320?section=k-biz/index",
+   "photo": "assets/share/ad823fe6-b994-49d9-8a87-49b797422e2d.svg",
+   "created_at": "2026-12-23T14:45:43.03765+00:00",
+   "approved_at": "2026-12-23T14:58:16.111075+00:00"
+  },
+  {
+   "id": "0db975ca-4431-4dd3-b064-543e3d4d64ff",
+   "title": "China Fines Two Japanese Firms Over Gallium Exports",
+   "category": "world",
+   "story": "China has fined two Japanese companies for exporting gallium, a critical mineral, without permits. The commerce ministry said Shin-Etsu (Changting) Technology and Ganzhou Santoku Rare Earth Industries avoided China's exp",
+   "name": "Tk",
+   "source_url": "https://www.reuters.com/markets/commodities/china-fines-two-japanese-firms-over-gallium-exports-2026-12-23/",
+   "photo": "assets/share/0db975ca-4431-4dd3-b064-543e3d4d64ff.svg",
+   "created_at": "2026-12-23T14:45:04.479852+00:00",
+   "approved_at": "2026-12-23T14:58:15.692994+00:00"
+  },
+  {
+   "id": "4ee245a0-b020-45cb-a18b-00bdfd150c40",
+   "title": "U.S. Apartment Rent Lawsuit Settlements Top $460 Million",
+   "category": "money-benefits",
+   "story": "Large U.S. apartment landlords have agreed to pay more to settle claims that they worked together to push rents higher. UDR, Essex Property Trust and two other companies agreed to pay $100.6 million, bringing the total s",
+   "name": "Tk",
+   "source_url": "https://www.reuters.com/legal/government/settlements-us-apartment-rent-price-lawsuit-top-460-million-with-new-deals-2026-12-22/",
+   "photo": "assets/share/4ee245a0-b020-45cb-a18b-00bdfd150c40.svg",
+   "created_at": "2026-12-23T14:43:51.787077+00:00",
+   "approved_at": "2026-12-23T14:58:14.693505+00:00"
+  },
+  {
+   "id": "1583800a-e037-4eac-b2f2-5c2fe68bd52b",
+   "title": "Citi Commits $400 Million to Back Solar Power and Batteries in India",
+   "category": "world",
+   "story": "Citigroup said on Wednesday it will provide $400 million to India's National Bank for Financing Infrastructure and Development, known as NaBFID, to help fund solar power and battery storage projects. The money is part of",
+   "name": "Js",
+   "source_url": "https://www.reuters.com/world/india/citi-commits-400-million-indias-nabfid-solar-battery-storage-financing-2026-12-23/",
+   "photo": "assets/share/1583800a-e037-4eac-b2f2-5c2fe68bd52b.svg",
+   "created_at": "2026-12-23T14:00:42.048173+00:00",
+   "approved_at": "2026-12-23T14:28:28.635413+00:00"
+  },
+  {
+   "id": "a5d5de89-acd1-4bf6-858a-e0eb3f0305f3",
+   "title": "India Says 28 of 36 Bodies Identified After West Bengal Mine Blast",
+   "category": "world",
+   "story": "India's coal minister told parliament on Wednesday that 28 of the 36 bodies recovered from the blast-hit Chinakuri coal mine in West Bengal have been identified through DNA profiling, PTI reported. Union Coal Minister G ",
+   "name": "Rabbe",
+   "source_url": "https://www.tribuneindia.com/news/india/bengal-mine-blast-28-of-36-bodies-identified-hazardous-conditions-hampering-rescue-says-coal-minister/",
+   "photo": "assets/share/a5d5de89-acd1-4bf6-858a-e0eb3f0305f3.svg",
+   "created_at": "2026-12-23T12:23:39.598057+00:00",
+   "approved_at": "2026-12-23T12:28:59.94541+00:00"
+  },
+  {
+   "id": "a89f6009-1a2f-4052-8234-1db3dc4b9a92",
+   "title": "Exceptionally Mild Weather Could Break UK Christmas Temperature Records",
+   "category": "weather-health",
+   "story": "Britain could experience one of its warmest Christmases on record, with exceptionally mild, wet and windy weather forecast for Christmas Eve and Christmas Day, forecasters have said. Temperatures may reach 16C in parts o",
+   "name": "Rabbe",
+   "source_url": "https://www.glasgowtimes.co.uk/news/national/26841474.christmas-day-exceptionally-mild-wet-windy-forecasters-say/",
+   "photo": "assets/share/a89f6009-1a2f-4052-8234-1db3dc4b9a92.svg",
+   "created_at": "2026-12-23T12:22:50.918906+00:00",
+   "approved_at": "2026-12-23T12:28:59.576239+00:00"
+  },
+  {
+   "id": "d7c7e617-b03d-453b-8aba-96f750013fb2",
+   "title": "Clint Eastwood, Hollywood Legend and Oscar Winner, Dies at 96",
+   "category": "world",
+   "story": "Clint Eastwood, the American actor and director whose steely screen presence defined generations of Westerns and crime films, has died at the age of 96, Reuters reported on Wednesday. Family spokesperson Susie Arons conf",
+   "name": "Rabbe",
+   "source_url": "https://www.reuters.com/business/media-telecom/clint-eastwood-famed-tough-guy-actor-oscar-winning-director-dies-96-2026-12-23/",
+   "photo": "assets/share/d7c7e617-b03d-453b-8aba-96f750013fb2.svg",
+   "created_at": "2026-12-23T12:21:11.44169+00:00",
+   "approved_at": "2026-12-23T12:28:58.715787+00:00"
+  },
+  {
+   "id": "19e44a8a-936c-4db4-8824-fa4ba34dc893",
+   "title": "Israel Says It Is Open to Dialogue on Syria After Trump Meeting",
+   "category": "world",
+   "story": "Israel has agreed to hold a dialogue on Syria after Prime Minister Gadi Eisenkot met US President Donald Trump in Florida, Reuters reported on Wednesday. Eisenkot said the two sides had not yet decided how the talks woul",
+   "name": "Shahadat",
+   "source_url": "https://www.reuters.com/world/middle-east/israel-open-syria-dialogue-israeli-pm-says-after-meeting-trump-2026-12-23/",
+   "photo": "assets/share/19e44a8a-936c-4db4-8824-fa4ba34dc893.svg",
+   "created_at": "2026-12-23T11:22:09.23023+00:00",
+   "approved_at": "2026-12-23T11:28:10.599015+00:00"
+  },
+  {
+   "id": "96cdde90-9310-484b-9080-1c49162a508a",
+   "title": "Brazil and United States Move to Restore Ambassador Posts After Tense Months",
+   "category": "world",
+   "story": "Brazil will formally approve Daniel Perez as the United States ambassador, while Washington will restore the visa of Brazil's ambassador, Maria Luiza Viotti, Reuters reported on Wednesday. The agreement followed a phone ",
+   "name": "Shahadat",
+   "source_url": "https://www.reuters.com/world/americas/brazil-grant-approval-us-ambassador-us-restore-brazilian-diplomats-visa-2026-12-23/",
+   "photo": "assets/share/96cdde90-9310-484b-9080-1c49162a508a.svg",
+   "created_at": "2026-12-23T11:21:29.358785+00:00",
+   "approved_at": "2026-12-23T11:28:09.762473+00:00"
+  },
+  {
+   "id": "2c09ee56-4960-4588-9a82-1e77fca1a1c4",
+   "title": "Ukraine Faces Heavy Russian Missile Attacks Hours Before Christmas Ceasefire",
+   "category": "world",
+   "story": "Russia fired missiles and drones at Kyiv and other Ukrainian cities on Wednesday, only hours before a planned Christmas ceasefire was due to begin, Reuters reported. Overnight attacks killed at least 14 people and injure",
+   "name": "Shahadat",
+   "source_url": "https://www.reuters.com/world/europe/russia-launches-heavy-missile-attack-ukraine-hours-before-christmas-ceasefire-2026-12-23/",
+   "photo": "assets/share/2c09ee56-4960-4588-9a82-1e77fca1a1c4.svg",
+   "created_at": "2026-12-23T11:20:39.737143+00:00",
+   "approved_at": "2026-12-23T11:28:09.306723+00:00"
+  },
+  {
+   "id": "e5549d74-8ba6-443b-9200-aaeeb837a612",
+   "title": "Toyota Recalls Nearly 147,000 Hybrid Vehicles in U.S. Over Stalling Risk",
+   "category": "consumer-alerts",
+   "story": "Toyota is recalling 146,819 Tundra and Sequoia hybrid vehicles in the United States because two engine defects could make them stall, the National Highway Traffic Safety Administration said on December 23. The larger rec",
+   "name": "Md kader Gazi",
+   "source_url": "https://www.reuters.com/legal/litigation/toyota-recalls-over-146000-hybrid-vehicles-us-over-possible-engine-stall-nhtsa-2026-12-23/",
+   "photo": "assets/share/e5549d74-8ba6-443b-9200-aaeeb837a612.svg",
+   "created_at": "2026-12-23T11:00:39.596217+00:00",
+   "approved_at": "2026-12-23T11:01:25.759685+00:00"
+  },
+  {
+   "id": "809d0d85-b937-4584-9590-4f76789ddd85",
+   "title": "United Kingdom Business Confidence Rises Ahead of 2027, Survey Shows",
+   "category": "money-benefits",
+   "story": "Business confidence in the United Kingdom improved in December, as companies became more hopeful about the economy in 2027, a Lloyds survey published on Wednesday showed. The Lloyds Business Barometer rose by two points ",
+   "name": "Hannan",
+   "source_url": "https://www.reuters.com/world/uk/uk-business-confidence-strengthens-ahead-2027-survey-shows-2026-12-23/",
+   "photo": "assets/share/809d0d85-b937-4584-9590-4f76789ddd85.svg",
+   "created_at": "2026-12-23T10:30:37.430869+00:00",
+   "approved_at": "2026-12-23T10:56:23.093494+00:00"
+  },
+  {
+   "id": "ebc4a7e6-5f6e-4834-87c9-32e906da05c0",
+   "title": "Flooded Tunnels Slow Recovery at India Coal Mine Disaster",
+   "category": "world",
+   "story": "Recovery work at a coal mine in India's eastern state of West Bengal faced a fresh setback on Wednesday, December 23, when divers had to pull back from flooded underground tunnels because conditions underwater were unpre",
+   "name": "Jobayer",
+   "source_url": "https://www.reuters.com/world/india/india-coal-mine-recovery-stalls-flooded-tunnels-pose-fresh-challenge-2026-12-23/",
+   "photo": "assets/share/ebc4a7e6-5f6e-4834-87c9-32e906da05c0.svg",
+   "created_at": "2026-12-23T09:37:07.844746+00:00",
+   "approved_at": "2026-12-23T10:54:58.071652+00:00"
+  },
+  {
+   "id": "e1fff217-adb8-4a46-9b58-d631329f75ca",
+   "title": "Japan Plans Record Budget as Tax Revenue Rises Near 100 Trillion Yen",
+   "category": "money-benefits",
+   "story": "Japan's government plans a record budget of 151.7 trillion yen for the fiscal year starting in April, Prime Minister Sanae Takaichi said on Wednesday, 23 December. The plan is much larger than this year's 122.3 trillion ",
+   "name": "Mojib",
+   "source_url": "https://www.reuters.com/markets/asia/japans-new-government-debt-next-fiscal-year-will-total-244-billion-2026-12-23/",
+   "photo": "assets/share/e1fff217-adb8-4a46-9b58-d631329f75ca.svg",
+   "created_at": "2026-12-23T10:18:54.95628+00:00",
+   "approved_at": "2026-12-23T10:28:04.329094+00:00"
+  },
+  {
+   "id": "992ee83c-f4df-45c3-bc4b-71ae19f83f8b",
+   "title": "China's JD.com to Put Money Into Robot Vacuum Maker Dreame",
+   "category": "world",
+   "story": "Chinese e-commerce company JD.com will inject capital into Dreame, a leading robot vacuum cleaner maker that has faced difficulties, the company said on Tuesday. JD.com did not disclose the size of the investment and gav",
+   "name": "Md Najmul Hosayn",
+   "source_url": "https://www.reuters.com/business/retail-consumer/chinas-jdcom-inject-capital-into-struggling-robot-vacuum-maker-dreame-2026-12-23/",
+   "photo": "assets/share/992ee83c-f4df-45c3-bc4b-71ae19f83f8b.svg",
+   "created_at": "2026-12-23T09:39:26.115243+00:00",
+   "approved_at": "2026-12-23T09:58:36.35814+00:00"
+  },
+  {
+   "id": "a5b52a67-8837-4f94-81a0-40d322fb8df5",
+   "title": "Canada Hockey Teams Caught in Maple Leaf Jersey Dispute",
+   "category": "world",
+   "story": "The International Ice Hockey Federation says Canadian players have not been stopped from wearing the Maple Leaf crest at its tournaments, rejecting Hockey Canada's account of a dispute over national team jerseys. The fed",
+   "name": "Md Najmul Hosayn",
+   "source_url": "https://www.reuters.com/sports/iihf-says-canada-free-wear-maple-leaf-world-juniors-jerseys-2026-12-23/",
+   "photo": "assets/share/a5b52a67-8837-4f94-81a0-40d322fb8df5.svg",
+   "created_at": "2026-12-23T09:38:41.82686+00:00",
+   "approved_at": "2026-12-23T09:58:36.225857+00:00"
+  },
   {
    "id": "f3a10efd-434c-432e-8157-0df0e8485c8f",
    "title": "China Weighs Wider Rare Earth Export Curbs Over U.S. Chip Bill",
@@ -55,17 +264,6 @@
    "photo": "assets/share/17626f63-3ddb-4eb4-9aa1-d2032a46b3c3.svg",
    "created_at": "2026-12-22T12:24:19.582306+00:00",
    "approved_at": "2026-12-23T06:12:34.288739+00:00"
-  },
-  {
-   "id": "fd299af9-211c-4998-9a0d-3d1309c632ba",
-   "title": "China Urges EU to See Beijing as Partner, Not Rival",
-   "category": "world",
-   "story": "China's foreign minister has urged the European Union to treat Beijing as a partner rather than a rival, in a phone call with the bloc's foreign policy chief, Reuters reported on December 22, citing China's Xinhua news a",
-   "name": "Rakib",
-   "source_url": "https://www.reuters.com/world/china/chinas-foreign-minister-urges-eu-view-beijing-partner-not-rival-2026-12-22/",
-   "photo": "assets/share/fd299af9-211c-4998-9a0d-3d1309c632ba.svg",
-   "created_at": "2026-12-22T19:57:30.592695+00:00",
-   "approved_at": "2026-12-23T06:11:38.090605+00:00"
   },
   {
    "id": "c960f25d-64ea-417e-af7d-8d4116cc73de",
@@ -299,17 +497,6 @@
    "approved_at": "2026-12-22T14:59:04.737597+00:00"
   },
   {
-   "id": "fcbf90c6-c0c1-4bc8-a481-a150d96e5bb7",
-   "title": "U.S. Approves Possible $12 Billion Missile Warning Satellite Sale to Saudi Arabia",
-   "category": "world",
-   "story": "The United States has approved a possible $12 billion sale to Saudi Arabia of a system meant to warn about ballistic missiles, the State Department said on Monday. The package would include warning satellites, ground con",
-   "name": "Js",
-   "source_url": "https://www.reuters.com/world/middle-east/us-approves-possible-sale-saudi-ballistic-missile-warning-satellite-2026-12-22/",
-   "photo": "assets/share/fcbf90c6-c0c1-4bc8-a481-a150d96e5bb7.svg",
-   "created_at": "2026-12-22T14:01:47.623495+00:00",
-   "approved_at": "2026-12-22T14:25:07.702538+00:00"
-  },
-  {
    "id": "d183181c-9dde-4a75-b946-66c85bd0ef8a",
    "title": "Bangladesh Signs Deal With IM Japan to Expand Skilled Worker Jobs",
    "category": "world",
@@ -396,17 +583,6 @@
    "photo": "assets/share/58ab6207-287c-4fe7-b85a-38adc4ecefbe.svg",
    "created_at": "2026-12-22T09:38:18.849994+00:00",
    "approved_at": "2026-12-22T09:58:25.451419+00:00"
-  },
-  {
-   "id": "3f1b1bb5-9f89-469a-ada3-47279df64e54",
-   "title": "Experts Say Three Unusual MERS Cases in China Need Investigation",
-   "category": "world",
-   "story": "Health experts say three MERS cases reported last week in Urumqi, the capital of China's Xinjiang region, are unusual and need further investigation, although they do not yet point to wider spread. One elderly woman died",
-   "name": "শুভ",
-   "source_url": "https://www.reuters.com/business/healthcare-pharmaceuticals/mers-cases-china-unusual-not-alarming-say-experts-2026-12-21/",
-   "photo": "assets/share/3f1b1bb5-9f89-469a-ada3-47279df64e54.svg",
-   "created_at": "2026-12-22T03:06:06.204486+00:00",
-   "approved_at": "2026-12-22T08:28:49.707752+00:00"
   },
   {
    "id": "ddc524a6-0757-4f22-9c01-d12fcc2284f4",
@@ -508,17 +684,6 @@
    "approved_at": "2026-12-21T22:29:00.683586+00:00"
   },
   {
-   "id": "addade8f-4bbb-4dc5-9bef-ac3b188a023d",
-   "title": "US Proposes Child Care Subsidies for Stay-at-Home Parents",
-   "category": "money-benefits",
-   "story": "The US Department of Health and Human Services proposed a rule on Monday that would let states extend federal child care subsidies to married stay-at-home parents. The proposal, titled “Reducing Bureaucracy and Burden in",
-   "name": "শুভ",
-   "source_url": "https://www.reuters.com/world/us/us-proposes-new-rule-provide-child-care-subsidy-stay-at-home-parents-2026-12-21/",
-   "photo": "assets/share/addade8f-4bbb-4dc5-9bef-ac3b188a023d.svg",
-   "created_at": "2026-12-21T21:04:44.614662+00:00",
-   "approved_at": "2026-12-21T21:15:59.60111+00:00"
-  },
-  {
    "id": "78ea33c5-9e74-4cb7-b484-d39487e13bed",
    "title": "Heavy Rains Put 40 Brazilian Cities Under Emergency",
    "category": "weather-health",
@@ -561,17 +726,6 @@
    "photo": "assets/share/ae6c03f9-9838-4835-aa37-b21f95331dfc.svg",
    "created_at": "2026-12-21T18:20:50.048021+00:00",
    "approved_at": "2026-12-21T18:21:21.049892+00:00"
-  },
-  {
-   "id": "b43cdb7c-8fb8-45fd-94db-abe7f7315807",
-   "title": "UK Prime Minister Reassures Palace Over King Charles Briefings Row",
-   "category": "world",
-   "story": "British Prime Minister Andy Burnham said on Monday he had told Buckingham Palace that anonymous criticism of King Charles did not reflect his government's views. The row followed his plan, announced last week, to replace",
-   "name": "Js",
-   "source_url": "https://www.reuters.com/world/uk/uks-burnham-says-he-reassured-palace-over-briefings-king-charles-house-lords-row-2026-12-21/",
-   "photo": "assets/share/b43cdb7c-8fb8-45fd-94db-abe7f7315807.svg",
-   "created_at": "2026-12-21T17:57:10.329396+00:00",
-   "approved_at": "2026-12-21T17:58:26.759894+00:00"
   },
   {
    "id": "a31294a3-0c52-4875-8019-bd18aca6164c",
@@ -629,17 +783,6 @@
    "approved_at": "2026-12-21T16:28:24.049864+00:00"
   },
   {
-   "id": "9a471fad-d4ee-435b-8691-d50b17008597",
-   "title": "China's Liaoning Carrier Returns After Record Two-Month Mission",
-   "category": "world",
-   "story": "China's Liaoning aircraft carrier has returned to its home port in Qingdao after more than two months of training far from shore, the Chinese Navy said on Monday. Reuters reported that the deployment was a record stretch",
-   "name": "Ea Munna",
-   "source_url": "https://www.reuters.com/world/china/chinas-liaoning-carrier-returns-after-record-two-month-combat-training-mission-2026-12-21/",
-   "photo": "assets/share/9a471fad-d4ee-435b-8691-d50b17008597.svg",
-   "created_at": "2026-12-21T16:17:33.092288+00:00",
-   "approved_at": "2026-12-21T16:28:23.449152+00:00"
-  },
-  {
    "id": "105c0e15-814b-4a81-93e8-69bfd78c7c0c",
    "title": "China's Liaoning Carrier Returns After Record Two-Month Training Mission",
    "category": "world",
@@ -662,17 +805,6 @@
    "approved_at": "2026-12-21T15:24:55.653966+00:00"
   },
   {
-   "id": "7a4f5e1f-4fe0-4ae0-babd-fa81233dd4db",
-   "title": "One Worker Killed, Two Wounded in Attack on Saudi Jazan Port",
-   "category": "world",
-   "story": "A worker has died and two others were hurt after a projectile hit part of a pier at Jazan port in southern Saudi Arabia on Sunday, the state news agency SPA reported on Monday, citing an energy ministry official. The min",
-   "name": "Js",
-   "source_url": "https://www.reuters.com/world/saudi-arabia-says-one-killed-two-wounded-attack-jazan-port-2026-12-21/",
-   "photo": "assets/share/7a4f5e1f-4fe0-4ae0-babd-fa81233dd4db.svg",
-   "created_at": "2026-12-21T14:01:18.734537+00:00",
-   "approved_at": "2026-12-21T14:45:26.621504+00:00"
-  },
-  {
    "id": "0bd3932c-7d98-47a1-a911-c4cfb85d64d4",
    "title": "UK Prime Minister Reassures Palace in House of Lords Row",
    "category": "world",
@@ -693,17 +825,6 @@
    "photo": "assets/share/6d983a67-ef3e-4cc2-b869-424acc3abdfe.svg",
    "created_at": "2026-12-21T11:01:18.575795+00:00",
    "approved_at": "2026-12-21T12:51:37.160654+00:00"
-  },
-  {
-   "id": "816ad518-68b4-41ff-ae2c-4ad1d47da93f",
-   "title": "Japan's Higher Interest Rate Takes Effect at 1.5 Percent",
-   "category": "world",
-   "story": "Japan's new higher interest rate took effect on Monday, December 21, after the Bank of Japan voted to lift its policy rate to around 1.5 percent. The central bank's Policy Board approved the change by seven votes to two ",
-   "name": "Hannan",
-   "source_url": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf",
-   "photo": "assets/share/816ad518-68b4-41ff-ae2c-4ad1d47da93f.svg",
-   "created_at": "2026-12-21T10:35:23.282544+00:00",
-   "approved_at": "2026-12-21T12:51:36.640647+00:00"
   },
   {
    "id": "1f816369-e618-418c-a09d-48e0805be398",
@@ -816,17 +937,6 @@
    "approved_at": "2026-12-21T03:51:25.89109+00:00"
   },
   {
-   "id": "28a62cee-35d1-4ca7-9e99-c2ac7554ff09",
-   "title": "At Least Six Killed in Bangladesh Clashes Over Hasina Return",
-   "category": "world",
-   "story": "At least six people were killed and more than 50 were injured in Bangladesh on Saturday, December 19, when supporters of former prime minister Sheikh Hasina clashed with security forces, doctors and police told Reuters. ",
-   "name": "Md kader Gazi",
-   "source_url": "https://www.channelnewsasia.com/world/six-killed-bangladesh-protest-sheikh-hasina-6727341",
-   "photo": "assets/share/28a62cee-35d1-4ca7-9e99-c2ac7554ff09.svg",
-   "created_at": "2026-12-20T23:02:37.927572+00:00",
-   "approved_at": "2026-12-20T23:21:35.63319+00:00"
-  },
-  {
    "id": "1459efe0-c9ba-4e51-93a1-9d245d7b61f5",
    "title": "At Least Seven Killed in Bangladesh Clashes Over Hasina Return Plan",
    "category": "world",
@@ -893,39 +1003,6 @@
    "approved_at": "2026-12-20T21:51:40.302521+00:00"
   },
   {
-   "id": "328006b5-0edb-4295-ba87-4a1fe56cc0c8",
-   "title": "Senate Confirms Brian Johnson to Lead Consumer Financial Protection Bureau",
-   "category": "top-headlines",
-   "story": "The U.S. Senate voted 50-47 on Sunday to confirm Capital One executive Brian Johnson as director of the Consumer Financial Protection Bureau, as part of a bloc of President Donald Trump's nominees. The vote came in one o",
-   "name": "Hannan",
-   "source_url": "https://www.reuters.com/world/senate-confirms-trumps-cfpb-choice-johnson-other-nominees-2026-12-20/",
-   "photo": "assets/share/328006b5-0edb-4295-ba87-4a1fe56cc0c8.svg",
-   "created_at": "2026-12-20T18:22:38.4531+00:00",
-   "approved_at": "2026-12-20T18:31:59.365455+00:00"
-  },
-  {
-   "id": "d7dff4e9-f02c-404c-bd5f-92904e49b1dc",
-   "title": "China Sends First Gallium Shipment to US Since 2023",
-   "category": "world",
-   "story": "China shipped gallium to the United States in November for the first time since June 2023, customs figures released on Sunday showed. The 505-kilogram delivery came after Beijing introduced export controls on the strateg",
-   "name": "Jobayer",
-   "source_url": "https://www.reuters.com/markets/commodities/china-records-first-shipment-gallium-us-since-2023-2026-12-20/",
-   "photo": "assets/share/d7dff4e9-f02c-404c-bd5f-92904e49b1dc.svg",
-   "created_at": "2026-12-20T17:58:46.793149+00:00",
-   "approved_at": "2026-12-20T18:02:58.909944+00:00"
-  },
-  {
-   "id": "26eb5086-66bd-404d-9308-cab327198230",
-   "title": "Houthi Drone Hits Gas Company in Jeddah, Coalition Says",
-   "category": "world",
-   "story": "A drone launched by Yemen’s Houthis struck Khazeen Gas Co in Jeddah on Sunday, the Saudi-led coalition said, as fighting between Saudi Arabia and the Iran-aligned group intensified. Authorities were responding at the sit",
-   "name": "Jobayer",
-   "source_url": "https://www.reuters.com/world/middle-east/saudi-led-coalition-says-houthi-drone-struck-gas-company-jeddah-2026-12-20/",
-   "photo": "assets/share/26eb5086-66bd-404d-9308-cab327198230.svg",
-   "created_at": "2026-12-20T18:00:59.319902+00:00",
-   "approved_at": "2026-12-20T18:02:48.477899+00:00"
-  },
-  {
    "id": "3a7cfe44-40ed-476e-a4a3-8e9b82c00ea3",
    "title": "India and Pakistan Summon Diplomats Over Border Shooting",
    "category": "world",
@@ -957,17 +1034,6 @@
    "photo": "assets/share/6c103f3a-ec11-4418-b941-5dcf9eafdd64.svg",
    "created_at": "2026-12-20T16:19:33.790605+00:00",
    "approved_at": "2026-12-20T16:28:14.416776+00:00"
-  },
-  {
-   "id": "7e02904f-0d93-4b57-910f-799ca69cada7",
-   "title": "Houthi Drone Hits Gas Company in Jeddah, Coalition Says",
-   "category": "world",
-   "story": "A drone launched by Yemen's Houthi group struck Khazeen Gas Co in Jeddah, Saudi Arabia's Red Sea city, the Saudi-led coalition said on Sunday, December 20. Authorities were responding at the site, according to the coalit",
-   "name": "Md kader Gazi",
-   "source_url": "https://www.reuters.com/world/middle-east/saudi-led-coalition-says-houthi-drone-struck-gas-company-jeddah-2026-12-20/",
-   "photo": "assets/share/7e02904f-0d93-4b57-910f-799ca69cada7.svg",
-   "created_at": "2026-12-20T11:01:02.819255+00:00",
-   "approved_at": "2026-12-20T11:13:01.214788+00:00"
   },
   {
    "id": "87f487df-5337-479e-a0d9-0d5e935069d4",
@@ -1045,17 +1111,6 @@
    "photo": "assets/share/99331335-7315-4087-bb1d-a6e117d077d2.svg",
    "created_at": "2026-12-20T09:04:48.748608+00:00",
    "approved_at": "2026-12-20T09:06:40.063569+00:00"
-  },
-  {
-   "id": "c86dae6c-4aaf-4c07-b819-2cf31d37a6b6",
-   "title": "Former Japan Captain Maya Yoshida Returns Home to Join V-Varen Nagasaki",
-   "category": "world",
-   "story": "Former Japan captain Maya Yoshida is returning to Japanese football after signing for J.League club V-Varen Nagasaki, the club announced on Saturday. The 38-year-old defender left Major League Soccer side LA Galaxy after",
-   "name": "Js",
-   "source_url": "https://www.reuters.com/sports/soccer/former-japan-captain-yoshida-joins-jleague-side-v-varen-nagasaki-2026-12-19/",
-   "photo": "assets/share/c86dae6c-4aaf-4c07-b819-2cf31d37a6b6.svg",
-   "created_at": "2026-12-20T08:45:20.092357+00:00",
-   "approved_at": "2026-12-20T08:58:04.09262+00:00"
   },
   {
    "id": "445f40ee-770f-4582-aedb-8170ba7b904b",
