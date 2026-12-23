@@ -56,6 +56,35 @@
 .ald-confirm-icon{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;color:#fff}
 .ald-confirm-icon.ok{background:linear-gradient(135deg,#27a844,#1e7a34);box-shadow:0 8px 22px rgba(30,122,52,.4)}
 .ald-confirm-icon.no{background:linear-gradient(135deg,#e8112d,#b3001b);box-shadow:0 8px 22px rgba(232,17,45,.4)}
+.ald-confirm-icon.blue{background:linear-gradient(135deg,#0066ff,#003d99);box-shadow:0 8px 22px rgba(0,102,255,.4)}
+.ald-confirm-ok.blue{background:linear-gradient(135deg,#0066ff,#003d99);box-shadow:0 6px 18px rgba(0,102,255,.35)}
+.ald-confirm-card{border-top:6px solid #e8112d}
+.ald-confirm-detail{background:rgba(0,102,255,.08);border:1.5px solid rgba(0,102,255,.35);border-radius:14px;padding:12px 14px;margin:0 0 18px;font-weight:700;color:#0066ff;overflow-wrap:anywhere;font-size:15px}
+/* Admin Messages beautiful cards/buttons (2026-12-23, Tanvir: Design) */
+#admin-messages .msg-card{border-radius:20px;padding:20px 18px;box-shadow:0 8px 26px rgba(20,33,61,.13)}
+#admin-messages .msg-card h3{font-size:21px;line-height:1.35;margin:0 0 10px}
+#admin-messages .msg-meta{display:grid;gap:5px;font-size:15px;line-height:1.5;opacity:.92}
+#admin-messages .msg-meta a{font-weight:800;color:#0066ff;overflow-wrap:anywhere}
+#admin-messages .msg-box{background:linear-gradient(135deg,rgba(0,102,255,.10),rgba(0,102,255,.04));border:1.5px solid rgba(0,102,255,.38);border-radius:16px;padding:15px 16px;margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:16px}
+#admin-messages .msg-reply-box{background:linear-gradient(135deg,rgba(10,125,44,.12),rgba(10,125,44,.04));border:1.5px solid rgba(10,125,44,.42);border-radius:16px;padding:15px 16px;margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+#admin-messages .msg-label{display:block;font-weight:800;margin:14px 0 2px;font-size:15px}
+#admin-messages .msg-input{width:100%;box-sizing:border-box;padding:13px 15px;border:2px solid rgba(120,140,180,.55);border-radius:15px;margin:6px 0;font-size:16px;font-family:Arial,Helvetica,sans-serif;background:rgba(127,150,190,.07);color:inherit}
+#admin-messages .msg-input:focus{border-color:#0066ff;outline:3px solid rgba(0,102,255,.22)}
+#admin-messages .msg-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+#admin-messages .msg-actions button,#admin-messages .msg-actions select{flex:1 1 150px;min-height:54px;border-radius:999px;padding:13px 18px;font-size:16px;font-weight:900;font-family:Arial,Helvetica,sans-serif;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,opacity .15s ease}
+#admin-messages .msg-actions button:hover:not(:disabled){transform:translateY(-2px)}
+#admin-messages .msg-actions button:disabled{opacity:.55;cursor:wait}
+#admin-messages .msg-send{border:0;color:#fff;background:linear-gradient(135deg,#0066ff,#003d99);box-shadow:0 8px 20px rgba(0,102,255,.38)}
+#admin-messages .msg-gmail{border:2px solid #e8112d;color:#c4001d;background:linear-gradient(135deg,#fff,#ffeef1);box-shadow:0 6px 16px rgba(232,17,45,.18)}
+#admin-messages .msg-mark{border:0;color:#fff;background:linear-gradient(135deg,#12a150,#0a6b2e);box-shadow:0 8px 20px rgba(10,125,44,.34)}
+#admin-messages .msg-save{border:0;color:#fff;background:linear-gradient(135deg,#263f6e,#14213d);box-shadow:0 6px 16px rgba(20,33,61,.32)}
+#admin-messages .msg-delete{border:2px solid #e8112d;color:#e8112d;background:transparent}
+#admin-messages .msg-status-sel{border:2px solid rgba(120,140,180,.6);background:rgba(127,150,190,.10);color:inherit;text-align:center}
+html[data-theme="dark"] #admin-messages .msg-gmail{background:linear-gradient(135deg,#2a1620,#1c1020);color:#ff8fa3}
+html[data-theme="dark"] #admin-messages .msg-delete{color:#ff8fa3}
+html[data-theme="dark"] #admin-messages .msg-input,html[data-theme="dark"] #admin-messages .msg-status-sel{background:#0b1220;border-color:#3a4f78;color:#f2f6ff}
+@media(prefers-color-scheme:dark){html:not([data-theme="light"]) #admin-messages .msg-gmail{background:linear-gradient(135deg,#2a1620,#1c1020);color:#ff8fa3}html:not([data-theme="light"]) #admin-messages .msg-delete{color:#ff8fa3}html:not([data-theme="light"]) #admin-messages .msg-input,html:not([data-theme="light"]) #admin-messages .msg-status-sel{background:#0b1220;border-color:#3a4f78;color:#f2f6ff}}
+@media(max-width:640px){#admin-messages .msg-actions button,#admin-messages .msg-actions select{flex:1 1 100%}}
 .ald-confirm-card h3{margin:0 0 8px;font-size:21px;line-height:1.3}
 .ald-confirm-story{margin:0 0 6px;font-weight:bold;color:#0066ff;overflow-wrap:anywhere}
 .ald-confirm-sub{margin:0 0 20px;color:#5a6a86;font-size:14px;line-height:1.5}
@@ -155,6 +184,37 @@ window.aldDeleteConfirm=function(heading,storyTitle,subText,okLabel){
   function done(v){document.removeEventListener("keydown",onKey,true);
    ov.classList.remove("on");setTimeout(function(){ov.remove();},180);resolve(v);}
   function onKey(e){if(e.key==="Escape"){e.preventDefault();done(false);}}
+  document.addEventListener("keydown",onKey,true);
+  cancel.addEventListener("click",function(){done(false);});
+  ok.addEventListener("click",function(){done(true);});
+  ov.addEventListener("click",function(e){if(e.target===ov)done(false);});
+ });
+};
+/* Custom action confirm (2026-12-23, Tanvir: Design): beautiful ALD
+   modal instead of plain browser confirm(), e.g. sending a reply. */
+window.aldActionConfirm=function(opts){
+ opts=opts||{};
+ return new Promise(function(resolve){
+  var ov=document.createElement("div");ov.className="ald-confirm-overlay notranslate";ov.setAttribute("translate","no");
+  ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
+  var card=document.createElement("div");card.className="ald-confirm-card";
+  var icon=document.createElement("div");icon.className="ald-confirm-icon blue";
+  icon.textContent=opts.icon||"✉️";card.appendChild(icon);
+  var h=document.createElement("h3");h.textContent=opts.heading||"Are you sure?";card.appendChild(h);
+  if(opts.detail){var d=document.createElement("p");d.className="ald-confirm-detail";d.textContent=opts.detail;card.appendChild(d);}
+  if(opts.sub){var sub=document.createElement("p");sub.className="ald-confirm-sub";sub.textContent=opts.sub;card.appendChild(sub);}
+  var btns=document.createElement("div");btns.className="ald-confirm-btns";
+  var cancel=document.createElement("button");cancel.type="button";
+  cancel.className="ald-confirm-cancel";cancel.textContent=opts.cancelLabel||"Cancel";
+  var ok=document.createElement("button");ok.type="button";
+  ok.className="ald-confirm-ok blue";ok.textContent=opts.okLabel||"✓ Yes, send";
+  btns.appendChild(cancel);btns.appendChild(ok);card.appendChild(btns);
+  ov.appendChild(card);document.body.appendChild(ov);
+  requestAnimationFrame(function(){ov.classList.add("on");ok.focus();});
+  function done(v){document.removeEventListener("keydown",onKey,true);
+   ov.classList.remove("on");setTimeout(function(){ov.remove();},180);resolve(v);}
+  function onKey(e){if(e.key==="Escape"){e.preventDefault();done(false);}
+   if(e.key==="Enter"){e.preventDefault();done(true);}}
   document.addEventListener("keydown",onKey,true);
   cancel.addEventListener("click",function(){done(false);});
   ok.addEventListener("click",function(){done(true);});
@@ -1073,58 +1133,63 @@ function render(data){
  if(st)st.textContent=msgTab==="replied"?(done.length?("✅ Replied: "+done.length+" message(s). Reply finished — kept here separately."):"✅ No replied messages yet. After you reply, the message will move here automatically."):(inbox.length?("🆕 Inbox: "+inbox.length+" message(s) · "+((data.new_count)||0)+" new. After replying, it moves to ✅ Replied."):"🆕 Inbox is empty. New messages will appear here.");
  list.textContent="";
  rows.forEach(function(m){
-  var card=el("div","review-card");
-  card.style.borderLeft="6px solid "+(m.status==="new"?"#e8112d":(m.status==="replied"?"#0a7d2c":"#0066ff"));
+  var card=el("div","review-card msg-card");
+  card.style.borderLeft="7px solid "+(m.status==="new"?"#e8112d":(m.status==="replied"?"#0a7d2c":"#0066ff"));
   card.appendChild(el("h3",null,(m.status==="new"?"🆕 ":"✉️ ")+(m.subject||TOPICS[m.topic]||"Message")));
-  var meta=el("div",null);
+  var meta=el("div","msg-meta");
   meta.appendChild(el("div",null,"👤 "+(m.sender_name||"")+" · "+(TOPICS[m.topic]||m.topic||"")));
   var em=el("div",null,"✉️ Gmail (private): ");var ma=el("a",null,m.sender_email||"");ma.href="mailto:"+(m.sender_email||"");em.appendChild(ma);meta.appendChild(em);
   meta.appendChild(el("div",null,"📅 "+when(m.created_at)+" · Status: "+(m.status||"new")));
   card.appendChild(meta);
-  var box=el("div",null);box.style.cssText="background:rgba(0,102,255,.07);border:1px solid rgba(0,102,255,.3);border-radius:12px;padding:12px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere";
+  var box=el("div","msg-box");
   box.appendChild(el("div",null,m.message||""));card.appendChild(box);
-  if(m.reply_message){var rb=el("div",null);rb.style.cssText="background:rgba(10,125,44,.08);border:1px solid rgba(10,125,44,.35);border-radius:12px;padding:12px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere";
+  if(m.reply_message){var rb=el("div","msg-reply-box");
    rb.appendChild(el("div",null,"✅ Your reply"+(m.replied_at?" ("+when(m.replied_at)+")":"")+": "+(m.reply_subject||"")));
    rb.appendChild(el("div",null,m.reply_message));card.appendChild(rb);}
   var rSubject=document.createElement("input");rSubject.type="text";rSubject.maxLength=200;
   rSubject.value=m.reply_subject||("Re: "+(m.subject||"Your message to America Life Daily"));
-  rSubject.setAttribute("aria-label","Reply subject");rSubject.style.cssText="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;margin:6px 0";
+  rSubject.setAttribute("aria-label","Reply subject");rSubject.className="msg-input";
   var rText=document.createElement("textarea");rText.rows=5;rText.maxLength=5000;
   rText.placeholder="Write your reply here…";rText.setAttribute("aria-label","Reply message");
-  rText.style.cssText="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;margin:6px 0";
-  card.appendChild(el("label",null,"Reply subject"));card.appendChild(rSubject);
-  card.appendChild(el("label",null,"Reply message"));card.appendChild(rText);
+  rText.className="msg-input";
+  card.appendChild(el("label","msg-label","✍️ Reply subject"));card.appendChild(rSubject);
+  card.appendChild(el("label","msg-label","💬 Reply message"));card.appendChild(rText);
   var note=el("p","visitor-note","");note.setAttribute("role","status");
-  var actions=el("div","review-actions");
-  var sendBtn=el("button","approve","📧 Send reply from site email");sendBtn.type="button";
+  var actions=el("div","msg-actions");
+  var sendBtn=el("button","msg-send","📧 Send reply from site email");sendBtn.type="button";
   sendBtn.addEventListener("click",function(){
    if(!rSubject.value.trim()||!rText.value.trim()){note.textContent="Please write a reply subject and message first. Nothing was sent.";return;}
-   if(!confirm("Send this reply to "+m.sender_email+" from the site email?"))return;
+   var ask=window.aldActionConfirm?window.aldActionConfirm({icon:"📧",heading:"Send this reply?",detail:m.sender_email,sub:"Your reply will go to this Gmail from our site email (news@americalifedaily.online).",okLabel:"📧 Yes, send reply"}):Promise.resolve(confirm("Send this reply to "+m.sender_email+" from the site email?"));
+   ask.then(function(yes){if(!yes)return;
    sendBtn.disabled=true;sendBtn.textContent="Sending reply…";note.textContent="";
    fetch(SB+"/functions/v1/ald-reply-message",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({password:pw,message_id:m.id,subject:rSubject.value.trim(),message:rText.value.trim()})})
    .then(function(r){return r.text().then(function(t){var d=null;try{d=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((d&&d.error)||("HTTP "+r.status));return d;});})
    .then(function(d){note.textContent=(d&&d.message)||"✓ Reply sent to the sender's Gmail.";loaded=false;load();})
    .catch(function(e){var msg=e.message||"";note.textContent=/404|not found|failed to fetch/i.test(msg)?"⏳ Site-email reply is being activated — nothing was sent. Use ✉️ Reply in Gmail below.":"❌ "+msg;sendBtn.disabled=false;sendBtn.textContent="📧 Send reply from site email";});
+   });
   });
-  var gmailBtn=el("button",null,"✉️ Reply in Gmail");gmailBtn.type="button";
+  var gmailBtn=el("button","msg-gmail","✉️ Reply in Gmail");gmailBtn.type="button";
   gmailBtn.addEventListener("click",function(){
    var body=rText.value.trim()||("Hello "+(m.sender_name||"")+",\n\nThank you for your message to America Life Daily.\n\n");
    location.href="mailto:"+encodeURIComponent(m.sender_email||"")+"?subject="+encodeURIComponent(rSubject.value.trim())+"&body="+encodeURIComponent(body);
    note.textContent="Gmail opened with your reply ready. After sending there, tap ✅ Mark replied.";
   });
-  var markBtn=el("button",null,"✅ Mark replied");markBtn.type="button";
+  var markBtn=el("button","msg-mark","✅ Mark replied");markBtn.type="button";
   markBtn.addEventListener("click",function(){markBtn.disabled=true;
    rpc("ald_admin_contact_mark_replied",{p_password:pw,p_id:m.id,p_reply_subject:rSubject.value.trim(),p_reply_message:rText.value.trim()})
    .then(function(){loaded=false;load();}).catch(function(e){alert("Could not mark replied: "+e.message);markBtn.disabled=false;});});
-  var sel=document.createElement("select");sel.setAttribute("aria-label","Message status");
+  var sel=document.createElement("select");sel.className="msg-status-sel";sel.setAttribute("aria-label","Message status");
   [["new","🆕 New"],["read","👀 Read"],["replied","✅ Replied"],["archived","🗄 Archived"]].forEach(function(o){var op=document.createElement("option");op.value=o[0];op.textContent=o[1];if(o[0]===(m.status||"new"))op.selected=true;sel.appendChild(op);});
-  var save=el("button",null,"Save Status");save.type="button";
+  var save=el("button","msg-save","💾 Save Status");save.type="button";
   save.addEventListener("click",function(){save.disabled=true;rpc("ald_admin_contact_message_status",{p_password:pw,p_id:m.id,p_status:sel.value})
    .then(function(){loaded=false;load();}).catch(function(e){alert("Could not save: "+e.message);save.disabled=false;});});
-  var del=el("button",null,"🗑 Delete Message");del.type="button";
-  del.addEventListener("click",function(){if(!confirm("Delete this message permanently?"))return;del.disabled=true;
+  var del=el("button","msg-delete","🗑 Delete Message");del.type="button";
+  del.addEventListener("click",function(){
+   var ask=window.aldDeleteConfirm?window.aldDeleteConfirm("Delete this message?",m.subject||"","This message will be deleted permanently. This cannot be undone.","🗑 Delete"):Promise.resolve(confirm("Delete this message permanently?"));
+   ask.then(function(yes){if(!yes)return;del.disabled=true;
    rpc("ald_admin_contact_message_delete",{p_password:pw,p_id:m.id}).then(function(){loaded=false;load();})
-   .catch(function(e){alert("Could not delete: "+e.message);del.disabled=false;});});
+   .catch(function(e){note.textContent="❌ Could not delete: "+e.message;del.disabled=false;});
+   });});
   actions.appendChild(sendBtn);actions.appendChild(gmailBtn);actions.appendChild(markBtn);
   actions.appendChild(sel);actions.appendChild(save);actions.appendChild(del);
   card.appendChild(actions);card.appendChild(note);list.appendChild(card);
@@ -1143,12 +1208,13 @@ var tr=document.getElementById("messages-tab-replied");if(tr)tr.addEventListener
 var dab2=document.getElementById("messages-delete-all-replied");if(dab2)dab2.addEventListener("click",function(){
  var done=((lastData&&lastData.messages)||[]).filter(function(m){return m.status==="replied";});
  if(!done.length)return;
- if(!confirm("Delete all "+done.length+" replied message(s) permanently? This cannot be undone."))return;
+ var askAll=window.aldDeleteConfirm?window.aldDeleteConfirm("Delete all replied messages?","","All "+done.length+" replied message(s) will be deleted permanently. This cannot be undone.","🗑 Delete All"):Promise.resolve(confirm("Delete all "+done.length+" replied message(s) permanently? This cannot be undone."));
+ askAll.then(function(yes){if(!yes)return;
  dab2.disabled=true;var i=0,failed=0;
  function step(){if(i>=done.length){dab2.disabled=false;dab2.textContent="🗑 Delete All Replied";if(failed)alert(failed+" message(s) could not be deleted.");loaded=false;load();return;}
   dab2.textContent="Deleting "+(i+1)+" / "+done.length+"…";
   rpc("ald_admin_contact_message_delete",{p_password:pw,p_id:done[i].id}).then(function(){i++;step();}).catch(function(){failed++;i++;step();});}
- step();});
+ step();});});
 var rf=document.getElementById("messages-refresh");if(rf)rf.addEventListener("click",function(){loaded=false;load();});
 var arf=document.getElementById("admin-refresh");if(arf)arf.addEventListener("click",function(){loaded=false;load();});
 if(window.MutationObserver)new MutationObserver(function(){if(panel.style.display!=="none")load();else{loaded=false;pw="";}}).observe(panel,{attributes:true,attributeFilter:["style"]});
