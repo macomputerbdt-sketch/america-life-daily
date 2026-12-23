@@ -482,24 +482,24 @@ lo.addEventListener("click",function(ev){
 <p><button type="button" id="security-refresh" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#8b1a1a;color:#fff;font-weight:800;font-size:16px;cursor:pointer">↻ Refresh Security</button></p>
 <div id="security-list"><p class="visitor-note">Log in, then tap 🔐 Security.</p></div></section>
 <section class="admin-section" id="admin-warnings" style="display:none"><h2>🚨 Urgent Warnings (private)</h2>
-<p class="visitor-note">সাইটের জরুরি সমস্যা এখানে auto দেখা যাবে — copyright claim, blocked device, storage প্রায় ভরা, পুরনো pending review, email limit। প্রতি মিনিটে auto check হয়, আমার (Mohammad) credit লাগে না। কোনো warning-এ tap করলে সেই section খুলবে। Private — admin only.</p>
+<p class="visitor-note">Urgent site problems appear here automatically — copyright claims, blocked devices, storage nearly full, old pending reviews, email limit. Checked automatically every minute, with no credit cost. Tap a warning to open that section. Private — admin only.</p>
 <p><button type="button" id="warnings-refresh" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#b45309;color:#fff;font-weight:800;font-size:16px;cursor:pointer">↻ Refresh Warnings</button></p>
 <div id="warnings-list"><p class="visitor-note">Log in, then tap 🚨 Warnings.</p></div></section>
-<section class="admin-section" id="admin-copycheck" style="display:none"><h2>🔎 Copy Check — কেউ আমার পোস্ট ব্যবহার করলে (private)</h2>
-<p class="visitor-note">প্রতিটা published post-এর পাশে <strong>Google-এ খুঁজো</strong> চাপলে exact headline দিয়ে Google search খুলবে (আমাদের site বাদ দিয়ে) — কেউ headline/লেখা copy করে অন্য site-এ দিলে সেখানে দেখা যেতে পারে। <strong>সীমা:</strong> এটা auto ধরা নয় — Google-এ index না হলে, headline বদলে দিলে, বা Facebook/private group-এ দিলে search-এ আসবে না। Copy পেলে সেই page-এর link রেখে Google copyright removal-এ report করা যায়।</p>
-<p><button type="button" id="copycheck-all-btn" style="width:100%;padding:16px 20px;border:0;border-radius:999px;background:linear-gradient(135deg,#e8112d,#b3001b);color:#fff;font-weight:900;font-size:18px;cursor:pointer">✅ এক ক্লিকে সব পোস্ট Check করো</button></p>
-<p class="visitor-note" id="copycheck-all-status">একবার চাপলেই সব published post একটার পর একটা Google search-এ auto খুলবে (প্রতি পোস্ট ~10 সেকেন্ড, একই tab-এ)। অন্য site-এ একই headline দেখলে copy হতে পারে। মাঝে থামাতে চাইলে আবার বাটন চাপো।</p>
-<p><input type="search" id="copycheck-manual" placeholder="নিজের headline / লেখার অংশ লিখে খুঁজো…" aria-label="Search copied text" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;margin:6px 0">
-<button type="button" id="copycheck-manual-btn" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;font-size:16px;cursor:pointer">🔎 Google-এ খুঁজো</button>
+<section class="admin-section" id="admin-copycheck" style="display:none"><h2>🔎 Copy Check — if someone uses our posts (private)</h2>
+<p class="visitor-note">Tap <strong>Search on Google</strong> beside any published post to open a Google search for its exact headline (excluding our site) — if someone copied the headline or text to another site, it may show there. <strong>Limit:</strong> this is not automatic detection — copies that are not indexed by Google, have a changed headline, or sit on Facebook/private groups will not appear. If you find a copy, keep that page link and report it through Google copyright removal.</p>
+<p><button type="button" id="copycheck-all-btn" style="width:100%;padding:16px 20px;border:0;border-radius:999px;background:linear-gradient(135deg,#e8112d,#b3001b);color:#fff;font-weight:900;font-size:18px;cursor:pointer">✅ Check all posts in one click</button></p>
+<p class="visitor-note" id="copycheck-all-status">One tap opens every published post in Google search, one after another (about 10 seconds per post, same tab). The same headline on another site may be a copy. Tap the button again to stop.</p>
+<p><input type="search" id="copycheck-manual" placeholder="Type a headline / part of the text to search…" aria-label="Search copied text" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;margin:6px 0">
+<button type="button" id="copycheck-manual-btn" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;font-size:16px;cursor:pointer">🔎 Search on Google</button>
 <a href="https://www.google.com/alerts" target="_blank" rel="noopener" style="display:inline-block;padding:12px 20px;border:2px solid #0066ff;border-radius:999px;font-weight:800;text-decoration:none">🔔 Google Alerts (free auto email)</a>
 <a href="https://support.google.com/legal/answer/3110420" target="_blank" rel="noopener" style="display:inline-block;padding:12px 20px;border:2px solid #8b1a1a;border-radius:999px;font-weight:800;text-decoration:none;color:#8b1a1a">⚖️ Google Copyright Removal</a></p>
-<p class="visitor-note">Google Alerts-এ নিজের site-এর নাম / headline দিয়ে alert বানালে Google নতুন copy পেলে email পাঠাবে — free, আমার credit লাগে না।</p>
+<p class="visitor-note">Create a Google Alert for our site name / a headline and Google will email you when it finds a new copy — free, no credit cost.</p>
 <div id="copycheck-list"><p class="visitor-note">Log in, then tap 🔎 Copy Check.</p></div></section>
-<section class="admin-section" id="admin-duplicates" style="display:none"><h2>👥 Duplicate News — একই খবর দুইবার আছে কি (private)</h2>
-<p class="visitor-note">সব published post নিজে নিজে মিলিয়ে দেখা হয় — একই <strong>source link</strong>, headline-এর মূল শব্দ, আর story-র মূল অংশ মিললে সম্ভাব্য duplicate জোড়া এখানে আসবে, মিলের শতাংশসহ। একটা একটা করে <strong>🗑 Move to Rejected</strong> চাপতে পারো, অথবা নিচের লাল বাটনে <strong>এক ক্লিকে সব duplicate delete</strong> করতে পারো — প্রতিটা দলে সবচেয়ে আগের post থাকবে, বাকিগুলো Rejected-এ যাবে (পরে ফেরত আনা যাবে)। Headline একদম বদলে লিখলে মিল কম দেখাতে পারে।</p>
-<p><button type="button" id="duplicates-delete-all" style="width:100%;padding:16px 20px;border:0;border-radius:999px;background:linear-gradient(135deg,#e8112d,#b3001b);color:#fff;font-weight:900;font-size:18px;cursor:pointer">🗑 এক ক্লিকে সব Duplicate Delete করো</button></p>
-<p class="visitor-note" id="duplicates-delete-all-status">প্রতিটা duplicate দলে সবচেয়ে আগের/প্রথম post-টা থাকবে, বাকিগুলো Rejected-এ যাবে (পরে ফেরত আনা যাবে)। চাপলে আগে confirm আসবে।</p>
-<p><button type="button" id="duplicates-refresh" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#6d28d9;color:#fff;font-weight:800;font-size:16px;cursor:pointer">↻ আবার Check করো</button></p>
+<section class="admin-section" id="admin-duplicates" style="display:none"><h2>👥 Duplicate News — is the same news posted twice? (private)</h2>
+<p class="visitor-note">All published posts are compared automatically — the same <strong>source link</strong>, headline keywords and story core bring likely duplicate pairs here, with match percentages. Tap <strong>🗑 Move to Rejected</strong> on one at a time, or use the red button below to <strong>delete all duplicates in one click</strong> — in each group the oldest post stays and the rest move to Rejected (they can be restored later). A completely rewritten headline may show a lower match.</p>
+<p><button type="button" id="duplicates-delete-all" style="width:100%;padding:16px 20px;border:0;border-radius:999px;background:linear-gradient(135deg,#e8112d,#b3001b);color:#fff;font-weight:900;font-size:18px;cursor:pointer">🗑 Delete all duplicates in one click</button></p>
+<p class="visitor-note" id="duplicates-delete-all-status">In each duplicate group the oldest/first post stays; the rest move to Rejected (restorable later). You will be asked to confirm first.</p>
+<p><button type="button" id="duplicates-refresh" style="width:auto;padding:12px 26px;border:0;border-radius:999px;background:#6d28d9;color:#fff;font-weight:800;font-size:16px;cursor:pointer">↻ Check again</button></p>
 <div id="duplicates-list"><p class="visitor-note">Log in, then tap 👥 Duplicate News.</p></div></section>
 <section class="admin-section" id="admin-visitors" style="display:none"><h2>👥 Visitors</h2><p class="visitor-note">All visitor data here: daily / month / lifetime, countries, clicks, Google sign-ins, Gmail list and Send Gmail. Private — admin only.</p>
 <h3 style="font-family:Arial,sans-serif;margin:16px 0 0">📊 GoatCounter visits</h3><div class="visitor-tiles" id="visitor-counts"><div class="visitor-tile today"><span class="vnum" id="v-today">…</span><span class="vlabel">Today</span></div><div class="visitor-tile yesterday"><span class="vnum" id="v-yesterday">…</span><span class="vlabel">Yesterday</span></div><div class="visitor-tile yesterday"><span class="vnum" id="v-month">…</span><span class="vlabel">This month</span></div><div class="visitor-tile total"><span class="vnum" id="v-total">…</span><span class="vlabel">Lifetime total</span></div></div><p class="visitor-note">GoatCounter can lag a few hours. Month = this calendar month (Saudi time).</p>
@@ -594,7 +594,7 @@ function render(data){
  list.textContent="";
  claims.forEach(function(c){
   var card=el("div","copyright-card");
-  card.appendChild(el("h3",null,"© Claim #"+c.id+" — কিসের copyright: "+(c.work_title||"")));
+  card.appendChild(el("h3",null,"© Claim #"+c.id+" — copyrighted work: "+(c.work_title||"")));
   var meta=el("div","copyright-meta");
   meta.appendChild(el("div",null,"👤 "+(c.claimant_name||"")+(c.organization?" · "+c.organization:"")));
   var em=el("div",null,"✉️ ");var ma=el("a",null,c.claimant_email||"");ma.href="mailto:"+(c.claimant_email||"");em.appendChild(ma);meta.appendChild(em);
@@ -611,9 +611,9 @@ function render(data){
   if(c.original_url){var org=el("div",null,"🎨 Original: ");org.appendChild(link(c.original_url));meta.appendChild(org);}
   card.appendChild(meta);
   var reasonBox=el("div",null);reasonBox.style.cssText="background:rgba(255,193,7,.12);border:1px solid rgba(255,193,7,.55);border-radius:12px;padding:12px;margin:10px 0";
-  reasonBox.appendChild(el("div",null,"📌 Reason — কেন copyright claim এসেছে:"));reasonBox.children[0].style.cssText="font-weight:800;margin-bottom:6px";
-  reasonBox.appendChild(el("div",null,"🎨 কিসের copyright (claimant-এর কাজ): "+(c.work_title||"—")));
-  if(c.original_url){var _ro=el("div",null,"🔗 Original কাজের link: ");_ro.appendChild(link(c.original_url));reasonBox.appendChild(_ro);}
+  reasonBox.appendChild(el("div",null,"📌 Reason — why this copyright claim came:"));reasonBox.children[0].style.cssText="font-weight:800;margin-bottom:6px";
+  reasonBox.appendChild(el("div",null,"🎨 Copyrighted work (claimant's work): "+(c.work_title||"—")));
+  if(c.original_url){var _ro=el("div",null,"🔗 Original work link: ");_ro.appendChild(link(c.original_url));reasonBox.appendChild(_ro);}
   var _rd=el("div","copyright-desc",c.description||"");reasonBox.appendChild(_rd);
   card.appendChild(reasonBox);
   var actions=el("div","copyright-actions");
@@ -1058,7 +1058,7 @@ function render(items){
  tab.style.boxShadow=items.some(function(x){return x.level==="urgent";})?
   "0 0 0 3px rgba(232,17,45,.55)":"";
  if(!items.length){list.appendChild(el("p","admin-empty",
-  "✅ সব ঠিক আছে বন্ধু — এখন কোনো জরুরি warning নেই।"));return;}
+  "✅ All clear — no urgent warnings right now."));return;}
  items.forEach(function(x){
   var card=el("div","review-card");
   card.style.borderLeft="6px solid "+(x.level==="urgent"?"#e8112d":"#f59e0b");
@@ -1079,50 +1079,50 @@ function check(){
  jobs.push(rpc("ald_admin_copyright_claims").then(function(d){
   var n=(d&&(d.review_count!=null?d.review_count:d.new_count))||0;
   if(n>0)add("urgent","Copyright claim waiting: "+n,
-   "Claimed post auto-deleted from site. Review Copyright-এ reason দেখে Restore বা Keep Deleted করো।","tab-copyright");
- }).catch(function(){add("warn","Copyright check failed","Copyright list load হয়নি — Refresh করে আবার দেখো।","tab-copyright");}));
+   "Claimed post auto-deleted from the site. Open Review Copyright, read the reason, then Restore or Keep Deleted.","tab-copyright");
+ }).catch(function(){add("warn","Copyright check failed","Copyright list did not load — tap Refresh and check again.","tab-copyright");}));
  jobs.push(rpc("ald_admin_login_devices").then(function(d){
   var b=(d&&d.blocked_count)||0;
   if(b>0)add("urgent","Blocked device: "+b,
-   "কেউ বারবার ভুল admin password try করেছে / device block আছে। Security-তে দেশ ও device দেখো।","tab-security");
+   "Someone tried the admin password wrong many times / a device is blocked. See the country and device in Security.","tab-security");
   var near=((d&&d.devices)||[]).filter(function(v){return !v.blocked&&!v.trusted&&(v.fail_count||0)>=5;});
   if(near.length)add("warn","Wrong password tries: "+near.length+" device",
-   "এই device গুলো 5+ বার ভুল password try করেছে (10 বার হলে auto block)।","tab-security");
- }).catch(function(){add("warn","Security check failed","Blocked device list load হয়নি — Refresh করে আবার দেখো।","tab-security");}));
+   "These devices tried a wrong password 5+ times (auto-block at 10).","tab-security");
+ }).catch(function(){add("warn","Security check failed","Blocked device list did not load — tap Refresh and check again.","tab-security");}));
  jobs.push(rpc("ald_admin_storage").then(function(d){
   if(d&&d.db_bytes&&d.limit_bytes){var pct=d.db_bytes/d.limit_bytes*100;
-   if(pct>=90)add("urgent","Supabase storage প্রায় ভরা: "+pct.toFixed(0)+"%",
-    mb(d.db_bytes)+" / "+mb(d.limit_bytes)+" used। পুরনো data GitHub archive-এ পাঠানো/মোছা দরকার।","tab-storage");
-   else if(pct>=75)add("warn","Supabase storage বাড়ছে: "+pct.toFixed(0)+"%",
-    mb(d.db_bytes)+" / "+mb(d.limit_bytes)+" used।","tab-storage");}
+   if(pct>=90)add("urgent","Supabase storage nearly full: "+pct.toFixed(0)+"%",
+    mb(d.db_bytes)+" / "+mb(d.limit_bytes)+" used. Old data needs archiving to GitHub / cleaning.","tab-storage");
+   else if(pct>=75)add("warn","Supabase storage growing: "+pct.toFixed(0)+"%",
+    mb(d.db_bytes)+" / "+mb(d.limit_bytes)+" used.","tab-storage");}
  }).catch(function(){}));
  jobs.push(fetch("https://api.github.com/repos/macomputerbdt-sketch/america-life-daily")
   .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
    var used=(d.size||0)*1024,pct=used/1073741824*100;
-   if(pct>=90)add("urgent","GitHub storage প্রায় ভরা: "+pct.toFixed(0)+"%",
-    mb(used)+" / 1 GB used।","tab-storage");
-   else if(pct>=75)add("warn","GitHub storage বাড়ছে: "+pct.toFixed(0)+"%",
-    mb(used)+" / 1 GB used।","tab-storage");
+   if(pct>=90)add("urgent","GitHub storage nearly full: "+pct.toFixed(0)+"%",
+    mb(used)+" / 1 GB used.","tab-storage");
+   else if(pct>=75)add("warn","GitHub storage growing: "+pct.toFixed(0)+"%",
+    mb(used)+" / 1 GB used.","tab-storage");
   }).catch(function(){}));
  jobs.push(rpc("ald_admin_pending").then(function(d){
   var rows=Array.isArray(d)?d:[];
   if(rows.length){var oldest=Math.max.apply(null,rows.map(function(r){return ageH(r.created_at);}));
-   if(oldest>=24)add("urgent","Pending review পুরনো: "+rows.length+"টা",
-    "সবচেয়ে পুরনোটা "+Math.floor(oldest/24)+" দিন ধরে waiting। Approve/Reject করো।","tab-pending");
-   else if(oldest>=6)add("warn","Pending review waiting: "+rows.length+"টা",
-    "সবচেয়ে পুরনোটা "+Math.floor(oldest)+" ঘণ্টা ধরে waiting।","tab-pending");}
+   if(oldest>=24)add("urgent","Pending review is old: "+rows.length+" post(s)",
+    "The oldest has been waiting "+Math.floor(oldest/24)+" day(s). Please Approve/Reject.","tab-pending");
+   else if(oldest>=6)add("warn","Pending review waiting: "+rows.length+" post(s)",
+    "The oldest has been waiting "+Math.floor(oldest)+" hour(s).","tab-pending");}
  }).catch(function(){}));
  jobs.push(rpc("ald_admin_email_status").then(function(d){
   if(d&&typeof d.sent_today==="number"){
-   if(d.sent_today>=100)add("urgent","Email limit শেষ আজ: "+d.sent_today+"/100",
-    "আজ আর email পাঠানো যাবে না, কাল আবার free limit পাবে।","tab-visitors");
-   else if(d.sent_today>=80)add("warn","Email limit প্রায় শেষ: "+d.sent_today+"/100",
-    "আজ মাত্র "+(100-d.sent_today)+"টা email বাকি।","tab-visitors");}
+   if(d.sent_today>=100)add("urgent","Email limit finished today: "+d.sent_today+"/100",
+    "No more email can be sent today; the free limit returns tomorrow.","tab-visitors");
+   else if(d.sent_today>=80)add("warn","Email limit nearly finished: "+d.sent_today+"/100",
+    "Only "+(100-d.sent_today)+" email(s) left today.","tab-visitors");}
  }).catch(function(){}));
  var exp=new Date("2027-12-18T00:00:00+03:00"),days=(exp-Date.now())/864e5;
- if(days<0)add("urgent","Domain expired!","americalifedaily.online renew করতে হবে।",null);
- else if(days<=60)add(days<=14?"urgent":"warn","Domain expiry কাছে: "+Math.ceil(days)+" দিন",
-  "americalifedaily.online 18 Dec 2027-এ expire হবে — renew/transfer ঠিক করো।",null);
+ if(days<0)add("urgent","Domain expired!","americalifedaily.online must be renewed.",null);
+ else if(days<=60)add(days<=14?"urgent":"warn","Domain expiry is near: "+Math.ceil(days)+" day(s)",
+  "americalifedaily.online expires on 18 December 2027 — decide renew/transfer.",null);
  Promise.all(jobs).then(function(){
   items.sort(function(a,b){return (a.level==="urgent"?0:1)-(b.level==="urgent"?0:1);});
   render(items);}).then(function(){busy=false;});
@@ -1179,11 +1179,11 @@ function render(rows){
   var meta=el("p","meta",r.approved_at?new Date(r.approved_at).toLocaleString("en-GB",{day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"}):"");
   card.appendChild(meta);
   var act=el("div","review-actions");
-  act.appendChild(linkBtn("🔎 Google-এ খুঁজো","https://www.google.com/search?q="+q(r.title)));
+  act.appendChild(linkBtn("🔎 Search on Google","https://www.google.com/search?q="+q(r.title)));
   act.appendChild(linkBtn("Bing","https://www.bing.com/search?q="+q(r.title)));
   if(r.id)act.appendChild(linkBtn("👀 Our Post","/community.html?id="+encodeURIComponent(r.id)));
   card.appendChild(act);list.appendChild(card);});
- list.appendChild(el("p","visitor-note","Search-এ আমাদের site বাদ দেওয়া আছে। অন্য site-এ একই headline দেখলে সেটা copy হতে পারে — page খুলে লেখা মিলিয়ে দেখো।"));
+ list.appendChild(el("p","visitor-note","Our site is excluded from the search. The same headline on another site may be a copy — open the page and compare the text."));
 }
 var allRows=null,queueTimer=null,queueIdx=0,queueWin=null;
 function fetchPage(off){return fetch(SB+"ald_approved_light_page",{method:"POST",
@@ -1205,29 +1205,29 @@ function load(){if(loaded)return;loaded=true;
  if(list)list.innerHTML='<p class="visitor-note">Loading published posts…</p>';
  loadAll().then(function(rows){render(rows);})
  .catch(function(){loaded=false;
-  if(list)list.innerHTML='<p class="visitor-note">Load হয়নি — আবার Copy Check চাপো।</p>';});}
+  if(list)list.innerHTML='<p class="visitor-note">Did not load — tap Copy Check again.</p>';});}
 function setStatus(t){var e=document.getElementById("copycheck-all-status");if(e)e.textContent=t;}
 function stopQueue(msg){if(queueTimer){clearInterval(queueTimer);queueTimer=null;}
  var b=document.getElementById("copycheck-all-btn");
- if(b)b.textContent="✅ এক ক্লিকে সব পোস্ট Check করো";if(msg)setStatus(msg);}
+ if(b)b.textContent="✅ Check all posts in one click";if(msg)setStatus(msg);}
 function openQueueItem(){
- if(!allRows||queueIdx>=allRows.length){stopQueue("✅ সব পোস্ট check শেষ ("+(allRows?allRows.length:0)+"টা)। অন্য site-এ একই headline দেখলে সেটা copy হতে পারে।");return;}
+ if(!allRows||queueIdx>=allRows.length){stopQueue("✅ All posts checked ("+(allRows?allRows.length:0)+" posts). The same headline on another site may be a copy.");return;}
  var r=allRows[queueIdx];
- setStatus("🔎 Check হচ্ছে "+(queueIdx+1)+"/"+allRows.length+": "+(r.title||"")+" — পরেরটা 10 সেকেন্ডে auto আসবে। থামাতে বাটন আবার চাপো।");
+ setStatus("🔎 Checking "+(queueIdx+1)+"/"+allRows.length+": "+(r.title||"")+" — the next one opens automatically in 10 seconds. Tap the button again to stop.");
  var url="https://www.google.com/search?q="+q(r.title);
  try{if(queueWin&&!queueWin.closed){queueWin.location.href=url;queueWin.focus();}
   else queueWin=window.open(url,"aldCopyCheck");}catch(e){queueWin=window.open(url,"aldCopyCheck");}
- if(!queueWin){stopQueue("⚠️ Browser popup আটকে দিয়েছে — popup allow করে আবার বাটন চাপো।");return;}
+ if(!queueWin){stopQueue("⚠️ The browser blocked the popup — allow popups and tap the button again.");return;}
  queueIdx++;}
 var ab=document.getElementById("copycheck-all-btn");
 if(ab)ab.addEventListener("click",function(){
- if(queueTimer){stopQueue("⏸️ থামানো হয়েছে ("+queueIdx+"/"+(allRows?allRows.length:0)+" check হয়েছে)। আবার শুরু করতে বাটন চাপো।");return;}
- ab.textContent="⏸️ থামাও";setStatus("সব published post load হচ্ছে…");
+ if(queueTimer){stopQueue("⏸️ Stopped ("+queueIdx+"/"+(allRows?allRows.length:0)+" checked). Tap the button to start again.");return;}
+ ab.textContent="⏸️ Stop";setStatus("Loading all published posts…");
  loadAll().then(function(rows){
-  if(!rows.length){stopQueue("কোনো published post পাওয়া যায়নি।");return;}
+  if(!rows.length){stopQueue("No published posts found.");return;}
   render(rows);queueIdx=0;queueWin=null;openQueueItem();
   if(queueWin)queueTimer=setInterval(openQueueItem,10000);
- }).catch(function(){stopQueue("Load হয়নি — আবার বাটন চাপো।");});});
+ }).catch(function(){stopQueue("Did not load — tap the button again.");});});
 var mb=document.getElementById("copycheck-manual-btn");
 if(mb)mb.addEventListener("click",function(){
  var v=(document.getElementById("copycheck-manual")||{}).value||"";
@@ -1302,7 +1302,7 @@ function postBlock(r,other){
  view.target="_blank";view.rel="noopener";
  view.style.cssText="display:block;width:100%;box-sizing:border-box;padding:10px 8px;border-radius:999px;text-decoration:none;font-weight:800;margin:4px 0;text-align:center;white-space:normal;overflow-wrap:anywhere";
  act.appendChild(view);
- var del=el("button","reject","🗑 Delete — এইটা Duplicate (Move to Rejected)");del.type="button";del.style.cssText="display:block;width:100%;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;margin:4px 0;padding:10px 8px";
+ var del=el("button","reject","🗑 Delete — this is the duplicate (Move to Rejected)");del.type="button";del.style.cssText="display:block;width:100%;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;margin:4px 0;padding:10px 8px";
  del.addEventListener("click",function(){
   if(!confirm("Move this post to Rejected?\n\n"+(r.title||"")+"\n\nIt will disappear from the site. You can approve it back from Rejected later."))return;
   cap();del.disabled=true;del.textContent="Moving…";
@@ -1311,7 +1311,7 @@ function postBlock(r,other){
    var c=document.getElementById("count-published");
    if(c)c.textContent=Math.max(0,(parseInt(c.textContent,10)||1)-1);})
   .catch(function(e){alert("Could not move: "+e.message);del.disabled=false;
-   del.textContent="🗑 Delete — এইটা Duplicate (Move to Rejected)";});});
+   del.textContent="🗑 Delete — this is the duplicate (Move to Rejected)";});});
  act.appendChild(del);d.appendChild(act);return d;}
 function setBadge(n){var cnt=document.getElementById("count-duplicates");if(!cnt)return;
  cnt.textContent=n;cnt.title=n+" duplicate pair"+(n===1?"":"s");
@@ -1322,13 +1322,13 @@ function render(){
  var ps=pairs(rows);
  setBadge(ps.length);
  if(!ps.length){list.appendChild(el("p","admin-empty",
-  "✅ কোনো duplicate পাওয়া যায়নি বন্ধু — "+rows.length+"টা published post check হয়েছে।"));return;}
- list.appendChild(el("p","visitor-note","⚠️ সম্ভাব্য duplicate জোড়া: "+ps.length+"টা ("+rows.length+"টা post check করে)। দুইটা post পাশাপাশি আছে — যেকোনো একটা Delete (Move to Rejected) করলেই হবে, সাধারণত পরের/নতুনটা।"));
+  "✅ No duplicates found — "+rows.length+" published posts checked."));return;}
+ list.appendChild(el("p","visitor-note","⚠️ Likely duplicate pairs: "+ps.length+" ("+rows.length+" posts checked). The two posts sit side by side — delete either one (Move to Rejected), usually the later/newer one."));
  ps.forEach(function(p){
   var card=el("div","review-card");card.style.cssText="border-left:6px solid #e8112d;max-width:100%;box-sizing:border-box;overflow:hidden;padding:12px 10px";
-  card.appendChild(el("h3",null,"⚠️ মিল "+Math.round(p.score*100)+"%"+
-   (p.sameUrl?" · একই source link":"")+" · headline মিল "+Math.round(p.tj*100)+
-   "% · story মিল "+Math.round(p.sj*100)+"%"));
+  card.appendChild(el("h3",null,"⚠️ Match "+Math.round(p.score*100)+"%"+
+   (p.sameUrl?" · same source link":"")+" · headline match "+Math.round(p.tj*100)+
+   "% · story match "+Math.round(p.sj*100)+"%"));
   var side=el("div");side.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden";
   side.appendChild(postBlock(p.a,p.b));side.appendChild(postBlock(p.b,p.a));
   card.appendChild(side);
@@ -1342,7 +1342,7 @@ function load(silent){
  if(busy){pendingLoad=pendingLoad===false?false:!!silent;return;}
  busy=true;
  var list=document.getElementById("duplicates-list");
- if(list&&!silent)list.innerHTML='<p class="visitor-note">সব published post check হচ্ছে…</p>';
+ if(list&&!silent)list.innerHTML='<p class="visitor-note">Checking all published posts…</p>';
  var all=[],seen={},off=0;
  function page(tries){
   return rpc("ald_approved_light_page",{p_limit:50,p_offset:off})
@@ -1353,7 +1353,7 @@ function load(silent){
     setTimeout(function(){res(page(tries+1));},1200*(tries+1));});throw e;});}
  page(0).then(function(r){rows=r;busy=false;lastOk=Date.now();render();})
  .catch(function(){busy=false;
-  if(list&&!silent)list.innerHTML='<p class="visitor-note">Load হয়নি — নিজে আবার try হচ্ছে…</p>';
+  if(list&&!silent)list.innerHTML='<p class="visitor-note">Did not load — retrying automatically…</p>';
   setTimeout(function(){if(badgeVisible())load(true);},15000);})
  .then(function(){if(pendingLoad!==null){var s=pendingLoad;pendingLoad=null;load(s);}});}
 tab.addEventListener("click",function(){
@@ -1392,30 +1392,30 @@ function deleteAllDuplicates(){
   remove=remove.concat(sorted.slice(1));});
  var st=document.getElementById("duplicates-delete-all-status");
  var btn=document.getElementById("duplicates-delete-all");
- if(!remove.length){if(st)st.textContent="✅ কোনো duplicate নেই বন্ধু — delete করার কিছু নেই।";return;}
+ if(!remove.length){if(st)st.textContent="✅ No duplicates — nothing to delete.";return;}
  var NL=String.fromCharCode(10);
- if(!confirm("এক ক্লিকে সব duplicate delete করবে?"+NL+NL+
-  "Duplicate জোড়া: "+ps.length+"টা, দল: "+clusters.length+"টা।"+NL+
-  "প্রতিটা দলে সবচেয়ে আগের post থাকবে, "+remove.length+
-  "টা post Rejected-এ যাবে।"+NL+
-  "ভুল হলে Rejected থেকে আবার approve করে ফেরত আনা যাবে।"))return;
+ if(!confirm("Delete all duplicates in one click?"+NL+NL+
+  "Duplicate pairs: "+ps.length+", groups: "+clusters.length+"."+NL+
+  "In each group the oldest post stays; "+remove.length+
+  " post(s) will move to Rejected."+NL+
+  "If this is a mistake, they can be approved back from Rejected."))return;
  cap();
- deletingAll=true;if(btn){btn.disabled=true;btn.textContent="Delete হচ্ছে…";}
+ deletingAll=true;if(btn){btn.disabled=true;btn.textContent="Deleting…";}
  var done=0,failed=[];
  function step(i){
   if(i>=remove.length){
    deletingAll=false;
-   if(btn){btn.disabled=false;btn.textContent="🗑 এক ক্লিকে সব Duplicate Delete করো";}
+   if(btn){btn.disabled=false;btn.textContent="🗑 Delete all duplicates in one click";}
    var gone={};remove.forEach(function(r){
     if(failed.indexOf(r)<0)gone[r.id]=1;});
    rows=rows.filter(function(x){return !gone[x.id];});
    var c=document.getElementById("count-published");
    if(c)c.textContent=Math.max(0,(parseInt(c.textContent,10)||done)-done);
    render();
-   if(st)st.textContent="✅ হয়ে গেছে বন্ধু: "+done+"টা duplicate Rejected-এ গেছে"+
-    (failed.length?(", "+failed.length+"টা যায়নি — আবার try করো।"):".");
+   if(st)st.textContent="✅ Done: "+done+" duplicate(s) moved to Rejected"+
+    (failed.length?(", "+failed.length+" did not move — try again."):".");
    load(true);return;}
-  if(st)st.textContent="Delete হচ্ছে… "+(i+1)+" / "+remove.length;
+  if(st)st.textContent="Deleting… "+(i+1)+" / "+remove.length;
   rpc("ald_admin_move_published_to_rejected",{p_password:pw,p_id:remove[i].id})
    .then(function(){done++;step(i+1);})
    .catch(function(){failed.push(remove[i]);step(i+1);});}
@@ -1616,6 +1616,21 @@ document.addEventListener('click',function(e){if(e.target.closest&&e.target.clos
 arm();})();</script><script>(function(){try{
 if((window.localStorage&&localStorage.getItem('ald-lang-manual'))||/(^|; *)ald-lang-manual=1/.test(document.cookie))return;
 var supported='en,bn,hi,ur,ar,es,fr,de,ru,zh-CN,zh-TW,pt,ja,ko,tr,id,ms,ta,te,ml,pa,gu,mr,ne,si,my,th,vi,fa,ps,sw,ha,yo,am,iw,el,nl,it,pl,uk,ro,cs,sv,da,fi,no,hu,bg,hr,sk,sl,lt,lv,et,sr,ka,hy,az,kk,uz,mn,km,lo,tl,af,sq,as,be,bs,ca,ceb,co,eo,eu,gl,ht,ig,ga,kn,ku,ky,lb,mk,mg,mt,or,sm,gd,sd,so,st,su,tg,tt,cy,xh,yi,zu'.split(',');
+/* Admin (2026-12-23, Tanvir): American admins do not read Bangla.
+   Admin default is English and auto-translate follows the BROWSER
+   language only — never the country/IP language. A manual globe
+   choice (checked above) still wins. */
+if(/\/admin\.html$/.test(location.pathname)){
+ var _bl=browserLangs(),_want='en';
+ for(var _i=0;_i<_bl.length;_i++){if(supported.indexOf(_bl[_i])>-1){_want=_bl[_i];break;}}
+ if(_want!==current()){
+  var _seen=false;
+  try{_seen=sessionStorage.getItem('ald-admin-lang')===_want;
+   sessionStorage.setItem('ald-admin-lang',_want);}catch(e){}
+  if(!_seen){setGoogtrans(_want);location.reload();}
+ }
+ return;
+}
 var MAP={SA:'ar',AE:'ar',QA:'ar',KW:'ar',BH:'ar',OM:'ar',EG:'ar',IQ:'ar',JO:'ar',LB:'ar',SY:'ar',YE:'ar',LY:'ar',DZ:'ar',MA:'ar',TN:'ar',SD:'ar',PS:'ar',CA:'en',US:'en',GB:'en',AU:'en',NZ:'en',IE:'en',CN:'zh-CN',TW:'zh-TW',HK:'zh-TW',MO:'zh-TW',BD:'bn',IN:'hi',PK:'ur',RU:'ru',BY:'be',UA:'uk',DE:'de',AT:'de',CH:'de',FR:'fr',BE:'fr',ES:'es',MX:'es',AR:'es',CO:'es',CL:'es',PE:'es',VE:'es',BR:'pt',PT:'pt',JP:'ja',KR:'ko',TR:'tr',ID:'id',MY:'ms',TH:'th',VN:'vi',PH:'tl',NP:'ne',LK:'si',MM:'my',IR:'fa',AF:'ps',IL:'iw',GR:'el',NL:'nl',IT:'it',PL:'pl',RO:'ro',CZ:'cs',SE:'sv',DK:'da',FI:'fi',NO:'no',HU:'hu',BG:'bg',HR:'hr',SK:'sk',SI:'sl',LT:'lt',LV:'lv',EE:'et',RS:'sr',GE:'ka',AM:'hy',AZ:'az',KZ:'kk',UZ:'uz',MN:'mn',KH:'km',LA:'lo',KE:'sw',NG:'en',ZA:'en',ET:'am',SO:'so',AL:'sq',IS:'is',MT:'mt',CY:'el',LU:'fr'};
 var MULTI={CA:['en','fr'],CH:['de','fr','it'],BE:['nl','fr','de'],IN:['hi','en','bn','ta','te','ml','pa','gu','mr','kn'],PK:['ur','en'],LK:['si','ta'],AF:['ps','fa'],IL:['iw','ar'],MT:['mt','en'],CY:['el','tr'],LU:['fr','de'],PH:['tl','en'],NG:['en','ha','yo'],KE:['sw','en'],ZA:['en','af','zu','xh'],ET:['am','en'],MY:['ms','en'],SG:['en','ms','zh-CN','ta'],HK:['zh-TW','en'],MO:['zh-TW','pt']};
 function current(){var m=document.cookie.match(/(?:^|; *)googtrans=\/en\/([^;]+)/);return m?decodeURIComponent(m[1]):'en';}
@@ -1675,6 +1690,11 @@ function target(){
  var m=document.cookie.match(/(?:^|; *)googtrans=\/en\/([^;]+)/);
  if(m)return decodeURIComponent(m[1]);
  try{if(localStorage.getItem('ald-lang-manual'))return 'en';
+  if(/\/admin\.html$/.test(location.pathname)){
+   var _r=((navigator.languages&&navigator.languages[0])||navigator.language||'en').toLowerCase();
+   if(_r.indexOf('zh-tw')===0||_r.indexOf('zh-hk')===0)return 'zh-TW';
+   if(_r.indexOf('zh')===0)return 'zh-CN';
+   var _l=_r.split('-')[0];return _l==='he'?'iw':(_l||'en');}
   var g=JSON.parse(localStorage.getItem('ald-geo-lang')||'null');if(g&&g.lang)return g.lang;}catch(e){}
  return 'en';}
 function widgetDone(){var c=document.documentElement.className||'';
@@ -1745,6 +1765,13 @@ function schedule(lang,delay){
  if(!lang||lang==='en')return;
  setTimeout(function(){if(!widgetDone())direct(lang);},delay);}
 schedule(target(),4500);
+if(/\/admin\.html$/.test(location.pathname)&&window.MutationObserver){
+ var _at=null;
+ new MutationObserver(function(){
+  if(target()==='en'||widgetDone())return;
+  clearTimeout(_at);_at=setTimeout(function(){direct(target());},900);
+ }).observe(document.body,{childList:true,subtree:true});
+}
 document.addEventListener('click',function(e){
  var item=e.target&&e.target.closest?e.target.closest('.ald-lang-item'):null;
  if(!item)return;
