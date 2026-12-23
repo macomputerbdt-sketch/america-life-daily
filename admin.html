@@ -543,7 +543,7 @@ lo.addEventListener("click",function(ev){
 </script>
 <div id="admin-panel" class="admin-panel" style="display:none">
 <div class="admin-tabs" role="tablist" aria-label="Admin sections">
-<button type="button" class="admin-tab" id="tab-pending" role="tab" aria-selected="true">⏳ Waiting for Review<span class="count" id="count-pending">0</span></button>
+<button type="button" class="admin-tab" id="tab-pending" role="tab" aria-selected="false">⏳ Waiting for Review<span class="count" id="count-pending">0</span></button>
 <button type="button" class="admin-tab" id="tab-published" role="tab" aria-selected="false">📰 Published Posts<span class="count" id="count-published">0</span></button>
 <button type="button" class="admin-tab" id="tab-rejected" role="tab" aria-selected="false">✕ Rejected<span class="count" id="count-rejected">0</span></button>
 <button type="button" class="admin-tab" id="tab-contacts" role="tab" aria-selected="false">✉️ Contributor Contacts<span class="count" id="count-contacts">0</span></button>
@@ -563,7 +563,7 @@ lo.addEventListener("click",function(ev){
 <div style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:16px"><div style="display:flex;justify-content:space-between;gap:10px"><strong>🗄️ Supabase</strong><strong id="storage-supabase-pct">…</strong></div><div style="height:14px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden;margin:12px 0"><div id="storage-supabase-bar" style="height:100%;width:0;background:linear-gradient(90deg,#22c55e,#a3e635);border-radius:999px;transition:width .6s"></div></div><div id="storage-supabase-detail" style="font-size:14px;line-height:1.5">Loading…</div></div>
 </div><p style="margin:12px 0 0;font-size:13px;opacity:.92">Auto update every minute · At 95% full, one oldest post is removed for each new post.</p></section>
 <input type="search" class="admin-search" id="admin-search" placeholder="🔍 Search by title, author or category…" aria-label="Search posts">
-<section class="admin-section" id="admin-sec-pending"><h2>⏳ Waiting for Review</h2>
+<section class="admin-section" id="admin-sec-pending" style="display:none"><h2>⏳ Waiting for Review</h2>
 <p>Check each story carefully. <strong>Approve</strong> publishes it instantly; <strong>Reject</strong> moves it to the Rejected tab.</p>
 <div id="pending-list"></div></section>
 <section class="admin-section" id="admin-sec-published" style="display:none"><h2>📰 Published Posts</h2>
