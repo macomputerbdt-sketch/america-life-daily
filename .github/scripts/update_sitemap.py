@@ -46,6 +46,15 @@ CATNAME = {
     "others": "Community News",
 }
 MAX_STORIES = 2000
+# Tanvir 2026-12-23: at 95% full, auto-archive/delete OLDEST posts.
+# GitHub Pages limit 1 GB (published tree). At >=95% delete oldest
+# share page+image (archive JSON text kept forever): ONE old post
+# deleted for each NEW post (Tanvir), never a bulk delete.
+# Recent stories (latest SHARE_LATEST, regenerated here) are never
+# pruned, so nothing loops back. Env overrides are for safe testing.
+GITHUB_LIMIT_BYTES = int(os.environ.get("ALD_GITHUB_LIMIT_BYTES", 1024**3))
+PRUNE_TRIGGER = 0.95
+PRUNE_DRY_RUN = os.environ.get("ALD_PRUNE_DRY_RUN") == "1"
 SHARE_LATEST = 500
 FEED_LATEST = 120
 
@@ -130,6 +139,78 @@ def story_date(r):
     return str(r.get("approved_at") or r.get("created_at") or "")[:10]
 
 
+def archived_ids():
+    try:
+        with open(os.path.join(ROOT, "archive", "index.json"),
+                  encoding="utf-8") as f:
+            return {str(x.get("id")) for x in json.load(f).get("posts", [])}
+    except Exception:
+        return set()
+
+
+def tree_bytes():
+    total = 0
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        if ".git" in dirnames:
+            dirnames.remove(".git")
+        for fn in filenames:
+            try:
+                total += os.path.getsize(os.path.join(dirpath, fn))
+            except OSError:
+                pass
+    return total
+
+
+def prune_github_if_needed(rows):
+    """95% rule (GitHub side): one old delete per new post.
+
+    New = approved story in latest SHARE_LATEST whose share page does
+    not exist yet (this run will create it). If the tree is >=95% of
+    1 GB, delete exactly that many OLDEST archived share page+image
+    pairs (archive JSON text kept). Below 95%, or no new post:
+    delete nothing. Recent stories are never pruned (no regen loop).
+    """
+    used = tree_bytes()
+    pct = used / GITHUB_LIMIT_BYTES if GITHUB_LIMIT_BYTES else 0
+    new_ids = [str(r["id"]) for r in rows[:SHARE_LATEST]
+               if not os.path.exists(os.path.join(
+                   ROOT, "share", str(r["id"]) + ".html"))]
+    print(f"github tree: {used} bytes ({pct:.1%} of limit), "
+          f"new posts this run: {len(new_ids)}")
+    if pct < PRUNE_TRIGGER or not new_ids:
+        return False
+    recent = {str(r["id"]) for r in rows[:SHARE_LATEST]}
+    try:
+        with open(os.path.join(ROOT, "archive", "index.json"),
+                  encoding="utf-8") as f:
+            posts = json.load(f).get("posts", [])
+    except Exception:
+        posts = []
+    posts = sorted(posts, key=lambda x: str(x.get("date") or ""))
+    to_delete = len(new_ids)  # one old per new
+    deleted_posts = 0
+    for post in posts:  # oldest first
+        if deleted_posts >= to_delete:
+            break
+        rid = str(post.get("id") or "")
+        if not rid or rid in recent or not re.fullmatch(r"[A-Za-z0-9-]+", rid):
+            continue
+        removed = False
+        for rel in (f"assets/share/{rid}.svg", f"share/{rid}.html"):
+            path = os.path.join(ROOT, rel)
+            if os.path.exists(path):
+                print(("would delete " if PRUNE_DRY_RUN else "prune 95%: delete ")
+                      + rel)
+                if not PRUNE_DRY_RUN:
+                    os.remove(path)
+                removed = True
+        if removed:
+            deleted_posts += 1
+    print(f"github prune 95%: {deleted_posts} old post(s) deleted "
+          f"for {len(new_ids)} new post(s)")
+    return deleted_posts > 0 and not PRUNE_DRY_RUN
+
+
 def update_sitemap(rows):
     old = read("sitemap.xml")
     fresh = max([story_date(r) for r in rows] + ["2026-12-18"])
@@ -137,8 +218,18 @@ def update_sitemap(rows):
     for line in old.splitlines():
         if not line.startswith("<url>"):
             continue
-        if "community.html?id=" in line or "/share/" in line:
+        if "community.html?id=" in line:
             continue  # rebuilt below from the live approved list
+        if "/share/" in line:
+            # Keep archived stories (pruned from Supabase at 95%) in
+            # the sitemap: their static share page still exists.
+            m = re.search(r"/share/([A-Za-z0-9-]+)\.html", line)
+            live_ids = {str(r["id"]) for r in rows}
+            if not m or m.group(1) in live_ids \
+                    or m.group(1) not in archived_ids() \
+                    or not os.path.exists(os.path.join(
+                        ROOT, "share", m.group(1) + ".html")):
+                continue
         loc = re.search(r"<loc>([^<]+)</loc>", line)
         url = loc.group(1) if loc else ""
         if url in (BASE, BASE + "all-news.html") or "/categories/" in url:
@@ -314,6 +405,7 @@ def update_share_pages(rows):
 def main():
     rows = fetch_approved()
     print("approved stories:", len(rows), "| latest:", rows[0]["title"])
+    prune_github_if_needed(rows)
     c1, urls = update_sitemap(rows)
     c2 = update_feed(rows)
     c3, shares = update_share_pages(rows)

@@ -35,6 +35,10 @@ BASE = "https://americalifedaily.online/"
 SUPABASE_URL = "https://rvbtvnmmztkggtbamxsh.supabase.co"
 SUPABASE_KEY = "sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo"  # public by design
 ARCHIVE_AFTER_DAYS = 180
+# Tanvir 2026-12-23: 95% rule. If the GitHub tree is >=95% of 1 GB,
+# archive TEXT only (tiny JSON) and do not add new share images;
+# update_sitemap.py deletes one oldest share post per new post.
+GITHUB_LIMIT_BYTES = 1024 ** 3
 PUBLIC_FIELDS = ("id", "title", "category", "story", "name",
                  "source_url", "created_at", "approved_at")
 CATNAME = {
@@ -144,7 +148,23 @@ def full_post(light):
     return post
 
 
+def github_tree_pct():
+    total = 0
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        if ".git" in dirnames:
+            dirnames.remove(".git")
+        for fn in filenames:
+            try:
+                total += os.path.getsize(os.path.join(dirpath, fn))
+            except OSError:
+                pass
+    return total / GITHUB_LIMIT_BYTES
+
+
 def write_share_svg(rid, photo_data):
+    if github_tree_pct() >= 0.95:
+        print("github >=95%: text-only archive, no new share image", rid)
+        return False
     """Shrunk 640px share SVG from a data-URI photo (text, pushable)."""
     if not re.fullmatch(r"data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+",
                         photo_data or ""):
@@ -274,6 +294,13 @@ Actions, no Muse credit).
 - `index.json` — list of every archived post.
 - `<id>.html` — static page for posts older than 180 days, so the
   news still shows after its Supabase row is removed.
+
+95% rule (Tanvir 2026-12-23): if Supabase or GitHub reaches 95%
+full, ONE old post is deleted for each NEW post (Supabase:
+storage-auto-prune-95.sql trigger on approval, oldest approved
+>7 days; GitHub: update_sitemap.py deletes one oldest share
+page/image per new post, archive JSON text kept). Below 95%
+nothing is auto-deleted. No bulk delete.
 
 Private data is NEVER archived here: no submitter email, no Gmail
 sign-in list, no email opt-ins, no copyright claimant details, no
