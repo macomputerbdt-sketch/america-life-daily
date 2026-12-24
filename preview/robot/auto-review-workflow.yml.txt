@@ -1,0 +1,31 @@
+# INACTIVE TEMPLATE (Version 41 preview). On live approval this file moves to
+# .github/workflows/auto-review.yml and the review token is added ONCE as the
+# GitHub Secret ALD_REVIEW_TOKEN (never in code, never in chat).
+# Then the robot reviews every 30 minutes with no Muse and no credit cost.
+name: Auto review robot
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auto-review-robot
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Review pending submissions (approve clear, reject clear, hold unsure)
+        env:
+          ALD_REVIEW_TOKEN: ${{ secrets.ALD_REVIEW_TOKEN }}
+          ALD_ROBOT_LIVE: "1"
+        run: python3 .github/scripts/auto_review.py
