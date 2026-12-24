@@ -188,6 +188,79 @@ var _shown=window.__aldHomeShown||20;
 items.forEach(function(it,idx){it.style.display=idx<_shown?"":"none";it.classList.toggle("feed-top",idx===0);feed.appendChild(it);});
 })();
 </script>
+<script>
+/* Version 22.1: front/hero news loads FIRST, translated (Tanvir).
+   Runs before community.js/rest: top card (cached) headline+summary
+   translate immediately, English never flashes (hidden max 3s);
+   no cached card -> hero built first from share/latest.json. */
+(function(){try{
+ var feed=document.getElementById("unified-feed");if(!feed)return;
+ function lang(){
+  var m=location.pathname.match(/^\/(bn|hi|zh-cn|ar|ur|es|fr|de|ru|pt|ja|ko|tr|id)\/?$/);
+  if(m)return m[1]==="zh-cn"?"zh-CN":m[1];
+  try{var q=new URLSearchParams(location.search).get("lang");if(q)return q;}catch(e){}
+  var c=document.cookie.match(/(?:^|; *)googtrans=\/en\/([^;]+)/);
+  if(c)return decodeURIComponent(c[1]);
+  try{if(localStorage.getItem("ald-lang-manual-v4")){var ml=localStorage.getItem("ald-lang");if(ml)return ml;}
+   var g=JSON.parse(localStorage.getItem("ald-geo-lang")||"null");if(g&&g.lang)return g.lang;}catch(e){}
+  return "en";
+ }
+ var target=lang();
+ function hash(x){var h=5381;for(var i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return h.toString(36);}
+ function tr(node){
+  if(!node||target==="en")return;
+  var orig=(node.textContent||"").trim();if(!orig)return;
+  node.setAttribute("data-ald-hero-orig",orig);
+  node.setAttribute("data-ald-hero-lang",target);
+  node.classList.add("notranslate");node.setAttribute("translate","no");
+  var key="ald-hero-tr-"+target+"-"+hash(orig)+"-"+orig.length,cached=null;
+  try{cached=localStorage.getItem(key);}catch(e){}
+  if(cached){node.textContent=cached;return;}
+  node.style.visibility="hidden";
+  var done=false;function show(t){if(done)return;done=true;if(t)node.textContent=t;node.style.visibility="";}
+  setTimeout(function(){show(null);},3000);
+  fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl="
+   +encodeURIComponent(target)+"&dt=t&q="+encodeURIComponent(orig),{priority:"high"})
+  .then(function(r){return r.json();}).then(function(d){
+   var out="";((d&&d[0])||[]).forEach(function(s){if(s&&s[0])out+=s[0];});
+   if(out){try{localStorage.setItem(key,out);}catch(e){}show(out);}else show(null);
+  }).catch(function(){show(null);});
+ }
+ function fix(card){
+  if(!card)return;
+  card.classList.add("feed-top");
+  var img=card.querySelector("img");if(img){img.loading="eager";try{img.fetchPriority="high";}catch(e){}}
+  tr(card.querySelector("h3 a"));tr(card.querySelector(".excerpt-link"));
+ }
+ var top=feed.querySelector('[data-type="community"]');
+ if(top){fix(top);return;}
+ /* No cached hero: build it first from the light latest list,
+    before the rest of the feed scripts run. */
+ fetch("/share/latest.json",{priority:"high"}).then(function(r){return r.json();})
+ .then(function(d){
+  var p=((d&&d.posts)||[])[0];if(!p||!p.id)return;
+  if(feed.querySelector('[data-id="'+p.id+'"]'))return;
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+  var card=el("div","community-card feed-top");
+  card.setAttribute("data-feed-item","");card.setAttribute("data-type","community");
+  card.setAttribute("data-ts",p.approved_at||p.created_at||"");card.setAttribute("data-id",p.id);
+  var b=el("div","badges feed-badges");b.appendChild(el("span","community-badge new feed-newest","★ Newest"));card.appendChild(b);
+  var ia=el("a");ia.href="/community.html?id="+encodeURIComponent(p.id);
+  var im=document.createElement("img");im.src="/assets/share/"+encodeURIComponent(p.id)+".svg";
+  im.alt="";im.loading="eager";try{im.fetchPriority="high";}catch(e){}
+  im.onerror=function(){ia.remove();};ia.appendChild(im);card.appendChild(ia);
+  var h=el("h3");var a=el("a",null,p.title||"");a.href=ia.href;h.appendChild(a);card.appendChild(h);
+  var ep=el("p");var ea=el("a","excerpt-link",((p.story||p.excerpt||"")+"").slice(0,180));
+  ea.href=ia.href;ep.appendChild(ea);card.appendChild(ep);
+  var dt="";try{dt=new Date(p.approved_at||p.created_at).toLocaleDateString("en-GB",{year:"numeric",month:"long",day:"numeric"});}catch(e){}
+  card.appendChild(el("p","meta",dt+" · By "+(p.name||"Reader")));
+  feed.insertBefore(card,feed.firstChild);
+  feed.classList.remove("feed-pending");feed.style.display="";
+  var sk=document.getElementById("feed-top-skeleton");if(sk)sk.remove();
+  fix(card);
+ }).catch(function(){});
+}catch(e){}})();
+</script>
 <script src="assets/community.js?v=181"></script>
 <script>
 (function(){

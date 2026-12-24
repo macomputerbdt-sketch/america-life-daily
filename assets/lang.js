@@ -934,13 +934,16 @@
     }
     if(node.getAttribute('data-ald-hero-lang')===target)return;
     node.setAttribute('data-ald-hero-lang',target);
-    if(target==='en'){node.textContent=orig;return;}
+    if(target==='en'){node.textContent=orig;node.style.visibility='';return;}
+    node.style.visibility='hidden';
+    setTimeout(function(){node.style.visibility='';},3000);
     trText(orig,target).then(function(t){
       if(!node.isConnected)return;
       if(node.getAttribute('data-ald-hero-lang')!==target)return;
       node.classList.add('notranslate');node.setAttribute('translate','no');
-      node.textContent=t;
+      node.textContent=t;node.style.visibility='';
     }).catch(function(){
+      node.style.visibility='';
       node.removeAttribute('data-ald-hero-lang');
       setTimeout(scan,2000);
     });
