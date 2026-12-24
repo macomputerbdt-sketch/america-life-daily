@@ -629,11 +629,38 @@
    Tap installs via beforeinstallprompt when available, else shows
    short browser-menu instructions. Hidden in installed app. */
 (function(){try{
+  /* Version 20.1: after install, footer Download App button AND the
+     safe-to-install text below it hide too (not only side button). */
+  function hideFooterInstall(){
+    ['ald-download','ald-install-safe'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el)el.style.setProperty('display','none','important');});
+  }
+  function showFooterInstall(){
+    ['ald-download','ald-install-safe'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el)el.style.removeProperty('display');});
+  }
+  var mq=window.matchMedia('(display-mode: standalone)');
+  var installedFlag=false;
+  try{installedFlag=localStorage.getItem('ald-app-installed')==='1';}catch(e){}
+  if(mq.matches||window.navigator.standalone===true||installedFlag){
+    hideFooterInstall();
+    if(mq.addEventListener)mq.addEventListener('change',function(e){
+      if(e.matches)hideFooterInstall();});
+    window.addEventListener('appinstalled',hideFooterInstall);
+    if(navigator.getInstalledRelatedApps)
+      navigator.getInstalledRelatedApps().then(function(apps){
+        if(apps&&apps.length)hideFooterInstall();}).catch(function(){});
+    /* If browser offers install again (app removed), show them back. */
+    window.addEventListener('beforeinstallprompt',function(e){
+      e.preventDefault();
+      try{localStorage.removeItem('ald-app-installed');}catch(err){}
+      showFooterInstall();});
+    return;
+  }
   if(/\/(admin|submit)\.html$/.test(location.pathname))return;
   if(document.getElementById('ald-install-btn'))return;
-  var mq=window.matchMedia('(display-mode: standalone)');
-  if(mq.matches||window.navigator.standalone===true)return;
-  try{if(localStorage.getItem('ald-app-installed')==='1')return;}catch(e){}
   var st=document.createElement('style');
   st.textContent='#ald-install-btn{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:998;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:linear-gradient(135deg,#c8102e,#8b1a1a);color:#fff;border:2px solid #fff;font:700 20px/1 Arial,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(20,33,61,.4);cursor:pointer;transition:opacity .25s ease,transform .25s ease}'
   +'#ald-install-btn.ald-install-hide{opacity:0;visibility:hidden;transform:translateX(-76px);pointer-events:none}'
@@ -659,13 +686,13 @@
   window.addEventListener('beforeinstallprompt',function(e){
     e.preventDefault();deferred=e;show();});
   function markInstalled(){try{localStorage.setItem('ald-app-installed','1');}catch(e){}
-    btn.remove();note.remove();}
+    hideFooterInstall();btn.remove();note.remove();}
   window.addEventListener('appinstalled',markInstalled);
   if(navigator.getInstalledRelatedApps)
     navigator.getInstalledRelatedApps().then(function(apps){
       if(apps&&apps.length)markInstalled();}).catch(function(){});
   if(mq.addEventListener)mq.addEventListener('change',function(e){
-    if(e.matches){btn.remove();note.remove();}});
+    if(e.matches){hideFooterInstall();btn.remove();note.remove();}});
   btn.addEventListener('click',function(){
     show();
     if(deferred){var d=deferred;deferred=null;
@@ -674,8 +701,16 @@
       }).catch(function(){});}
     else{note.hidden=!note.hidden;dim();}
   });
+  var dl=document.getElementById('ald-download');
+  if(dl)dl.addEventListener('click',function(){
+    if(deferred){var d=deferred;deferred=null;
+      d.prompt();d.userChoice.then(function(c){
+        if(c&&c.outcome==='accepted')markInstalled();
+      }).catch(function(){});}
+    else{note.hidden=false;dim();}
+  });
   document.addEventListener('click',function(e){
-    if(!note.hidden&&!note.contains(e.target)&&e.target!==btn)
+    if(!note.hidden&&!note.contains(e.target)&&e.target!==btn&&e.target!==dl)
       note.hidden=true;});
   window.addEventListener('scroll',function(){
     var y=window.scrollY||0;
