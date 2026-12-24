@@ -70,6 +70,13 @@ size, warning at 75/90/95%. It never deletes news itself - the existing
 one-time codes, API keys, seed phrases or executable download links are
 rejected/held.
 
+Safe share ping (41.2): at most TWICE a day (separate GitHub schedule,
+never in the every-minute loop) the robot sends ONE ping with only the
+public site name, homepage URL and RSS feed - no personal data, no email,
+no account, no group spam. It rotates Ping-O-Matic and Wayback Save,
+never retries in the same run, and logs only success/failure. Sharing
+cannot guarantee visitors or income.
+
 Every minute (41.2): GitHub Actions cron cannot run every minute (its
 minimum is 5 minutes and starts can be delayed), so one GitHub job starts
 every 5 minutes and the robot loops inside it, reviewing + speed-watching
@@ -522,6 +529,41 @@ def check_storage():
         pass
     return storage_warnings(stats, github_kb)
 
+
+SHARE_TARGETS = ("pingomatic", "wayback")
+def safe_share_ping(slot=0, opener=None, live=None):
+    """One safe share ping. Public site name/URL/feed only, no retry."""
+    if live is None:
+        live = os.environ.get("ALD_ROBOT_SHARE_LIVE") == "1"
+    target = SHARE_TARGETS[int(slot) % len(SHARE_TARGETS)]
+    if target == "pingomatic":
+        query = urllib.parse.urlencode({
+            "title": "America Life Daily",
+            "blogurl": "https://americalifedaily.online/",
+            "rssurl": "https://americalifedaily.online/feed.xml",
+            "chk_weblogscom": "on", "chk_blogs": "on",
+            "chk_feedburner": "on"})
+        url = "https://pingomatic.com/ping/?" + query
+    else:
+        url = "https://web.archive.org/save/https://americalifedaily.online/"
+    if not live:
+        print(f"{ROBOT_NAME}: SHARE dry-run target={target} (nothing sent)")
+        return target, False
+    try:
+        req = urllib.request.Request(
+            url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+        if opener is not None:
+            status = opener(req)
+        else:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                status = r.status
+                r.read(100_000)
+        ok = 200 <= int(status) < 400
+    except Exception:
+        ok = False
+    print(f"{ROBOT_NAME}: SHARE target={target} {'sent' if ok else 'failed'}")
+    return target, ok
+
 def _bigrams(t):
     ws = words(t)
     return {" ".join(ws[i:i + 2]) for i in range(max(0, len(ws) - 1))}
@@ -914,6 +956,9 @@ def main():
             print(f"{ROBOT_NAME}: SITE WATCH {warning}")
         print(f"{ROBOT_NAME}: no ALD_REVIEW_TOKEN secret set; review not done")
         return 0
+    if os.environ.get("ALD_ROBOT_SHARE") == "1":
+        # Twice-daily schedule only; slot rotates the safe target.
+        safe_share_ping(slot=datetime.now(timezone.utc).hour // 12)
     learning, learned_approved = _fetch_learning()
     for warning in check_storage():
         print(f"{ROBOT_NAME}: STORAGE WATCH {warning}")

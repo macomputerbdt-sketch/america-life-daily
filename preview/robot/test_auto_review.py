@@ -238,4 +238,12 @@ assert R.storage_warnings({"db_bytes": 100, "limit_bytes": 1000}) == []
 assert len(R.storage_warnings({"db_bytes": 960, "limit_bytes": 1000})) == 1
 assert len(R.storage_warnings(None, github_size_kb=900000)) == 1
 print("PASS storage warnings 75/90/95")
+_sent = []
+_target, _ok = R.safe_share_ping(slot=0, live=True,
+    opener=lambda req: _sent.append(req.full_url) or 200)
+assert _ok and _target == "pingomatic" and len(_sent) == 1
+assert "americalifedaily.online" in _sent[0] and "@" not in _sent[0].split("?")[0]
+_target2, _ok2 = R.safe_share_ping(slot=1, live=False)
+assert _target2 == "wayback" and not _ok2
+print("PASS safe share ping twice-daily rotation, public data only")
 print("ALL PASS")

@@ -11,6 +11,8 @@ name: ALD Robot review
 on:
   schedule:
     - cron: "*/5 * * * *"
+    # Safe share ping only twice a day (11:25 + 23:25 Asia/Riyadh)
+    - cron: "25 8,20 * * *"
   workflow_dispatch:
 
 permissions:
@@ -34,4 +36,6 @@ jobs:
           ALD_ROBOT_LIVE: "1"
           ALD_ROBOT_LOOP_MINUTES: "4"
           ALD_ROBOT_INTERVAL_SECONDS: "60"
+          ALD_ROBOT_SHARE: ${{ github.event.schedule == '25 8,20 * * *' && '1' || '0' }}
+          ALD_ROBOT_SHARE_LIVE: "1"
         run: python3 .github/scripts/auto_review.py
