@@ -115,3 +115,22 @@ ready(function(){
 });
 })();
 
+/* Version 35: story photo enlarge, scroll shrinks, no cross (share pages) */
+(function(){try{if(window.__aldPhoto35)return;window.__aldPhoto35=1;
+var img=document.querySelector("main img,article.body img,figure.hero img,.community-photo");
+if(!img)return;var box=document.createElement("div");box.className="ald-lightbox";box.style.touchAction="none";
+box.innerHTML='<img alt="">';document.body.appendChild(box);
+var big=box.querySelector("img"),ty=null,openY=0,openedAt=0;
+function isOpen(){return box.classList.contains("open");}
+function close(){if(!isOpen())return;box.classList.remove("open");big.removeAttribute("src");ty=null;}
+img.title="Tap to enlarge";
+img.addEventListener("click",function(){big.src=img.currentSrc||img.src;big.alt=img.alt||"";
+ openY=window.scrollY||0;openedAt=Date.now();box.classList.add("open");});
+box.addEventListener("click",function(){if(Date.now()-openedAt>250)close();});
+document.addEventListener("wheel",function(e){if(isOpen()&&e.deltaY>0)close();},{passive:true,capture:true});
+window.addEventListener("scroll",function(){if(isOpen()&&Math.abs((window.scrollY||0)-openY)>6)close();},{passive:true});
+document.addEventListener("touchstart",function(e){if(isOpen()&&e.touches.length===1)ty=e.touches[0].clientY;},{passive:true,capture:true});
+document.addEventListener("touchmove",function(e){if(!isOpen()||ty===null||e.touches.length!==1)return;
+ var dy=ty-e.touches[0].clientY;if(dy>18||dy<-42){close();ty=null;}else if(e.cancelable)e.preventDefault();},{passive:false,capture:true});
+document.addEventListener("keydown",function(e){if(isOpen()&&(e.key==="Escape"||e.key==="ArrowDown"||e.key==="PageDown"))close();});
+}catch(e){}})();
