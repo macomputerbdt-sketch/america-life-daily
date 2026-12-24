@@ -3,7 +3,7 @@
 // revalidate) so the phone shows saved data with no buffering, while new
 // community news still arrives live from Supabase on every visit.
 // Images/CSS/JS = cache-first + background refresh. Admin/submit = fresh.
-var VERSION = 'ald-v278'; // Version 29: translate/admin/storage/install weaknesses
+var VERSION = 'ald-v279'; // Preview cache-bust: /preview/ always fresh, Version 30 pending
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var DATA = 'ald-data-v1'; // latest news list: survives updates
@@ -90,7 +90,7 @@ self.addEventListener('fetch', function(e) {
   if (PNG_ICONS[path]) { e.respondWith(pngResponse(PNG_ICONS[path])); return; }
   if (req.mode === 'navigate') {
     // Admin must always be fresh; everything else instant from phone.
-    if (/\/admin\.html$/.test(path)) {
+    if (path.indexOf('/preview/') === 0 || /\/admin\.html$/.test(path)) {
       e.respondWith(fetch(req.url, {cache: 'no-store', credentials: 'same-origin'})
         .catch(function() { return caches.match('/offline.html'); }));
       return;
