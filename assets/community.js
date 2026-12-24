@@ -169,7 +169,7 @@ function trNode(node,feed){
     the early head script (main news first, top-down). Duplicate
     requests here raced it and throttled Google, so the main/front
     news stayed English while the rest translated. */
- if(feed&&document.documentElement.classList.contains("ald-fast-tr"))return node;
+ if(document.documentElement.classList.contains("ald-fast-tr")&&(feed||(node.closest&&node.closest("article.body"))))return node; /* Version 25.1: story body too - early script sole owner, no race */
  if(!node||!node.textContent||!node.textContent.trim())return node;
  var entry={node:node,orig:node.textContent};trRegistry.push(entry);applyTr(entry);return node;
 }
