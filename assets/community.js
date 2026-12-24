@@ -443,7 +443,10 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
  function setCount(id,n){var e=document.getElementById(id);if(e)e.textContent=n;}
  function applySearch(){
   var q=search?search.value.trim().toLowerCase():"";
-  [list,pub,contacts,rej].forEach(function(box){if(!box)return;
+  /* Version 38.9 live: Published search is owned by the Version 38
+     search script (word/prefix match, best match first). This older
+     exact-phrase filter must not hide its matches, so pub is excluded. */
+  [list,contacts,rej].forEach(function(box){if(!box)return;var sec=box.closest?box.closest("section"):null;if(sec&&sec.style.display==="none")return; /* Version 38.9: hidden lists are not scanned per keystroke (phone hang) */
    var cards=box.querySelectorAll(".review-card"),shown=0;
    cards.forEach(function(c){var hit=!q||(c.getAttribute("data-search")||"").indexOf(q)>-1;c.style.display=hit?"":"none";if(hit)shown++;});
    var empty=box.querySelector(".admin-empty");
@@ -452,7 +455,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
   });
  }
  if(search)search.addEventListener("input",applySearch);
- function stampSearch(card,r){card.setAttribute("data-search",((r.title||"")+" "+(r.name||"")+" "+(CATS[r.category]||r.category||"")+" "+(r.story||"")).toLowerCase());}
+ function stampSearch(card,r){card.setAttribute("data-search",((r.title||"")+" "+(r.name||"")+" "+(CATS[r.category]||r.category||"")+" "+(r.story||"").slice(0,800)).toLowerCase());} /* Version 38.9: light stamp */
  var lo=document.getElementById("admin-logout");if(lo)lo.addEventListener("click",function(){pw="";list.textContent="";if(pub)pub.textContent="";if(contacts)contacts.textContent="";if(rej)rej.textContent="";if(search)search.value="";setCount("count-pending",0);setCount("count-published",0);setCount("count-contacts",0);setCount("count-rejected",0);setTab("none");st2.className="form-status";st2.textContent="";showLogged(false);});
  var rf=document.getElementById("admin-refresh");if(rf)rf.addEventListener("click",function(){if(pw){load();loadRejected();}});
  function loadRejected(tries){if(!rej||!pw)return;if(!window.__aldOwnerPw){rej.textContent="🔒 Owner only. Tap the Rejected tab and enter the owner password.";rpc("ald_admin_rejected_count",{p_password:pw},30000).then(function(n){setCount("count-rejected",typeof n==="number"?n:((n&&n.count)||0));}).catch(function(){});return;}rej.textContent="Loading rejected news… please wait";setCount("count-rejected","…");
@@ -480,7 +483,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
    if((tries||0)<2){rej.textContent="Connection slow — loading rejected news again…";setTimeout(function(){loadRejected((tries||0)+1);},1500);return;}
    rej.textContent="";if(/wrong owner/i.test(e.message||"")){window.__aldOwnerPw="";rpc("ald_admin_rejected_count",{p_password:pw},30000).then(function(n){setCount("count-rejected",typeof n==="number"?n:((n&&n.count)||0));}).catch(function(){});rej.appendChild(el("p",null,"❌ Wrong owner password. Tap the Rejected tab to try again."));return;}setCount("count-rejected",0);
    rej.appendChild(el("p",null,"Rejected news could not load. Check internet and tap Refresh above. ("+e.message+")"));});}
- function aldPublishedAll(){var all=[],seen={};function page(off){return rpc("ald_approved_light_page",{p_limit:50,p_offset:off},30000).then(function(d){d=Array.isArray(d)?d:[];d.forEach(function(r){if(r&&r.id&&!seen[r.id]){seen[r.id]=r;all.push(r);}});if(d.length===50)return page(off+50);return all;}).catch(function(){return all;});}return Promise.all([rpc("ald_admin_approved",{p_password:pw},60000).catch(function(){return[];}),page(0)]).then(function(res){(res[0]||[]).forEach(function(r){if(!r||!r.id)return;if(seen[r.id]){Object.keys(r).forEach(function(k){if(r[k]!=null&&r[k]!=="")seen[r.id][k]=r[k];});}else{seen[r.id]=r;all.push(r);}});all.sort(function(a,b){return new Date(b.approved_at||b.created_at||0)-new Date(a.approved_at||a.created_at||0);});all.forEach(function(r){if(!r.photo_data&&!r.photo)r.photo="assets/share/"+r.id+".svg";});return all;});}
+ function aldPublishedAll(){var all=[],seen={};function page(off){return rpc("ald_approved_light_page",{p_limit:50,p_offset:off},15000).then(function(d){d=Array.isArray(d)?d:[];d.forEach(function(r){if(r&&r.id&&!seen[r.id]){seen[r.id]=r;all.push(r);}});return d.length;}).catch(function(){return 0;});}function batch(off){return Promise.all([page(off),page(off+50),page(off+100),page(off+150),page(off+200)]).then(function(n){if(n[4]===50)return batch(off+250);all.sort(function(a,b){return new Date(b.approved_at||b.created_at||0)-new Date(a.approved_at||a.created_at||0);});all.forEach(function(r){if(!r.photo_data&&!r.photo)r.photo="assets/share/"+r.id+".svg";});return all;});}return batch(0);}
  function loadApproved(tries){if(!pub)return;pub.textContent="Loading published posts… please wait";setCount("count-published","…");
   /* Published payload includes photos and can be several MB: the default
      20s timeout aborted it, leaving the count stuck at 0. Give it 60s and
@@ -488,8 +491,11 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
   aldPublishedAll().then(function(rows){rows=rows||[];
    pub.textContent="";setCount("count-published",rows.length);aldRememberPhotos(rows);
    if(!rows.length){pub.appendChild(el("p","admin-empty","No published community news yet."));retranslate();return;}
+   var frag=document.createDocumentFragment(); /* Version 38.9: build off-DOM, one insert (no per-card layout/observer churn) */
    rows.forEach(function(r){var c=el("div","review-card pub-card");stampSearch(c,r);
-    var pim=photoImg(r,"photo");if(pim)c.appendChild(pim);
+    var pim=photoImg(r,"photo");
+    function pubPlaceholder(){var ph=el("div","pub-photo-placeholder");var bl=el("div","ald-blocks");["A","L","D"].forEach(function(x){bl.appendChild(el("span",null,x));});ph.appendChild(bl);ph.appendChild(el("div",null,"📰 America Life Daily"));return ph;}
+    if(pim){pim.onerror=function(){var ph=pubPlaceholder();if(pim.parentNode)pim.parentNode.replaceChild(ph,pim);};c.appendChild(pim);}else c.appendChild(pubPlaceholder());
     var main=el("div","pub-main");
     main.appendChild(el("div","kicker",CATS[r.category]||r.category));
     main.appendChild(trNode(el("h3",null,r.title)));
@@ -501,7 +507,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
     var del=el("button","reject pub-del","🗑 Delete");del.type="button";
     del.addEventListener("click",function(){window.aldDeleteConfirm("Move this published news to Rejected?",r.title||"Untitled","It will disappear from the site and go to the Rejected tab. You can approve it again later from there.","🗑 Move to Rejected").then(function(yes){if(!yes)return;del.disabled=true;
      rpc("ald_admin_move_published_to_rejected",{p_password:pw,p_id:r.id}).then(function(){loadApproved();loadRejected();}).catch(function(e){window.aldAlert(e.message);del.disabled=false;});}); });
-    act.appendChild(del);main.appendChild(act);c.appendChild(main);pub.appendChild(c);});applySearch();retranslate();
+    act.appendChild(del);main.appendChild(act);c.appendChild(main);frag.appendChild(c);});pub.appendChild(frag);applySearch();retranslate();
   }).catch(function(e){
    if((tries||0)<2){pub.textContent="Connection slow — loading published posts again…";setTimeout(function(){loadApproved((tries||0)+1);},1500);return;}
    pub.textContent="";setCount("count-published",0);
@@ -567,7 +573,7 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
    contacts.appendChild(el("p",null,"Contacts could not load. Check internet and tap Refresh above. ("+e.message+")"));});}
  function load(){list.textContent="Loading…";
   rpc("ald_admin_pending",{p_password:pw}).then(function(rows){
-   showLogged(true);if(window.__aldWhoami)window.__aldWhoami(pw);var _lb=document.querySelector("#admin-login button[type=submit]");if(_lb){_lb.disabled=false;_lb.textContent="Login & Review";}var _li=document.getElementById("a-pw");if(_li)_li.value="";loadApproved();loadContacts();loadRejected();
+   showLogged(true);if(window.__aldWhoami)window.__aldWhoami(pw);var _lb=document.querySelector("#admin-login button[type=submit]");if(_lb){_lb.disabled=false;_lb.textContent="Login & Review";}var _li=document.getElementById("a-pw");if(_li)_li.value="";loadApproved();/* Version 38.9: Contacts/Rejected load after Published paints (login hang fix); tabs still load instantly on tap */setTimeout(function(){if(!pw)return;var tc=document.getElementById("tab-contacts"),tr=document.getElementById("tab-rejected");if(!tc||tc.getAttribute("aria-selected")!=="true")loadContacts();if(!tr||tr.getAttribute("aria-selected")!=="true")loadRejected();},2500);
    list.textContent="";setCount("count-pending",rows.length);aldRememberPhotos(rows);st2.className="form-status ok";st2.textContent=rows.length?rows.length+" submission(s) waiting for review.":"No submissions waiting. All clear!";
    if(!rows.length)list.appendChild(el("p","admin-empty","🎉 No submissions waiting. All clear!"));
    rows.forEach(function(r){var c=el("div","review-card");stampSearch(c,r);

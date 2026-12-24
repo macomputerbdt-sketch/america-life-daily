@@ -3,14 +3,14 @@
 // revalidate) so the phone shows saved data with no buffering, while new
 // community news still arrives live from Supabase on every visit.
 // Images/CSS/JS = cache-first + background refresh. Admin/submit = fresh.
-var VERSION = 'ald-v284'; // Version 37: dim scroll button visible mid-story, cache bump
+var VERSION = 'ald-v285'; // Version 38.9: Admin Published half-photo/top-viewed/search performance, cache bump
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var DATA = 'ald-data-v1'; // latest news list: survives updates
 var IMAGES = 'ald-images-v1'; // latest news photos: survives updates
 var MAX_NEWS = 30; // light: ~30 photos x ~60KB, phone never fills
 var SHELL = ['/', '/offline.html', '/manifest.webmanifest',
-  '/assets/style.css', '/assets/style.css?v=20261224-scroll37', '/assets/community.js?v=183', '/assets/lang.js?v=36', '/favicon.svg', '/assets/ald-logo.svg',
+  '/assets/style.css', '/assets/style.css?v=20261224-scroll37', '/assets/community.js?v=389', '/assets/lang.js?v=36', '/favicon.svg', '/assets/ald-logo.svg',
   '/assets/icon-192.svg', '/assets/icon-512.svg',
   '/categories/money-benefits.html', '/categories/jobs-immigration.html',
   '/categories/weather-health.html', '/categories/consumer-alerts.html',
