@@ -497,7 +497,33 @@ def update_share_pages(rows):
     return changed, len(ids)
 
 
+def ensure_install_icons():
+    """Version 27: real PNG manifest icons. Chrome Android will not offer
+    one-tap install when manifest PNG icons 404 (they were only synthetic
+    via service worker, which installability checks do not use). This
+    workflow commits assets/share/, so icons live there as real files."""
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except Exception as e:
+        print("icon generation skipped:", e); return
+    outdir=os.path.join(ROOT,"assets","share"); os.makedirs(outdir,exist_ok=True)
+    for name,size,maskable in (("ald-icon-192.png",192,False),("ald-icon-512.png",512,False),("ald-icon-maskable.png",512,True)):
+        path=os.path.join(outdir,name)
+        if os.path.exists(path) and os.path.getsize(path)>1000: continue
+        im=Image.new("RGB",(size,size),"#0066ff"); d=ImageDraw.Draw(im); third=size/3
+        d.rectangle([third,0,2*third,size],fill="#e8112d")
+        scale=0.8 if maskable else 1.0
+        try: font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",int(size*0.5*scale))
+        except Exception: font=ImageFont.load_default()
+        for i,ch in enumerate("ALD"):
+            cx=third*(i+0.5)
+            if maskable: cx=size/2+(cx-size/2)*0.8
+            d.text((cx,size/2),ch,font=font,fill="#ffffff",anchor="mm")
+        im.save(path,"PNG",optimize=True); print("wrote",name)
+
+
 def main():
+    ensure_install_icons()
     rows = fetch_approved()
     print("approved stories:", len(rows), "| latest:", rows[0]["title"])
     prune_github_if_needed(rows)
