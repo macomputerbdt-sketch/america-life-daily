@@ -2208,62 +2208,7 @@ if(tab)tab.addEventListener("click",function(ev){
   setTimeout(function(){mo.disconnect();},60000);}
  inp.value=pw;btn.click();})();
 </script>
-<footer><div class="wrap"><div class="footer-grid">
-<div class="footer-brand"><a class="footer-home" href="index.html" aria-label="America Life Daily — Home"><img class="ald" src="assets/ald-logo.svg" alt="ALD — America Life Daily" width="440" height="140">
-<div class="fname">America Life Daily (ALD)</div></a>
-<p class="footer-tagline"><span class="footer-tagline-title">🌍 Global Reporting, Grounded in Clarity</span>From major developments across the Americas to stories shaping every corner of the globe, we deliver timely international coverage without the noise — written in a clear, accessible voice, verified with care, and backed by transparent source citations. So you know not only what happened, but how we know it.</p>
-<div class="footer-cta"><a class="btn blue" href="https://www.youtube.com/@SeekingInsaf" target="_blank" rel="noopener">▶ Seeking Insaf on YouTube</a></div></div>
-<nav class="footer-col" aria-label="Sections"><h4>Sections</h4><ul><li><a href="categories/money-benefits.html">Money &amp; Benefits</a></li><li><a href="categories/jobs-immigration.html">Jobs &amp; Immigration</a></li><li><a href="categories/weather-health.html">Weather &amp; Health</a></li><li><a href="categories/consumer-alerts.html">Consumer Alerts</a></li><li><a href="categories/top-headlines.html">Top U.S. Headlines</a></li><li><a href="categories/world.html">World</a></li></ul></nav>
-<nav class="footer-col" aria-label="Company"><h4>Company</h4><ul>
-<li><a href="about.html">About Us</a></li>
-<li><a href="contact.html">Contact</a></li>
-<li><a href="privacy.html">Privacy Policy</a></li>
-<li><a href="terms.html">Terms of Use</a></li>
-<li><a href="corrections.html">Correction Policy</a></li>
-<li><a href="copyright.html">© Copyright / DMCA</a></li>
-<li><a href="advertise.html">📣 Advertise With Us</a></li>
-<li><a href="disclosure.html">Advertising &amp; Affiliate Disclosure</a></li>
-<li><a href="admin.html">Admin</a></li></ul></nav>
-<div class="footer-col"><h4>Readers</h4><ul>
-<li><a href="submit.html">✎ Submit News</a></li>
-<li><a href="support.html">❤ Donate Us</a></li>
-<li><a href="all-news.html">📰 All News</a></li><li><a href="search.html">🔍 Search News</a></li>
-<li><a href="saved.html">🔖 Saved Stories</a></li><li><button type="button" class="why-read-btn" aria-expanded="false" onclick="var p=document.getElementById('why-read-us');var open=p.hidden;p.hidden=!open;this.setAttribute('aria-expanded',open);">Why Read Us?</button><p class="why-read-text" id="why-read-us" hidden>We don’t just copy-paste headlines—we break down global events so they actually make sense. From major shifts in America to stories unfolding across every corner of the world, we bring you the news first, written in our own clear voice and backed by transparent source citations. So you always know not just what happened, but how we know.</p></li></ul>
-<div class="footer-cta"><a class="btn" href="submit.html">✎ Post Your News</a>
-<button type="button" class="ald-download-btn" id="ald-download">⬇ Download App</button></div>
-<p class="install-safe" id="ald-install-safe">✅ Safe to install: this is just our website as an app — no virus, and it asks for no personal permissions. Some phones (Tecno/Infinix/itel) show a standard “Risks may exist” check for every website-installed app; the virus scan passes, and you can safely continue.</p></div>
-</div><div class="footer-bottom"><p>© 2026 America Life Daily. All rights reserved — please do not copy or republish our articles, logo or design without permission. Articles are written in our own words with sources cited. Always confirm important decisions with the official source linked in each story.</p><p>ALD · News That Matters to Your Everyday Life</p></div>
-</div></footer><a class="ald-submit-fab" id="ald-submit-fab" href="submit.html" aria-label="Submit News — post your news" title="Submit News"><span aria-hidden="true">✎</span></a><script>(function(){var fab=document.getElementById('ald-submit-fab');if(!fab)return;if(/\/submit\.html$/.test(location.pathname)){fab.style.display='none';return;}var timer=null,lastY=window.scrollY||0;function schedule(){clearTimeout(timer);timer=setTimeout(function(){fab.classList.add('ald-submit-mini');},6000);}function show(){fab.classList.remove('ald-submit-mini');schedule();}schedule();fab.addEventListener('mouseenter',show);fab.addEventListener('focus',show);window.addEventListener('scroll',function(){var y=window.scrollY||0;if(y<lastY-8)show();lastY=y;},{passive:true});})();</script><script>(function(){/* Version 37: one dim bottom scroll button visible mid-scroll */var b=document.createElement("button");b.type="button";b.className="ald-scroll-fab notranslate";document.body.appendChild(b);var idle=null,scrollT=null;function maxY(){return Math.max(1,document.documentElement.scrollHeight-window.innerHeight);}function upd(){var down=((window.scrollY||0)/maxY())<0.5;b.textContent=down?"↓":"↑";b.title=down?"Go to bottom":"Back to top";b.setAttribute("aria-label",b.title);b.dataset.dir=down?"down":"up";}function dim(){clearTimeout(idle);idle=setTimeout(function(){b.classList.remove("ald-scroll-bright");},2500);}upd();dim();window.addEventListener("scroll",function(){upd();b.classList.add("ald-scroll-active");clearTimeout(scrollT);scrollT=setTimeout(function(){b.classList.remove("ald-scroll-active");upd();},900);},{passive:true});window.addEventListener("resize",upd);b.addEventListener("mouseenter",function(){b.classList.add("ald-scroll-bright");dim();});b.addEventListener("focus",function(){b.classList.add("ald-scroll-bright");dim();});b.addEventListener("click",function(){b.classList.add("ald-scroll-bright");dim();if(b.dataset.dir==="down"){window.scrollTo({top:document.documentElement.scrollHeight,behavior:"smooth"});}else{window.scrollTo({top:0,behavior:"smooth"});}setTimeout(upd,800);});})();</script><script>(function(){var lastY=window.scrollY||0,idle=null,shownAt=Date.now();
-function maxY(){return Math.max(0,document.documentElement.scrollHeight-window.innerHeight);}
-function show(){document.body.classList.remove('ald-fabs-hidden');shownAt=Date.now();arm();}
-function hide(){var y=window.scrollY||0;if(y>120&&y<maxY()-40)document.body.classList.add('ald-fabs-hidden');}
-function arm(){clearTimeout(idle);idle=setTimeout(hide,6000);}
-window.addEventListener('scroll',function(){var y=window.scrollY||0;
-if(y<24||y>maxY()-40){document.body.classList.remove('ald-fabs-hidden');}
-else if(y>lastY+2){document.body.classList.add('ald-fabs-hidden');}
-else if(y<lastY-8){show();}
-lastY=y;arm();},{passive:true});
-document.addEventListener('touchstart',function(e){if(e.target.closest&&e.target.closest('.ald-submit-fab,.ald-scroll-fab,.ald-voice-fab,.ald-voice-gender-fab,.ald-install-wrap,a,button'))return;show();},{passive:true});
-document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.ald-submit-fab,.ald-scroll-fab,.ald-voice-fab,.ald-voice-gender-fab,.ald-install-wrap,a,button'))return;show();});
-try{installed=localStorage.getItem('ald-app-installed')==='1';}catch(e){}
-function hideInstallUI(){installed=true;try{localStorage.setItem('ald-app-installed','1');}catch(e){}wrap.hidden=true;note.hidden=true;if(dl)dl.style.display='none';if(safe)safe.style.display='none';}
-function showInstallUI(){installed=false;try{localStorage.removeItem('ald-app-installed');}catch(e){}if(dl)dl.style.display='';if(safe)safe.style.display='';}
-var mq=window.matchMedia('(display-mode: standalone)');
-function isStandalone(){return mq.matches||window.navigator.standalone===true;}
-if(isStandalone()){hideInstallUI();return;}
-if(installed){wrap.hidden=true;note.hidden=true;if(dl)dl.style.display='none';if(safe)safe.style.display='none';}
-if(mq.addEventListener)mq.addEventListener('change',function(e){if(e.matches)hideInstallUI();});
-if(navigator.getInstalledRelatedApps)navigator.getInstalledRelatedApps().then(function(apps){if(apps&&apps.length)hideInstallUI();}).catch(function(){});
-function scheduleMini(){clearTimeout(timer);timer=setTimeout(function(){wrap.classList.add('ald-install-mini');note.hidden=true;},6000);}
-function show(){wrap.hidden=false;wrap.classList.remove('ald-install-mini');scheduleMini();}
-window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;showInstallUI();show();});
-btn.addEventListener('click',function(){if(wrap.classList.contains('ald-install-mini')){show();return;}if(deferred){deferred.prompt();deferred.userChoice.then(function(c){deferred=null;if(c&&c.outcome==='accepted')hideInstallUI();else{wrap.hidden=true;note.hidden=true;}});}else{note.hidden=!note.hidden;scheduleMini();}});
-if(dl)dl.addEventListener('click',function(){if(deferred){deferred.prompt();deferred.userChoice.then(function(c){deferred=null;if(c&&c.outcome==='accepted')hideInstallUI();else{wrap.hidden=true;note.hidden=true;}});}else{note.innerHTML='To install: open this site in Chrome or Edge and tap <strong>Install app</strong> in the browser menu. On iPhone Safari: <strong>Share</strong> then <strong>Add to Home Screen</strong>.';note.hidden=false;scheduleMini();}});
-window.addEventListener('scroll',function(){var y=window.scrollY||0;if(y<lastY-8&&!wrap.hidden)show();lastY=y;},{passive:true});
-var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&/safari/i.test(navigator.userAgent)&&!/crios|fxios/i.test(navigator.userAgent);
-if(ios&&!installed)show();
-document.addEventListener('click',function(e){if(!note.hidden&&!note.contains(e.target)&&e.target!==btn&&e.target!==dl)note.hidden=true;});window.addEventListener('appinstalled',hideInstallUI);
-})();</script><style>#ald-gonetap:not([hidden]){display:block!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}</style><div id="ald-gonetap" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:70;width:min(360px,94vw);box-sizing:border-box;background:#ffffff;color:#14213d;border:1px solid rgba(20,33,61,.15);border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.28);padding:16px 16px 14px;text-align:center;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"><button type="button" id="ald-gonetap-close" aria-label="Close" style="position:absolute;top:2px;right:4px;width:44px;height:44px;background:none;border:none;box-shadow:none;color:#5b6472;font-size:24px;line-height:1;cursor:pointer;padding:0">&times;</button><div style="font-weight:800;font-size:17px;padding:0 36px">America Life Daily</div><div id="ald-gonetap-sub" style="font-size:14px;color:#4b5563;margin:4px 0 12px">Sign in with your Gmail</div><div id="ald-gonetap-btn" style="display:flex;justify-content:center;min-height:44px"></div><button type="button" id="ald-gonetap-optin" hidden style="margin-top:10px;width:100%;min-height:48px;border:0;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 6px 18px rgba(0,102,255,.35)">✉️ Get news by email</button><div id="ald-gonetap-optmsg" style="font-size:13px;color:#4b5563;margin-top:8px"></div></div><script>(function(){if(/\/(admin|submit)\.html$/.test(location.pathname))return;var _d=new Date(),today=_d.getFullYear()+'-'+(_d.getMonth()+1)+'-'+_d.getDate();var mig=false,openToday=false;try{var _sub=/\/subscribe\.html$/.test(location.pathname)&&!localStorage.getItem('ald-news-optin');if(_sub){try{sessionStorage.removeItem('ald-gonetap-ts');sessionStorage.removeItem('ald-gonetap-session-done');}catch(e){}}var _signed=/(?:^|; )ald_google_signed=1(?:;|$)/.test(document.cookie)||!!(localStorage.getItem('ald-gmail-stored-v1')||localStorage.getItem('ald-gonetap-done')||localStorage.getItem('ald-gonetap-done2')||localStorage.getItem('ald-reader')||localStorage.getItem('ald-news-optin'));if(_signed&&!_sub){localStorage.setItem('ald-gonetap-done','1');localStorage.setItem('ald-gonetap-done2','1');localStorage.setItem('ald-gmail-stored-v1','1');document.cookie='ald_google_signed=1; Max-Age=34560000; Path=/; SameSite=Lax; Secure';return;}if(sessionStorage.getItem('ald-gonetap-session-done')==='1')return;var _ts=+sessionStorage.getItem('ald-gonetap-ts')||0;if(_ts&&Date.now()-_ts>=15000){sessionStorage.setItem('ald-gonetap-session-done','1');return;}}catch(e){return;}var box=document.getElementById('ald-gonetap'),btn=document.getElementById('ald-gonetap-btn'),shown=false,autoT=null,cred=null;if(mig){var _s=document.getElementById('ald-gonetap-sub');if(_s)_s.textContent='Please sign in once more with your Gmail';}function mark(){try{if(!sessionStorage.getItem('ald-gonetap-ts'))sessionStorage.setItem('ald-gonetap-ts',String(Date.now()));}catch(e){}}var closed=false;function hide(){closed=true;box.hidden=true;}document.getElementById('ald-gonetap-close').addEventListener('click',function(){try{sessionStorage.setItem('ald-gonetap-session-done','1');}catch(e){}hide();});document.getElementById('ald-gonetap-optin').addEventListener('click',function(){var b=this,m=document.getElementById('ald-gonetap-optmsg');if(!cred)return;b.disabled=true;b.textContent='Saving…';fetch('https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_google_news_optin',{method:'POST',keepalive:true,headers:{'apikey':'sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Authorization':'Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Content-Type':'application/json'},body:JSON.stringify({p_credential:cred})}).then(function(res){if(!res||!res.ok)throw 0;try{localStorage.setItem('ald-news-optin','1');localStorage.setItem('ald-gonetap-done','1');localStorage.setItem('ald-gonetap-done2','1');localStorage.setItem('ald-gmail-stored-v1','1');document.cookie='ald_google_signed=1; Max-Age=34560000; Path=/; SameSite=Lax; Secure';}catch(e){}b.hidden=true;if(m)m.textContent='✓ You will get news by email.';setTimeout(hide,2500);}).catch(function(){b.disabled=false;b.textContent='✉️ Get news by email';if(m)m.textContent='Could not save. Please try again.';});});function cb(r){try{var j=JSON.parse(decodeURIComponent(escape(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));localStorage.setItem('ald-reader',JSON.stringify({name:j.name||'',email:j.email||''}));localStorage.setItem('ald-gonetap-done','1');localStorage.setItem('ald-gonetap-done2','1');localStorage.setItem('ald-gmail-stored-v1','1');document.cookie='ald_google_signed=1; Max-Age=34560000; Path=/; SameSite=Lax; Secure';try{sessionStorage.setItem('ald-gonetap-session-done','1');}catch(e){}var _try=0;function _save(){_try++;fetch('https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_google_signin',{method:'POST',keepalive:true,headers:{'apikey':'sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Authorization':'Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Content-Type':'application/json'},body:JSON.stringify({p_credential:r.credential})}).then(function(res){if(res&&res.ok){try{localStorage.setItem('ald-gonetap-done2','1');localStorage.setItem('ald-gmail-stored-v1','1');}catch(e){}}else if(_try<5){setTimeout(_save,2000*_try);}}).catch(function(){if(_try<5){setTimeout(_save,2000*_try);}});}_save();var t=document.getElementById('ald-gonetap-sub');if(t)t.textContent='Welcome'+(j.name?', '+j.name.split(' ')[0]:'')+' — you are signed in.';btn.style.display='none';cred=r.credential;clearTimeout(autoT);var _done=false;try{_done=!!localStorage.getItem('ald-news-optin');}catch(e){}if(_done){setTimeout(hide,1800);}else{var _ob=document.getElementById('ald-gonetap-optin');if(_ob)_ob.hidden=false;var _om=document.getElementById('ald-gonetap-optmsg');if(_om)_om.textContent='Only if you tap this button will we email you news.';setTimeout(function(){if(!closed)hide();},30000);}return;}catch(e){}hide();}function show(){if(shown)return;shown=true;box.hidden=false;mark();setInterval(function(){if(closed)return;if(!document.body.contains(box))document.body.appendChild(box);if(box.hidden)box.hidden=false;if(box.style.display==='none')box.style.display='';},500);var _rem=15000-(Date.now()-(+sessionStorage.getItem('ald-gonetap-ts')||Date.now()));autoT=setTimeout(function(){if(closed)return;try{sessionStorage.setItem('ald-gonetap-session-done','1');}catch(e){}hide();},Math.max(0,_rem));}function init(){if(!window.google||!google.accounts||!google.accounts.id)return;google.accounts.id.initialize({client_id:'1021830713765-j9kvgcm9j4e5ctou567eh1h652ohnspe.apps.googleusercontent.com',callback:cb,auto_select:false,use_fedcm_for_button:true});var _loc='en';try{var _q=new URLSearchParams(location.search).get('lang');var _c=(document.cookie.match(/googtrans=\/en\/([a-zA-Z-]+)/)||[])[1];_loc=(location.pathname.match(/^\/([a-z]{2}(?:-[a-z]{2})?)\//)||[])[1]||_q||_c||localStorage.getItem('ald-lang-manual-v4')||localStorage.getItem('ald-lang')||'en';}catch(e){}google.accounts.id.renderButton(btn,{type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'pill',width:300,logo_alignment:'left',locale:_loc});var n=0,t=setInterval(function(){n++;if(btn.childNodes.length){clearInterval(t);setTimeout(show,800);}else if(n>24){clearInterval(t);}},250);}var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.defer=true;sc.onload=init;document.head.appendChild(sc);})();</script><script src="assets/lang.js?v=36" defer></script><style>/* Version 38.9 live: Published card half photo / half text, beautiful */
+<style>/* Version 38.9 live: Published card half photo / half text, beautiful */
 #published-list .pub-card{content-visibility:auto;contain-intrinsic-size:auto 196px;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:0!important;align-items:stretch!important;padding:0!important;margin:0 0 12px!important;border-radius:18px!important;box-sizing:border-box!important;max-width:100%!important;overflow:hidden!important;min-height:196px!important}
 #published-list .pub-card>img.photo{width:100%!important;min-width:0!important;max-width:none!important;height:100%!important;min-height:196px!important;max-height:none!important;object-fit:cover!important;object-position:center!important;flex:none!important;margin:0!important;border-radius:0!important;display:block!important}
 #published-list .pub-card>.pub-photo-placeholder{width:100%!important;min-width:0!important;height:100%!important;min-height:196px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;background:linear-gradient(160deg,#071633,#0b3d91 60%,#e8112d 140%)!important;color:#fff!important;font-weight:900!important;box-sizing:border-box!important}
@@ -2382,4 +2327,149 @@ document.addEventListener('click',function(e){if(!note.hidden&&!note.contains(e.
  if(/[?&]tab=published/.test(location.search)){var tries=0;var iv=setInterval(function(){tries++;var panel=document.getElementById("admin-panel"),tab=document.getElementById("tab-published");if(panel&&tab&&panel.style.display!=="none"){tab.click();clearInterval(iv);}if(tries>40)clearInterval(iv);},500);}
 })();
 </script>
-</body></html>
+<style id="ald-admin-folders-css">
+/* Version 39 live: each Admin button is its own folder/page */
+#ald-folder-home{margin:4px 0 14px;padding:14px 18px;border-radius:18px;background:linear-gradient(135deg,#071a33,#0a2a5e);color:#fff;font-weight:800;font-size:17px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+#ald-folder-home small{display:block;margin-top:3px;font-weight:600;font-size:13.5px;color:#bfdbfe}
+#ald-folder-bar{display:none;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
+#ald-folder-back{width:auto;padding:12px 22px;border:0;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 8px 20px rgba(0,102,255,.35)}
+#ald-folder-title{font-weight:900;font-size:19px}
+.admin-tabs .admin-tab{border-radius:18px 18px 22px 22px}
+</style>
+<script>
+/* Version 39 live (Tanvir): every Admin button opens its OWN folder/page
+   (#/published, #/visitors, ...) showing only that button's information,
+   with a Back button to all folders. Browser Back works too. Existing tab
+   loaders/handlers unchanged; this router only shows/hides. */
+(function(){
+ var PAGES={
+  pending:{tab:"tab-pending",secs:["admin-sec-pending"]},
+  published:{tab:"tab-published",secs:["admin-sec-published"],search:true},
+  rejected:{tab:"tab-rejected",secs:["admin-sec-rejected"]},
+  contacts:{tab:"tab-contacts",secs:["admin-sec-contacts"]},
+  visitors:{tab:"tab-visitors",secs:["admin-visitors"]},
+  notification:{tab:"tab-notification",secs:["admin-notification"]},
+  copyright:{tab:"tab-copyright",secs:["admin-copyright"]},
+  storage:{tab:"tab-storage",secs:["storage-always","admin-storage"]},
+  security:{tab:"tab-security",secs:["admin-security"]},
+  copycheck:{tab:"tab-copycheck",secs:["admin-copycheck"]},
+  duplicates:{tab:"tab-duplicates",secs:["admin-duplicates"]},
+  warnings:{tab:"tab-warnings",secs:["admin-warnings"]},
+  messages:{tab:"tab-messages",secs:["admin-messages"]},
+  recover:{tab:"recover-password-btn",secs:["owner-setup"]},
+  admins:{tab:"manage-admins-btn",secs:["manage-admins"]},
+  password:{tab:"change-password-btn",secs:["change-password"]}
+ };
+ var panel=document.getElementById("admin-panel");if(!panel)return;
+ var tabs=panel.querySelector(".admin-tabs");
+ var search=document.getElementById("admin-search");
+ var recoverBtn=document.getElementById("recover-password-btn");
+ var ownerRow=recoverBtn?recoverBtn.parentElement:null;
+ if(ownerRow)ownerRow.id="ald-owner-row";
+ var home=document.createElement("div");home.id="ald-folder-home";
+ home.innerHTML="📁 Admin Folders<small>Tap a folder — only that folder's page will open.</small>";
+ var bar=document.createElement("div");bar.id="ald-folder-bar";
+ bar.innerHTML='<button type="button" id="ald-folder-back">← All Admin Folders</button><span id="ald-folder-title"></span>';
+ if(tabs){panel.insertBefore(home,tabs);panel.insertBefore(bar,tabs);}
+ document.getElementById("ald-folder-back").addEventListener("click",function(){location.hash="/";});
+ function keyFromHash(){var h=(location.hash||"").replace(/^#\/?/,"").split(/[?\/]/)[0];return PAGES[h]?h:"";}
+ function allSecs(){var out=[];Object.keys(PAGES).forEach(function(k){PAGES[k].secs.forEach(function(id){if(out.indexOf(id)<0)out.push(id);});});return out;}
+ function restricted(key){var t=document.getElementById(PAGES[key].tab);return !!(t&&panel.style.display!=="none"&&t.style.display==="none");}
+ var applying=false;
+ function apply(){
+  if(applying)return;applying=true;
+  var key=keyFromHash();
+  if(key&&restricted(key))key="";
+  var page=key?PAGES[key]:null;
+  home.style.display=page?"none":"";
+  bar.style.display=page?"flex":"none";
+  if(tabs)tabs.style.display=page?"none":"";
+  if(ownerRow)ownerRow.style.display=page?"none":"";
+  if(search)search.style.display=(page&&page.search)?"":"none";
+  allSecs().forEach(function(id){var el=document.getElementById(id);if(!el)return;
+   el.style.display=(page&&page.secs.indexOf(id)>=0)?"":"none";});
+  if(page){
+   var t=document.getElementById(page.tab);
+   var title=t?t.textContent.replace(/\s+/g," ").replace(/\s*(Today\s*)?…?\s*\d*\s*$/,"").trim():"";
+   document.getElementById("ald-folder-title").textContent="📁 "+title;
+   /* If this page arrived by direct link/refresh, run the button's own
+      loader once the panel is open (existing handler shows its section). */
+   if(panel.style.display!=="none"&&t&&t.getAttribute("aria-selected")!=="true"&&!t.dataset.aldFolderOpened){
+    t.dataset.aldFolderOpened="1";t.click();
+    /* click handler may re-show other bits; re-apply visibility */
+    setTimeout(function(){applying=false;apply();},60);
+   }
+  }
+  applying=false;
+ }
+ Object.keys(PAGES).forEach(function(key){
+  var t=document.getElementById(PAGES[key].tab);if(!t)return;
+  t.addEventListener("click",function(){
+   t.dataset.aldFolderOpened="1";
+   if(keyFromHash()!==key)location.hash="/"+key;else setTimeout(apply,30);
+  });
+ });
+ window.addEventListener("hashchange",function(){apply();window.scrollTo({top:0,behavior:"smooth"});});
+ /* ?tab=published (old preview link) -> its folder page */
+ var m=/[?&]tab=([a-z]+)/.exec(location.search);
+ if(m&&PAGES[m[1]]&&!keyFromHash())location.hash="/"+m[1];
+ new MutationObserver(function(){apply();}).observe(panel,{attributes:true,attributeFilter:["style"]});
+ apply();setTimeout(apply,700);setTimeout(apply,1800);
+})();
+</script>
+<footer><div class="wrap"><div class="footer-grid">
+<div class="footer-brand"><a class="footer-home" href="index.html" aria-label="America Life Daily — Home"><img class="ald" src="assets/ald-logo.svg" alt="ALD — America Life Daily" width="440" height="140">
+<div class="fname">America Life Daily (ALD)</div></a>
+<p class="footer-tagline"><span class="footer-tagline-title">🌍 Global Reporting, Grounded in Clarity</span>From major developments across the Americas to stories shaping every corner of the globe, we deliver timely international coverage without the noise — written in a clear, accessible voice, verified with care, and backed by transparent source citations. So you know not only what happened, but how we know it.</p>
+<div class="footer-cta"><a class="btn blue" href="https://www.youtube.com/@SeekingInsaf" target="_blank" rel="noopener">▶ Seeking Insaf on YouTube</a></div></div>
+<nav class="footer-col" aria-label="Sections"><h4>Sections</h4><ul><li><a href="categories/money-benefits.html">Money &amp; Benefits</a></li><li><a href="categories/jobs-immigration.html">Jobs &amp; Immigration</a></li><li><a href="categories/weather-health.html">Weather &amp; Health</a></li><li><a href="categories/consumer-alerts.html">Consumer Alerts</a></li><li><a href="categories/top-headlines.html">Top U.S. Headlines</a></li><li><a href="categories/world.html">World</a></li></ul></nav>
+<nav class="footer-col" aria-label="Company"><h4>Company</h4><ul>
+<li><a href="about.html">About Us</a></li>
+<li><a href="contact.html">Contact</a></li>
+<li><a href="privacy.html">Privacy Policy</a></li>
+<li><a href="terms.html">Terms of Use</a></li>
+<li><a href="corrections.html">Correction Policy</a></li>
+<li><a href="copyright.html">© Copyright / DMCA</a></li>
+<li><a href="advertise.html">📣 Advertise With Us</a></li>
+<li><a href="disclosure.html">Advertising &amp; Affiliate Disclosure</a></li>
+<li><a href="admin.html">Admin</a></li></ul></nav>
+<div class="footer-col"><h4>Readers</h4><ul>
+<li><a href="submit.html">✎ Submit News</a></li>
+<li><a href="support.html">❤ Donate Us</a></li>
+<li><a href="all-news.html">📰 All News</a></li><li><a href="search.html">🔍 Search News</a></li>
+<li><a href="saved.html">🔖 Saved Stories</a></li><li><button type="button" class="why-read-btn" aria-expanded="false" onclick="var p=document.getElementById('why-read-us');var open=p.hidden;p.hidden=!open;this.setAttribute('aria-expanded',open);">Why Read Us?</button><p class="why-read-text" id="why-read-us" hidden>We don’t just copy-paste headlines—we break down global events so they actually make sense. From major shifts in America to stories unfolding across every corner of the world, we bring you the news first, written in our own clear voice and backed by transparent source citations. So you always know not just what happened, but how we know.</p></li></ul>
+<div class="footer-cta"><a class="btn" href="submit.html">✎ Post Your News</a>
+<button type="button" class="ald-download-btn" id="ald-download">⬇ Download App</button></div>
+<p class="install-safe" id="ald-install-safe">✅ Safe to install: this is just our website as an app — no virus, and it asks for no personal permissions. Some phones (Tecno/Infinix/itel) show a standard “Risks may exist” check for every website-installed app; the virus scan passes, and you can safely continue.</p></div>
+</div><div class="footer-bottom"><p>© 2026 America Life Daily. All rights reserved — please do not copy or republish our articles, logo or design without permission. Articles are written in our own words with sources cited. Always confirm important decisions with the official source linked in each story.</p><p>ALD · News That Matters to Your Everyday Life</p></div>
+</div></footer><a class="ald-submit-fab" id="ald-submit-fab" href="submit.html" aria-label="Submit News — post your news" title="Submit News"><span aria-hidden="true">✎</span></a><script>(function(){var fab=document.getElementById('ald-submit-fab');if(!fab)return;if(/\/submit\.html$/.test(location.pathname)){fab.style.display='none';return;}var timer=null,lastY=window.scrollY||0;function schedule(){clearTimeout(timer);timer=setTimeout(function(){fab.classList.add('ald-submit-mini');},6000);}function show(){fab.classList.remove('ald-submit-mini');schedule();}schedule();fab.addEventListener('mouseenter',show);fab.addEventListener('focus',show);window.addEventListener('scroll',function(){var y=window.scrollY||0;if(y<lastY-8)show();lastY=y;},{passive:true});})();</script><script>(function(){/* Version 37: one dim bottom scroll button visible mid-scroll */var b=document.createElement("button");b.type="button";b.className="ald-scroll-fab notranslate";document.body.appendChild(b);var idle=null,scrollT=null;function maxY(){return Math.max(1,document.documentElement.scrollHeight-window.innerHeight);}function upd(){var down=((window.scrollY||0)/maxY())<0.5;b.textContent=down?"↓":"↑";b.title=down?"Go to bottom":"Back to top";b.setAttribute("aria-label",b.title);b.dataset.dir=down?"down":"up";}function dim(){clearTimeout(idle);idle=setTimeout(function(){b.classList.remove("ald-scroll-bright");},2500);}upd();dim();window.addEventListener("scroll",function(){upd();b.classList.add("ald-scroll-active");clearTimeout(scrollT);scrollT=setTimeout(function(){b.classList.remove("ald-scroll-active");upd();},900);},{passive:true});window.addEventListener("resize",upd);b.addEventListener("mouseenter",function(){b.classList.add("ald-scroll-bright");dim();});b.addEventListener("focus",function(){b.classList.add("ald-scroll-bright");dim();});b.addEventListener("click",function(){b.classList.add("ald-scroll-bright");dim();if(b.dataset.dir==="down"){window.scrollTo({top:document.documentElement.scrollHeight,behavior:"smooth"});}else{window.scrollTo({top:0,behavior:"smooth"});}setTimeout(upd,800);});})();</script><script>(function(){var lastY=window.scrollY||0,idle=null,shownAt=Date.now();
+function maxY(){return Math.max(0,document.documentElement.scrollHeight-window.innerHeight);}
+function show(){document.body.classList.remove('ald-fabs-hidden');shownAt=Date.now();arm();}
+function hide(){var y=window.scrollY||0;if(y>120&&y<maxY()-40)document.body.classList.add('ald-fabs-hidden');}
+function arm(){clearTimeout(idle);idle=setTimeout(hide,6000);}
+window.addEventListener('scroll',function(){var y=window.scrollY||0;
+if(y<24||y>maxY()-40){document.body.classList.remove('ald-fabs-hidden');}
+else if(y>lastY+2){document.body.classList.add('ald-fabs-hidden');}
+else if(y<lastY-8){show();}
+lastY=y;arm();},{passive:true});
+document.addEventListener('touchstart',function(e){if(e.target.closest&&e.target.closest('.ald-submit-fab,.ald-scroll-fab,.ald-voice-fab,.ald-voice-gender-fab,.ald-install-wrap,a,button'))return;show();},{passive:true});
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.ald-submit-fab,.ald-scroll-fab,.ald-voice-fab,.ald-voice-gender-fab,.ald-install-wrap,a,button'))return;show();});
+try{installed=localStorage.getItem('ald-app-installed')==='1';}catch(e){}
+function hideInstallUI(){installed=true;try{localStorage.setItem('ald-app-installed','1');}catch(e){}wrap.hidden=true;note.hidden=true;if(dl)dl.style.display='none';if(safe)safe.style.display='none';}
+function showInstallUI(){installed=false;try{localStorage.removeItem('ald-app-installed');}catch(e){}if(dl)dl.style.display='';if(safe)safe.style.display='';}
+var mq=window.matchMedia('(display-mode: standalone)');
+function isStandalone(){return mq.matches||window.navigator.standalone===true;}
+if(isStandalone()){hideInstallUI();return;}
+if(installed){wrap.hidden=true;note.hidden=true;if(dl)dl.style.display='none';if(safe)safe.style.display='none';}
+if(mq.addEventListener)mq.addEventListener('change',function(e){if(e.matches)hideInstallUI();});
+if(navigator.getInstalledRelatedApps)navigator.getInstalledRelatedApps().then(function(apps){if(apps&&apps.length)hideInstallUI();}).catch(function(){});
+function scheduleMini(){clearTimeout(timer);timer=setTimeout(function(){wrap.classList.add('ald-install-mini');note.hidden=true;},6000);}
+function show(){wrap.hidden=false;wrap.classList.remove('ald-install-mini');scheduleMini();}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;showInstallUI();show();});
+btn.addEventListener('click',function(){if(wrap.classList.contains('ald-install-mini')){show();return;}if(deferred){deferred.prompt();deferred.userChoice.then(function(c){deferred=null;if(c&&c.outcome==='accepted')hideInstallUI();else{wrap.hidden=true;note.hidden=true;}});}else{note.hidden=!note.hidden;scheduleMini();}});
+if(dl)dl.addEventListener('click',function(){if(deferred){deferred.prompt();deferred.userChoice.then(function(c){deferred=null;if(c&&c.outcome==='accepted')hideInstallUI();else{wrap.hidden=true;note.hidden=true;}});}else{note.innerHTML='To install: open this site in Chrome or Edge and tap <strong>Install app</strong> in the browser menu. On iPhone Safari: <strong>Share</strong> then <strong>Add to Home Screen</strong>.';note.hidden=false;scheduleMini();}});
+window.addEventListener('scroll',function(){var y=window.scrollY||0;if(y<lastY-8&&!wrap.hidden)show();lastY=y;},{passive:true});
+var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&/safari/i.test(navigator.userAgent)&&!/crios|fxios/i.test(navigator.userAgent);
+if(ios&&!installed)show();
+document.addEventListener('click',function(e){if(!note.hidden&&!note.contains(e.target)&&e.target!==btn&&e.target!==dl)note.hidden=true;});window.addEventListener('appinstalled',hideInstallUI);
+})();</script><style>#ald-gonetap:not([hidden]){display:block!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}</style><div id="ald-gonetap" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:70;width:min(360px,94vw);box-sizing:border-box;background:#ffffff;color:#14213d;border:1px solid rgba(20,33,61,.15);border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.28);padding:16px 16px 14px;text-align:center;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"><button type="button" id="ald-gonetap-close" aria-label="Close" style="position:absolute;top:2px;right:4px;width:44px;height:44px;background:none;border:none;box-shadow:none;color:#5b6472;font-size:24px;line-height:1;cursor:pointer;padding:0">&times;</button><div style="font-weight:800;font-size:17px;padding:0 36px">America Life Daily</div><div id="ald-gonetap-sub" style="font-size:14px;color:#4b5563;margin:4px 0 12px">Sign in with your Gmail</div><div id="ald-gonetap-btn" style="display:flex;justify-content:center;min-height:44px"></div><button type="button" id="ald-gonetap-optin" hidden style="margin-top:10px;width:100%;min-height:48px;border:0;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 6px 18px rgba(0,102,255,.35)">✉️ Get news by email</button><div id="ald-gonetap-optmsg" style="font-size:13px;color:#4b5563;margin-top:8px"></div></div><script>(function(){if(/\/(admin|submit)\.html$/.test(location.pathname))return;var _d=new Date(),today=_d.getFullYear()+'-'+(_d.getMonth()+1)+'-'+_d.getDate();var mig=false,openToday=false;try{var _sub=/\/subscribe\.html$/.test(location.pathname)&&!localStorage.getItem('ald-news-optin');if(_sub){try{sessionStorage.removeItem('ald-gonetap-ts');sessionStorage.removeItem('ald-gonetap-session-done');}catch(e){}}var _signed=/(?:^|; )ald_google_signed=1(?:;|$)/.test(document.cookie)||!!(localStorage.getItem('ald-gmail-stored-v1')||localStorage.getItem('ald-gonetap-done')||localStorage.getItem('ald-gonetap-done2')||localStorage.getItem('ald-reader')||localStorage.getItem('ald-news-optin'));if(_signed&&!_sub){localStorage.setItem('ald-gonetap-done','1');localStorage.setItem('ald-gonetap-done2','1');localStorage.setItem('ald-gmail-stored-v1','1');document.cookie='ald_google_signed=1; Max-Age=34560000; Path=/; SameSite=Lax; Secure';return;}if(sessionStorage.getItem('ald-gonetap-session-done')==='1')return;var _ts=+sessionStorage.getItem('ald-gonetap-ts')||0;if(_ts&&Date.now()-_ts>=15000){sessionStorage.setItem('ald-gonetap-session-done','1');return;}}catch(e){return;}var box=document.getElementById('ald-gonetap'),btn=document.getElementById('ald-gonetap-btn'),shown=false,autoT=null,cred=null;if(mig){var _s=document.getElementById('ald-gonetap-sub');if(_s)_s.textContent='Please sign in once more with your Gmail';}function mark(){try{if(!sessionStorage.getItem('ald-gonetap-ts'))sessionStorage.setItem('ald-gonetap-ts',String(Date.now()));}catch(e){}}var closed=false;function hide(){closed=true;box.hidden=true;}document.getElementById('ald-gonetap-close').addEventListener('click',function(){try{sessionStorage.setItem('ald-gonetap-session-done','1');}catch(e){}hide();});document.getElementById('ald-gonetap-optin').addEventListener('click',function(){var b=this,m=document.getElementById('ald-gonetap-optmsg');if(!cred)return;b.disabled=true;b.textContent='Saving…';fetch('https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_google_news_optin',{method:'POST',keepalive:true,headers:{'apikey':'sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Authorization':'Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Content-Type':'application/json'},body:JSON.stringify({p_credential:cred})}).then(function(res){if(!res||!res.ok)throw 0;try{localStorage.setItem('ald-news-optin','1');localStorage.setItem('ald-gonetap-done','1');localStorage.setItem('ald-gonetap-done2','1');localStorage.setItem('ald-gmail-stored-v1','1');document.cookie='ald_google_signed=1; Max-Age=34560000; Path=/; SameSite=Lax; Secure';}catch(e){}b.hidden=true;if(m)m.textContent='✓ You will get news by email.';setTimeout(hide,2500);}).catch(function(){b.disabled=false;b.textContent='✉️ Get news by email';if(m)m.textContent='Could not save. Please try again.';});});function cb(r){try{var j=JSON.parse(decodeURIComponent(escape(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));localStorage.setItem('ald-reader',JSON.stringify({name:j.name||'',email:j.email||''}));localStorage.setItem('ald-gonetap-done','1');localStorage.setItem('ald-gonetap-done2','1');localStorage.setItem('ald-gmail-stored-v1','1');document.cookie='ald_google_signed=1; Max-Age=34560000; Path=/; SameSite=Lax; Secure';try{sessionStorage.setItem('ald-gonetap-session-done','1');}catch(e){}var _try=0;function _save(){_try++;fetch('https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_google_signin',{method:'POST',keepalive:true,headers:{'apikey':'sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Authorization':'Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Content-Type':'application/json'},body:JSON.stringify({p_credential:r.credential})}).then(function(res){if(res&&res.ok){try{localStorage.setItem('ald-gonetap-done2','1');localStorage.setItem('ald-gmail-stored-v1','1');}catch(e){}}else if(_try<5){setTimeout(_save,2000*_try);}}).catch(function(){if(_try<5){setTimeout(_save,2000*_try);}});}_save();var t=document.getElementById('ald-gonetap-sub');if(t)t.textContent='Welcome'+(j.name?', '+j.name.split(' ')[0]:'')+' — you are signed in.';btn.style.display='none';cred=r.credential;clearTimeout(autoT);var _done=false;try{_done=!!localStorage.getItem('ald-news-optin');}catch(e){}if(_done){setTimeout(hide,1800);}else{var _ob=document.getElementById('ald-gonetap-optin');if(_ob)_ob.hidden=false;var _om=document.getElementById('ald-gonetap-optmsg');if(_om)_om.textContent='Only if you tap this button will we email you news.';setTimeout(function(){if(!closed)hide();},30000);}return;}catch(e){}hide();}function show(){if(shown)return;shown=true;box.hidden=false;mark();setInterval(function(){if(closed)return;if(!document.body.contains(box))document.body.appendChild(box);if(box.hidden)box.hidden=false;if(box.style.display==='none')box.style.display='';},500);var _rem=15000-(Date.now()-(+sessionStorage.getItem('ald-gonetap-ts')||Date.now()));autoT=setTimeout(function(){if(closed)return;try{sessionStorage.setItem('ald-gonetap-session-done','1');}catch(e){}hide();},Math.max(0,_rem));}function init(){if(!window.google||!google.accounts||!google.accounts.id)return;google.accounts.id.initialize({client_id:'1021830713765-j9kvgcm9j4e5ctou567eh1h652ohnspe.apps.googleusercontent.com',callback:cb,auto_select:false,use_fedcm_for_button:true});var _loc='en';try{var _q=new URLSearchParams(location.search).get('lang');var _c=(document.cookie.match(/googtrans=\/en\/([a-zA-Z-]+)/)||[])[1];_loc=(location.pathname.match(/^\/([a-z]{2}(?:-[a-z]{2})?)\//)||[])[1]||_q||_c||localStorage.getItem('ald-lang-manual-v4')||localStorage.getItem('ald-lang')||'en';}catch(e){}google.accounts.id.renderButton(btn,{type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'pill',width:300,logo_alignment:'left',locale:_loc});var n=0,t=setInterval(function(){n++;if(btn.childNodes.length){clearInterval(t);setTimeout(show,800);}else if(n>24){clearInterval(t);}},250);}var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.defer=true;sc.onload=init;document.head.appendChild(sc);})();</script><script src="assets/lang.js?v=36" defer></script></body></html>
