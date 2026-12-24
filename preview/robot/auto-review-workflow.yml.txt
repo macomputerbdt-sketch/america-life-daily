@@ -1,8 +1,10 @@
-# INACTIVE TEMPLATE (Version 41 preview). On live approval this file moves to
+# INACTIVE TEMPLATE (Version 41.1 preview). Robot name: ALD Robot
+# (Admin shows Review by ALD Robot; run ald-robot-decide.sql once in
+# Supabase on live approval so decided_by='ALD Robot'). On live approval this file moves to
 # .github/workflows/auto-review.yml and the review token is added ONCE as the
 # GitHub Secret ALD_REVIEW_TOKEN (never in code, never in chat).
 # Then the robot reviews every 30 minutes with no Muse and no credit cost.
-name: Auto review robot
+name: ALD Robot review
 
 on:
   schedule:

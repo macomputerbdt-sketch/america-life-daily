@@ -85,4 +85,6 @@ _q = '"The central bank held interest rates steady on Tuesday citing cooling inf
 check("overlong quotes held", {**GOOD, "story": GOOD["story"] + " " + _q + " " + _q + " " + _q}, SRC, "hold")
 check("own photo with permission passes", {**GOOD, "story": GOOD["story"].replace(
       "Photo: Wikimedia Commons, public domain.", "Own photo, used with permission.")}, SRC, "approve")
+assert R.ROBOT_NAME == "ALD Robot"
+print("PASS robot name: ALD Robot")
 print("ALL PASS")

@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""America Life Daily auto-review robot (Version 41.1 preview).
+"""ALD Robot - America Life Daily review robot (Version 41.1 preview).
+
+Name: ALD Robot. Every decision it makes is recorded in Admin as
+decided_by = "ALD Robot" (Review by ALD Robot), never as Muse review.
 
 Runs WITHOUT Muse: a scheduled GitHub Actions job calls this script.
 Safety model - the robot only decides when it is sure:
@@ -41,6 +44,7 @@ SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "sb_publishable_ELrqGhWsF-I3SDJLHI
 TOKEN = os.environ.get("ALD_REVIEW_TOKEN", "")
 LIVE = os.environ.get("ALD_ROBOT_LIVE") == "1"
 MAX_PER_RUN = 10
+ROBOT_NAME = "ALD Robot"  # shown in Admin as who reviewed/decided
 
 TRUSTED = {
     "reuters.com", "apnews.com", "bbc.com", "bbc.co.uk", "aljazeera.com",
@@ -133,7 +137,7 @@ def fetch_source_text(url):
     """Only trusted https hosts are fetched (no SSRF surface)."""
     if not url.startswith("https://") or not trusted_host(host_of(url)):
         return None
-    req = urllib.request.Request(url, headers={"User-Agent": "AmericaLifeDaily-ReviewRobot/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "ALD-Robot/1.1 (America Life Daily)"})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
             if r.status != 200 or not r.geturl().startswith("https://") \
@@ -289,11 +293,11 @@ def judge(sub, approved, source_text="__FETCH__"):
 
 def main():
     if not TOKEN:
-        print("robot: no ALD_REVIEW_TOKEN secret set; nothing done")
+        print(f"{ROBOT_NAME}: no ALD_REVIEW_TOKEN secret set; nothing done")
         return 0
     pending = rpc("ald_token_pending_detail", {"p_token": TOKEN}) or []
     if not pending:
-        print("robot: pending=0")
+        print(f"{ROBOT_NAME}: pending=0")
         return 0
     approved = []
     for offset in (0, 50, 100, 150):
@@ -310,14 +314,17 @@ def main():
     for sub in pending[:MAX_PER_RUN]:
         verdict, reason = judge(sub, approved)
         counts[verdict] += 1
-        print(f"robot: {verdict} ({reason})")  # no title/name/email ever
+        print(f"{ROBOT_NAME}: {verdict} ({reason})")  # no title/name/email ever
         if LIVE and verdict in ("approve", "reject"):
-            rpc("ald_token_decide", {"p_token": TOKEN, "p_id": sub["id"],
+            # ald_robot_decide records decided_by='ALD Robot' in Admin
+            # (Review by ALD Robot), separate from Muse review.
+            rpc("ald_robot_decide", {"p_token": TOKEN, "p_id": sub["id"],
                                      "p_approve": verdict == "approve",
-                                     "p_note": None if verdict == "approve" else reason})
+                                     "p_note": None if verdict == "approve"
+                                               else f"Review by {ROBOT_NAME}: {reason}"})
             if verdict == "approve":
                 approved.append(sub)  # later items duplicate-check against it
-    print(f"robot: done approve={counts['approve']} reject={counts['reject']} "
+    print(f"{ROBOT_NAME}: done approve={counts['approve']} reject={counts['reject']} "
           f"hold={counts['hold']} live={LIVE}")
     return 0
 
