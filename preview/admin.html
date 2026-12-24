@@ -2118,7 +2118,7 @@ if(tab)tab.addEventListener("click",function(ev){
 })();
 </script>
 <!-- reset form removed 2026-12-19 after use; backend RPC kept for privately generated codes -->
-</article></main><script src="preview/assets/community.js?v=38.8"></script><script>
+</article></main><script src="preview/assets/community.js?v=38.9"></script><script>
 /* Admin refresh stays logged in (2026-12-23, Tanvir): password kept in
    sessionStorage only (same tab; tab/browser close clears it, Logout
    clears it). On refresh it is re-checked by the normal login flow;
@@ -2220,18 +2220,22 @@ function paint(){document.querySelectorAll("#published-list .review-card").forEa
  if(!b){b=document.createElement("span");b.className="ald-view-count notranslate";b.setAttribute("translate","no");
   b.style.cssText="display:inline-flex;align-items:center;gap:5px;margin:8px 0 2px;padding:6px 14px;border-radius:999px;background:linear-gradient(135deg,#14213d,#0066ff);color:#fff;font-weight:800;font-size:14px;box-shadow:0 5px 14px rgba(0,102,255,.3)";
   var h=card.querySelector("h3");if(h&&h.parentNode)h.parentNode.insertBefore(b,h.nextSibling);else card.appendChild(b);}
- var n=counts?(counts["c:"+id]||0):null;card.setAttribute("data-ald-views",n==null?"0":String(n));b.textContent="👁 "+(n==null?"0":n)+" views";});if(counts)try{window.dispatchEvent(new Event("ald-views-ready"));}catch(e){}}
+ var n=counts?(counts["c:"+id]||0):null;var vs=String(n==null?0:n);if(card.getAttribute("data-ald-views")!==vs)card.setAttribute("data-ald-views",vs);var tx="👁 "+vs+" views";if(b.textContent!==tx)b.textContent=tx;});}
 function load(){if(loading||counts){paint();return;}var tries=[];try{var sp=sessionStorage.getItem("ald-admin-session-pw");if(sp)tries.push(sp);}catch(e){}if(window.__aldOwnerPw&&tries.indexOf(window.__aldOwnerPw)<0)tries.push(window.__aldOwnerPw);if(!tries.length){paint();return;}loading=true;
  function attempt(i){if(i>=tries.length){loading=false;paint();return;}
   fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_admin_story_views",{method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_password:tries[i]})})
   .then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&typeof d==="object"&&!Array.isArray(d)){counts=d;loading=false;paint();}else attempt(i+1);}).catch(function(){attempt(i+1);});}
  attempt(0);}
 var box=document.getElementById("published-list");
-if(box)new MutationObserver(function(){paint();if(!counts)load();}).observe(box,{childList:true});
-setInterval(function(){paint();if(!counts)load();},4000);paint();load();
+var paintQueued=false;function queuePaint(){if(paintQueued)return;paintQueued=true;requestAnimationFrame(function(){paintQueued=false;paint();if(!counts)load();});}
+if(box)new MutationObserver(queuePaint).observe(box,{childList:true});
+/* Version 38.9: no forever 4s repaint of ~200 cards (phone hang);
+   retry only until counts arrive, then stop and announce once. */
+var tries=0,iv=setInterval(function(){tries++;if(counts){clearInterval(iv);paint();try{window.dispatchEvent(new Event("ald-views-ready"));}catch(e){}return;}if(tries>30){clearInterval(iv);return;}load();},2000);
+paint();load();
 })();</script>
 <style>/* Version 38.2 preview: Published card half photo / half text, beautiful */
-#published-list .pub-card{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:0!important;align-items:stretch!important;padding:0!important;margin:0 0 12px!important;border-radius:18px!important;box-sizing:border-box!important;max-width:100%!important;overflow:hidden!important;min-height:196px!important}
+#published-list .pub-card{content-visibility:auto;contain-intrinsic-size:auto 196px;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:0!important;align-items:stretch!important;padding:0!important;margin:0 0 12px!important;border-radius:18px!important;box-sizing:border-box!important;max-width:100%!important;overflow:hidden!important;min-height:196px!important}
 #published-list .pub-card>img.photo{width:100%!important;min-width:0!important;max-width:none!important;height:100%!important;min-height:196px!important;max-height:none!important;object-fit:cover!important;object-position:center!important;flex:none!important;margin:0!important;border-radius:0!important;display:block!important}
 #published-list .pub-card>.pub-photo-placeholder{width:100%!important;min-width:0!important;height:100%!important;min-height:196px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;background:linear-gradient(160deg,#071633,#0b3d91 60%,#e8112d 140%)!important;color:#fff!important;font-weight:900!important;box-sizing:border-box!important}
 #published-list .pub-photo-placeholder .ald-blocks{display:flex;gap:5px}#published-list .pub-photo-placeholder .ald-blocks span{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;font-size:19px;background:#003d99}#published-list .pub-photo-placeholder .ald-blocks span:nth-child(2){background:#e8112d}
@@ -2253,11 +2257,15 @@ setInterval(function(){paint();if(!counts)load();},4000);paint();load();
 @media(max-width:420px){#published-list .pub-card{min-height:178px!important}#published-list .pub-card>img.photo{min-height:178px!important}#published-list .pub-card .pub-main{padding:11px 12px!important}#published-list .pub-card h3{font-size:15px}#published-list .pub-card .excerpt{-webkit-line-clamp:2}}
 @media(min-width:641px){#published-list .pub-card{min-height:210px!important}#published-list .pub-card>img.photo{min-height:210px!important}#published-list .pub-card h3{font-size:17px}}
 </style>
-<script>/* Version 38.8 preview (search fix): search ALL published; even 2 letters bring matching news to the front (title-prefix first, then title-word prefix, then contains); exact title first; clearing restores top-viewed 20/50/100 + See More */
+<script>/* Version 38.9 preview (performance): same search as 38.8 (all published,
+   2 letters match, best first, clear restores top-viewed 20/50/100 + See More)
+   but light on the phone: card text cached once (no full textContent scan of
+   ~200 cards per keystroke), one debounced input listener, coalesced apply,
+   no 500ms polling, display/outline touched only when changed. */
 (function(){
  var sec=document.getElementById("admin-sec-published"),list=document.getElementById("published-list");
  if(!sec||!list||document.getElementById("ald-pub-tools"))return;
- var pageSize=20,shown=20,seq=0;
+ var pageSize=20,shown=20,seq=0,queued=false,searchTimer=null,lastQ=null,lastTop=null,lastCount="";
  var tools=document.createElement("div");tools.className="ald-pub-tools";tools.id="ald-pub-tools";
  var lab=document.createElement("label");lab.textContent="Show ";
  var sel=document.createElement("select");sel.id="ald-pub-size";sel.setAttribute("aria-label","News per load");
@@ -2268,83 +2276,81 @@ setInterval(function(){paint();if(!counts)load();},4000);paint();load();
  list.parentNode.insertBefore(tools,list);
  var more=document.createElement("button");more.type="button";more.id="ald-pub-more";more.textContent="See More";
  list.parentNode.insertBefore(more,list.nextSibling);
- function cards(){return Array.prototype.filter.call(list.children,function(c){return c.classList&&c.classList.contains("review-card");});}
+ function cards(){var out=[],ch=list.children;for(var i=0;i<ch.length;i++)if(ch[i].classList&&ch[i].classList.contains("review-card"))out.push(ch[i]);return out;}
  function norm(t){return String(t||"").toLowerCase().replace(/[^a-z0-9\u00c0-\u024f\u0980-\u09ff]+/g," ").trim();}
  function stamp(c){
-  if(!c.getAttribute("data-ald-idx"))c.setAttribute("data-ald-idx",++seq);
-  /* Refresh every time: headline text can change after translation/load,
-     a one-time stamp kept stale text and search missed matching news. */
-  var h=c.querySelector("h3");c.setAttribute("data-ald-title",norm(h?h.textContent:""));
-  if(!c.getAttribute("data-ald-orig"))c.setAttribute("data-ald-orig",(c.getAttribute("data-search")||"").slice(0,4000));
-  c.setAttribute("data-search",(c.getAttribute("data-ald-orig")+" "+(c.textContent||"")).toLowerCase().slice(0,6000));
+  if(c._aldIdx==null)c._aldIdx=++seq;
+  var h=c.querySelector("h3"),title=norm(h?h.textContent:"");
+  /* Rebuild the cached haystack only when the headline actually changed
+     (e.g. translation finished), never on every keystroke. */
+  if(c._aldTitle!==title||c._aldHay==null){
+   c._aldTitle=title;
+   c._aldHay=norm((c.getAttribute("data-search")||"").slice(0,1500)+" "+title);
+   c._aldTwords=title.split(" ").filter(Boolean);
+  }
  }
- function matching(){
-  var q=norm(((document.getElementById("admin-search")||{}).value||""));
-  var all=cards();all.forEach(stamp);
-  if(!q)return all.slice().sort(function(a,b){return ((+b.getAttribute("data-ald-views")||0)-(+a.getAttribute("data-ald-views")||0))||((+a.getAttribute("data-ald-idx"))-(+b.getAttribute("data-ald-idx")));});
-  var words=q.split(" ").filter(Boolean);
-  var scored=[];
-  all.forEach(function(c){
-   var title=c.getAttribute("data-ald-title")||"";
-   var hay=norm(c.getAttribute("data-search")||c.textContent||"");
-   var twords=title.split(" ").filter(Boolean),hwords=hay.split(" ").filter(Boolean);
-   /* Every typed word must match somewhere: as the start of a word
-      (so even 2 letters like "ch" match China/Chile) or inside a word. */
-   if(!words.every(function(w){return hay.indexOf(w)>-1;}))return;
+ function matching(all,q){
+  all.forEach(stamp);
+  if(!q)return all.slice().sort(function(a,b){return ((+b.getAttribute("data-ald-views")||0)-(+a.getAttribute("data-ald-views")||0))||(a._aldIdx-b._aldIdx);});
+  var words=q.split(" ").filter(Boolean),scored=[];
+  for(var i=0;i<all.length;i++){
+   var c=all[i],title=c._aldTitle,hay=c._aldHay,twords=c._aldTwords,ok=true;
+   for(var w=0;w<words.length;w++)if(hay.indexOf(words[w])<0){ok=false;break;}
+   if(!ok)continue;
    var score=0;
    if(title===q)score+=100000;
-   else if(title.indexOf(q)===0)score+=60000; /* headline starts with typed letters: front */
+   else if(title.indexOf(q)===0)score+=60000;
    else if(twords.some(function(t){return t.indexOf(q)===0;}))score+=40000;
    else if(title.indexOf(q)>-1)score+=20000;
    words.forEach(function(w){
     if(twords.indexOf(w)>-1)score+=3000;
     else if(twords.some(function(t){return t.indexOf(w)===0;}))score+=2000;
     else if(title.indexOf(w)>-1)score+=1000;
-    else if(hwords.some(function(t){return t.indexOf(w)===0;}))score+=300;
     else score+=100;
    });
    if(words.every(function(w){return title.indexOf(w)>-1;}))score+=5000;
-   scored.push({c:c,score:score,views:+c.getAttribute("data-ald-views")||0,idx:+c.getAttribute("data-ald-idx")});
-  });
+   scored.push({c:c,score:score,views:+c.getAttribute("data-ald-views")||0,idx:c._aldIdx});
+  }
   scored.sort(function(a,b){return b.score-a.score||b.views-a.views||a.idx-b.idx;});
   return scored.map(function(x){return x.c;});
  }
  function apply(){
+  queued=false;
   var q=norm(((document.getElementById("admin-search")||{}).value||""));
-  var found=matching(),all=cards();
-  /* Version 38.4: reorder only when order changes; pause observer
-     while moving nodes (appendChild retriggered apply() forever). */
+  var all=cards();if(!all.length){count.textContent="";more.style.display="none";return;}
+  var found=matching(all,q);
   var cur=cards(),need=found.length!==cur.length||found.some(function(c,i){return cur[i]!==c;});
-  if(need){obs.disconnect();found.forEach(function(c){list.appendChild(c);});obs.observe(list,{childList:true});}
-  all.forEach(function(c){c.style.display="none";});
-  var limit=q?found.length:shown; /* searching ignores 20/50/100: every match shows */
-  found.slice(0,limit).forEach(function(c){c.style.display="";});
-  found.slice(limit).forEach(function(c){var im=c.querySelector("img");if(im){im.loading="lazy";im.decoding="async";}});
-  var vis=Math.min(limit,found.length);
-  count.textContent=found.length?(q?("Showing "+vis+" match"+(vis===1?"":"es")+" of "+all.length+" published"):("Showing "+vis+" of "+found.length)):(q?"No published news matches your search.":"");
-  more.style.display=(!q&&shown<found.length)?"block":"none";
-  more.textContent="See More (+"+pageSize+")";
-  all.forEach(function(c){c.style.outline="";c.style.boxShadow="";});
-  if(!q&&found.length&&(+found[0].getAttribute("data-ald-views")||0)>0){found[0].style.outline="3px solid #f5b301";found[0].style.boxShadow="0 10px 28px rgba(245,179,1,.35)";}
-  count.textContent=count.textContent+(q?"":" · 🔥 Top viewed first");
+  if(need){obs.disconnect();var frag=document.createDocumentFragment();found.forEach(function(c){frag.appendChild(c);});list.appendChild(frag);obs.observe(list,{childList:true});}
+  var limit=q?found.length:shown,vis=Math.min(limit,found.length),showSet=new Set(found.slice(0,limit));
+  all.forEach(function(c){var d=showSet.has(c)?"":"none";if(c.style.display!==d)c.style.display=d;});
+  var txt=found.length?(q?("Showing "+vis+" match"+(vis===1?"":"es")+" of "+all.length+" published"):("Showing "+vis+" of "+found.length+" · 🔥 Top viewed first")):(q?"No published news matches your search.":"");
+  if(txt!==lastCount){count.textContent=txt;lastCount=txt;}
+  var md=(!q&&shown<found.length)?"block":"none";
+  if(more.style.display!==md)more.style.display=md;
+  var mt="See More (+"+pageSize+")";if(more.textContent!==mt)more.textContent=mt;
+  var top=(!q&&found.length&&(+found[0].getAttribute("data-ald-views")||0)>0)?found[0]:null;
+  if(top!==lastTop){
+   if(lastTop){lastTop.style.outline="";lastTop.style.boxShadow="";}
+   if(top){top.style.outline="3px solid #f5b301";top.style.boxShadow="0 10px 28px rgba(245,179,1,.35)";}
+   lastTop=top;
+  }
  }
- sel.addEventListener("change",function(){pageSize=parseInt(sel.value,10)||20;shown=pageSize;apply();});
- more.addEventListener("click",function(){shown+=pageSize;apply();});
- var search=document.getElementById("admin-search"),lastQ="";
+ function queueApply(){if(queued)return;queued=true;requestAnimationFrame(apply);}
+ sel.addEventListener("change",function(){pageSize=parseInt(sel.value,10)||20;shown=pageSize;queueApply();});
+ more.addEventListener("click",function(){shown+=pageSize;queueApply();});
+ var search=document.getElementById("admin-search");
  function onSearch(){
   var q=search?search.value.trim():"";
+  if(q===lastQ)return;lastQ=q;
   if(q){var tab=document.getElementById("tab-published");if(tab&&tab.getAttribute("aria-selected")!=="true")tab.click();}
   else shown=pageSize;
-  lastQ=q;apply();setTimeout(apply,60);
+  queueApply();
  }
- if(search){["input","keyup","search","change"].forEach(function(ev){search.addEventListener(ev,onSearch);});}
- /* Safety net: if a phone keyboard/translate layer swallows the input
-    event, notice the changed value and search anyway. */
- setInterval(function(){if(search&&search.value.trim()!==lastQ)onSearch();},500);
- var obs=new MutationObserver(function(){apply();});obs.observe(list,{childList:true});
- window.addEventListener("ald-views-ready",function(){apply();});
- apply();
- if(/[?&]tab=published/.test(location.search)){var tries=0;var iv=setInterval(function(){tries++;var panel=document.getElementById("admin-panel"),tab=document.getElementById("tab-published");if(panel&&tab&&panel.style.display!=="none"){tab.click();clearInterval(iv);}if(tries>120)clearInterval(iv);},500);}
+ if(search)search.addEventListener("input",function(){clearTimeout(searchTimer);searchTimer=setTimeout(onSearch,120);});
+ var obs=new MutationObserver(queueApply);obs.observe(list,{childList:true});
+ window.addEventListener("ald-views-ready",queueApply);
+ queueApply();
+ if(/[?&]tab=published/.test(location.search)){var tries=0;var iv=setInterval(function(){tries++;var panel=document.getElementById("admin-panel"),tab=document.getElementById("tab-published");if(panel&&tab&&panel.style.display!=="none"){tab.click();clearInterval(iv);}if(tries>40)clearInterval(iv);},500);}
 })();
 </script>
 </body></html>

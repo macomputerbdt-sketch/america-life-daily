@@ -446,7 +446,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
   /* Version 38.8 preview: Published search is owned by the preview
      search script (word/prefix match, best match first). This older
      exact-phrase filter must not hide its matches, so pub is excluded. */
-  [list,contacts,rej].forEach(function(box){if(!box)return;
+  [list,contacts,rej].forEach(function(box){if(!box)return;var sec=box.closest?box.closest("section"):null;if(sec&&sec.style.display==="none")return; /* Version 38.9: hidden lists are not scanned per keystroke (phone hang) */
    var cards=box.querySelectorAll(".review-card"),shown=0;
    cards.forEach(function(c){var hit=!q||(c.getAttribute("data-search")||"").indexOf(q)>-1;c.style.display=hit?"":"none";if(hit)shown++;});
    var empty=box.querySelector(".admin-empty");
@@ -455,7 +455,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
   });
  }
  if(search)search.addEventListener("input",applySearch);
- function stampSearch(card,r){card.setAttribute("data-search",((r.title||"")+" "+(r.name||"")+" "+(CATS[r.category]||r.category||"")+" "+(r.story||"")).toLowerCase());}
+ function stampSearch(card,r){card.setAttribute("data-search",((r.title||"")+" "+(r.name||"")+" "+(CATS[r.category]||r.category||"")+" "+(r.story||"").slice(0,800)).toLowerCase());} /* Version 38.9: light stamp */
  var lo=document.getElementById("admin-logout");if(lo)lo.addEventListener("click",function(){pw="";list.textContent="";if(pub)pub.textContent="";if(contacts)contacts.textContent="";if(rej)rej.textContent="";if(search)search.value="";setCount("count-pending",0);setCount("count-published",0);setCount("count-contacts",0);setCount("count-rejected",0);setTab("none");st2.className="form-status";st2.textContent="";showLogged(false);});
  var rf=document.getElementById("admin-refresh");if(rf)rf.addEventListener("click",function(){if(pw){load();loadRejected();}});
  function loadRejected(tries){if(!rej||!pw)return;if(!window.__aldOwnerPw){rej.textContent="🔒 Owner only. Tap the Rejected tab and enter the owner password.";rpc("ald_admin_rejected_count",{p_password:pw},30000).then(function(n){setCount("count-rejected",typeof n==="number"?n:((n&&n.count)||0));}).catch(function(){});return;}rej.textContent="Loading rejected news… please wait";setCount("count-rejected","…");
@@ -491,6 +491,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
   aldPublishedAll().then(function(rows){rows=rows||[];
    pub.textContent="";setCount("count-published",rows.length);aldRememberPhotos(rows);
    if(!rows.length){pub.appendChild(el("p","admin-empty","No published community news yet."));retranslate();return;}
+   var frag=document.createDocumentFragment(); /* Version 38.9: build off-DOM, one insert (no per-card layout/observer churn) */
    rows.forEach(function(r){var c=el("div","review-card pub-card");stampSearch(c,r);
     var pim=photoImg(r,"photo");
     function pubPlaceholder(){var ph=el("div","pub-photo-placeholder");var bl=el("div","ald-blocks");["A","L","D"].forEach(function(x){bl.appendChild(el("span",null,x));});ph.appendChild(bl);ph.appendChild(el("div",null,"📰 America Life Daily"));return ph;}
@@ -506,7 +507,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
     var del=el("button","reject pub-del","🗑 Delete");del.type="button";
     del.addEventListener("click",function(){window.aldDeleteConfirm("Move this published news to Rejected?",r.title||"Untitled","It will disappear from the site and go to the Rejected tab. You can approve it again later from there.","🗑 Move to Rejected").then(function(yes){if(!yes)return;del.disabled=true;
      rpc("ald_admin_move_published_to_rejected",{p_password:pw,p_id:r.id}).then(function(){loadApproved();loadRejected();}).catch(function(e){window.aldAlert(e.message);del.disabled=false;});}); });
-    act.appendChild(del);main.appendChild(act);c.appendChild(main);pub.appendChild(c);});applySearch();retranslate();
+    act.appendChild(del);main.appendChild(act);c.appendChild(main);frag.appendChild(c);});pub.appendChild(frag);applySearch();retranslate();
   }).catch(function(e){
    if((tries||0)<2){pub.textContent="Connection slow — loading published posts again…";setTimeout(function(){loadApproved((tries||0)+1);},1500);return;}
    pub.textContent="";setCount("count-published",0);
@@ -572,7 +573,7 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
    contacts.appendChild(el("p",null,"Contacts could not load. Check internet and tap Refresh above. ("+e.message+")"));});}
  function load(){list.textContent="Loading…";
   rpc("ald_admin_pending",{p_password:pw}).then(function(rows){
-   showLogged(true);if(window.__aldWhoami)window.__aldWhoami(pw);var _lb=document.querySelector("#admin-login button[type=submit]");if(_lb){_lb.disabled=false;_lb.textContent="Login & Review";}var _li=document.getElementById("a-pw");if(_li)_li.value="";loadApproved();loadContacts();loadRejected();
+   showLogged(true);if(window.__aldWhoami)window.__aldWhoami(pw);var _lb=document.querySelector("#admin-login button[type=submit]");if(_lb){_lb.disabled=false;_lb.textContent="Login & Review";}var _li=document.getElementById("a-pw");if(_li)_li.value="";loadApproved();/* Version 38.9: Contacts/Rejected load after Published paints (login hang fix); tabs still load instantly on tap */setTimeout(function(){if(!pw)return;var tc=document.getElementById("tab-contacts"),tr=document.getElementById("tab-rejected");if(!tc||tc.getAttribute("aria-selected")!=="true")loadContacts();if(!tr||tr.getAttribute("aria-selected")!=="true")loadRejected();},2500);
    list.textContent="";setCount("count-pending",rows.length);aldRememberPhotos(rows);st2.className="form-status ok";st2.textContent=rows.length?rows.length+" submission(s) waiting for review.":"No submissions waiting. All clear!";
    if(!rows.length)list.appendChild(el("p","admin-empty","🎉 No submissions waiting. All clear!"));
    rows.forEach(function(r){var c=el("div","review-card");stampSearch(c,r);
