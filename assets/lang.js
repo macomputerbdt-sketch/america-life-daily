@@ -520,12 +520,6 @@
       return navigator.serviceWorker.ready.then(function(){return reg;});
     });
   }
-  bannerInstall.addEventListener('click',function(){
-    if(deferred){var d=deferred;deferred=null;banner.hidden=true;
-      d.prompt();d.userChoice.then(function(c){
-        if(c&&c.outcome==='accepted')markInstalled();}).catch(function(){});}
-    else{banner.hidden=true;note.hidden=false;dim();}
-  });
   btn.addEventListener('click',function(){
     if(!window.isSecureContext){toast('secure');return;}
     if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){toast('unsupported');return;}
@@ -713,16 +707,36 @@
    id:['Pasang America Life Daily','Berita dalam bahasa Anda, cepat dan offline.','Pasang','Nanti']};
   var bt=BT[String(blang).toLowerCase()]||BT.en;
   banner.setAttribute('dir',(blang==='ar'||blang==='ur')?'rtl':'ltr');
-  banner.style.cssText='position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:1002;width:min(420px,94vw);box-sizing:border-box;background:linear-gradient(135deg,#14213d,#1d3260);color:#fff;border:1.5px solid #f2c14e;border-radius:18px;box-shadow:0 12px 34px rgba(0,0,0,.4);padding:14px 16px;font-family:system-ui,-apple-system,sans-serif';
-  banner.innerHTML='<div style="display:flex;gap:12px;align-items:center">'
-   +'<img src="/assets/icon-192.svg" alt="" width="46" height="46" style="border-radius:12px;flex:none">'
-   +'<div style="min-width:0"><div style="font-weight:800;font-size:16px;line-height:1.25"></div>'
-   +'<div style="font-size:13px;opacity:.88;line-height:1.4;margin-top:2px"></div></div></div>'
-   +'<div style="display:flex;gap:10px;margin-top:12px">'
-   +'<button type="button" id="ald-banner-install" style="flex:1;min-height:46px;border:0;border-radius:999px;background:linear-gradient(135deg,#e8112d,#b3001b);color:#fff;font-weight:800;font-size:15px;cursor:pointer"></button>'
-   +'<button type="button" id="ald-banner-later" style="min-height:46px;padding:0 18px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);font-weight:700;font-size:14px;cursor:pointer"></button></div>';
-  banner.querySelectorAll('div')[2].textContent=bt[0];
-  banner.querySelectorAll('div')[3].textContent=bt[1];
+  /* Version 21.1 (2026-12-24): Install BIG, Later small, very
+     beautiful, best placement = bottom floating card above the
+     corner buttons (thumb reach, covers no header/language/bell
+     buttons, news stays readable above it). One click installs. */
+  var bst=document.createElement('style');
+  bst.textContent='#ald-install-banner{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1002;width:min(440px,94vw);box-sizing:border-box;border-radius:22px;padding:16px;font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(145deg,#ffffff,#fff7e6);color:#14213d;border:1.5px solid #f2c14e;box-shadow:0 18px 44px rgba(20,33,61,.35);animation:aldBannerUp .45s cubic-bezier(.2,.9,.3,1.2)}'
+  +'#ald-install-banner[hidden]{display:none}'
+  +'@keyframes aldBannerUp{from{opacity:0;transform:translate(-50%,26px) scale(.97)}to{opacity:1;transform:translate(-50%,0) scale(1)}}'
+  +'#ald-install-banner .ald-bn-head{display:flex;gap:13px;align-items:center}'
+  +'#ald-install-banner .ald-bn-icon{border-radius:14px;flex:none;box-shadow:0 4px 14px rgba(20,33,61,.3);border:2px solid #f2c14e}'
+  +'#ald-install-banner .ald-bn-title{font-weight:800;font-size:17px;line-height:1.25}'
+  +'#ald-install-banner .ald-bn-sub{font-size:13.5px;opacity:.82;line-height:1.45;margin-top:3px}'
+  +'#ald-install-banner .ald-bn-row{display:flex;gap:10px;margin-top:14px;align-items:stretch}'
+  +'#ald-banner-install{flex:2.6;min-height:58px;border:0;border-radius:999px;background:linear-gradient(135deg,#f02a3c,#b3001b);color:#fff;font-weight:800;font-size:18px;letter-spacing:.2px;cursor:pointer;box-shadow:0 8px 22px rgba(200,16,46,.45);transition:transform .15s ease}'
+  +'#ald-banner-install:active{transform:scale(.97)}'
+  +'#ald-banner-later{flex:1;min-height:58px;padding:0 10px;border-radius:999px;background:transparent;color:#5b6b85;border:1.5px solid rgba(20,33,61,.22);font-weight:700;font-size:14px;cursor:pointer}'
+  +'html[data-theme="dark"] #ald-install-banner{background:linear-gradient(145deg,#1d3260,#14213d);color:#fff;border-color:#f2c14e}'
+  +'html[data-theme="dark"] #ald-banner-later{color:#dbe6f7;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.08)}'
+  +'@media(prefers-color-scheme:dark){html:not([data-theme="light"]) #ald-install-banner{background:linear-gradient(145deg,#1d3260,#14213d);color:#fff}html:not([data-theme="light"]) #ald-banner-later{color:#dbe6f7;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.08)}}'
+  +'@media print{#ald-install-banner{display:none!important}}';
+  document.head.appendChild(bst);
+  banner.innerHTML='<div class="ald-bn-head">'
+   +'<img class="ald-bn-icon" src="/assets/icon-192.svg" alt="" width="52" height="52">'
+   +'<div style="min-width:0"><div class="ald-bn-title"></div>'
+   +'<div class="ald-bn-sub"></div></div></div>'
+   +'<div class="ald-bn-row">'
+   +'<button type="button" id="ald-banner-install"></button>'
+   +'<button type="button" id="ald-banner-later"></button></div>';
+  banner.querySelector('.ald-bn-title').textContent=bt[0];
+  banner.querySelector('.ald-bn-sub').textContent=bt[1];
   document.body.appendChild(banner);
   var bannerInstall=banner.querySelector('#ald-banner-install');
   var bannerLater=banner.querySelector('#ald-banner-later');
@@ -745,6 +759,13 @@
   dim();
   window.addEventListener('beforeinstallprompt',function(e){
     e.preventDefault();deferred=e;show();});
+  /* Version 21.1: one click on the BIG Install button installs. */
+  bannerInstall.addEventListener('click',function(){
+    if(deferred){var d=deferred;deferred=null;banner.hidden=true;
+      d.prompt();d.userChoice.then(function(c){
+        if(c&&c.outcome==='accepted')markInstalled();}).catch(function(){});}
+    else{banner.hidden=true;note.hidden=false;dim();}
+  });
   function markInstalled(){try{localStorage.setItem('ald-app-installed','1');}catch(e){}
     hideFooterInstall();btn.remove();note.remove();banner.remove();}
   window.addEventListener('appinstalled',markInstalled);
