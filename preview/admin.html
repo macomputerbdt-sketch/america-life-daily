@@ -2271,7 +2271,7 @@ setInterval(function(){paint();if(!counts)load();},4000);paint();load();
  function apply(){
   var cards=matching(),all=Array.prototype.filter.call(list.children,function(c){return c.classList&&c.classList.contains("review-card");});
   all.forEach(function(c){c.style.display="none";});
-  cards.slice(0,shown).forEach(function(c){c.style.display="";});
+  cards.slice(0,shown).forEach(function(c){c.style.display="";});cards.slice(shown).forEach(function(c){var im=c.querySelector("img");if(im){im.loading="lazy";im.decoding="async";}});
   var vis=Math.min(shown,cards.length);
   count.textContent=cards.length?("Showing "+vis+" of "+cards.length):"";
   more.style.display=(shown<cards.length)?"block":"none";
@@ -2283,6 +2283,8 @@ setInterval(function(){paint();if(!counts)load();},4000);paint();load();
  if(search)search.addEventListener("input",function(){shown=pageSize;setTimeout(apply,0);});
  new MutationObserver(function(){apply();}).observe(list,{childList:true});
  setInterval(apply,700);apply();
+ /* Faster preview check: open Published tab directly after login */
+ if(/[?&]tab=published/.test(location.search)){var tries=0;var iv=setInterval(function(){tries++;var panel=document.getElementById("admin-panel"),tab=document.getElementById("tab-published");if(panel&&tab&&panel.style.display!=="none"){tab.click();clearInterval(iv);}if(tries>120)clearInterval(iv);},500);}
 })();
 </script>
 </body></html>
