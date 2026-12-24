@@ -3,14 +3,14 @@
 // revalidate) so the phone shows saved data with no buffering, while new
 // community news still arrives live from Supabase on every visit.
 // Images/CSS/JS = cache-first + background refresh. Admin/submit = fresh.
-var VERSION = 'ald-v272'; // Version 24.1: posted news translate fix (one owner + rescue)
+var VERSION = 'ald-v263'; // Version 20: gentle auto-update, reader never moved
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var DATA = 'ald-data-v1'; // latest news list: survives updates
 var IMAGES = 'ald-images-v1'; // latest news photos: survives updates
 var MAX_NEWS = 30; // light: ~30 photos x ~60KB, phone never fills
 var SHELL = ['/', '/offline.html', '/manifest.webmanifest',
-  '/assets/style.css', '/assets/style.css?v=20261223-copyright1', '/assets/community.js?v=182', '/assets/lang.js?v=23', '/favicon.svg', '/assets/ald-logo.svg',
+  '/assets/style.css', '/assets/style.css?v=20261223-copyright1', '/assets/community.js?v=181', '/assets/lang.js?v=15', '/favicon.svg', '/assets/ald-logo.svg',
   '/assets/icon-192.svg', '/assets/icon-512.svg',
   '/categories/money-benefits.html', '/categories/jobs-immigration.html',
   '/categories/weather-health.html', '/categories/consumer-alerts.html',

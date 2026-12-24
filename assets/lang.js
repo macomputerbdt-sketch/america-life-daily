@@ -567,7 +567,61 @@
 
 /* Version 17: top Admin button removed (bottom Admin link stays). */
 
-/* Version 24 (2026-12-24): Trending Now removed at Tanvir request. */
+/* Version 18 (2026-12-24): Trending news on top of homepage.
+   Light: uses cached share/latest.json, idle-loaded, no extra
+   service. Category-diverse newest stories, photo+title+date,
+   horizontal scroll on phone, dark/light beautiful. Homepage
+   (incl. /bn/ /ar/ language links) only. */
+(function(){try{
+  var path=location.pathname;
+  if(!/^\/(bn|hi|ar|ur|es|fr|de|ru|zh-cn|pt|ja|ko|tr|id)?\/?$/.test(path))return;
+  if(document.getElementById('ald-trending'))return;
+  function run(){
+    fetch('/share/latest.json').then(function(r){return r.json();}).then(function(d){
+      var posts=(d&&d.posts)||[];if(posts.length<3)return;
+      var seen={},pick=[];
+      for(var i=0;i<posts.length&&pick.length<6;i++){var c=posts[i].category||'';
+        if(seen[c]&&pick.length<4)continue;seen[c]=1;pick.push(posts[i]);}
+      for(var j=0;pick.length<6&&j<posts.length;j++)
+        if(pick.indexOf(posts[j])<0)pick.push(posts[j]);
+      var st=document.createElement('style');
+      st.textContent='#ald-trending{max-width:1180px;margin:10px auto 4px;padding:0 12px;font-family:Arial,sans-serif}'
+      +'#ald-trending h2{font-size:17px;margin:6px 2px 8px;color:#c8102e}'
+      +'#ald-trending .row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}'
+      +'#ald-trending .row::-webkit-scrollbar{display:none}'
+      +'#ald-trending a.card{flex:0 0 210px;text-decoration:none;border-radius:14px;overflow:hidden;background:#fff;color:#14213d;box-shadow:0 4px 16px rgba(20,33,61,.14)}'
+      +'#ald-trending img{width:100%;height:104px;object-fit:cover;display:block;background:#dbe6f7}'
+      +'#ald-trending .t{font-size:13.5px;font-weight:700;line-height:1.35;padding:8px 10px 2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}'
+      +'#ald-trending .d{font-size:11px;color:#c8102e;font-weight:700;padding:2px 10px 9px}'
+      +'@media(prefers-color-scheme:dark){#ald-trending a.card{background:#121c30;color:#eef2ff}}'
+      +'html[data-theme="dark"] #ald-trending a.card{background:#121c30;color:#eef2ff}'
+      +'html[data-theme="light"] #ald-trending a.card{background:#fff;color:#14213d}';
+      document.head.appendChild(st);
+      var sec=document.createElement('section');sec.id='ald-trending';
+      sec.setAttribute('aria-label','Trending Now');
+      var h=document.createElement('h2');h.textContent='🔥 Trending Now';sec.appendChild(h);
+      var row=document.createElement('div');row.className='row';
+      pick.forEach(function(p){
+        var a=document.createElement('a');a.className='card';
+        a.href='/community.html?id='+encodeURIComponent(p.id);
+        var img=document.createElement('img');img.loading='lazy';img.alt='';
+        img.src='/assets/share/'+p.id+'.svg';
+        img.onerror=function(){img.remove();};
+        var t=document.createElement('div');t.className='t';t.textContent=p.title||'';
+        var dt=document.createElement('div');dt.className='d';
+        try{dt.textContent=new Date(p.approved_at||p.created_at)
+          .toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});}catch(e){}
+        a.appendChild(img);a.appendChild(t);a.appendChild(dt);row.appendChild(a);
+      });
+      sec.appendChild(row);
+      var head=document.querySelector('header.masthead,header');
+      if(head&&head.parentNode)head.parentNode.insertBefore(sec,head.nextSibling);
+      else document.body.insertBefore(sec,document.body.firstChild);
+    }).catch(function(){});
+  }
+  if(window.requestIdleCallback)requestIdleCallback(run,{timeout:2500});
+  else setTimeout(run,600);
+}catch(e){}})();
 
 /* Version 19 (2026-12-24): Install App side button restored.
    Small round ⬇ button left side (globe/bell stay right, no overlap),
@@ -575,38 +629,11 @@
    Tap installs via beforeinstallprompt when available, else shows
    short browser-menu instructions. Hidden in installed app. */
 (function(){try{
-  /* Version 20.1: after install, footer Download App button AND the
-     safe-to-install text below it hide too (not only side button). */
-  function hideFooterInstall(){
-    ['ald-download','ald-install-safe'].forEach(function(id){
-      var el=document.getElementById(id);
-      if(el)el.style.setProperty('display','none','important');});
-  }
-  function showFooterInstall(){
-    ['ald-download','ald-install-safe'].forEach(function(id){
-      var el=document.getElementById(id);
-      if(el)el.style.removeProperty('display');});
-  }
-  var mq=window.matchMedia('(display-mode: standalone)');
-  var installedFlag=false;
-  try{installedFlag=localStorage.getItem('ald-app-installed')==='1';}catch(e){}
-  if(mq.matches||window.navigator.standalone===true||installedFlag){
-    hideFooterInstall();
-    if(mq.addEventListener)mq.addEventListener('change',function(e){
-      if(e.matches)hideFooterInstall();});
-    window.addEventListener('appinstalled',hideFooterInstall);
-    if(navigator.getInstalledRelatedApps)
-      navigator.getInstalledRelatedApps().then(function(apps){
-        if(apps&&apps.length)hideFooterInstall();}).catch(function(){});
-    /* If browser offers install again (app removed), show them back. */
-    window.addEventListener('beforeinstallprompt',function(e){
-      e.preventDefault();
-      try{localStorage.removeItem('ald-app-installed');}catch(err){}
-      showFooterInstall();});
-    return;
-  }
   if(/\/(admin|submit)\.html$/.test(location.pathname))return;
   if(document.getElementById('ald-install-btn'))return;
+  var mq=window.matchMedia('(display-mode: standalone)');
+  if(mq.matches||window.navigator.standalone===true)return;
+  try{if(localStorage.getItem('ald-app-installed')==='1')return;}catch(e){}
   var st=document.createElement('style');
   st.textContent='#ald-install-btn{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:998;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:linear-gradient(135deg,#c8102e,#8b1a1a);color:#fff;border:2px solid #fff;font:700 20px/1 Arial,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(20,33,61,.4);cursor:pointer;transition:opacity .25s ease,transform .25s ease}'
   +'#ald-install-btn.ald-install-hide{opacity:0;visibility:hidden;transform:translateX(-76px);pointer-events:none}'
@@ -624,7 +651,6 @@
   note.id='ald-install-note';note.hidden=true;
   note.innerHTML='<strong>Install App</strong><br>Open browser menu (⋮) and tap <strong>Install app</strong>. On iPhone Safari: <strong>Share</strong> then <strong>Add to Home Screen</strong>.';
   document.body.appendChild(btn);document.body.appendChild(note);
-  /* Version 23 (2026-12-24): big install popup/banner removed at Tanvir request; small side install button + footer Download App stay (hide after install). Front news loads first without download. */
   var deferred=null,lastY=window.scrollY||0,idle=null;
   function dim(){clearTimeout(idle);idle=setTimeout(function(){
     btn.classList.add('ald-install-dim');note.hidden=true;},6000);}
@@ -633,13 +659,13 @@
   window.addEventListener('beforeinstallprompt',function(e){
     e.preventDefault();deferred=e;show();});
   function markInstalled(){try{localStorage.setItem('ald-app-installed','1');}catch(e){}
-    hideFooterInstall();btn.remove();note.remove();}
+    btn.remove();note.remove();}
   window.addEventListener('appinstalled',markInstalled);
   if(navigator.getInstalledRelatedApps)
     navigator.getInstalledRelatedApps().then(function(apps){
       if(apps&&apps.length)markInstalled();}).catch(function(){});
   if(mq.addEventListener)mq.addEventListener('change',function(e){
-    if(e.matches){hideFooterInstall();btn.remove();note.remove();}});
+    if(e.matches){btn.remove();note.remove();}});
   btn.addEventListener('click',function(){
     show();
     if(deferred){var d=deferred;deferred=null;
@@ -648,16 +674,8 @@
       }).catch(function(){});}
     else{note.hidden=!note.hidden;dim();}
   });
-  var dl=document.getElementById('ald-download');
-  if(dl)dl.addEventListener('click',function(){
-    if(deferred){var d=deferred;deferred=null;
-      d.prompt();d.userChoice.then(function(c){
-        if(c&&c.outcome==='accepted')markInstalled();
-      }).catch(function(){});}
-    else{note.hidden=false;dim();}
-  });
   document.addEventListener('click',function(e){
-    if(!note.hidden&&!note.contains(e.target)&&e.target!==btn&&e.target!==dl)
+    if(!note.hidden&&!note.contains(e.target)&&e.target!==btn)
       note.hidden=true;});
   window.addEventListener('scroll',function(){
     var y=window.scrollY||0;
@@ -749,167 +767,4 @@
         if(document.visibilityState==='visible')checkUpdate(reg);});
       addEventListener('online',function(){checkUpdate(reg);});
     }).catch(function(){});
-}catch(e){}})();
-
-/* Version 23.1: early head script fast-translates ALL headlines+
-   summaries (see pages); this hero code is only a fallback and
-   skips nodes already done. Version 22: hero headline+summary.
-   Root cause: top card is built by inline cached/independent loaders
-   (no direct-translate) and can be marked notranslate before the page
-   language is known, so it stayed English on Arabic/Bangla pages.
-   Fix only hero: direct-translate .feed-top headline+excerpt to the
-   page language, watch for dynamically loaded/replaced top card and
-   language changes, retry, cache. English page untouched. */
-(function(){try{
-  function pageLang(){
-    var m=location.pathname.match(/^\/(bn|hi|zh-cn|ar|ur|es|fr|de|ru|pt|ja|ko|tr|id)\/?$/);
-    if(m)return m[1]==='zh-cn'?'zh-CN':m[1];
-    try{var q=new URLSearchParams(location.search).get('lang');
-      if(q)return q==='zh-cn'?'zh-CN':q;}catch(e){}
-    var c=document.cookie.match(/(?:^|; *)googtrans=\/en\/([^;]+)/);
-    if(c)return decodeURIComponent(c[1]);
-    try{
-      if(localStorage.getItem('ald-lang-manual-v4')){
-        var ml=localStorage.getItem('ald-lang');if(ml)return ml;}
-      var g=JSON.parse(localStorage.getItem('ald-geo-lang')||'null');
-      if(g&&g.lang)return g.lang;
-    }catch(e){}
-    var combo=document.querySelector('select.goog-te-combo');
-    if(combo&&combo.value)return combo.value;
-    return 'en';
-  }
-  function hash(x){var h=5381;for(var i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return h.toString(36);}
-  function trText(text,target){
-    var key='ald-hero-tr-'+target+'-'+hash(text)+'-'+text.length;
-    try{var v=localStorage.getItem(key);if(v)return Promise.resolve(v);}catch(e){}
-    var url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='
-      +encodeURIComponent(target)+'&dt=t&q='+encodeURIComponent(text);
-    return fetch(url).then(function(r){if(!r.ok)throw 0;return r.json();})
-      .then(function(d){
-        if(d&&d[2]&&String(d[2]).toLowerCase()===String(target).toLowerCase())return text;
-        var out='';((d&&d[0])||[]).forEach(function(s){if(s&&s[0])out+=s[0];});
-        if(!out)throw 0;
-        try{localStorage.setItem(key,out);}catch(e){}
-        return out;
-      });
-  }
-  function fixNode(node,target){
-    if(!node)return;
-    /* Version 24.1: early fast-translate owns posted news; hero fix stands down. */
-    if(document.documentElement.classList.contains('ald-fast-tr'))return;
-    var orig=node.getAttribute('data-ald-hero-orig');
-    if(!orig){
-      orig=(node.textContent||'').trim();if(!orig)return;
-      node.setAttribute('data-ald-hero-orig',orig);
-    }
-    if(node.getAttribute('data-ald-tr-lang'))return;
-    if(node.getAttribute('data-ald-hero-lang')===target)return;
-    node.setAttribute('data-ald-hero-lang',target);
-    if(target==='en'){node.textContent=orig;node.style.visibility='';return;}
-    node.style.visibility='hidden';
-    setTimeout(function(){node.style.visibility='';},3000);
-    trText(orig,target).then(function(t){
-      if(!node.isConnected)return;
-      if(node.getAttribute('data-ald-hero-lang')!==target)return;
-      node.classList.add('notranslate');node.setAttribute('translate','no');
-      node.textContent=t;node.style.visibility='';
-    }).catch(function(){
-      node.style.visibility='';
-      node.removeAttribute('data-ald-hero-lang');
-      setTimeout(scan,2000);
-    });
-  }
-  function scan(){
-    var target=pageLang();
-    var tops=document.querySelectorAll('#unified-feed>.feed-top, #unified-feed>[data-feed-item]:first-child');
-    tops.forEach(function(card){
-      fixNode(card.querySelector('h3 a'),target);
-      fixNode(card.querySelector('.excerpt-link'),target);
-    });
-  }
-  scan();
-  var feed=document.getElementById('unified-feed');
-  if(feed&&window.MutationObserver){
-    var t=null;
-    new MutationObserver(function(){clearTimeout(t);t=setTimeout(scan,120);})
-      .observe(feed,{childList:true,subtree:false,attributes:true,attributeFilter:['class']});
-  }
-  document.addEventListener('change',function(e){
-    if(e.target&&e.target.classList&&e.target.classList.contains('goog-te-combo'))
-      setTimeout(scan,60);
-  },true);
-  var n=0,iv=setInterval(function(){scan();if(++n>30)clearInterval(iv);},1000);
-}catch(e){}})();
-
-/* Version 24.1 (2026-12-24): posted/community news rescue.
-   Root cause: three translators raced on the same posted headlines/
-   summaries/story (early fast-translate + community.js direct + hero fix);
-   duplicate Google requests got throttled and a failed one overwrote the
-   translated text back to English, so only posted news stayed English
-   while the rest of the page translated. Now the early script is the ONE
-   owner (community.js/hero stand down when ald-fast-tr is active), and
-   this rescue retries — top-down, one at a time, cached — any posted
-   headline/summary/story node still showing its English original. */
-(function(){try{
- if(!document.documentElement.classList.contains('ald-fast-tr'))return;
- var SEL='#unified-feed h3 a,#unified-feed .excerpt-link,'+
-  '.community-card h3 a,.community-card .excerpt-link,'+
-  'article.body h1,article.body>p:not(.ald-article-date)';
- var seen=new WeakMap(),busy=false,queue=[];
- function hash(x){var h=5381;for(var i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return h.toString(36);}
- function targetOf(node){return node.getAttribute('data-ald-tr-lang')||window.__aldTrEarly||'';}
- function fetchOne(orig,target,retry){
-  var url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+
-   encodeURIComponent(target==='iw'?'he':target)+'&dt=t&q='+encodeURIComponent(orig);
-  return fetch(url).then(function(r){if(!r.ok)throw 0;return r.json();})
-   .then(function(d){
-    var out='';((d&&d[0])||[]).forEach(function(s){if(s&&s[0])out+=s[0];});
-    if(!out||out.trim()===orig)throw 0;
-    return out.trim();
-   }).catch(function(e){
-    if(retry<2)return new Promise(function(res){setTimeout(res,900*(retry+1));})
-     .then(function(){return fetchOne(orig,target,retry+1);});
-    throw e;
-   });
- }
- function pump(){
-  if(busy||!queue.length)return;
-  busy=true;
-  var node=queue.shift(),orig=node.getAttribute('data-ald-tr-orig'),target=targetOf(node);
-  var done=function(){busy=false;pump();};
-  if(!node.isConnected||!orig||!target||target==='en'||
-     (node.textContent||'').replace(/\s+/g,' ').trim()!==orig){done();return;}
-  var key='ald-tr231-'+target+'-'+hash(orig)+'-'+orig.length,cached=null;
-  try{cached=localStorage.getItem(key);}catch(e){}
-  if(cached){node.textContent=cached;node.classList.add('ald-tr-done');done();return;}
-  fetchOne(orig,target,0).then(function(t){
-   try{localStorage.setItem(key,t);}catch(e){}
-   if(node.isConnected&&(node.textContent||'').replace(/\s+/g,' ').trim()===orig){
-    node.textContent=t;node.classList.add('ald-tr-done');node.style.visibility='';
-   }
-   done();
-  }).catch(done);
- }
- function scan(){
-  var now=Date.now();
-  document.querySelectorAll(SEL).forEach(function(node){
-   var orig=node.getAttribute('data-ald-tr-orig');
-   if(!orig)return;
-   if((node.textContent||'').replace(/\s+/g,' ').trim()!==orig)return;
-   if(!seen.has(node)){seen.set(node,now);return;}
-   /* Give the early script first chance; rescue only nodes it left
-      English (marked done with original) or stuck >8s. */
-   var stuck=now-seen.get(node)>8000;
-   if(!node.classList.contains('ald-tr-done')&&!stuck)return;
-   if(queue.indexOf(node)<0)queue.push(node);
-  });
-  pump();
- }
- var n=0,iv=setInterval(function(){scan();if(++n>45)clearInterval(iv);},2000);
- if(window.MutationObserver){
-  var t=null;
-  new MutationObserver(function(){clearTimeout(t);t=setTimeout(scan,400);})
-   .observe(document.documentElement,{childList:true,subtree:true});
- }
- scan();
 }catch(e){}})();

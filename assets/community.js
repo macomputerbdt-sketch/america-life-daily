@@ -156,7 +156,6 @@ function applyTr(entry,retry){
  entry.node.classList.add("notranslate");entry.node.setAttribute("translate","no");
  translateText(entry.orig,target).then(function(t){
   if(entry.gen!==gen||!entry.node.isConnected)return;
-  if(entry.node.getAttribute("data-ald-tr-lang"))return;
   if(t&&t!==entry.orig){entry.node.textContent=t;return;}
   /* Still original but target is another language: one delayed retry so a
      transient failure never leaves a paragraph half-translated. */
@@ -166,14 +165,6 @@ function applyTr(entry,retry){
  });
 }
 function trNode(node){
- /* Version 24.1: ONE translation owner. When the early fast-translate
-    script is active (ald-fast-tr) it alone translates posted/community
-    headlines, summaries and story text (MutationObserver catches these
-    nodes on insert). This direct translator used to race it: both fetched
-    the same text, flooded Google, and whichever failed last overwrote the
-    translated text back to English — posted news stayed English while the
-    static page translated. Admin (no ald-fast-tr) keeps direct translate. */
- if(document.documentElement.classList.contains("ald-fast-tr"))return node;
  if(!node||!node.textContent||!node.textContent.trim())return node;
  var entry={node:node,orig:node.textContent};trRegistry.push(entry);applyTr(entry);return node;
 }
