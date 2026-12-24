@@ -884,3 +884,85 @@
       addEventListener('online',function(){checkUpdate(reg);});
     }).catch(function(){});
 }catch(e){}})();
+
+/* Version 22 (2026-12-24): hero/big news headline+summary translate.
+   Root cause: top card is built by inline cached/independent loaders
+   (no direct-translate) and can be marked notranslate before the page
+   language is known, so it stayed English on Arabic/Bangla pages.
+   Fix only hero: direct-translate .feed-top headline+excerpt to the
+   page language, watch for dynamically loaded/replaced top card and
+   language changes, retry, cache. English page untouched. */
+(function(){try{
+  function pageLang(){
+    var m=location.pathname.match(/^\/(bn|hi|zh-cn|ar|ur|es|fr|de|ru|pt|ja|ko|tr|id)\/?$/);
+    if(m)return m[1]==='zh-cn'?'zh-CN':m[1];
+    try{var q=new URLSearchParams(location.search).get('lang');
+      if(q)return q==='zh-cn'?'zh-CN':q;}catch(e){}
+    var c=document.cookie.match(/(?:^|; *)googtrans=\/en\/([^;]+)/);
+    if(c)return decodeURIComponent(c[1]);
+    try{
+      if(localStorage.getItem('ald-lang-manual-v4')){
+        var ml=localStorage.getItem('ald-lang');if(ml)return ml;}
+      var g=JSON.parse(localStorage.getItem('ald-geo-lang')||'null');
+      if(g&&g.lang)return g.lang;
+    }catch(e){}
+    var combo=document.querySelector('select.goog-te-combo');
+    if(combo&&combo.value)return combo.value;
+    return 'en';
+  }
+  function hash(x){var h=5381;for(var i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return h.toString(36);}
+  function trText(text,target){
+    var key='ald-hero-tr-'+target+'-'+hash(text)+'-'+text.length;
+    try{var v=localStorage.getItem(key);if(v)return Promise.resolve(v);}catch(e){}
+    var url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='
+      +encodeURIComponent(target)+'&dt=t&q='+encodeURIComponent(text);
+    return fetch(url).then(function(r){if(!r.ok)throw 0;return r.json();})
+      .then(function(d){
+        if(d&&d[2]&&String(d[2]).toLowerCase()===String(target).toLowerCase())return text;
+        var out='';((d&&d[0])||[]).forEach(function(s){if(s&&s[0])out+=s[0];});
+        if(!out)throw 0;
+        try{localStorage.setItem(key,out);}catch(e){}
+        return out;
+      });
+  }
+  function fixNode(node,target){
+    if(!node)return;
+    var orig=node.getAttribute('data-ald-hero-orig');
+    if(!orig){
+      orig=(node.textContent||'').trim();if(!orig)return;
+      node.setAttribute('data-ald-hero-orig',orig);
+    }
+    if(node.getAttribute('data-ald-hero-lang')===target)return;
+    node.setAttribute('data-ald-hero-lang',target);
+    if(target==='en'){node.textContent=orig;return;}
+    trText(orig,target).then(function(t){
+      if(!node.isConnected)return;
+      if(node.getAttribute('data-ald-hero-lang')!==target)return;
+      node.classList.add('notranslate');node.setAttribute('translate','no');
+      node.textContent=t;
+    }).catch(function(){
+      node.removeAttribute('data-ald-hero-lang');
+      setTimeout(scan,2000);
+    });
+  }
+  function scan(){
+    var target=pageLang();
+    var tops=document.querySelectorAll('#unified-feed>.feed-top, #unified-feed>[data-feed-item]:first-child');
+    tops.forEach(function(card){
+      fixNode(card.querySelector('h3 a'),target);
+      fixNode(card.querySelector('.excerpt-link'),target);
+    });
+  }
+  scan();
+  var feed=document.getElementById('unified-feed');
+  if(feed&&window.MutationObserver){
+    var t=null;
+    new MutationObserver(function(){clearTimeout(t);t=setTimeout(scan,120);})
+      .observe(feed,{childList:true,subtree:false,attributes:true,attributeFilter:['class']});
+  }
+  document.addEventListener('change',function(e){
+    if(e.target&&e.target.classList&&e.target.classList.contains('goog-te-combo'))
+      setTimeout(scan,60);
+  },true);
+  var n=0,iv=setInterval(function(){scan();if(++n>30)clearInterval(iv);},1000);
+}catch(e){}})();
