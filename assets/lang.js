@@ -685,3 +685,86 @@
     lastY=y;
   },{passive:true});
 }catch(e){}})();
+
+/* Version 20 (2026-12-24): gentle auto-update. A site update reaches the
+   reader's phone immediately in the background, but the reader stays
+   exactly where they are: NO forced reload, scroll position and the
+   half-read open story never move or disappear. The new version applies
+   quietly on the next page the reader opens (or their own refresh). */
+(function(){try{
+  if(/^\/(admin|submit)\.html$/.test(location.pathname))return;
+  /* Remember reading position; restore it only after a reload or
+     back/forward, never on a fresh visit (no jumping). */
+  var KEY='ald-read-pos-v20', saveT=null;
+  function savePos(){
+    try{sessionStorage.setItem(KEY,JSON.stringify(
+      {p:location.pathname+location.search,y:Math.round(window.scrollY||0),t:Date.now()}));}catch(e){}
+  }
+  addEventListener('scroll',function(){
+    clearTimeout(saveT);saveT=setTimeout(savePos,250);},{passive:true});
+  addEventListener('pagehide',savePos);
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='hidden')savePos();});
+  try{
+    var nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};
+    if(nav.type==='reload'||nav.type==='back_forward'){
+      var saved=JSON.parse(sessionStorage.getItem(KEY)||'null');
+      if(saved&&saved.p===location.pathname+location.search&&saved.y>40
+         &&Date.now()-saved.t<86400000){
+        if('scrollRestoration' in history)history.scrollRestoration='manual';
+        var restore=function(){window.scrollTo(0,saved.y);};
+        if(document.readyState==='complete')setTimeout(restore,60);
+        else addEventListener('load',function(){setTimeout(restore,60);});
+        /* News/photos may render a moment later and grow the page;
+           re-apply briefly, but stop the instant the reader scrolls. */
+        var tries=0,iv=setInterval(function(){
+          if(++tries>6||Math.abs((window.scrollY||0)-saved.y)<4){clearInterval(iv);return;}
+          restore();},700);
+        addEventListener('touchstart',function(){clearInterval(iv);},{passive:true,once:true});
+        addEventListener('wheel',function(){clearInterval(iv);},{passive:true,once:true});
+      }
+    }
+  }catch(e){}
+  if(!('serviceWorker' in navigator))return;
+  var hadController=!!navigator.serviceWorker.controller, told=false;
+  function updatedNote(){
+    if(told||!hadController)return; told=true;
+    var bn=/^\/bn(\/|$)/.test(location.pathname);
+    var n=document.createElement('div');
+    n.className='notranslate';n.setAttribute('translate','no');
+    n.textContent=bn?'✓ আপডেট হয়েছে':'✓ Updated';
+    n.style.cssText='position:fixed;left:50%;transform:translate(-50%,10px);'
+      +'bottom:calc(18px + env(safe-area-inset-bottom));z-index:1003;'
+      +'pointer-events:none;opacity:0;transition:opacity .35s,transform .35s;'
+      +'background:linear-gradient(135deg,#14213d,#1d3260);color:#fff;'
+      +'border:1.5px solid #f2c14e;border-radius:999px;padding:8px 16px;'
+      +'font:700 13px/1.3 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)';
+    document.body.appendChild(n);
+    requestAnimationFrame(function(){n.style.opacity='1';
+      n.style.transform='translate(-50%,0)';});
+    setTimeout(function(){n.style.opacity='0';
+      n.style.transform='translate(-50%,10px)';
+      setTimeout(function(){n.remove();},380);},2600);
+  }
+  /* New worker took over in the background: do NOT reload. The open
+     page, its scroll position and half-read story stay untouched;
+     the update applies on the next navigation. */
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    savePos(); updatedNote();
+  });
+  function checkUpdate(reg){
+    if(!reg)return;
+    try{var p=reg.update(); if(p&&p.catch)p.catch(function(){});}catch(e){}
+    /* Warm the newest news list/photos into the phone cache quietly;
+       nothing is inserted into the open page, so reading never jumps. */
+    try{fetch('/share/latest.json',{cache:'no-store'}).catch(function(){});}catch(e){}
+  }
+  navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'})
+    .then(function(reg){
+      checkUpdate(reg);
+      setInterval(function(){checkUpdate(reg);},5*60*1000);
+      document.addEventListener('visibilitychange',function(){
+        if(document.visibilityState==='visible')checkUpdate(reg);});
+      addEventListener('online',function(){checkUpdate(reg);});
+    }).catch(function(){});
+}catch(e){}})();
