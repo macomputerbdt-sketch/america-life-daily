@@ -3,7 +3,7 @@
 // revalidate) so the phone shows saved data with no buffering, while new
 // community news still arrives live from Supabase on every visit.
 // Images/CSS/JS = cache-first + background refresh. Admin/submit = fresh.
-var VERSION = 'ald-v269'; // Version 23: big install popup removed
+var VERSION = 'ald-v270'; // Version 23.1: fast all-headline translation, no English flash
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var DATA = 'ald-data-v1'; // latest news list: survives updates

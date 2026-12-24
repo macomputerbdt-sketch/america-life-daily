@@ -805,7 +805,9 @@
     }).catch(function(){});
 }catch(e){}})();
 
-/* Version 22 (2026-12-24): hero/big news headline+summary translate.
+/* Version 23.1: early head script fast-translates ALL headlines+
+   summaries (see pages); this hero code is only a fallback and
+   skips nodes already done. Version 22: hero headline+summary.
    Root cause: top card is built by inline cached/independent loaders
    (no direct-translate) and can be marked notranslate before the page
    language is known, so it stayed English on Arabic/Bangla pages.
@@ -852,6 +854,7 @@
       orig=(node.textContent||'').trim();if(!orig)return;
       node.setAttribute('data-ald-hero-orig',orig);
     }
+    if(node.getAttribute('data-ald-tr-lang'))return;
     if(node.getAttribute('data-ald-hero-lang')===target)return;
     node.setAttribute('data-ald-hero-lang',target);
     if(target==='en'){node.textContent=orig;node.style.visibility='';return;}
