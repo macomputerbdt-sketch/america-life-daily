@@ -805,7 +805,12 @@
       orig=(node.textContent||'').trim();if(!orig)return;
       node.setAttribute('data-ald-hero-orig',orig);
     }
-    if(node.getAttribute('data-ald-tr-lang'))return;
+    if(node.getAttribute('data-ald-tr-lang')){
+      var started=+node.getAttribute('data-ald-tr-start')||0;
+      var stillEnglish=(node.textContent||'').trim()===orig;
+      if(!stillEnglish||Date.now()-started<5000)return;
+      node.removeAttribute('data-ald-tr-lang');
+    }
     if(node.getAttribute('data-ald-hero-lang')===target)return;
     node.setAttribute('data-ald-hero-lang',target);
     if(target==='en'){node.textContent=orig;node.style.visibility='';return;}
@@ -829,6 +834,7 @@
       fixNode(card.querySelector('h3 a'),target);
       fixNode(card.querySelector('.excerpt-link'),target);
     });
+    document.querySelectorAll('article.body h1, article.body>p:not(.ald-article-date)').forEach(function(n){fixNode(n,target);});
   }
   scan();
   var feed=document.getElementById('unified-feed');
