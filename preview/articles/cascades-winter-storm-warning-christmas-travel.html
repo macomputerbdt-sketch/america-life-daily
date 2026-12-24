@@ -109,7 +109,7 @@ window.googleTranslateElementInit=function(){
 var s=document.createElement('script');s.async=true;s.fetchPriority='high';
 s.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
 document.head.appendChild(s);
-}catch(e){}})();</script><script>/* Version 40.1 preview: WHOLE SITE fast translate - every headline/summary/story via clients5 first (gtx fallback), front/story first, rest 3-parallel big batches. Version 40: FRONT news translates FIRST alone; rest staggered; 429 backoff, never blank long. Version 28: headline+summary+story retry. Version 23.1: ALL news headlines+summaries+story text translate
+}catch(e){}})();</script><script>/* Version 40.2 preview: STORY INSIDE TEXT always comes (never blank, max 1.2s hide, long paragraphs chunked, fetch timeout, preview clicks stay in preview). Version 40.1: WHOLE SITE fast translate - every headline/summary/story via clients5 first (gtx fallback), front/story first, rest 3-parallel big batches. Version 40: FRONT news translates FIRST alone; rest staggered; 429 backoff, never blank long. Version 28: headline+summary+story retry. Version 23.1: ALL news headlines+summaries+story text translate
    FAST to page language, no slow English visible. Root cause: Google
    Translate widget only translates DOM present when it runs; news
    cards are inserted later by cached/independent/community loaders,
@@ -146,7 +146,7 @@ document.head.appendChild(s);
  st.textContent='html.ald-fast-tr '+SEL.split(',').join(':not(.ald-tr-done),html.ald-fast-tr ')+
   ':not(.ald-tr-done){visibility:hidden!important;animation:aldTrReveal 0s linear 2.5s forwards}'+
   '@keyframes aldTrReveal{to{visibility:visible}}'+
-  '.ald-tr-done{visibility:visible!important;animation:none!important}'+'html.ald-fast-tr .ald-tr-front:not(.ald-tr-done){animation-delay:6s}';
+  '.ald-tr-done{visibility:visible!important;animation:none!important}'+'html.ald-fast-tr .ald-tr-front:not(.ald-tr-done){animation-delay:6s}'+'html.ald-fast-tr article.body h1:not(.ald-tr-done),html.ald-fast-tr article.body>p:not(.ald-tr-done){animation-delay:1.2s}';
  (document.head||document.documentElement).appendChild(st);
  document.documentElement.classList.add('ald-fast-tr');
  function hash(x){var h=5381;for(var i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return h.toString(36);}
@@ -185,7 +185,7 @@ document.head.appendChild(s);
   var c=cached(orig);
   if(c){reveal(node,c);return;}
   node.classList.remove('ald-tr-done');
-  var _ff=document.querySelector('#unified-feed [data-feed-item]');var pri=(node.closest&&(node.closest('.feed-top')||node.closest('article.body')||(_ff&&_ff.contains(node))))?0:1;if(pri===0)node.classList.add('ald-tr-front');
+  var _ff=document.querySelector('#unified-feed [data-feed-item]');var pri=(node.closest&&(node.closest('.feed-top')||node.closest('article.body')||(_ff&&_ff.contains(node))))?0:1;if(pri===0)node.classList.add('ald-tr-front');if(node.closest&&node.closest('article.body')){node.classList.add('ald-tr-story');(function(n,o){setTimeout(function(){if(n.isConnected&&!n.classList.contains('ald-tr-done')&&((n.textContent||'').replace(/\s+/g,' ').trim()===o))reveal(n,o);},2500);})(node,orig);}
   if(queue[orig]&&queue[orig].nodes.indexOf(node)>=0)return;
   if(!queue[orig]){queue[orig]={nodes:[],pri:pri};order.push(orig);}
   if(pri<queue[orig].pri)queue[orig].pri=pri;
@@ -227,7 +227,8 @@ document.head.appendChild(s);
   var url=via===1
    ?'https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=en&tl='+tl+'&q='+encodeURIComponent(q)
    :'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+tl+'&dt=t&q='+encodeURIComponent(q);
-  return fetch(url).then(function(r){if(r.status===429)throw 429;if(!r.ok)throw 0;return r.json();})
+  var _ctl=window.AbortController?new AbortController():null;var _tm=_ctl?setTimeout(function(){_ctl.abort();},7000):null;
+  return fetch(url,_ctl?{signal:_ctl.signal}:undefined).then(function(r){if(_tm)clearTimeout(_tm);if(r.status===429)throw 429;if(!r.ok)throw 0;return r.json();})
   .then(function(d){
    var out='';
    if(via===1){(Array.isArray(d)?d:[]).forEach(function(x){if(typeof x==='string')out+=x;});}
@@ -241,6 +242,7 @@ document.head.appendChild(s);
      stayed English); any failure instantly tries the other endpoint,
      then fast retry. Original shows only after retries, never blank
      long, and a late translation still swaps in. */
+  if(batch.length===1&&batch[0].length>450){var _txt=batch[0],_ch=[],_rest=_txt;while(_rest.length>450){var _cut=_rest.lastIndexOf('. ',450);if(_cut<200)_cut=_rest.lastIndexOf(' ',450);if(_cut<200)_cut=450;_ch.push(_rest.slice(0,_cut+1));_rest=_rest.slice(_cut+1);}if(_rest)_ch.push(_rest);var _outs=[];var _seq=Promise.resolve();_ch.forEach(function(c){_seq=_seq.then(function(){return fetchVia([c],1).catch(function(){return fetchVia([c],0);}).then(function(p){_outs.push((p&&p[0])||c);});});});return _seq.then(function(){return applyParts(batch,[_outs.join(' ')],pri,retry);}).catch(function(){if(retry<3)return new Promise(function(res){setTimeout(function(){fetchBatch(batch,pri,retry+1).then(res,res);},900*(retry+1));});var _ns=(queue[batch[0]]&&queue[batch[0]].nodes)||[];_ns.forEach(function(n){if(n.isConnected){n.setAttribute('data-ald-tr-failed',String(Date.now()));reveal(n,batch[0]);}});delete queue[batch[0]];});}
   var first=1; /* whole site: clients5 primary, gtx fallback */
   return fetchVia(batch,first)
   .catch(function(){return fetchVia(batch,first===1?0:1);})
