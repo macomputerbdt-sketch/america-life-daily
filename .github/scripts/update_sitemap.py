@@ -540,6 +540,15 @@ def main():
         archive_backup.main()
     except Exception as e:  # noqa: BLE001 - sitemap already done
         print("archive sync failed (will retry next run):", e)
+    # Version 31: archive sync writes archive/*.json, but the workflow
+    # commit step only git-adds sitemap/feed/community/share/assets.
+    # If ONLY archive changed, git status was non-empty yet nothing was
+    # staged, so git commit failed (run f4e76e5, 17s). Stage archive
+    # here; the workflow commit then includes it. Separate preview
+    # pages are not read by this script and are not in sitemap.xml.
+    if os.environ.get("GITHUB_ACTIONS"):
+        subprocess.run(["git", "add", "archive"], cwd=ROOT,
+                       capture_output=True)
     print(f"sitemap urls: {urls} | share pages listed: {shares} | "
           f"changed: {bool(c1 or c2 or c3)}")
 
