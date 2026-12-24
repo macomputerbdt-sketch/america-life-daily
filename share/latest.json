@@ -1,6 +1,28 @@
 {
- "count": 130,
+ "count": 132,
  "posts": [
+  {
+   "id": "d327ea6e-cff1-4303-a4c6-5ead9f67542e",
+   "title": "India Bill Would Raise Foreign Investment Limit in State Banks to 49 Percent",
+   "category": "money-benefits",
+   "story": "India's finance minister, Nirmala Sitharaman, presented a bill in parliament on Thursday that would raise the foreign direct investment limit in all state-run banks to 49 percent, up from 20 percent now. The Banking Corp",
+   "name": "Hannan",
+   "source_url": "https://www.reuters.com/world/india/india-presents-bill-hike-fdi-limit-state-run-banks-49-2026-12-24/",
+   "photo": "assets/share/d327ea6e-cff1-4303-a4c6-5ead9f67542e.svg",
+   "created_at": "2026-12-24T10:31:11.574533+00:00",
+   "approved_at": "2026-12-24T10:58:07.770451+00:00"
+  },
+  {
+   "id": "4fb9c8a5-d467-4eaf-94f3-975a3e64be3b",
+   "title": "US Urges Release of Jailed Hong Kong Activist Jimmy Lai",
+   "category": "world",
+   "story": "The United States has called for jailed Hong Kong activist Jimmy Lai to be freed on humanitarian grounds after reports that he was taken to hospital. A State Department spokesman said on Wednesday that Lai and his family",
+   "name": "Mojib",
+   "source_url": "https://www.reuters.com/world/china/us-urges-humanitarian-release-jailed-hong-kong-activist-jimmy-lai-2026-12-24/",
+   "photo": "assets/share/4fb9c8a5-d467-4eaf-94f3-975a3e64be3b.svg",
+   "created_at": "2026-12-24T10:21:45.969384+00:00",
+   "approved_at": "2026-12-24T10:28:57.394864+00:00"
+  },
   {
    "id": "05ab34f3-a3b2-4fe6-9afa-cf2f1a30cb2e",
    "title": "UK's Imperial Brands Open to 30 Billion Pound Takeover Offer",
