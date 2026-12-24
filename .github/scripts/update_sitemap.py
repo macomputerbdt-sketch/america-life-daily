@@ -158,13 +158,17 @@ def story_date(r):
     return str(r.get("approved_at") or r.get("created_at") or "")[:10]
 
 
-def archived_ids():
+def archived_posts():
     try:
         with open(os.path.join(ROOT, "archive", "index.json"),
                   encoding="utf-8") as f:
-            return {str(x.get("id")) for x in json.load(f).get("posts", [])}
+            return json.load(f).get("posts", [])
     except Exception:
-        return set()
+        return []
+
+
+def archived_ids():
+    return {str(x.get("id")) for x in archived_posts()}
 
 
 def tree_bytes():
@@ -279,6 +283,31 @@ def update_sitemap(rows):
                   f'{xesc(str(r["id"]))}.jpg</image:loc>'
                   f'<image:title>{xesc(str(r.get("title") or ""))}'
                   f'</image:title></image:image></url>')
+        sm.append(entry)
+    # Version 32: archived/old news must stay discoverable in search.
+    # Add every archived story whose static share page exists, even if
+    # it is no longer in the live approved list or old sitemap.
+    live_ids = {str(r["id"]) for r in rows}
+    kept_share = {m.group(1) for line in keep
+                  for m in [re.search(r"/share/([A-Za-z0-9-]+)\.html", line)]
+                  if m}
+    for post in archived_posts():
+        rid = str(post.get("id") or "")
+        if (not rid or rid in live_ids or rid in kept_share
+                or not re.fullmatch(r"[A-Za-z0-9-]+", rid)
+                or not os.path.exists(os.path.join(
+                    ROOT, "share", rid + ".html"))):
+            continue
+        cu = BASE + "share/" + rid + ".html"
+        entry = (f"<url><loc>{xesc(cu)}</loc>"
+                 f"<lastmod>{xesc(str(post.get('date') or fresh)[:10])}"
+                 f"</lastmod>")
+        for lang in HREFLANG_LANGS:
+            alt = cu if lang == "en" else cu + "?lang=" + lang
+            entry += (f'<xhtml:link rel="alternate" hreflang="{lang}" '
+                      f'href="{xesc(alt)}"/>')
+        entry += (f'<xhtml:link rel="alternate" hreflang="x-default" '
+                  f'href="{xesc(cu)}"/></url>')
         sm.append(entry)
     sm.append("</urlset>")
     return write_if_changed("sitemap.xml", "\n".join(sm) + "\n"), len(sm) - 3
