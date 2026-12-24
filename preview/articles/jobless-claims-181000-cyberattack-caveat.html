@@ -109,7 +109,7 @@ window.googleTranslateElementInit=function(){
 var s=document.createElement('script');s.async=true;s.fetchPriority='high';
 s.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
 document.head.appendChild(s);
-}catch(e){}})();</script><script>/* Version 40.2 preview: STORY INSIDE TEXT always comes (never blank, max 1.2s hide, long paragraphs chunked, fetch timeout, preview clicks stay in preview). Version 40.1: WHOLE SITE fast translate - every headline/summary/story via clients5 first (gtx fallback), front/story first, rest 3-parallel big batches. Version 40: FRONT news translates FIRST alone; rest staggered; 429 backoff, never blank long. Version 28: headline+summary+story retry. Version 23.1: ALL news headlines+summaries+story text translate
+}catch(e){}})();</script><script>/* Version 40.3 preview: STORY BODY TEXT NEVER HIDDEN (visible at once, translation swaps in when ready; fixes huge blank gap). Version 40.2: story inside text, long paragraphs chunked, fetch timeout, preview clicks stay in preview). Version 40.1: WHOLE SITE fast translate - every headline/summary/story via clients5 first (gtx fallback), front/story first, rest 3-parallel big batches. Version 40: FRONT news translates FIRST alone; rest staggered; 429 backoff, never blank long. Version 28: headline+summary+story retry. Version 23.1: ALL news headlines+summaries+story text translate
    FAST to page language, no slow English visible. Root cause: Google
    Translate widget only translates DOM present when it runs; news
    cards are inserted later by cached/independent/community loaders,
@@ -146,7 +146,7 @@ document.head.appendChild(s);
  st.textContent='html.ald-fast-tr '+SEL.split(',').join(':not(.ald-tr-done),html.ald-fast-tr ')+
   ':not(.ald-tr-done){visibility:hidden!important;animation:aldTrReveal 0s linear 2.5s forwards}'+
   '@keyframes aldTrReveal{to{visibility:visible}}'+
-  '.ald-tr-done{visibility:visible!important;animation:none!important}'+'html.ald-fast-tr .ald-tr-front:not(.ald-tr-done){animation-delay:6s}'+'html.ald-fast-tr article.body h1:not(.ald-tr-done),html.ald-fast-tr article.body>p:not(.ald-tr-done){animation-delay:1.2s}';
+  '.ald-tr-done{visibility:visible!important;animation:none!important}'+'html.ald-fast-tr .ald-tr-front:not(.ald-tr-done){animation-delay:6s}'+'html.ald-fast-tr article.body h1,html.ald-fast-tr article.body>p,html.ald-fast-tr article.body .listen-text p{visibility:visible!important;animation:none!important}';
  (document.head||document.documentElement).appendChild(st);
  document.documentElement.classList.add('ald-fast-tr');
  function hash(x){var h=5381;for(var i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return h.toString(36);}
