@@ -1230,4 +1230,16 @@ document.addEventListener("keydown",function(e){
  var img=e.target.closest&&e.target.closest(SEL);
  if(isStoryImg(img)&&(e.key==="Enter"||e.key===" ")){e.preventDefault();open(img);}});
 })();
-</script></body></html>
+</script><script>/* Version 36 preview: story view ping, one phone once */
+(function(){try{if(/admin\.html/.test(location.pathname))return;
+ var id=new URLSearchParams(location.search).get("id");
+ var key=id?("c:"+id):("a:"+location.pathname.split("/").pop().replace(/\.html$/,""));
+ if(!/^[ac]:[A-Za-z0-9._-]{1,120}$/.test(key))return;
+ var seen="ald-viewed-"+key;if(localStorage.getItem(seen))return;
+ var vid=localStorage.getItem("ald-visitor-id");
+ if(!vid){vid=(crypto.randomUUID?crypto.randomUUID():(Date.now()+"-"+Math.random()));localStorage.setItem("ald-visitor-id",vid);}
+ crypto.subtle.digest("SHA-256",new TextEncoder().encode(vid)).then(function(buf){
+  var h=Array.from(new Uint8Array(buf)).map(function(x){return x.toString(16).padStart(2,"0");}).join("");
+  fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_story_view_ping",{method:"POST",keepalive:true,headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_hash:h,p_post_key:key})})
+  .then(function(r){if(r.ok)localStorage.setItem(seen,"1");}).catch(function(){});
+ });}catch(e){}})();</script></body></html>
