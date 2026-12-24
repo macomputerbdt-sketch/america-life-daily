@@ -849,3 +849,64 @@
   },true);
   var n=0,iv=setInterval(function(){scan();if(++n>30)clearInterval(iv);},1000);
 }catch(e){}})();
+
+/* Version 29 (2026-12-24): fix weaknesses where free/possible.
+   Translate faster (preconnect), storage guard (prune old translation
+   cache + old version caches before phone fills), Admin lighter
+   (off-screen cards skip rendering, lazy photos), app-install
+   fallback instructions per browser when no install prompt.
+   Domain renewal (2027) cannot be done now. Version 28 preserved. */
+(function(){try{
+  ['https://translate.googleapis.com','https://translate.google.com'].forEach(function(h){
+    if(document.querySelector('link[rel="preconnect"][href="'+h+'"]'))return;
+    var l=document.createElement('link');l.rel='preconnect';l.href=h;l.crossOrigin='anonymous';
+    document.head.appendChild(l);});
+  function pruneTr(keep){try{
+    var keys=[];
+    for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+      if(k&&/^ald-(tr231|tr2|hero-tr|name-tr)-/.test(k))keys.push(k);}
+    if(keys.length>keep)keys.slice(0,keys.length-keep).forEach(function(k){
+      try{localStorage.removeItem(k);}catch(e){}});
+  }catch(e){}}
+  function storageGuard(){
+    pruneTr(400);
+    try{if(navigator.storage&&navigator.storage.estimate)
+      navigator.storage.estimate().then(function(e){
+        if(e&&e.quota&&e.usage/e.quota>0.85){pruneTr(150);
+          if(window.caches)caches.keys().then(function(names){
+            var old=names.filter(function(n){return /^ald-v\d+-(pages|static)$/.test(n);})
+              .sort(function(a,b){return parseInt(a.slice(5))-parseInt(b.slice(5));});
+            old.slice(0,Math.max(0,old.length-4)).forEach(function(n){caches.delete(n);});
+          }).catch(function(){});
+        }}).catch(function(){});}catch(e){}
+  }
+  if(window.requestIdleCallback)requestIdleCallback(storageGuard,{timeout:6000});
+  else setTimeout(storageGuard,3000);
+  if(/\/admin\.html$/.test(location.pathname)){
+    var st=document.createElement('style');
+    st.textContent='.card,.admin-card,section{content-visibility:auto;contain-intrinsic-size:auto 220px}';
+    document.head.appendChild(st);
+    var lazy=function(root){try{(root.querySelectorAll?root.querySelectorAll('img'):[])
+      .forEach(function(im){if(!im.loading)im.loading='lazy';im.decoding='async';});}catch(e){}};
+    lazy(document);
+    if(window.MutationObserver)new MutationObserver(function(ms){
+      ms.forEach(function(m){m.addedNodes.forEach(function(n){
+        if(n.nodeType===1)lazy(n);});});
+    }).observe(document.body,{childList:true,subtree:true});
+  }
+  var ua=navigator.userAgent||'';
+  var fallback=/Firefox|FxiOS/.test(ua)?'Open browser menu (⋮) and tap Install / Add to Home Screen.'
+    :/SamsungBrowser/.test(ua)?'Open browser menu (≡) and tap Add page to > Home screen.'
+    :/iPhone|iPad|iPod/.test(ua)?'Tap Share, then Add to Home Screen.'
+    :'Open browser menu (⋮) and tap Install app / Add to Home Screen.';
+  var noteObs=setInterval(function(){
+    var note=document.getElementById('ald-install-note');
+    if(!note)return;
+    clearInterval(noteObs);
+    new MutationObserver(function(){
+      if(!note.hidden&&note.textContent.indexOf('browser menu')>=0)
+        note.textContent='Install App: '+fallback;
+    }).observe(note,{attributes:true,attributeFilter:['hidden']});
+  },800);
+  setTimeout(function(){clearInterval(noteObs);},20000);
+}catch(e){}})();
