@@ -660,6 +660,13 @@ html:not([data-theme="light"]) .yt-play{color:#ff8a8a}
 body.ald-fabs-hidden .ald-submit-fab,body.ald-fabs-hidden .ald-scroll-fab,body.ald-fabs-hidden .ald-voice-fab,body.ald-fabs-hidden .ald-voice-gender-fab{opacity:0!important;visibility:hidden!important;transform:translateX(76px)!important;pointer-events:none!important}
 body.ald-fabs-hidden .ald-install-wrap{opacity:0!important;visibility:hidden!important;transform:translateX(-76px)!important;pointer-events:none!important}
 [dir=rtl] body.ald-fabs-hidden .ald-submit-fab,[dir=rtl] body.ald-fabs-hidden .ald-scroll-fab,[dir=rtl] body.ald-fabs-hidden .ald-voice-fab,[dir=rtl] body.ald-fabs-hidden .ald-voice-gender-fab{transform:translateX(-76px)!important}
+/* Version 37 (Tanvir): ONE scroll button, previous bottom place, dim and
+   visible mid-story, auto-dims while scrolling, returns dim when scroll stops */
+.ald-scroll-fab{opacity:.45!important;visibility:visible!important;pointer-events:auto!important;z-index:999!important;transition:opacity .25s ease,transform .25s ease!important}
+body.ald-fabs-hidden .ald-scroll-fab{opacity:.45!important;visibility:visible!important;transform:none!important;pointer-events:auto!important}
+.ald-scroll-fab.ald-scroll-active{opacity:.18!important;transform:scale(.9)!important}
+.ald-scroll-fab.ald-scroll-bright{opacity:.95!important}
+[dir=rtl] body.ald-fabs-hidden .ald-scroll-fab{transform:none!important}
 
 /* Share bar (Tanvir 2026-12-20): small pills under headline + end of story */
 .ald-share{display:flex!important;visibility:visible!important;opacity:1!important;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:center;margin:14px 0 18px;box-sizing:border-box;max-width:100%}
@@ -769,11 +776,6 @@ html[data-theme="dark"] nav.cats .ald-cat-panel a:hover{background:#1c2a44}
 
 @media print{body{background:#fff!important;color:#000!important}}
 
-/* Version 27.1 RTL + installed hide */
-[dir=rtl] body{text-align:right}
-[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3,[dir=rtl] p,[dir=rtl] li{text-align:right}
-[dir=rtl] .masthead,[dir=rtl] .brandrow,[dir=rtl] .tagline{text-align:center}
-@media (display-mode:standalone){#ald-install-btn,#ald-install-note,#ald-download,#ald-install-safe{display:none!important}}
 /* Version 34.4 (2026-12-24): only while reading a story, every story photo
    same 16:9 size/behaviour; list thumbnails unchanged. Click enlarges
    (lang.js lightbox, no cross button), scroll down closes. */
