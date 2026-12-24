@@ -85,6 +85,25 @@ _q = '"The central bank held interest rates steady on Tuesday citing cooling inf
 check("overlong quotes held", {**GOOD, "story": GOOD["story"] + " " + _q + " " + _q + " " + _q}, SRC, "hold")
 check("own photo with permission passes", {**GOOD, "story": GOOD["story"].replace(
       "Photo: Wikimedia Commons, public domain.", "Own photo, used with permission.")}, SRC, "approve")
+# --- bug detection training ---
+check("script injection rejected", {**GOOD, "story": GOOD["story"] + " <script>alert(1)</script>"}, SRC, "reject")
+check("malformed fields held", {**GOOD, "story": None}, SRC, "hold")
+check("broken encoding held", {**GOOD, "story": GOOD["story"] + " ���"}, SRC, "hold")
+check("repeated words held", {**GOOD, "story": ("banana " * 60) + GOOD["story"]}, SRC, "hold")
+_rep = "Families welcomed stable borrowing costs for homes and cars this year. "
+check("repeated sentence held", {**GOOD, "story": _rep * 5 + GOOD["story"]}, SRC, "hold")
+check("future dated held", {**GOOD, "created_at": "2999-01-01T00:00:00Z"}, SRC, "hold")
+check("broken date held", {**GOOD, "created_at": "not-a-date"}, SRC, "hold")
+check("credential source held", {**GOOD, "source_url": "https://user:pass@www.reuters.com/markets/rates"}, SRC, "hold")
+_got, _why = R.judge(GOOD, APPROVED, source_text=None, source_status=404)
+print(f"{'PASS' if _got == 'hold' and '404' in _why else 'FAIL'} broken source 404: {_got} ({_why})")
+assert _got == "hold" and "404" in _why
+_bugs = R.check_site_bugs(fetch=lambda u: (200, "America Life Daily") if u.endswith(".online/") else (500, ""))
+print(f"{'PASS' if len(_bugs) == 4 else 'FAIL'} site bug check: {len(_bugs)} broken pages found")
+assert len(_bugs) == 4
+_ok = R.check_site_bugs(fetch=lambda u: (200, "America Life Daily home"))
+print(f"{'PASS' if _ok == [] else 'FAIL'} healthy site: no bugs")
+assert _ok == []
 assert R.ROBOT_NAME == "ALD Robot"
 print("PASS robot name: ALD Robot")
 print("ALL PASS")

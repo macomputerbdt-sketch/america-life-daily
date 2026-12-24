@@ -26,6 +26,14 @@ quotes, copyright notices, lyrics/book text, agency/stock/social-media/
 "image from Google" photos and photo credits with no licence/permission
 are held. A bare "Photo: <name>" is NOT proof of permission.
 
+Bug detection (41.1): malformed submissions (missing/wrong-type fields,
+HTML/script injection, javascript:/credential URLs, mojibake/control
+characters, repeated-word/sentence stuffing, future-dated submissions),
+broken source links (404/410 named in the hold reason), duplicate pending
+items in one batch, and per-item errors are caught and held/logged instead
+of crashing or approving. Each run also checks the site itself (home,
+community, submit, sitemap, feed) and logs any page that is down/broken.
+
 Limits (honest): rules cannot prove a story is true, cannot judge photo
 ownership, and cannot read meaning like a person. That is why uncertain
 items are held, never approved.
@@ -35,8 +43,8 @@ Never logged. Logs print counts + reason codes only - never titles,
 names, emails or story text (the repo and its logs are public).
 Default is DRY-RUN: set ALD_ROBOT_LIVE=1 to actually decide.
 """
-import json, os, re, sys, urllib.request, urllib.parse
-from datetime import date
+import json, os, re, sys, urllib.request, urllib.parse, urllib.error
+from datetime import date, datetime, timezone
 from difflib import SequenceMatcher
 
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://rvbtvnmmztkggtbamxsh.supabase.co")
@@ -133,21 +141,55 @@ def rpc(name, payload):
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.loads(r.read() or b"null")
 
-def fetch_source_text(url):
-    """Only trusted https hosts are fetched (no SSRF surface)."""
+def fetch_source(url):
+    """Return (text, http_status). Only trusted https hosts (no SSRF)."""
     if not url.startswith("https://") or not trusted_host(host_of(url)):
-        return None
+        return None, None
     req = urllib.request.Request(url, headers={"User-Agent": "ALD-Robot/1.1 (America Life Daily)"})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
             if r.status != 200 or not r.geturl().startswith("https://") \
                     or not trusted_host(host_of(r.geturl())):
-                return None  # redirect left the trusted source: do not trust it
+                return None, r.status  # redirect left trusted source
+            ctype = (r.headers.get("Content-Type") or "").lower()
+            if ctype and "text/html" not in ctype and "text/plain" not in ctype:
+                return None, r.status  # not a readable article page (bug)
             raw = r.read(600_000).decode("utf-8", "ignore")
+    except urllib.error.HTTPError as e:
+        return None, e.code  # 404/410 = broken source link
     except Exception:
-        return None
+        return None, None
     raw = re.sub(r"(?is)<(script|style|noscript).*?</\1>", " ", raw)
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", raw))
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", raw)), 200
+
+def fetch_source_text(url):
+    return fetch_source(url)[0]
+
+SITE_PAGES = ["https://americalifedaily.online/",
+              "https://americalifedaily.online/community.html",
+              "https://americalifedaily.online/submit.html",
+              "https://americalifedaily.online/sitemap.xml",
+              "https://americalifedaily.online/feed.xml"]
+
+def check_site_bugs(fetch=None):
+    """Return list of broken site pages (empty = healthy). Log-only."""
+    bugs = []
+    for url in SITE_PAGES:
+        try:
+            if fetch is not None:
+                status, body = fetch(url)
+            else:
+                req = urllib.request.Request(url, headers={"User-Agent": "ALD-Robot/1.1 (America Life Daily)"})
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    status, body = r.status, r.read(200_000).decode("utf-8", "ignore")
+        except Exception:
+            bugs.append(url + " unreachable")
+            continue
+        if status != 200:
+            bugs.append(f"{url} HTTP {status}")
+        elif url.endswith(".online/") and "America Life Daily" not in body:
+            bugs.append(url + " missing site name (broken homepage)")
+    return bugs
 
 def shingles(ws, n=8):
     return {" ".join(ws[i:i + n]) for i in range(max(0, len(ws) - n + 1))}
@@ -175,12 +217,39 @@ def red_flags(title, story):
         flags.append("all-caps headline")
     return flags
 
-def judge(sub, approved, source_text="__FETCH__"):
+def judge(sub, approved, source_text="__FETCH__", source_status=None):
     """Return (verdict, reason). verdict: approve / reject / hold."""
-    title = (sub.get("title") or "").strip()
-    story = (sub.get("story") or "").strip()
-    source = (sub.get("source_url") or "").strip()
+    if not isinstance(sub, dict) or not all(
+            isinstance(sub.get(k), str) for k in ("title", "story", "source_url")):
+        return "hold", "Bug: malformed submission fields"
+    title = sub["title"].strip()
+    story = sub["story"].strip()
+    source = sub["source_url"].strip()
     low = (title + " " + story).lower()
+    # --- bug / broken-submission detection ---
+    if re.search(r"<\s*(script|iframe|img|a)\b|javascript:|onerror\s*=", low):
+        return "reject", "Bug: HTML/script code in the submission"
+    if " " in source or "@" in urllib.parse.urlparse(source).netloc:
+        return "hold", "Bug: broken source link"
+    if (title + story).count("\ufffd") >= 3 or "\u00c3\u00a9" in (title + story) \
+            or re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", title + story):
+        return "hold", "Bug: broken text encoding"
+    _ws = words(story)
+    if len(_ws) >= 30 and max(_ws.count(w) for w in set(_ws)) / len(_ws) > 0.30:
+        return "hold", "Bug: repeated-word stuffing"
+    _sent = [x.strip().lower() for x in re.split(r"[.!?]+", story) if len(x.strip()) > 30]
+    if _sent and max(_sent.count(x) for x in set(_sent)) >= 4:
+        return "hold", "Bug: same sentence repeated"
+    _created = sub.get("created_at")
+    if _created:
+        try:
+            _when = datetime.fromisoformat(str(_created).replace("Z", "+00:00"))
+            if _when.tzinfo is None:
+                _when = _when.replace(tzinfo=timezone.utc)
+            if (_when - datetime.now(timezone.utc)).days > 1:
+                return "hold", "Bug: future-dated submission"
+        except ValueError:
+            return "hold", "Bug: broken submission date"
 
     if re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", story) or \
        re.search(r"(\+?\d[\d\s-]{8,}\d)", story) or \
@@ -230,8 +299,10 @@ def judge(sub, approved, source_text="__FETCH__"):
     if not trusted_host(host):
         return "hold", "Source is not on the trusted list"
     if source_text == "__FETCH__":
-        source_text = fetch_source_text(source)
+        source_text, source_status = fetch_source(source)
     if not source_text:
+        if source_status in (404, 410):
+            return "hold", f"Bug: broken source link (HTTP {source_status})"
         return "hold", "Source page could not be opened to verify"
 
     # Story must match the source (title keywords present there)...
@@ -295,6 +366,8 @@ def main():
     if not TOKEN:
         print(f"{ROBOT_NAME}: no ALD_REVIEW_TOKEN secret set; nothing done")
         return 0
+    for bug in check_site_bugs():
+        print(f"{ROBOT_NAME}: BUG site page broken: {bug}")
     pending = rpc("ald_token_pending_detail", {"p_token": TOKEN}) or []
     if not pending:
         print(f"{ROBOT_NAME}: pending=0")
@@ -311,19 +384,28 @@ def main():
         if len(page) < 50:
             break
     counts = {"approve": 0, "reject": 0, "hold": 0}
+    seen = list(approved)  # also duplicate-check within this pending batch
     for sub in pending[:MAX_PER_RUN]:
-        verdict, reason = judge(sub, approved)
+        try:
+            if not isinstance(sub, dict) or not sub.get("id"):
+                raise ValueError("missing id")
+            verdict, reason = judge(sub, seen)
+        except Exception:
+            verdict, reason = "hold", "Bug: robot could not read this submission"
         counts[verdict] += 1
         print(f"{ROBOT_NAME}: {verdict} ({reason})")  # no title/name/email ever
+        if isinstance(sub, dict):
+            seen.append(sub)
         if LIVE and verdict in ("approve", "reject"):
-            # ald_robot_decide records decided_by='ALD Robot' in Admin
-            # (Review by ALD Robot), separate from Muse review.
-            rpc("ald_robot_decide", {"p_token": TOKEN, "p_id": sub["id"],
-                                     "p_approve": verdict == "approve",
-                                     "p_note": None if verdict == "approve"
-                                               else f"Review by {ROBOT_NAME}: {reason}"})
-            if verdict == "approve":
-                approved.append(sub)  # later items duplicate-check against it
+            try:
+                # ald_robot_decide records decided_by='ALD Robot' in Admin
+                # (Review by ALD Robot), separate from Muse review.
+                rpc("ald_robot_decide", {"p_token": TOKEN, "p_id": sub["id"],
+                                         "p_approve": verdict == "approve",
+                                         "p_note": None if verdict == "approve"
+                                                   else f"Review by {ROBOT_NAME}: {reason}"})
+            except Exception:
+                print(f"{ROBOT_NAME}: BUG decide failed, item left pending")
     print(f"{ROBOT_NAME}: done approve={counts['approve']} reject={counts['reject']} "
           f"hold={counts['hold']} live={LIVE}")
     return 0
