@@ -134,3 +134,17 @@ document.addEventListener("touchmove",function(e){if(!isOpen()||ty===null||e.tou
  var dy=ty-e.touches[0].clientY;if(dy>18||dy<-42){close();ty=null;}else if(e.cancelable)e.preventDefault();},{passive:false,capture:true});
 document.addEventListener("keydown",function(e){if(isOpen()&&(e.key==="Escape"||e.key==="ArrowDown"||e.key==="PageDown"))close();});
 }catch(e){}})();
+/* Version 36.1: story view ping, one phone once */
+/* Version 36 preview: story view ping, one phone once */
+(function(){try{if(!/\/share\//.test(location.pathname))return;
+ var id=(location.pathname.match(/\/share\/([0-9a-f-]{36})\.html$/i)||[])[1];
+ var key=id?("c:"+id):("a:"+location.pathname.split("/").pop().replace(/\.html$/,""));
+ if(!/^[ac]:[A-Za-z0-9._-]{1,120}$/.test(key))return;
+ var seen="ald-viewed-"+key;if(localStorage.getItem(seen))return;
+ var vid=localStorage.getItem("ald-visitor-id");
+ if(!vid){vid=(crypto.randomUUID?crypto.randomUUID():(Date.now()+"-"+Math.random()));localStorage.setItem("ald-visitor-id",vid);}
+ crypto.subtle.digest("SHA-256",new TextEncoder().encode(vid)).then(function(buf){
+  var h=Array.from(new Uint8Array(buf)).map(function(x){return x.toString(16).padStart(2,"0");}).join("");
+  fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_story_view_ping",{method:"POST",keepalive:true,headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_hash:h,p_post_key:key})})
+  .then(function(r){if(r.ok)localStorage.setItem(seen,"1");}).catch(function(){});
+ });}catch(e){}})();
