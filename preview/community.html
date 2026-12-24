@@ -110,7 +110,7 @@ window.googleTranslateElementInit=function(){
 var s=document.createElement('script');s.async=true;s.fetchPriority='high';
 s.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
 document.head.appendChild(s);
-}catch(e){}})();</script><script>/* Version 28 (2026-12-24): headline+summary+story full text retry until translated, no English left. Version 23.1: ALL news headlines+summaries+story text translate
+}catch(e){}})();</script><script>/* Version 40.1 preview: WHOLE SITE fast translate - every headline/summary/story via clients5 first (gtx fallback), front/story first, rest 3-parallel big batches. Version 40: FRONT news translates FIRST alone; rest staggered; 429 backoff, never blank long. Version 28: headline+summary+story retry. Version 23.1: ALL news headlines+summaries+story text translate
    FAST to page language, no slow English visible. Root cause: Google
    Translate widget only translates DOM present when it runs; news
    cards are inserted later by cached/independent/community loaders,
@@ -145,9 +145,9 @@ document.head.appendChild(s);
   'article.body figcaption';
  var st=document.createElement('style');
  st.textContent='html.ald-fast-tr '+SEL.split(',').join(':not(.ald-tr-done),html.ald-fast-tr ')+
-  ':not(.ald-tr-done){visibility:hidden!important;animation:aldTrReveal 0s linear 6s forwards}'+
+  ':not(.ald-tr-done){visibility:hidden!important;animation:aldTrReveal 0s linear 2.5s forwards}'+
   '@keyframes aldTrReveal{to{visibility:visible}}'+
-  '.ald-tr-done{visibility:visible!important;animation:none!important}';
+  '.ald-tr-done{visibility:visible!important;animation:none!important}'+'html.ald-fast-tr .ald-tr-front:not(.ald-tr-done){animation-delay:6s}';
  (document.head||document.documentElement).appendChild(st);
  document.documentElement.classList.add('ald-fast-tr');
  function hash(x){var h=5381;for(var i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return h.toString(36);}
@@ -177,7 +177,7 @@ document.head.appendChild(s);
   if(node.getAttribute('data-ald-tr-lang')===target&&node.classList.contains('ald-tr-done')){
    if(cur!==orig)return;
    var failedAt=+node.getAttribute('data-ald-tr-failed')||0;
-   if(!failedAt||Date.now()-failedAt<4000)return;
+   if(!failedAt||Date.now()-failedAt<10000)return;
    node.removeAttribute('data-ald-tr-failed');}
   node.setAttribute('data-ald-tr-lang',target);
   node.setAttribute('data-ald-hero-orig',orig);
@@ -186,7 +186,7 @@ document.head.appendChild(s);
   var c=cached(orig);
   if(c){reveal(node,c);return;}
   node.classList.remove('ald-tr-done');
-  var pri=(node.closest&&(node.closest('.feed-top')||node.closest('article.body')))?0:1;
+  var _ff=document.querySelector('#unified-feed [data-feed-item]');var pri=(node.closest&&(node.closest('.feed-top')||node.closest('article.body')||(_ff&&_ff.contains(node))))?0:1;if(pri===0)node.classList.add('ald-tr-front');
   if(queue[orig]&&queue[orig].nodes.indexOf(node)>=0)return;
   if(!queue[orig]){queue[orig]={nodes:[],pri:pri};order.push(orig);}
   if(pri<queue[orig].pri)queue[orig].pri=pri;
@@ -198,17 +198,10 @@ document.head.appendChild(s);
   if(root.matches&&root.matches(SEL))job(root);
   if(root.querySelectorAll)root.querySelectorAll(SEL).forEach(job);
  }
- function fetchBatch(batch,pri,retry){
-  var q=batch.join('\n@@@ALD@@@\n');
-  var opts={priority:pri===0?'high':'auto'};
-  fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+
-   encodeURIComponent(target==='iw'?'he':target)+'&dt=t&q='+encodeURIComponent(q),opts)
-  .then(function(r){if(!r.ok)throw 0;return r.json();})
-  .then(function(d){
-   var out='';((d&&d[0])||[]).forEach(function(s){if(s&&s[0])out+=s[0];});
-   var parts=out.split(/\s*@@@ALD@@@\s*/);
+ function applyParts(batch,parts,pri,retry){
    if(batch.length>1&&parts.length!==batch.length){
-    batch.forEach(function(o){fetchBatch([o],pri,retry);});return;}
+    return Promise.all(batch.map(function(o,i){
+     return new Promise(function(res){setTimeout(function(){fetchBatch([o],pri,retry).then(res,res);},i*350);});}));}
    var failed=[];
    batch.forEach(function(orig,i){
     var t=(parts[i]||'').trim();
@@ -219,14 +212,44 @@ document.head.appendChild(s);
     delete queue[orig];
    });
    if(failed.length){
-    if(retry<4){setTimeout(function(){fetchBatch(failed,pri,retry+1);},700*(retry+1)*(retry+1));}
-    else failed.forEach(function(orig){
+    if(retry<3)return new Promise(function(res){
+     setTimeout(function(){fetchBatch(failed,pri,retry+1).then(res,res);},
+      pri===0?800*(retry+1):3000*(retry+1));});
+    failed.forEach(function(orig){
      var nodes=(queue[orig]&&queue[orig].nodes)||[];
      nodes.forEach(function(n){if(n.isConnected){n.setAttribute('data-ald-tr-failed',String(Date.now()));reveal(n,orig);}});
      delete queue[orig];});
    }
-  }).catch(function(){
-   if(retry<4){setTimeout(function(){fetchBatch(batch,pri,retry+1);},700*(retry+1)*(retry+1));return;}
+   return Promise.resolve();
+ }
+ function fetchVia(batch,via){
+  var q=batch.join('\n@@@ALD@@@\n');
+  var tl=encodeURIComponent(target==='iw'?'he':target);
+  var url=via===1
+   ?'https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=en&tl='+tl+'&q='+encodeURIComponent(q)
+   :'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+tl+'&dt=t&q='+encodeURIComponent(q);
+  return fetch(url).then(function(r){if(r.status===429)throw 429;if(!r.ok)throw 0;return r.json();})
+  .then(function(d){
+   var out='';
+   if(via===1){(Array.isArray(d)?d:[]).forEach(function(x){if(typeof x==='string')out+=x;});}
+   else ((d&&d[0])||[]).forEach(function(x){if(x&&x[0])out+=x[0];});
+   if(!out)throw 0;
+   return out.split(/\s*@@@ALD@@@\s*/);
+  });
+ }
+ function fetchBatch(batch,pri,retry){
+  /* Version 40.1: front news uses clients5 first (gtx was 429, front
+     stayed English); any failure instantly tries the other endpoint,
+     then fast retry. Original shows only after retries, never blank
+     long, and a late translation still swaps in. */
+  var first=1; /* whole site: clients5 primary, gtx fallback */
+  return fetchVia(batch,first)
+  .catch(function(){return fetchVia(batch,first===1?0:1);})
+  .then(function(parts){return applyParts(batch,parts,pri,retry);})
+  .catch(function(err){
+   if(retry<3)return new Promise(function(res){
+    setTimeout(function(){fetchBatch(batch,pri,retry+1).then(res,res);},
+     pri===0?900*(retry+1):4000*(retry+1));});
    batch.forEach(function(orig){
     var nodes=(queue[orig]&&queue[orig].nodes)||[];
     nodes.forEach(function(n){if(n.isConnected){n.setAttribute('data-ald-tr-failed',String(Date.now()));reveal(n,orig);}});
@@ -242,17 +265,31 @@ document.head.appendChild(s);
   var batches=[],cur=[],len=0,curPri=keys.length?queue[keys[0]].pri:1;
   keys.forEach(function(k){
    var p=queue[k].pri;
-   if(cur.length&&(p!==curPri||len+k.length>900)){
+   if(cur.length&&(p!==curPri||len+k.length>(curPri===0?700:3000))){
     batches.push({b:cur,pri:curPri});cur=[];len=0;curPri=p;}
    cur.push(k);len+=k.length+8;});
   if(cur.length)batches.push({b:cur,pri:curPri});
-  var bi=0;
-  (function pump(){
-   if(bi>=batches.length)return;
-   var x=batches[bi++];
-   fetchBatch(x.b,x.pri,0);
-   setTimeout(pump,x.pri===0?120:250);
-  })();
+  /* Whole site fast: front/story batch first alone (max ~5s),
+     then remaining batches 3 at a time - fast, no rate-limit fight. */
+  var rest=batches.filter(function(x){return x.pri!==0;});
+  var front=batches.filter(function(x){return x.pri===0;});
+  var started=false;
+  function startRest(){
+   if(started)return;started=true;
+   var ri=0,active=0;
+   (function pump(){
+    while(active<3&&ri<rest.length){
+     var x=rest[ri++];active++;
+     fetchBatch(x.b,x.pri,0).then(function(){active--;pump();},
+      function(){active--;pump();});
+    }
+   })();
+  }
+  if(front.length){
+   Promise.all(front.map(function(x){return fetchBatch(x.b,x.pri,0);}))
+    .then(startRest,startRest);
+   setTimeout(startRest,5000);
+  }else startRest();
  }
  scan(document.documentElement);
  new MutationObserver(function(muts){
@@ -263,28 +300,16 @@ document.head.appendChild(s);
  }).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
  var rescans=0,rescanIv=setInterval(function(){
   scan(document.body);
-  if(++rescans>20)clearInterval(rescanIv);
- },2500);
+  if(++rescans>15)clearInterval(rescanIv);
+ },4000);
  document.addEventListener('DOMContentLoaded',function(){scan(document.body);});
  window.addEventListener('load',function(){scan(document.body);
   /* Entering ready (Tanvir): in idle time pre-translate latest 30
      headlines+summaries into phone cache, so next entry/story tap
      shows translated instantly with no waiting inside. */
-  var warm=function(){
-   fetch('/share/latest.json').then(function(r){return r.json();})
-   .then(function(d){
-    ((d&&d.posts)||[]).slice(0,30).forEach(function(p){
-     [p.title,((p.story||p.excerpt||'')+'').slice(0,180)+(((p.story||p.excerpt||'')+'').length>180?'…':'')].forEach(function(t){
-      t=(t||'').replace(/\s+/g,' ').trim();
-      if(!t||cached(t)||queue[t])return;
-      queue[t]={nodes:[],pri:2};order.push(t);});
-    });
-    if(order.length&&!flushT)flushT=setTimeout(flush,0);
-   }).catch(function(){});
-  };
-  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});
-  else setTimeout(warm,1500);
+  /* Version 40: no warm-up pre-translate; front news first. */
  });
+
 }catch(e){}})();</script>
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="color-scheme" content="light dark">

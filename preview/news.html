@@ -108,7 +108,7 @@ window.googleTranslateElementInit=function(){
 var s=document.createElement('script');s.async=true;s.fetchPriority='high';
 s.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
 document.head.appendChild(s);
-}catch(e){}})();</script><script>/* Version 40.1 preview: FRONT headline+summary via clients5 endpoint FIRST (gtx 429 fallback), rest waits for front. Version 40: FRONT news translates FIRST alone; rest staggered; 429 backoff, never blank long. Version 28: headline+summary+story retry. Version 23.1: ALL news headlines+summaries+story text translate
+}catch(e){}})();</script><script>/* Version 40.1 preview: WHOLE SITE fast translate - every headline/summary/story via clients5 first (gtx fallback), front/story first, rest 3-parallel big batches. Version 40: FRONT news translates FIRST alone; rest staggered; 429 backoff, never blank long. Version 28: headline+summary+story retry. Version 23.1: ALL news headlines+summaries+story text translate
    FAST to page language, no slow English visible. Root cause: Google
    Translate widget only translates DOM present when it runs; news
    cards are inserted later by cached/independent/community loaders,
@@ -240,7 +240,7 @@ document.head.appendChild(s);
      stayed English); any failure instantly tries the other endpoint,
      then fast retry. Original shows only after retries, never blank
      long, and a late translation still swaps in. */
-  var first=pri===0?1:0;
+  var first=1; /* whole site: clients5 primary, gtx fallback */
   return fetchVia(batch,first)
   .catch(function(){return fetchVia(batch,first===1?0:1);})
   .then(function(parts){return applyParts(batch,parts,pri,retry);})
@@ -267,18 +267,27 @@ document.head.appendChild(s);
     batches.push({b:cur,pri:curPri});cur=[];len=0;curPri=p;}
    cur.push(k);len+=k.length+8;});
   if(cur.length)batches.push({b:cur,pri:curPri});
-  var bi=0;
-  (function pump(){
-   if(bi>=batches.length)return;
-   var x=batches[bi++];
-   /* Front first alone: rest starts only after front settles
-      (max ~5s wait), so front never fights for rate limit. */
-   var done=false;
-   var go=function(){if(done)return;done=true;
-    setTimeout(pump,x.pri===0?60:500);};
-   fetchBatch(x.b,x.pri,0).then(go,go);
-   if(x.pri===0)setTimeout(go,5000);
-  })();
+  /* Whole site fast: front/story batch first alone (max ~5s),
+     then remaining batches 3 at a time - fast, no rate-limit fight. */
+  var rest=batches.filter(function(x){return x.pri!==0;});
+  var front=batches.filter(function(x){return x.pri===0;});
+  var started=false;
+  function startRest(){
+   if(started)return;started=true;
+   var ri=0,active=0;
+   (function pump(){
+    while(active<3&&ri<rest.length){
+     var x=rest[ri++];active++;
+     fetchBatch(x.b,x.pri,0).then(function(){active--;pump();},
+      function(){active--;pump();});
+    }
+   })();
+  }
+  if(front.length){
+   Promise.all(front.map(function(x){return fetchBatch(x.b,x.pri,0);}))
+    .then(startRest,startRest);
+   setTimeout(startRest,5000);
+  }else startRest();
  }
  scan(document.documentElement);
  new MutationObserver(function(muts){
