@@ -168,11 +168,6 @@ position:fixed!important;left:-9999px!important;top:-9999px!important}
 .goog-text-highlight,[class*="VIpgJd-yAWNEb-VIpgJd-fmcmS"]{background:none!important;box-shadow:none!important}
 body>.skiptranslate,body>iframe.skiptranslate{height:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;line-height:0!important;font-size:0!important}
 body{top:0!important;position:static!important}
-/* RTL blank/black guard (Tanvir 2026-12-23): Arabic/Urdu translated page
-   showed only Google bar on black. Keep content on-screen and visible. */
-html.translated-rtl body,html[dir=rtl] body{top:0!important;position:static!important;visibility:visible!important;opacity:1!important;transform:none!important;max-width:100vw;overflow-x:hidden}
-html[dir=rtl] main,html[dir=rtl] header,html[dir=rtl] footer,html[dir=rtl] .wrap{visibility:visible!important;opacity:1!important;transform:none!important;max-width:100%}
-html[dir=rtl] font{color:inherit!important;background:transparent!important}
 .ald-download-btn{display:inline-block;margin-top:8px;padding:9px 16px;border:2px solid #fff;border-radius:999px;background:#8b1a1a;color:#fff;font:700 14px Arial,sans-serif;cursor:pointer}
 .ald-download-btn:hover{background:#a52121}
 [dir=rtl] .ald-lang{right:auto;left:12px}
@@ -773,3 +768,9 @@ html[data-theme="dark"] nav.cats .ald-cat-panel a:hover{background:#1c2a44}
 #admin-panel .admin-search{padding-left:44px!important}
 
 @media print{body{background:#fff!important;color:#000!important}}
+
+/* Version 27.1 RTL + installed hide */
+[dir=rtl] body{text-align:right}
+[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3,[dir=rtl] p,[dir=rtl] li{text-align:right}
+[dir=rtl] .masthead,[dir=rtl] .brandrow,[dir=rtl] .tagline{text-align:center}
+@media (display-mode:standalone){#ald-install-btn,#ald-install-note,#ald-download,#ald-install-safe{display:none!important}}

@@ -73,6 +73,11 @@
     return '/'+codeOf(lang)+rest;
   }
   var early=window.__aldTrEarly||null;
+  /* Version 27.1: Arabic/Urdu/etc must go right side (RTL) even on main
+     link (auto/manual language), not only /ar/ link. */
+  function applyDir(lang){var rtl=(lang==='ar'||lang==='ur'||lang==='fa'||lang==='ps'||lang==='iw'||lang==='he');
+    document.documentElement.dir=rtl?'rtl':'ltr'; if(lang)document.documentElement.lang=lang;}
+  applyDir(current());
   var parts=pathParts();
   /* Version 6.1 (Tanvir): explicit choice wins for the WHOLE page.
      English = original English everywhere, Bangla = everything

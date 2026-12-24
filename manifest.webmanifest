@@ -51,5 +51,12 @@
    "type": "image/svg+xml",
    "purpose": "maskable"
   }
+ ],
+ "prefer_related_applications": false,
+ "related_applications": [
+  {
+   "platform": "webapp",
+   "url": "https://americalifedaily.online/manifest.webmanifest"
+  }
  ]
 }
