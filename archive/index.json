@@ -1,6 +1,249 @@
 {
- "count": 107,
+ "count": 120,
  "posts": [
+  {
+   "id": "90936287-1155-47ff-bda0-e27c2fd6c776",
+   "title": "United States and China Extend Busan Trade Agreement by Six Months",
+   "category": "top-headlines",
+   "date": "2026-12-23",
+   "author": "Hannan",
+   "url": "community.html?id=90936287-1155-47ff-bda0-e27c2fd6c776",
+   "archive_url": "archive/90936287-1155-47ff-bda0-e27c2fd6c776.html"
+  },
+  {
+   "id": "0fcd9a8b-b3b6-4dd6-af36-0d19d8a5b528",
+   "title": "Pennsylvania Measles Cases Pass 2,000 as Outbreak Grows",
+   "category": "weather-health",
+   "date": "2026-12-23",
+   "author": "Mojib",
+   "url": "community.html?id=0fcd9a8b-b3b6-4dd6-af36-0d19d8a5b528",
+   "archive_url": "archive/0fcd9a8b-b3b6-4dd6-af36-0d19d8a5b528.html"
+  },
+  {
+   "id": "299019f5-b041-4a26-b37e-6a8f16513f79",
+   "title": "Sheikh Hasina to Return to Bangladesh on Saturday, Aide Says",
+   "category": "world",
+   "date": "2026-12-23",
+   "author": "শুভ",
+   "url": "community.html?id=299019f5-b041-4a26-b37e-6a8f16513f79",
+   "archive_url": "archive/299019f5-b041-4a26-b37e-6a8f16513f79.html"
+  },
+  {
+   "id": "ac40eb24-b85f-4d65-aa9d-8c189ecc79dc",
+   "title": "Paraguay Declares Climate Catastrophe as Floods Displace 200,000",
+   "category": "weather-health",
+   "date": "2026-12-23",
+   "author": "Rakib",
+   "url": "community.html?id=ac40eb24-b85f-4d65-aa9d-8c189ecc79dc",
+   "archive_url": "archive/ac40eb24-b85f-4d65-aa9d-8c189ecc79dc.html"
+  },
+  {
+   "id": "dd545b38-e150-44cb-a2c0-a1e272a93a48",
+   "title": "India Parliament to Sit on Christmas Eve, Adjourn Early",
+   "category": "world",
+   "date": "2026-12-23",
+   "author": "Rakib",
+   "url": "community.html?id=dd545b38-e150-44cb-a2c0-a1e272a93a48",
+   "archive_url": "archive/dd545b38-e150-44cb-a2c0-a1e272a93a48.html"
+  },
+  {
+   "id": "289bb3e5-06eb-46e4-9a7f-74bbba112d50",
+   "title": "US New Home Sales Fall to Lowest Level in Over Four Years",
+   "category": "money-benefits",
+   "date": "2026-12-23",
+   "author": "Md Najmul Hosayn",
+   "url": "community.html?id=289bb3e5-06eb-46e4-9a7f-74bbba112d50",
+   "archive_url": "archive/289bb3e5-06eb-46e4-9a7f-74bbba112d50.html"
+  },
+  {
+   "id": "eab98b04-02bc-40a8-b2b4-584aa9fecf18",
+   "title": "Pakistan's Multan Sultans Keep Steve Smith for 2027 PSL Season",
+   "category": "world",
+   "date": "2026-12-23",
+   "author": "Md Najmul Hosayn",
+   "url": "community.html?id=eab98b04-02bc-40a8-b2b4-584aa9fecf18",
+   "archive_url": "archive/eab98b04-02bc-40a8-b2b4-584aa9fecf18.html"
+  },
+  {
+   "id": "869ffbdd-28fa-4f2a-9122-6db513ec5187",
+   "title": "Canada Economy Grows 0.2 Percent in October, Data Show",
+   "category": "money-benefits",
+   "date": "2026-12-23",
+   "author": "Hannan",
+   "url": "community.html?id=869ffbdd-28fa-4f2a-9122-6db513ec5187",
+   "archive_url": "archive/869ffbdd-28fa-4f2a-9122-6db513ec5187.html"
+  },
+  {
+   "id": "45fb1924-b856-4662-af41-8357f57e24f4",
+   "title": "Canada Tells People to Keep Cash Ready as Banks Fight Cyber Threats",
+   "category": "consumer-alerts",
+   "date": "2026-12-23",
+   "author": "Mojib",
+   "url": "community.html?id=45fb1924-b856-4662-af41-8357f57e24f4",
+   "archive_url": "archive/45fb1924-b856-4662-af41-8357f57e24f4.html"
+  },
+  {
+   "id": "5084f243-bad4-4509-b300-c20341365df8",
+   "title": "China Weighs Wider Rare Earth Curbs in Clash Over US Chip Bill",
+   "category": "world",
+   "date": "2026-12-23",
+   "author": "Ea Munna",
+   "url": "community.html?id=5084f243-bad4-4509-b300-c20341365df8",
+   "archive_url": "archive/5084f243-bad4-4509-b300-c20341365df8.html"
+  },
+  {
+   "id": "ad823fe6-b994-49d9-8a87-49b797422e2d",
+   "title": "South Korea Births Rise for 28th Straight Month",
+   "category": "world",
+   "date": "2026-12-23",
+   "author": "Tk",
+   "url": "community.html?id=ad823fe6-b994-49d9-8a87-49b797422e2d",
+   "archive_url": "archive/ad823fe6-b994-49d9-8a87-49b797422e2d.html"
+  },
+  {
+   "id": "0db975ca-4431-4dd3-b064-543e3d4d64ff",
+   "title": "China Fines Two Japanese Firms Over Gallium Exports",
+   "category": "world",
+   "date": "2026-12-23",
+   "author": "Tk",
+   "url": "community.html?id=0db975ca-4431-4dd3-b064-543e3d4d64ff",
+   "archive_url": "archive/0db975ca-4431-4dd3-b064-543e3d4d64ff.html"
+  },
+  {
+   "id": "4ee245a0-b020-45cb-a18b-00bdfd150c40",
+   "title": "U.S. Apartment Rent Lawsuit Settlements Top $460 Million",
+   "category": "money-benefits",
+   "date": "2026-12-23",
+   "author": "Tk",
+   "url": "community.html?id=4ee245a0-b020-45cb-a18b-00bdfd150c40",
+   "archive_url": "archive/4ee245a0-b020-45cb-a18b-00bdfd150c40.html"
+  },
+  {
+   "id": "1583800a-e037-4eac-b2f2-5c2fe68bd52b",
+   "title": "Citi Commits $400 Million to Back Solar Power and Batteries in India",
+   "category": "world",
+   "date": "2026-12-23",
+   "author": "Js",
+   "url": "community.html?id=1583800a-e037-4eac-b2f2-5c2fe68bd52b",
+   "archive_url": "archive/1583800a-e037-4eac-b2f2-5c2fe68bd52b.html"
+  },
+  {
+   "id": "a5d5de89-acd1-4bf6-858a-e0eb3f0305f3",
+   "title": "India Says 28 of 36 Bodies Identified After West Bengal Mine Blast",
+   "category": "world",
+   "date": "2026-12-23",
+   "author": "Rabbe",
+   "url": "community.html?id=a5d5de89-acd1-4bf6-858a-e0eb3f0305f3",
+   "archive_url": "archive/a5d5de89-acd1-4bf6-858a-e0eb3f0305f3.html"
+  },
+  {
+   "id": "a89f6009-1a2f-4052-8234-1db3dc4b9a92",
+   "title": "Exceptionally Mild Weather Could Break UK Christmas Temperature Records",
+   "category": "weather-health",
+   "date": "2026-12-23",
+   "author": "Rabbe",
+   "url": "community.html?id=a89f6009-1a2f-4052-8234-1db3dc4b9a92",
+   "archive_url": "archive/a89f6009-1a2f-4052-8234-1db3dc4b9a92.html"
+  },
+  {
+   "id": "d7c7e617-b03d-453b-8aba-96f750013fb2",
+   "title": "Clint Eastwood, Hollywood Legend and Oscar Winner, Dies at 96",
+   "category": "world",
+   "date": "2026-12-23",
+   "author": "Rabbe",
+   "url": "community.html?id=d7c7e617-b03d-453b-8aba-96f750013fb2",
+   "archive_url": "archive/d7c7e617-b03d-453b-8aba-96f750013fb2.html"
+  },
+  {
+   "id": "19e44a8a-936c-4db4-8824-fa4ba34dc893",
+   "title": "Israel Says It Is Open to Dialogue on Syria After Trump Meeting",
+   "category": "world",
+   "date": "2026-12-23",
+   "author": "Shahadat",
+   "url": "community.html?id=19e44a8a-936c-4db4-8824-fa4ba34dc893",
+   "archive_url": "archive/19e44a8a-936c-4db4-8824-fa4ba34dc893.html"
+  },
+  {
+   "id": "96cdde90-9310-484b-9080-1c49162a508a",
+   "title": "Brazil and United States Move to Restore Ambassador Posts After Tense Months",
+   "category": "world",
+   "date": "2026-12-23",
+   "author": "Shahadat",
+   "url": "community.html?id=96cdde90-9310-484b-9080-1c49162a508a",
+   "archive_url": "archive/96cdde90-9310-484b-9080-1c49162a508a.html"
+  },
+  {
+   "id": "2c09ee56-4960-4588-9a82-1e77fca1a1c4",
+   "title": "Ukraine Faces Heavy Russian Missile Attacks Hours Before Christmas Ceasefire",
+   "category": "world",
+   "date": "2026-12-23",
+   "author": "Shahadat",
+   "url": "community.html?id=2c09ee56-4960-4588-9a82-1e77fca1a1c4",
+   "archive_url": "archive/2c09ee56-4960-4588-9a82-1e77fca1a1c4.html"
+  },
+  {
+   "id": "e5549d74-8ba6-443b-9200-aaeeb837a612",
+   "title": "Toyota Recalls Nearly 147,000 Hybrid Vehicles in U.S. Over Stalling Risk",
+   "category": "consumer-alerts",
+   "date": "2026-12-23",
+   "author": "Md kader Gazi",
+   "url": "community.html?id=e5549d74-8ba6-443b-9200-aaeeb837a612",
+   "archive_url": "archive/e5549d74-8ba6-443b-9200-aaeeb837a612.html"
+  },
+  {
+   "id": "809d0d85-b937-4584-9590-4f76789ddd85",
+   "title": "United Kingdom Business Confidence Rises Ahead of 2027, Survey Shows",
+   "category": "money-benefits",
+   "date": "2026-12-23",
+   "author": "Hannan",
+   "url": "community.html?id=809d0d85-b937-4584-9590-4f76789ddd85",
+   "archive_url": "archive/809d0d85-b937-4584-9590-4f76789ddd85.html"
+  },
+  {
+   "id": "ebc4a7e6-5f6e-4834-87c9-32e906da05c0",
+   "title": "Flooded Tunnels Slow Recovery at India Coal Mine Disaster",
+   "category": "world",
+   "date": "2026-12-23",
+   "author": "Jobayer",
+   "url": "community.html?id=ebc4a7e6-5f6e-4834-87c9-32e906da05c0",
+   "archive_url": "archive/ebc4a7e6-5f6e-4834-87c9-32e906da05c0.html"
+  },
+  {
+   "id": "e1fff217-adb8-4a46-9b58-d631329f75ca",
+   "title": "Japan Plans Record Budget as Tax Revenue Rises Near 100 Trillion Yen",
+   "category": "money-benefits",
+   "date": "2026-12-23",
+   "author": "Mojib",
+   "url": "community.html?id=e1fff217-adb8-4a46-9b58-d631329f75ca",
+   "archive_url": "archive/e1fff217-adb8-4a46-9b58-d631329f75ca.html"
+  },
+  {
+   "id": "992ee83c-f4df-45c3-bc4b-71ae19f83f8b",
+   "title": "China's JD.com to Put Money Into Robot Vacuum Maker Dreame",
+   "category": "world",
+   "date": "2026-12-23",
+   "author": "Md Najmul Hosayn",
+   "url": "community.html?id=992ee83c-f4df-45c3-bc4b-71ae19f83f8b",
+   "archive_url": "archive/992ee83c-f4df-45c3-bc4b-71ae19f83f8b.html"
+  },
+  {
+   "id": "a5b52a67-8837-4f94-81a0-40d322fb8df5",
+   "title": "Canada Hockey Teams Caught in Maple Leaf Jersey Dispute",
+   "category": "world",
+   "date": "2026-12-23",
+   "author": "Md Najmul Hosayn",
+   "url": "community.html?id=a5b52a67-8837-4f94-81a0-40d322fb8df5",
+   "archive_url": "archive/a5b52a67-8837-4f94-81a0-40d322fb8df5.html"
+  },
+  {
+   "id": "f3a10efd-434c-432e-8157-0df0e8485c8f",
+   "title": "China Weighs Wider Rare Earth Export Curbs Over U.S. Chip Bill",
+   "category": "world",
+   "date": "2026-12-23",
+   "author": "Js",
+   "url": "community.html?id=f3a10efd-434c-432e-8157-0df0e8485c8f",
+   "archive_url": "archive/f3a10efd-434c-432e-8157-0df0e8485c8f.html"
+  },
   {
    "id": "8a441137-983e-4a8f-afbc-1d4f21439b70",
    "title": "United States: Trump to Sign First Farm Bill Since 2018",
@@ -36,15 +279,6 @@
    "author": "Rabbe",
    "url": "community.html?id=17626f63-3ddb-4eb4-9aa1-d2032a46b3c3",
    "archive_url": "archive/17626f63-3ddb-4eb4-9aa1-d2032a46b3c3.html"
-  },
-  {
-   "id": "fd299af9-211c-4998-9a0d-3d1309c632ba",
-   "title": "China Urges EU to See Beijing as Partner, Not Rival",
-   "category": "world",
-   "date": "2026-12-23",
-   "author": "Rakib",
-   "url": "community.html?id=fd299af9-211c-4998-9a0d-3d1309c632ba",
-   "archive_url": "archive/fd299af9-211c-4998-9a0d-3d1309c632ba.html"
   },
   {
    "id": "c960f25d-64ea-417e-af7d-8d4116cc73de",
@@ -236,15 +470,6 @@
    "archive_url": "archive/d3d19dad-9c0a-494d-8803-ce0a9e34845a.html"
   },
   {
-   "id": "fcbf90c6-c0c1-4bc8-a481-a150d96e5bb7",
-   "title": "U.S. Approves Possible $12 Billion Missile Warning Satellite Sale to Saudi Arabia",
-   "category": "world",
-   "date": "2026-12-22",
-   "author": "Js",
-   "url": "community.html?id=fcbf90c6-c0c1-4bc8-a481-a150d96e5bb7",
-   "archive_url": "archive/fcbf90c6-c0c1-4bc8-a481-a150d96e5bb7.html"
-  },
-  {
    "id": "d183181c-9dde-4a75-b946-66c85bd0ef8a",
    "title": "Bangladesh Signs Deal With IM Japan to Expand Skilled Worker Jobs",
    "category": "world",
@@ -315,15 +540,6 @@
    "author": "Md Najmul Hosayn",
    "url": "community.html?id=58ab6207-287c-4fe7-b85a-38adc4ecefbe",
    "archive_url": "archive/58ab6207-287c-4fe7-b85a-38adc4ecefbe.html"
-  },
-  {
-   "id": "3f1b1bb5-9f89-469a-ada3-47279df64e54",
-   "title": "Experts Say Three Unusual MERS Cases in China Need Investigation",
-   "category": "world",
-   "date": "2026-12-22",
-   "author": "শুভ",
-   "url": "community.html?id=3f1b1bb5-9f89-469a-ada3-47279df64e54",
-   "archive_url": "archive/3f1b1bb5-9f89-469a-ada3-47279df64e54.html"
   },
   {
    "id": "ddc524a6-0757-4f22-9c01-d12fcc2284f4",
@@ -407,15 +623,6 @@
    "archive_url": "archive/3a07433c-b237-475a-a6ed-c375eda08ad7.html"
   },
   {
-   "id": "addade8f-4bbb-4dc5-9bef-ac3b188a023d",
-   "title": "US Proposes Child Care Subsidies for Stay-at-Home Parents",
-   "category": "money-benefits",
-   "date": "2026-12-21",
-   "author": "শুভ",
-   "url": "community.html?id=addade8f-4bbb-4dc5-9bef-ac3b188a023d",
-   "archive_url": "archive/addade8f-4bbb-4dc5-9bef-ac3b188a023d.html"
-  },
-  {
    "id": "78ea33c5-9e74-4cb7-b484-d39487e13bed",
    "title": "Heavy Rains Put 40 Brazilian Cities Under Emergency",
    "category": "weather-health",
@@ -450,15 +657,6 @@
    "author": "Md",
    "url": "community.html?id=ae6c03f9-9838-4835-aa37-b21f95331dfc",
    "archive_url": "archive/ae6c03f9-9838-4835-aa37-b21f95331dfc.html"
-  },
-  {
-   "id": "b43cdb7c-8fb8-45fd-94db-abe7f7315807",
-   "title": "UK Prime Minister Reassures Palace Over King Charles Briefings Row",
-   "category": "world",
-   "date": "2026-12-21",
-   "author": "Js",
-   "url": "community.html?id=b43cdb7c-8fb8-45fd-94db-abe7f7315807",
-   "archive_url": "archive/b43cdb7c-8fb8-45fd-94db-abe7f7315807.html"
   },
   {
    "id": "a31294a3-0c52-4875-8019-bd18aca6164c",
@@ -506,15 +704,6 @@
    "archive_url": "archive/23eec27b-31b6-4bae-92ef-a40f675d5434.html"
   },
   {
-   "id": "9a471fad-d4ee-435b-8691-d50b17008597",
-   "title": "China's Liaoning Carrier Returns After Record Two-Month Mission",
-   "category": "world",
-   "date": "2026-12-21",
-   "author": "Ea Munna",
-   "url": "community.html?id=9a471fad-d4ee-435b-8691-d50b17008597",
-   "archive_url": "archive/9a471fad-d4ee-435b-8691-d50b17008597.html"
-  },
-  {
    "id": "105c0e15-814b-4a81-93e8-69bfd78c7c0c",
    "title": "China's Liaoning Carrier Returns After Record Two-Month Training Mission",
    "category": "world",
@@ -533,15 +722,6 @@
    "archive_url": "archive/f54f17b6-584c-4c39-a9a1-0eafc608624f.html"
   },
   {
-   "id": "7a4f5e1f-4fe0-4ae0-babd-fa81233dd4db",
-   "title": "One Worker Killed, Two Wounded in Attack on Saudi Jazan Port",
-   "category": "world",
-   "date": "2026-12-21",
-   "author": "Js",
-   "url": "community.html?id=7a4f5e1f-4fe0-4ae0-babd-fa81233dd4db",
-   "archive_url": "archive/7a4f5e1f-4fe0-4ae0-babd-fa81233dd4db.html"
-  },
-  {
    "id": "0bd3932c-7d98-47a1-a911-c4cfb85d64d4",
    "title": "UK Prime Minister Reassures Palace in House of Lords Row",
    "category": "world",
@@ -558,15 +738,6 @@
    "author": "Md kader Gazi",
    "url": "community.html?id=6d983a67-ef3e-4cc2-b869-424acc3abdfe",
    "archive_url": "archive/6d983a67-ef3e-4cc2-b869-424acc3abdfe.html"
-  },
-  {
-   "id": "816ad518-68b4-41ff-ae2c-4ad1d47da93f",
-   "title": "Japan's Higher Interest Rate Takes Effect at 1.5 Percent",
-   "category": "world",
-   "date": "2026-12-21",
-   "author": "Hannan",
-   "url": "community.html?id=816ad518-68b4-41ff-ae2c-4ad1d47da93f",
-   "archive_url": "archive/816ad518-68b4-41ff-ae2c-4ad1d47da93f.html"
   },
   {
    "id": "1f816369-e618-418c-a09d-48e0805be398",
@@ -659,15 +830,6 @@
    "archive_url": "archive/dcdbb508-7385-4c05-afa6-d3748a0cab6d.html"
   },
   {
-   "id": "28a62cee-35d1-4ca7-9e99-c2ac7554ff09",
-   "title": "At Least Six Killed in Bangladesh Clashes Over Hasina Return",
-   "category": "world",
-   "date": "2026-12-20",
-   "author": "Md kader Gazi",
-   "url": "community.html?id=28a62cee-35d1-4ca7-9e99-c2ac7554ff09",
-   "archive_url": "archive/28a62cee-35d1-4ca7-9e99-c2ac7554ff09.html"
-  },
-  {
    "id": "1459efe0-c9ba-4e51-93a1-9d245d7b61f5",
    "title": "At Least Seven Killed in Bangladesh Clashes Over Hasina Return Plan",
    "category": "world",
@@ -722,33 +884,6 @@
    "archive_url": "archive/928ccf1a-1b8c-4f45-9352-6e189b500d5d.html"
   },
   {
-   "id": "328006b5-0edb-4295-ba87-4a1fe56cc0c8",
-   "title": "Senate Confirms Brian Johnson to Lead Consumer Financial Protection Bureau",
-   "category": "top-headlines",
-   "date": "2026-12-20",
-   "author": "Hannan",
-   "url": "community.html?id=328006b5-0edb-4295-ba87-4a1fe56cc0c8",
-   "archive_url": "archive/328006b5-0edb-4295-ba87-4a1fe56cc0c8.html"
-  },
-  {
-   "id": "d7dff4e9-f02c-404c-bd5f-92904e49b1dc",
-   "title": "China Sends First Gallium Shipment to US Since 2023",
-   "category": "world",
-   "date": "2026-12-20",
-   "author": "Jobayer",
-   "url": "community.html?id=d7dff4e9-f02c-404c-bd5f-92904e49b1dc",
-   "archive_url": "archive/d7dff4e9-f02c-404c-bd5f-92904e49b1dc.html"
-  },
-  {
-   "id": "26eb5086-66bd-404d-9308-cab327198230",
-   "title": "Houthi Drone Hits Gas Company in Jeddah, Coalition Says",
-   "category": "world",
-   "date": "2026-12-20",
-   "author": "Jobayer",
-   "url": "community.html?id=26eb5086-66bd-404d-9308-cab327198230",
-   "archive_url": "archive/26eb5086-66bd-404d-9308-cab327198230.html"
-  },
-  {
    "id": "3a7cfe44-40ed-476e-a4a3-8e9b82c00ea3",
    "title": "India and Pakistan Summon Diplomats Over Border Shooting",
    "category": "world",
@@ -774,15 +909,6 @@
    "author": "Ea Munna",
    "url": "community.html?id=6c103f3a-ec11-4418-b941-5dcf9eafdd64",
    "archive_url": "archive/6c103f3a-ec11-4418-b941-5dcf9eafdd64.html"
-  },
-  {
-   "id": "7e02904f-0d93-4b57-910f-799ca69cada7",
-   "title": "Houthi Drone Hits Gas Company in Jeddah, Coalition Says",
-   "category": "world",
-   "date": "2026-12-20",
-   "author": "Md kader Gazi",
-   "url": "community.html?id=7e02904f-0d93-4b57-910f-799ca69cada7",
-   "archive_url": "archive/7e02904f-0d93-4b57-910f-799ca69cada7.html"
   },
   {
    "id": "87f487df-5337-479e-a0d9-0d5e935069d4",
@@ -846,15 +972,6 @@
    "author": "শুভ",
    "url": "community.html?id=99331335-7315-4087-bb1d-a6e117d077d2",
    "archive_url": "archive/99331335-7315-4087-bb1d-a6e117d077d2.html"
-  },
-  {
-   "id": "c86dae6c-4aaf-4c07-b819-2cf31d37a6b6",
-   "title": "Former Japan Captain Maya Yoshida Returns Home to Join V-Varen Nagasaki",
-   "category": "world",
-   "date": "2026-12-20",
-   "author": "Js",
-   "url": "community.html?id=c86dae6c-4aaf-4c07-b819-2cf31d37a6b6",
-   "archive_url": "archive/c86dae6c-4aaf-4c07-b819-2cf31d37a6b6.html"
   },
   {
    "id": "445f40ee-770f-4582-aedb-8170ba7b904b",
