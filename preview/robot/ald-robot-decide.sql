@@ -1,4 +1,4 @@
--- ALD Robot review decisions (Version 41.1 preview, NOT run yet)
+-- ALD Robot review decisions (Version 41.2 preview, NOT run yet)
 -- Run ONCE in Supabase SQL Editor (project rvbtvnmmztkggtbamxsh) only when
 -- Tanvir approves going live. Same safety as ald_token_decide, but every
 -- decision is recorded as decided_by = 'ALD Robot' (Review by ALD Robot),
@@ -37,4 +37,46 @@ begin
                            'decided_by','ALD Robot');
 end $$;
 grant execute on function public.ald_robot_decide(text,text,boolean,text)
+  to anon, authenticated;
+
+-- Self-learning + photo fingerprint (Version 41.2, NOT run yet).
+-- Token-gated only. Returns past decisions so ALD Robot can learn from
+-- HUMAN/Muse decisions (it ignores decided_by='ALD Robot' in code).
+-- No email/name, no photo data - only an md5 photo fingerprint.
+create or replace function public.ald_robot_learning_data(p_token text)
+returns json language plpgsql security definer
+set search_path = public, extensions as $$
+begin
+  perform public.ald_check_token(p_token);
+  return (select coalesce(json_agg(row_to_json(t)), '[]'::json)
+    from (select id, title, left(story, 3000) as story, source_url,
+                 status, decided_by, reject_note,
+                 (photo_data is not null) as has_photo,
+                 case when photo_data is null then null
+                      else md5(photo_data) end as photo_hash,
+                 created_at, approved_at, rejected_at
+          from public.news_submissions
+          where status in ('approved','rejected')
+          order by coalesce(approved_at, rejected_at, created_at) desc
+          limit 500) t);
+end $$;
+grant execute on function public.ald_robot_learning_data(text)
+  to anon, authenticated;
+
+-- Pending detail with photo fingerprint (hash only, payload stays light).
+create or replace function public.ald_robot_pending_detail(p_token text)
+returns json language plpgsql security definer
+set search_path = public, extensions as $$
+begin
+  perform public.ald_check_token(p_token);
+  return (select coalesce(json_agg(row_to_json(t) order by t.created_at asc), '[]'::json)
+    from (select id, title, category, story, name, source_url,
+                 (photo_data is not null) as has_photo,
+                 case when photo_data is null then null
+                      else md5(photo_data) end as photo_hash,
+                 created_at
+          from public.news_submissions where status = 'pending'
+          order by created_at asc limit 50) t);
+end $$;
+grant execute on function public.ald_robot_pending_detail(text)
   to anon, authenticated;

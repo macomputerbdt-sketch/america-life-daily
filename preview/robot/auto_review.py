@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ALD Robot - America Life Daily review robot (Version 41.1 preview).
+"""ALD Robot - America Life Daily review robot (Version 41.2 preview).
 
 Name: ALD Robot. Every decision it makes is recorded in Admin as
 decided_by = "ALD Robot" (Review by ALD Robot), never as Muse review.
@@ -34,6 +34,49 @@ items in one batch, and per-item errors are caught and held/logged instead
 of crashing or approving. Each run also checks the site itself (home,
 community, submit, sitemap, feed) and logs any page that is down/broken.
 
+Duplicate training (41.2): canonical source URLs (tracking/AMP/mobile
+variants stripped), exact/near headline, headline word-set, story phrase
+overlap, and same core event (shared named entities + numbers + headline
+words) are compared with published and same-batch pending news. Strong
+matches reject; medium same-event matches hold, because a genuine update
+must not be guessed away. A reused photo fingerprint also holds/rejects.
+
+Spam training (41.2): a spam score over promotional phrases, contact/
+messaging calls to action, many/repeated/shortened/affiliate links, link
+density, hashtag/emoji/caps/exclamation stuffing. Clear spam rejects,
+borderline promotion holds.
+
+Photo training (41.2): photo fingerprint (hash only, never the photo in
+logs), file type/magic/size and EXIF/GPS checks when photo data is present,
+AI/file/representational/screenshot/watermark/hotlinked photos held,
+contradictory credits held, licence/own-photo/with-permission still
+required. The robot still cannot see what a photo shows or prove ownership.
+
+Site speed watch (41.2): every run times the home, community, submit,
+sitemap, feed and translate-script pages and logs any slow (>3s),
+oversized or broken page, with no Muse/credit. Watching reports
+slowness early - it cannot by itself make a slow host fast, and it never
+edits site code or the isolated translate files.
+
+Every minute (41.2): GitHub Actions cron cannot run every minute (its
+minimum is 5 minutes and starts can be delayed), so one GitHub job starts
+every 5 minutes and the robot loops inside it, reviewing + speed-watching
+every 60 seconds for 4 minutes. That is as close to every-minute work as
+free GitHub allows; a delayed GitHub start can still leave a short gap.
+Held items are not re-judged every minute inside one job (no hammering
+source sites); new pending items are picked up on the next minute.
+
+Self-learning (41.2): each run re-learns from past HUMAN/Muse decisions
+only (status + reject reason in the database) - never from ALD Robot's own
+decisions, so a robot mistake cannot teach itself. Bounded and safe:
+a source host needs >=5 human approvals and 0 rejects to become learned-
+trusted (still fetched and matched like any trusted source), >=3 rejects
+and 0 approvals makes it risky (hold); a spam phrase needs >=3 human spam
+rejections and 0 approvals; photo-credit wording needs repeated human
+decisions; the duplicate headline threshold can only move inside
+0.60-0.82 from >=3 human duplicate rejections. One example teaches
+nothing, learning never approves by itself, and uncertain stays held.
+
 Limits (honest): rules cannot prove a story is true, cannot judge photo
 ownership, and cannot read meaning like a person. That is why uncertain
 items are held, never approved.
@@ -43,7 +86,9 @@ Never logged. Logs print counts + reason codes only - never titles,
 names, emails or story text (the repo and its logs are public).
 Default is DRY-RUN: set ALD_ROBOT_LIVE=1 to actually decide.
 """
-import json, os, re, sys, urllib.request, urllib.parse, urllib.error
+import base64, hashlib, json, os, re, sys, time
+import urllib.request, urllib.parse, urllib.error
+from collections import Counter
 from datetime import date, datetime, timezone
 from difflib import SequenceMatcher
 
@@ -70,7 +115,23 @@ CATEGORIES = {"money", "jobs", "weather", "health", "consumer", "world",
               "weather & health", "consumer alerts", "top headlines"}
 SPAM = ["casino", "betting", "viagra", "crypto giveaway", "earn money fast",
         "work from home and earn", "click here to buy", "limited offer buy",
-        "free iphone", "lottery winner", "send bitcoin", "investment guaranteed"]
+        "free iphone", "lottery winner", "send bitcoin", "investment guaranteed",
+        "double your money", "passive income guaranteed", "no investment needed",
+        "claim your prize", "you have won", "free gift card", "make money online",
+        "best deals buy now", "order now and save", "discount code",
+        "promo code", "affiliate link", "sponsored post", "advertorial",
+        "forex signals", "binary options", "loan approved instantly",
+        "weight loss miracle", "buy followers", "seo service", "backlinks"]
+PROMO_CTA = ["buy now", "order now", "click here", "sign up now", "join now",
+             "subscribe now", "limited time", "act fast", "shop now",
+             "visit our website", "check out our", "dm me", "message me on",
+             "whatsapp me", "telegram me", "contact us to buy",
+             "use my code", "use code", "shop the sale"]
+PHOTO_MISLEADING = ["ai-generated", "ai generated", "generated by ai",
+                    "file photo", "representational image",
+                    "representative image", "illustration only",
+                    "screenshot of", "screen grab", "watermarked",
+                    "preview image", "comp image", "do not use"]
 PHOTO_OK = ["wikimedia", "public domain", "cc by", "cc0", "creative commons",
             "unsplash", "pexels", "pixabay", "own photo", "my photo",
             "photo by me", "with permission", "used with permission",
@@ -117,9 +178,17 @@ def words(t):
     return [w for w in re.findall(r"[a-z0-9]+", (t or "").lower()) if w not in STOP and len(w) > 2]
 
 def norm_url(u):
+    """Canonical URL for duplicate checks: tracking query/fragment and
+    AMP/mobile variants of the same article count as the same source."""
     try:
         p = urllib.parse.urlparse(u or "")
-        return (p.netloc.lower().removeprefix("www.") + p.path.rstrip("/")).lower()
+        host = p.netloc.lower().removeprefix("www.")
+        for pre in ("m.", "amp.", "mobile."):
+            if host.startswith(pre):
+                host = host[len(pre):]
+        path = re.sub(r"/(amp|amphtml)(/|$)", "/", p.path.lower())
+        path = re.sub(r"\.amp$", "", path.rstrip("/"))
+        return host + path
     except Exception:
         return ""
 
@@ -129,8 +198,119 @@ def host_of(u):
     except Exception:
         return ""
 
-def trusted_host(h):
-    return any(h == d or h.endswith("." + d) for d in TRUSTED)
+def trusted_host(h, extra=()):
+    return any(h == d or h.endswith("." + d) for d in TRUSTED) or h in set(extra or ())
+
+def entities(t):
+    """Capitalised names (people/places/orgs) for same-core-event checks."""
+    out = set()
+    for m in re.findall(r"\b[A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,})*\b", t or ""):
+        for w in m.lower().split():
+            if w not in STOP and w not in {"photo", "source", "monday",
+                    "tuesday", "wednesday", "thursday", "friday",
+                    "saturday", "sunday", "january", "february", "march",
+                    "april", "may", "june", "july", "august", "september",
+                    "october", "november", "december"}:
+                out.add(w)
+    return out
+
+def photo_fingerprint(sub):
+    """Hash-only photo identity (never log/show the photo itself)."""
+    if not isinstance(sub, dict):
+        return ""
+    h = sub.get("photo_hash")
+    if isinstance(h, str) and re.fullmatch(r"[0-9a-fA-F]{16,64}", h.strip()):
+        return h.strip().lower()
+    data = sub.get("photo_data")
+    if isinstance(data, str) and data.startswith("data:image/"):
+        return hashlib.sha256(data.encode()).hexdigest()
+    return ""
+
+def spam_score(title, story):
+    """Return (score, signals). Clear spam scores high; borderline holds."""
+    low = (title + " " + story).lower()
+    score, signals = 0, []
+    hits = [s for s in SPAM if s in low]
+    strong = {"casino", "viagra", "crypto giveaway", "free iphone",
+              "lottery winner", "send bitcoin", "double your money",
+              "claim your prize", "buy followers", "binary options"}
+    if hits:
+        score += sum(6 if h in strong else 3 for h in hits)
+        signals.append("spam phrase")
+    cta = [s for s in PROMO_CTA if s in low]
+    if cta:
+        score += 2 * len(cta); signals.append("sales call to action")
+    urls = re.findall(r"https?://[^\s)]+", story or "")
+    hosts = [host_of(u) for u in urls]
+    if len(urls) >= 2:
+        score += len(urls); signals.append("many links")
+    if hosts and max(hosts.count(h) for h in set(hosts)) >= 2:
+        score += 2; signals.append("repeated link")
+    if any(h in SHORTENERS for h in hosts):
+        score += 3; signals.append("shortened link")
+    if re.search(r"[?&](ref|aff|affiliate|tag|utm_[a-z]+)=", low):
+        score += 2; signals.append("affiliate/tracking link")
+    if len(re.findall(r"#\w+", story or "")) >= 5:
+        score += 4; signals.append("hashtag stuffing")
+    if len(re.findall(r"[\U0001F300-\U0001FAFF]", story or "")) >= 8:
+        score += 1; signals.append("emoji stuffing")
+    if (story or "").count("!") >= 5:
+        score += 1; signals.append("exclamation stuffing")
+    letters = [c for c in (story or "") if c.isalpha()]
+    if len(letters) > 200 and sum(c.isupper() for c in letters) / len(letters) > 0.35:
+        score += 2; signals.append("shouting text")
+    return score, signals
+
+def photo_problems(sub, title, story, learning=None):
+    """Return hold reason for photo risks, or None. Licence still required."""
+    low = (title + " " + story).lower()
+    has_photo = bool(sub.get("has_photo") or sub.get("photo_data")
+                     or sub.get("photo_hash"))
+    if sub.get("photo_data") and not sub.get("has_photo", True):
+        return "Photo data present but photo flag missing - bug check needed"
+    data = sub.get("photo_data")
+    if isinstance(data, str) and data:
+        m = re.fullmatch(r"data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)", data)
+        if not m:
+            return "Photo file format not recognised"
+        try:
+            raw = base64.b64decode(m.group(2), validate=True)
+        except Exception:
+            return "Photo file is broken"
+        magic = {"jpeg": raw[:3] == b"\xff\xd8\xff",
+                 "png": raw[:8] == b"\x89PNG\r\n\x1a\n",
+                 "webp": raw[:4] == b"RIFF" and raw[8:12] == b"WEBP"}
+        if not magic[m.group(1)]:
+            return "Photo file type does not match its contents"
+        if len(raw) < 2048:
+            return "Photo is too small/blank to verify"
+        if len(data) > 160000:
+            return "Photo is too heavy for the fast site"
+        if b"Exif" in raw[:65536] or b"GPS" in raw[:65536]:
+            return "Photo may carry private location data (EXIF/GPS)"
+    if not has_photo:
+        if re.search(r"\b(photo|image|picture)\s+(attached|above|below)\b", low):
+            return "Story mentions a photo but none is attached"
+        return None
+    if any(k in low for k in PHOTO_MISLEADING):
+        return "Photo may be AI/file/screenshot/watermarked - human check needed"
+    if re.search(r"https?://\S+\.(?:jpe?g|png|webp)\b", low):
+        return "Hotlinked photo URL - licence not proven"
+    own = any(k in low for k in ("own photo", "my photo", "photo by me"))
+    agency = any(k in low for k in AGENCY_PHOTO)
+    if own and agency:
+        return "Photo credit contradicts itself (own photo vs agency)"
+    learn = learning or {}
+    if any(k in low for k in learn.get("photo_risk_terms", ())):
+        return "Photo credit pattern rejected by human reviewers before"
+    if agency:
+        return "Agency photo - licence not proven"
+    if any(k in low for k in PHOTO_RISK):
+        return "Photo source/licence not proven"
+    if any(k in low for k in PHOTO_OK) or \
+            any(k in low for k in learn.get("photo_ok_terms", ())):
+        return None
+    return "Photo licence/credit not stated"
 
 def rpc(name, payload):
     req = urllib.request.Request(
@@ -141,15 +321,15 @@ def rpc(name, payload):
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.loads(r.read() or b"null")
 
-def fetch_source(url):
-    """Return (text, http_status). Only trusted https hosts (no SSRF)."""
-    if not url.startswith("https://") or not trusted_host(host_of(url)):
+def fetch_source(url, extra_trusted=()):
+    """Return (text, http_status). Only trusted/learned-trusted https hosts (no SSRF)."""
+    if not url.startswith("https://") or not trusted_host(host_of(url), extra_trusted):
         return None, None
-    req = urllib.request.Request(url, headers={"User-Agent": "ALD-Robot/1.1 (America Life Daily)"})
+    req = urllib.request.Request(url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
             if r.status != 200 or not r.geturl().startswith("https://") \
-                    or not trusted_host(host_of(r.geturl())):
+                    or not trusted_host(host_of(r.geturl()), extra_trusted):
                 return None, r.status  # redirect left trusted source
             ctype = (r.headers.get("Content-Type") or "").lower()
             if ctype and "text/html" not in ctype and "text/plain" not in ctype:
@@ -179,7 +359,7 @@ def check_site_bugs(fetch=None):
             if fetch is not None:
                 status, body = fetch(url)
             else:
-                req = urllib.request.Request(url, headers={"User-Agent": "ALD-Robot/1.1 (America Life Daily)"})
+                req = urllib.request.Request(url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
                 with urllib.request.urlopen(req, timeout=20) as r:
                     status, body = r.status, r.read(200_000).decode("utf-8", "ignore")
         except Exception:
@@ -190,6 +370,124 @@ def check_site_bugs(fetch=None):
         elif url.endswith(".online/") and "America Life Daily" not in body:
             bugs.append(url + " missing site name (broken homepage)")
     return bugs
+
+WATCH_PAGES = SITE_PAGES + [
+    "https://americalifedaily.online/assets/ald-translate.js"]
+SLOW_SECONDS = float(os.environ.get("ALD_SITE_SLOW_SECONDS", "3"))
+
+def check_site_speed(fetch=None, slow_seconds=None):
+    """Time key pages; return slow/broken/oversized warnings (log-only).
+    Watching only - never edits site or translate files."""
+    limit = SLOW_SECONDS if slow_seconds is None else slow_seconds
+    warnings = []
+    for url in WATCH_PAGES:
+        started = time.monotonic()
+        try:
+            if fetch is not None:
+                status, body = fetch(url)
+            else:
+                req = urllib.request.Request(
+                    url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    status = r.status
+                    body = r.read(2_000_000).decode("utf-8", "ignore")
+        except Exception:
+            warnings.append(url + " unreachable")
+            continue
+        took = time.monotonic() - started
+        if status != 200:
+            warnings.append(f"{url} HTTP {status}")
+        elif took > limit:
+            warnings.append(f"{url} slow {took:.1f}s")
+        elif url.endswith(".online/") and len(body) > 1_500_000:
+            warnings.append(url + " homepage too heavy")
+        elif url.endswith(".online/") and "America Life Daily" not in body:
+            warnings.append(url + " missing site name (broken homepage)")
+    return warnings
+
+def _bigrams(t):
+    ws = words(t)
+    return {" ".join(ws[i:i + 2]) for i in range(max(0, len(ws) - 1))}
+
+def _credit_terms(story):
+    low = (story or "").lower()
+    terms = set()
+    for m in re.findall(r"(?:photo|image|credit)\s*[:\-]\s*([^\n.]{3,60})", low):
+        term = re.sub(r"\s+", " ", m).strip(" ,")
+        if len(term) >= 3:
+            terms.add(term)
+    return terms
+
+def train_learning(examples):
+    """Learn ONLY from human/Muse decisions, never ALD Robot's own.
+    Bounded thresholds; one example teaches nothing. Returns profile."""
+    profile = {"examples": 0, "trusted_hosts": set(), "risky_hosts": set(),
+               "spam_phrases": set(), "photo_ok_terms": set(),
+               "photo_risk_terms": set(), "dup_threshold": 0.82}
+    rows = []
+    for e in examples or []:
+        if not isinstance(e, dict):
+            continue
+        who = str(e.get("decided_by") or "").strip().lower()
+        if who in ("ald robot", "robot", "auto", "ald-robot"):
+            continue  # never learn from itself (no feedback loop)
+        status = str(e.get("status") or "").strip().lower()
+        if status not in ("approved", "rejected"):
+            continue
+        rows.append(e)
+    profile["examples"] = len(rows)
+    host_ok, host_bad = Counter(), Counter()
+    spam_bad, spam_ok = Counter(), Counter()
+    photo_ok, photo_bad = Counter(), Counter()
+    for e in rows:
+        status = str(e.get("status")).lower()
+        host = host_of(e.get("source_url") or "")
+        if host:
+            (host_ok if status == "approved" else host_bad)[host] += 1
+        note = str(e.get("reject_note") or "").lower()
+        text = (e.get("title") or "") + " " + (e.get("story") or "")
+        if status == "approved":
+            spam_ok.update(_bigrams(text))
+        elif "spam" in note or "advertis" in note:
+            spam_bad.update(_bigrams(text))
+        if e.get("has_photo") or e.get("photo_hash"):
+            if status == "approved":
+                photo_ok.update(_credit_terms(e.get("story")))
+            elif "photo" in note or "copyright" in note or "licence" in note \
+                    or "license" in note:
+                photo_bad.update(_credit_terms(e.get("story")))
+    for host, n in host_ok.items():
+        if n >= 5 and host_bad[host] == 0 and not trusted_host(host):
+            profile["trusted_hosts"].add(host)
+    for host, n in host_bad.items():
+        if n >= 3 and host_ok[host] == 0:
+            profile["risky_hosts"].add(host)
+    profile["spam_phrases"] = {p for p, n in spam_bad.items()
+                                if n >= 3 and spam_ok[p] == 0}
+    profile["photo_ok_terms"] = {t for t, n in photo_ok.items()
+                                  if n >= 3 and photo_bad[t] == 0}
+    profile["photo_risk_terms"] = {t for t, n in photo_bad.items()
+                                    if n >= 2 and photo_ok[t] == 0}
+    # Duplicate threshold from human duplicate rejections vs approved set.
+    approved_rows = [e for e in rows if str(e.get("status")).lower() == "approved"][:300]
+    sims = []
+    for e in rows:
+        if str(e.get("status")).lower() != "rejected":
+            continue
+        if "duplicate" not in str(e.get("reject_note") or "").lower():
+            continue
+        title = (e.get("title") or "").lower()
+        best = 0.0
+        for a in approved_rows:
+            if a is e:
+                continue
+            best = max(best, SequenceMatcher(
+                None, title, (a.get("title") or "").lower()).ratio())
+        if best:
+            sims.append(best)
+    if len(sims) >= 3:
+        profile["dup_threshold"] = min(0.82, max(0.60, min(sims) - 0.05))
+    return profile
 
 def shingles(ws, n=8):
     return {" ".join(ws[i:i + n]) for i in range(max(0, len(ws) - n + 1))}
@@ -217,11 +515,12 @@ def red_flags(title, story):
         flags.append("all-caps headline")
     return flags
 
-def judge(sub, approved, source_text="__FETCH__", source_status=None):
+def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=None):
     """Return (verdict, reason). verdict: approve / reject / hold."""
     if not isinstance(sub, dict) or not all(
             isinstance(sub.get(k), str) for k in ("title", "story", "source_url")):
         return "hold", "Bug: malformed submission fields"
+    learn = learning or {}
     title = sub["title"].strip()
     story = sub["story"].strip()
     source = sub["source_url"].strip()
@@ -255,8 +554,13 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None):
        re.search(r"(\+?\d[\d\s-]{8,}\d)", story) or \
        re.search(r"\b\d{1,5}\s+[A-Z][a-z]+\s+(Street|St|Avenue|Ave|Road|Rd)\b", story):
         return "reject", "Personal contact details in the story"
-    if any(s in low for s in SPAM) or low.count("http") > 3:
+    _spam_score, _spam_signals = spam_score(title, story)
+    if _spam_score >= 6 or low.count("http") > 3:
         return "reject", "Spam or advertising"
+    if any(p in low for p in learn.get("spam_phrases", ())):
+        return "reject", "Spam pattern learned from human decisions"
+    if _spam_score >= 4:
+        return "hold", "Possible promotion/spam - needs human check"
     if not source:
         return "reject", "No trusted source link"
     if len(title) < 15 or len(story) < 250:
@@ -264,20 +568,55 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None):
     if (sub.get("category") or "").strip().lower() not in CATEGORIES:
         return "hold", "Unknown category"
 
-    # Duplicate of already-published news (same source, or same core title).
+    # Duplicate training: canonical source, headline, story phrases,
+    # same core event (entities+numbers), reused photo fingerprint.
+    _dup_threshold = learn.get("dup_threshold", 0.82)
+    _my_title_words = set(words(title))
+    _my_entities = entities(title + " " + story)
+    _my_numbers = numbers_in(title + " " + story)
+    _my_photo = photo_fingerprint(sub)
     for a in approved:
+        if not isinstance(a, dict):
+            continue
         if norm_url(source) and norm_url(source) == norm_url(a.get("source_url")):
             return "reject", "Duplicate of already-published story"
-        if SequenceMatcher(None, title.lower(), (a.get("title") or "").lower()).ratio() >= 0.82:
+        _other_title = a.get("title") or ""
+        if SequenceMatcher(None, title.lower(), _other_title.lower()).ratio() >= _dup_threshold:
+            return "reject", "Duplicate of already-published story"
+        _other_title_words = set(words(_other_title))
+        _title_overlap = (len(_my_title_words & _other_title_words)
+                          / max(1, min(len(_my_title_words), len(_other_title_words))))
+        if _title_overlap >= 0.85 and len(_my_title_words) >= 4:
             return "reject", "Duplicate of already-published story"
         other = a.get("story") or a.get("excerpt") or ""
+        _story_overlap = 0.0
         if other:
             mine, theirs = set(words(story)), set(words(other))
-            if mine and theirs and len(mine & theirs) / min(len(mine), len(theirs)) >= 0.65:
+            if mine and theirs:
+                _story_overlap = len(mine & theirs) / min(len(mine), len(theirs))
+            if _story_overlap >= 0.65 and len(theirs) >= 15:
                 return "reject", "Duplicate of already-published story"
+            _my_sh = shingles(words(story), 5)
+            if _my_sh and len(_my_sh & shingles(words(other), 5)) / len(_my_sh) >= 0.35:
+                return "reject", "Duplicate of already-published story"
+        _other_entities = entities(_other_title + " " + other)
+        _entity_overlap = (len(_my_entities & _other_entities)
+                           / max(1, min(len(_my_entities), len(_other_entities))))
+        _shared_numbers = _my_numbers & numbers_in(_other_title + " " + other)
+        if len(_my_entities & _other_entities) >= 2 and _entity_overlap >= 0.6 \
+                and _shared_numbers and _title_overlap >= 0.35:
+            if _story_overlap >= 0.35 and len(words(other)) >= 15:
+                return "reject", "Duplicate of already-published story (same core event)"
+            return "hold", "Possible duplicate (same core event) - needs human check"
+        if _my_photo and _my_photo == photo_fingerprint(a):
+            if _title_overlap >= 0.5:
+                return "reject", "Duplicate story with reused photo"
+            return "hold", "Same photo used in another story - needs human check"
 
     host = host_of(source)
-    if not trusted_host(host) and (host.startswith("xn--") or ".xn--" in host
+    if host in learn.get("risky_hosts", ()):
+        return "hold", "Source repeatedly rejected by human reviewers"
+    if not trusted_host(host, learn.get("trusted_hosts", ())) and (host.startswith("xn--") or ".xn--" in host
             or any(b in host for b in BRAND_TOKENS)):
         return "reject", "Fake lookalike source domain"
     if any(h in low for h in HOAX) and not any(d in low for d in DEBUNK):
@@ -296,10 +635,11 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None):
     if not segs or (len(segs) == 1 and segs[0].lower() in
                     {"news", "world", "home", "index.html", "latest"}):
         return "hold", "Source link is not a specific article"
-    if not trusted_host(host):
+    if not trusted_host(host, learn.get("trusted_hosts", ())):
         return "hold", "Source is not on the trusted list"
     if source_text == "__FETCH__":
-        source_text, source_status = fetch_source(source)
+        source_text, source_status = fetch_source(
+            source, learn.get("trusted_hosts", ()))
     if not source_text:
         if source_status in (404, 410):
             return "hold", f"Bug: broken source link (HTTP {source_status})"
@@ -354,28 +694,48 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None):
         return "reject", "Copied phrases from the source"
     if len(words(title)) >= 6 and " ".join(words(title)) in " ".join(source_words):
         return "hold", "Headline copied exactly from the source"
-    if sub.get("has_photo") and any(k in low for k in AGENCY_PHOTO):
-        return "hold", "Agency photo - licence not proven"
-    if sub.get("has_photo") and any(k in low for k in PHOTO_RISK):
-        return "hold", "Photo source/licence not proven"
-    if sub.get("has_photo") and not any(k in low for k in PHOTO_OK):
-        return "hold", "Photo licence/credit not stated"
+    _photo_problem = photo_problems(sub, title, story, learn)
+    if _photo_problem:
+        return "hold", _photo_problem
     return "approve", "Trusted source, matches source, own words, not a duplicate"
 
-def main():
-    if not TOKEN:
-        print(f"{ROBOT_NAME}: no ALD_REVIEW_TOKEN secret set; nothing done")
-        return 0
-    for bug in check_site_bugs():
-        print(f"{ROBOT_NAME}: BUG site page broken: {bug}")
-    pending = rpc("ald_token_pending_detail", {"p_token": TOKEN}) or []
-    if not pending:
-        print(f"{ROBOT_NAME}: pending=0")
-        return 0
+def _fetch_learning():
+    """Human-decision history for self-learning; empty if SQL not run yet."""
+    try:
+        rows = rpc("ald_robot_learning_data", {"p_token": TOKEN}) or []
+    except Exception:
+        return train_learning([]), []
+    profile = train_learning(rows)
+    print(f"{ROBOT_NAME}: learning human_examples={profile['examples']} "
+          f"trusted_hosts={len(profile['trusted_hosts'])} "
+          f"risky_hosts={len(profile['risky_hosts'])} "
+          f"spam_patterns={len(profile['spam_phrases'])} "
+          f"dup_threshold={profile['dup_threshold']:.2f}")
+    approved_learned = [r for r in rows if isinstance(r, dict)
+                        and str(r.get("status") or "").lower() == "approved"]
+    return profile, approved_learned
+
+def _fetch_pending():
+    try:
+        return rpc("ald_robot_pending_detail", {"p_token": TOKEN}) or []
+    except Exception:
+        return rpc("ald_token_pending_detail", {"p_token": TOKEN}) or []
+
+def run_once(learning, learned_approved, held_ids):
+    """One minute of work: site speed watch + review new pending news."""
+    for warning in check_site_speed():
+        print(f"{ROBOT_NAME}: SITE WATCH {warning}")
+    pending = _fetch_pending()
+    fresh = [x for x in pending
+             if not (isinstance(x, dict) and x.get("id") in held_ids)]
+    if not fresh:
+        print(f"{ROBOT_NAME}: pending={len(pending)} new=0")
+        return
     approved = []
     for offset in (0, 50, 100, 150):
         try:
-            page = rpc("ald_approved_light_page", {"p_limit": 50, "p_offset": offset}) or []
+            page = rpc("ald_approved_light_page",
+                       {"p_limit": 50, "p_offset": offset}) or []
         except Exception:
             page = rpc("ald_approved_light", {"p_limit": 50}) or []
             approved += page
@@ -383,19 +743,24 @@ def main():
         approved += page
         if len(page) < 50:
             break
+    # Learned approved history adds photo fingerprints for duplicate checks.
+    seen_ids = {str(a.get("id")) for a in approved if isinstance(a, dict)}
+    seen = approved + [a for a in learned_approved
+                       if str(a.get("id")) not in seen_ids]
     counts = {"approve": 0, "reject": 0, "hold": 0}
-    seen = list(approved)  # also duplicate-check within this pending batch
-    for sub in pending[:MAX_PER_RUN]:
+    for sub in fresh[:MAX_PER_RUN]:
         try:
             if not isinstance(sub, dict) or not sub.get("id"):
                 raise ValueError("missing id")
-            verdict, reason = judge(sub, seen)
+            verdict, reason = judge(sub, seen, learning=learning)
         except Exception:
             verdict, reason = "hold", "Bug: robot could not read this submission"
         counts[verdict] += 1
         print(f"{ROBOT_NAME}: {verdict} ({reason})")  # no title/name/email ever
         if isinstance(sub, dict):
             seen.append(sub)
+            if verdict == "hold" and sub.get("id"):
+                held_ids.add(sub["id"])  # do not re-judge every minute
         if LIVE and verdict in ("approve", "reject"):
             try:
                 # ald_robot_decide records decided_by='ALD Robot' in Admin
@@ -408,6 +773,32 @@ def main():
                 print(f"{ROBOT_NAME}: BUG decide failed, item left pending")
     print(f"{ROBOT_NAME}: done approve={counts['approve']} reject={counts['reject']} "
           f"hold={counts['hold']} live={LIVE}")
+
+def main():
+    # Site watch works even before the review secret is set.
+    if not TOKEN:
+        for warning in check_site_speed():
+            print(f"{ROBOT_NAME}: SITE WATCH {warning}")
+        print(f"{ROBOT_NAME}: no ALD_REVIEW_TOKEN secret set; review not done")
+        return 0
+    learning, learned_approved = _fetch_learning()
+    held_ids = set()
+    # GitHub cron minimum is 5 minutes; loop inside the job every minute.
+    loop_minutes = int(os.environ.get("ALD_ROBOT_LOOP_MINUTES", "0") or 0)
+    interval = int(os.environ.get("ALD_ROBOT_INTERVAL_SECONDS", "60") or 60)
+    deadline = time.monotonic() + max(0, loop_minutes) * 60
+    while True:
+        started = time.monotonic()
+        run_once(learning, learned_approved, held_ids)
+        if time.monotonic() >= deadline:
+            break
+        wait = interval - (time.monotonic() - started)
+        if wait > 0:
+            time.sleep(min(wait, max(0.0, deadline - time.monotonic())))
+        if time.monotonic() >= deadline:
+            # One last check at the deadline minute, then stop for next job.
+            run_once(learning, learned_approved, held_ids)
+            break
     return 0
 
 if __name__ == "__main__":

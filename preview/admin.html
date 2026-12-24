@@ -812,6 +812,7 @@ lo.addEventListener("click",function(ev){
 <button type="button" class="admin-tab" id="tab-visitors" role="tab" aria-selected="false">👥 Visitors<span class="count" id="count-visitors" title="Today's total visitors" aria-label="Today's total visitors">Today …</span></button>
 <button type="button" class="admin-tab" id="tab-notification" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#e8112d,#ff7a18);color:#fff;border-color:#e8112d">🔔 Notification<span class="count" id="count-notification" title="Readers who allowed notifications" aria-label="Readers who allowed notifications" style="background:#fff;color:#b30d22">…</span></button>
 <a class="admin-tab" id="tab-preview" href="/preview/" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;border-color:#7c3aed;box-shadow:0 6px 16px rgba(124,58,237,.35)">👀 Preview</a>
+<button type="button" class="admin-tab" id="tab-robot" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#071a33,#0066ff);color:#fff;border-color:#0066ff;box-shadow:0 6px 16px rgba(0,102,255,.35)">🤖 ALD Robot</button>
 <button type="button" class="admin-tab" id="tab-copyright" role="tab" aria-selected="false">⚖️ Review Copyright<span class="count" id="count-copyright">0</span></button>
 <button type="button" class="admin-tab" id="tab-storage" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#0a7d4f,#0066ff);color:#fff;border-color:#0a7d4f">💾 Storage Space</button>
 <button type="button" class="admin-tab" id="tab-security" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#8b1a1a,#e8112d);color:#fff;border-color:#8b1a1a">🔐 Security<span class="count" id="count-security">0</span></button>
@@ -2383,6 +2384,17 @@ document.addEventListener('click',function(e){if(!note.hidden&&!note.contains(e.
 })();
 </script>
 
+<section class="admin-section" id="admin-robot" style="display:none;border-radius:18px;border-top:5px solid #0066ff;background:linear-gradient(180deg,#eff6ff,#ffffff);color:#14213d;padding:22px">
+<h2 style="font-size:26px;margin:0 0 6px;color:#14213d">🤖 ALD Robot</h2>
+<p style="color:#334155;line-height:1.65">Review by <b>ALD Robot</b> — separate robot folder. Only robot information is shown here.</p>
+<div style="display:grid;gap:12px;margin-top:16px">
+<div style="border:1px solid #bfdbfe;border-radius:16px;padding:14px;background:#fff"><b>⏱️ Every minute</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">GitHub starts a job every 5 minutes (its minimum, sometimes delayed); inside it ALD Robot reviews and speed-watches every 60 seconds for 4 minutes. No Muse, no credit cost.</p></div>
+<div style="border:1px solid #bbf7d0;border-radius:16px;padding:14px;background:#fff"><b>✅ Trained checks</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Fake news, copyright, bug detection, duplicate (same source/headline/core event/reused photo), spam scoring, and photo licence/fingerprint/EXIF checks. Clear good approved, clear bad rejected with reason, unsure held in Waiting.</p></div>
+<div style="border:1px solid #fde68a;border-radius:16px;padding:14px;background:#fff"><b>🧠 Self-learning</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Learns from past human decisions only — never from its own decisions. One example teaches nothing; learning never approves by itself.</p></div>
+<div style="border:1px solid #fecaca;border-radius:16px;padding:14px;background:#fff"><b>⚡ Site speed watch</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Times home, community, submit, sitemap, feed and translate script every minute and reports slow or broken pages. It never edits site or translate files.</p></div>
+<div style="border:1px solid #ddd6fe;border-radius:16px;padding:14px;background:#fff"><b>📌 Status: Preview Version 41.2 — not live yet</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Goes live only after your approval, plus one secret key in GitHub and one small SQL run in Supabase. Decisions will show <b>Review by ALD Robot</b> in Admin.</p>
+<p style="margin:12px 0 0"><a href="/preview/robot.html?v=41.2" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;text-decoration:none;font-weight:800;padding:12px 22px;border-radius:999px">🤖 Open Robot Preview</a></p></div>
+</div></section>
 <style id="ald-admin-folders-css">
 /* Version 39 preview: each Admin button is its own folder/page */
 #ald-folder-home{margin:4px 0 14px;padding:14px 18px;border-radius:18px;background:linear-gradient(135deg,#071a33,#0a2a5e);color:#fff;font-weight:800;font-size:17px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
@@ -2393,6 +2405,11 @@ document.addEventListener('click',function(e){if(!note.hidden&&!note.contains(e.
 .admin-tabs .admin-tab{border-radius:18px 18px 22px 22px}
 </style>
 <script>
+/* Version 41.2 preview: separate ALD Robot admin button/folder. */
+(function(){var t=document.getElementById("tab-robot");if(!t)return;
+ t.addEventListener("click",function(){
+  document.querySelectorAll(".admin-tab").forEach(function(x){x.setAttribute("aria-selected","false");});
+  t.setAttribute("aria-selected","true");});})();
 /* Version 39 preview (Tanvir): every Admin button opens its OWN folder/page
    (#/published, #/visitors, ...) showing only that button's information,
    with a Back button to all folders. Browser Back works too. Existing tab
@@ -2405,6 +2422,7 @@ document.addEventListener('click',function(e){if(!note.hidden&&!note.contains(e.
   contacts:{tab:"tab-contacts",secs:["admin-sec-contacts"]},
   visitors:{tab:"tab-visitors",secs:["admin-visitors"]},
   notification:{tab:"tab-notification",secs:["admin-notification"]},
+  robot:{tab:"tab-robot",secs:["admin-robot"]},
   copyright:{tab:"tab-copyright",secs:["admin-copyright"]},
   storage:{tab:"tab-storage",secs:["storage-always","admin-storage"]},
   security:{tab:"tab-security",secs:["admin-security"]},

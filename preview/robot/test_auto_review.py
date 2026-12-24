@@ -106,4 +106,107 @@ print(f"{'PASS' if _ok == [] else 'FAIL'} healthy site: no bugs")
 assert _ok == []
 assert R.ROBOT_NAME == "ALD Robot"
 print("PASS robot name: ALD Robot")
+# --- duplicate / spam / photo training (41.2) ---
+def check2(name, sub, approved, src, want, learning=None):
+    got, reason = R.judge(sub, approved, source_text=src, learning=learning)
+    print(f"{'PASS' if got == want else 'FAIL'} {name}: {got} ({reason})")
+    assert got == want, name
+
+check2("duplicate amp/tracking source", {**GOOD,
+       "source_url": "https://www.bbc.com/sport/final/amp?utm_source=x"},
+       APPROVED, SRC, "reject")
+check2("duplicate headline word set", {**GOOD,
+       "title": "Inflation Cools as Central Bank Holds Interest Rates Steady"},
+       [{**GOOD, "source_url": "https://www.bbc.com/other"}], SRC, "reject")
+_core = [{"title": "Washington Officials Hold Rates at 5 Percent",
+          "story": "Washington officials held rates at 5 percent for families.",
+          "source_url": "https://www.bbc.com/rates"}]
+check2("same core event held", {**GOOD,
+       "title": "Washington Officials Keep Borrowing Costs at 5 Percent",
+       "story": GOOD["story"] + " Washington officials kept the rate at 5 percent."},
+       _core, SRC, "hold")
+check2("spam sales links rejected", {**GOOD, "story": GOOD["story"] +
+       " Buy now, order now https://shop.example/a?ref=me https://shop.example/b"},
+       APPROVED, SRC, "reject")
+check2("borderline promotion held", {**GOOD, "story": GOOD["story"] +
+       " Buy now and order now."}, APPROVED, SRC, "hold")
+check2("hashtag stuffing held", {**GOOD, "story": GOOD["story"] +
+       " #sale #deal #offer #shop #buy #discount"}, APPROVED, SRC, "hold")
+check2("ai photo held", {**GOOD, "story": GOOD["story"].replace(
+       "Photo: Wikimedia Commons, public domain.", "AI-generated image.")},
+       APPROVED, SRC, "hold")
+check2("file photo held", {**GOOD, "story": GOOD["story"].replace(
+       "Photo: Wikimedia Commons, public domain.", "File photo, own photo.")},
+       APPROVED, SRC, "hold")
+check2("contradictory photo credit held", {**GOOD, "story": GOOD["story"].replace(
+       "Photo: Wikimedia Commons, public domain.", "Own photo. Photo: Getty Images.")},
+       APPROVED, SRC, "hold")
+check2("hotlinked photo held", {**GOOD, "story": GOOD["story"] +
+       " https://images.example/news.jpg"}, APPROVED, SRC, "hold")
+check2("reused photo held", {**GOOD, "photo_hash": "a" * 64},
+       [{"title": "Different Story About Rivers", "photo_hash": "a" * 64,
+         "source_url": "https://www.bbc.com/river"}], SRC, "hold")
+import base64 as _b64
+_fake_jpeg = "data:image/jpeg;base64," + _b64.b64encode(b"notajpeg" * 400).decode()
+check2("fake photo file held", {**GOOD, "photo_data": _fake_jpeg},
+       APPROVED, SRC, "hold")
+_exif_jpeg = "data:image/jpeg;base64," + _b64.b64encode(
+    b"\xff\xd8\xff" + b"Exif GPS " + b"x" * 3000).decode()
+check2("exif gps photo held", {**GOOD, "photo_data": _exif_jpeg},
+       APPROVED, SRC, "hold")
+# --- self-learning from human decisions only (41.2) ---
+_history = (
+    [{"status": "approved", "decided_by": "Muse review",
+      "title": f"Good Story Number {i} About Families",
+      "story": "Families welcomed stable costs. Photo: Village Camera Club, with permission.",
+      "source_url": f"https://localnews.example/story-{i}",
+      "has_photo": True} for i in range(5)] +
+    [{"status": "rejected", "decided_by": "Tanvir",
+      "reject_note": "Spam or advertising",
+      "title": "Zebra Bonus Offer", "story": "Zebra bonus zebra bonus deal.",
+      "source_url": "https://spam.example/x"} for _ in range(3)] +
+    [{"status": "rejected", "decided_by": "Tanvir",
+      "reject_note": "Duplicate of already-published story",
+      "title": "Good Story About Families Today",
+      "story": "x", "source_url": "https://dup.example/x"} for _ in range(3)] +
+    # Robot's own decisions must teach it nothing:
+    [{"status": "approved", "decided_by": "ALD Robot",
+      "title": "Robot Story", "story": "zebra bonus",
+      "source_url": "https://robot.example/x"} for _ in range(9)])
+_learned = R.train_learning(_history)
+print(f"PASS learning profile: examples={_learned['examples']} "
+      f"trusted={sorted(_learned['trusted_hosts'])} "
+      f"spam={sorted(_learned['spam_phrases'])} "
+      f"photo_ok={sorted(_learned['photo_ok_terms'])} "
+      f"dup={_learned['dup_threshold']:.2f}")
+assert _learned["examples"] == 11
+assert "localnews.example" in _learned["trusted_hosts"]
+assert "robot.example" not in _learned["trusted_hosts"]
+assert "zebra bonus" in _learned["spam_phrases"]
+assert any("village camera club" in t for t in _learned["photo_ok_terms"])
+assert 0.60 <= _learned["dup_threshold"] < 0.82
+check2("learned trusted source approves after match",
+       {**GOOD, "source_url": "https://localnews.example/rates-story"},
+       APPROVED, SRC, "approve", learning=_learned)
+check2("learned spam phrase rejected",
+       {**GOOD, "story": GOOD["story"] + " Zebra bonus for readers."},
+       APPROVED, SRC, "reject", learning=_learned)
+check2("learned photo credit passes",
+       {**GOOD, "story": GOOD["story"].replace(
+           "Photo: Wikimedia Commons, public domain.",
+           "Photo: Village Camera Club, with permission.")},
+       APPROVED, SRC, "approve", learning=_learned)
+_one = R.train_learning([{"status": "approved", "decided_by": "Tanvir",
+    "title": "One", "story": "zebra bonus",
+    "source_url": "https://once.example/x"}])
+assert not _one["trusted_hosts"] and not _one["spam_phrases"]
+print("PASS one example teaches nothing")
+# --- site speed watch (41.2) ---
+_fast = R.check_site_speed(fetch=lambda u: (200, "America Life Daily home"))
+print(f"{'PASS' if _fast == [] else 'FAIL'} speed watch healthy: {_fast}")
+assert _fast == []
+_slow = R.check_site_speed(
+    fetch=lambda u: (500, "") if "sitemap" in u else (200, "America Life Daily"))
+print(f"{'PASS' if len(_slow) == 1 else 'FAIL'} speed watch broken page: {_slow}")
+assert len(_slow) == 1
 print("ALL PASS")
