@@ -24,6 +24,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.request
 from datetime import datetime, timezone
 from email.utils import format_datetime, parsedate_to_datetime
@@ -59,11 +60,28 @@ SHARE_LATEST = 500
 FEED_LATEST = 120
 
 
+def _rpc_result(name, data):
+    """Version 26: a PostgREST error body is a dict with code/message,
+    not a story list. The old code returned it as if it succeeded, so
+    one transient Supabase drop killed the whole run in seconds
+    (run on bc72a0e, all jobs failed in 19s). Treat it as a failure
+    so the retry loop below tries again instead."""
+    if isinstance(data, dict) and ("code" in data or "message" in data):
+        raise RuntimeError(
+            f"RPC {name} error {data.get('code')}: {data.get('message')}")
+    return data
+
+
 def rpc(name, body):
     """POST a public RPC; urllib first, curl fallback (chunked-read
-    drops have been seen against Supabase). Raises on total failure."""
+    drops have been seen against Supabase). Retries with backoff so a
+    momentary drop no longer fails the run. Raises on total failure."""
     last = None
-    for _ in range(3):
+    for attempt in range(5):
+        if attempt:
+            wait = min(30, 5 * attempt)
+            print(f"RPC {name} retry {attempt} in {wait}s ({last})")
+            time.sleep(wait)
         try:
             req = urllib.request.Request(
                 SUPABASE_URL + "/rest/v1/rpc/" + name,
@@ -74,19 +92,20 @@ def rpc(name, body):
                          "Accept-Encoding": "identity",
                          "Connection": "close"})
             with urllib.request.urlopen(req, timeout=30) as r:
-                return json.load(r)
+                return _rpc_result(name, json.load(r))
         except Exception as e:  # noqa: BLE001 - retry/fallback below
             last = e
         try:
             out = subprocess.run(
-                ["curl", "-s", "--retry", "3", "-X", "POST",
+                ["curl", "-s", "--retry", "3", "--retry-all-errors",
+                 "-X", "POST",
                  SUPABASE_URL + "/rest/v1/rpc/" + name,
                  "-H", "apikey: " + SUPABASE_KEY,
                  "-H", "Authorization: Bearer " + SUPABASE_KEY,
                  "-H", "Content-Type: application/json",
                  "-d", json.dumps(body)],
                 capture_output=True, text=True, timeout=60)
-            return json.loads(out.stdout)
+            return _rpc_result(name, json.loads(out.stdout))
         except Exception as e:  # noqa: BLE001
             last = e
     raise RuntimeError(f"RPC {name} failed: {last}")
