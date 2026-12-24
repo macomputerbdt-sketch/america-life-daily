@@ -232,8 +232,8 @@ def update_sitemap(rows):
                 continue
         loc = re.search(r"<loc>([^<]+)</loc>", line)
         url = loc.group(1) if loc else ""
-        if re.search(r"/(bn|hi|zh-cn|ar|ur|es|fr|de|ru|pt|ja|ko|tr|id)/$", url):
-            continue  # language pages removed 2026-12-23 (Tanvir revert)
+        # Version 18: language links (/bn/ /ar/ ...) are intentional
+        # (Version 4) and stay in the sitemap for Google discovery.
         if url in (BASE, BASE + "all-news.html") or "/categories/" in url:
             line = re.sub(r"<lastmod>[^<]*</lastmod>",
                           f"<lastmod>{fresh}</lastmod>", line, count=1)
@@ -254,7 +254,12 @@ def update_sitemap(rows):
             entry += (f'<xhtml:link rel="alternate" hreflang="{lang}" '
                       f'href="{xesc(alt)}"/>')
         entry += (f'<xhtml:link rel="alternate" hreflang="x-default" '
-                  f'href="{xesc(cu)}"/></url>')
+                  f'href="{xesc(cu)}"/>')
+        # Version 18: story photo in sitemap (Google Images/News).
+        entry += (f'<image:image><image:loc>{xesc(BASE)}assets/share/'
+                  f'{xesc(str(r["id"]))}.jpg</image:loc>'
+                  f'<image:title>{xesc(str(r.get("title") or ""))}'
+                  f'</image:title></image:image></url>')
         sm.append(entry)
     sm.append("</urlset>")
     return write_if_changed("sitemap.xml", "\n".join(sm) + "\n"), len(sm) - 3
@@ -288,14 +293,19 @@ def update_feed(rows):
                       f"<link>{xesc(link)}</link><guid>{xesc(link)}</guid>"
                       f"<pubDate>{pub}</pubDate>"
                       f"<category>{xesc(CATNAME.get(r.get('category'), 'Community News'))}</category>"
-                      f"<description>{xesc(desc)}</description></item>"))
+                      f"<description>{xesc(desc)}</description>"
+                      f'<media:content url="{xesc(BASE)}assets/share/{xesc(str(r["id"]))}.jpg" medium="image" type="image/jpeg"/>'
+                      f"</item>"))
     items.sort(key=lambda t: -t[0])
     body = "".join(x for _, x in items[:FEED_LATEST])
     feed = ('<?xml version="1.0" encoding="UTF-8"?>\n'
-            '<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">'
+            '<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" '
+            'xmlns:atom="http://www.w3.org/2005/Atom">'
             f"<channel><title>America Life Daily</title><link>{BASE}</link>\n"
             "<description>News That Matters to Your Everyday Life</description>"
-            f"<language>en-us</language>\n{body}</channel></rss>\n")
+            "<language>en-us</language>"
+            f'<atom:link href="{BASE}feed.xml" rel="self" type="application/rss+xml"/>'
+            f"\n{body}</channel></rss>\n")
     return write_if_changed("feed.xml", feed)
 
 
@@ -326,7 +336,7 @@ def story_page(r, og_img, has_photo):
     src=str(r.get("source_url") or "")
     src_html=(f'<div class="src"><strong>Source</strong><br><a href="{esc(src)}" rel="noopener nofollow">{esc(src)}</a></div>' if re.match(r"https://",src) else "")
     img=(f'<img src="/assets/share/{rid}.svg" alt="{esc(title)}" width="1200" height="675">' if has_photo else "")
-    ld=json.dumps({"@context":"https://schema.org","@type":"NewsArticle","headline":title,"description":desc,"datePublished":when,"dateModified":when,"articleSection":cat,"inLanguage":"en-US","author":{"@type":"Person","name":r.get("name") or "Reader"},"publisher":{"@type":"Organization","name":"America Life Daily","url":BASE},"isAccessibleForFree":True,"image":[og_img],"mainEntityOfPage":{"@type":"WebPage","@id":url}},ensure_ascii=False)
+    ld=json.dumps({"@context":"https://schema.org","@type":"NewsArticle","headline":title,"description":desc,"datePublished":when,"dateModified":when,"articleSection":cat,"inLanguage":"en-US","author":{"@type":"Person","name":r.get("name") or "Reader"},"publisher":{"@type":"Organization","name":"America Life Daily","url":BASE,"logo":{"@type":"ImageObject","url":BASE+"assets/icon-512.svg"}},"isAccessibleForFree":True,"image":[og_img],"mainEntityOfPage":{"@type":"WebPage","@id":url}},ensure_ascii=False)
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)} | America Life Daily</title>
@@ -335,14 +345,14 @@ def story_page(r, og_img, has_photo):
 <link rel="canonical" href="{esc(url)}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="America Life Daily">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">
-<meta property="og:url" content="{esc(url)}"><meta property="og:image" content="{esc(og_img)}">
+<meta property="og:url" content="{esc(url)}"><meta property="og:image" content="{esc(og_img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><meta property="og:image:alt" content="{esc(title)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{esc(og_img)}">
 <script type="application/ld+json">{ld}</script>
 <style>body{{margin:0;font-family:Georgia,serif;background:#f4f6fb;color:#14213d}}@media(prefers-color-scheme:dark){{body{{background:#0b1220;color:#eef2ff}}main{{background:#121c30!important}}.src{{background:#0b1220!important}}a{{color:#7db4ff}}}}
 header{{background:linear-gradient(135deg,#003d99,#0066ff 60%,#e8112d 140%);color:#fff;padding:18px;text-align:center;font-family:Arial,sans-serif}}header a{{color:#fff;text-decoration:none;font-weight:800;font-size:24px}}
 main{{max-width:760px;margin:18px auto;background:#fff;border-radius:18px;padding:26px 22px;box-shadow:0 8px 30px rgba(20,33,61,.14)}}h1{{line-height:1.25;font-size:32px}}.date{{font-family:Arial,sans-serif;font-weight:700;color:#c8102e}}img{{width:100%;height:auto;border-radius:14px}}p{{font-size:18px;line-height:1.75}}.src{{background:#f4f6fb;border-radius:12px;padding:14px;word-break:break-all}}.btn{{display:inline-block;background:#0066ff;color:#fff!important;padding:12px 18px;border-radius:999px;text-decoration:none;font-family:Arial,sans-serif;font-weight:700}}</style>
-</head><body><!-- ald-static-article -->
+</head><body><!-- ald-static-article-v18 -->
 <header><a href="/">America Life Daily</a></header><main>
 <div>{esc(cat)}</div><h1>{esc(title)}</h1>
 <p class="date">{esc(fmt_day(when))} · {esc(cat)} · By {esc(r.get("name") or "Reader")}</p>
@@ -351,6 +361,73 @@ main{{max-width:760px;margin:18px auto;background:#fff;border-radius:18px;paddin
 </main><script src="../assets/share.js?v=20261223-share4"></script></body></html>
 """
 
+def write_share_jpg(rid):
+    """Version 18: real JPG share image (Facebook/Google ignore SVG).
+    Extracts the photo already embedded in assets/share/<id>.svg and
+    writes a branded 1200x675 JPG beside it. No external service."""
+    svg_rel = f"assets/share/{rid}.svg"
+    jpg_path = os.path.join(ROOT, "assets/share", rid + ".jpg")
+    try:
+        svg = read(svg_rel)
+    except OSError:
+        return False
+    m = re.search(r"data:image/(?:jpeg|png|webp);base64,([A-Za-z0-9+/=]+)", svg)
+    if not m:
+        return os.path.exists(jpg_path)
+    try:
+        from PIL import Image, ImageDraw
+        im = Image.open(io.BytesIO(base64.b64decode(m.group(1)))).convert("RGB")
+        im = im.resize((1200, int(1200 * im.height / max(1, im.width))))
+        if im.height < 675:
+            im = im.resize((int(675 * im.width / max(1, im.height)), 675))
+        x = (im.width - 1200) // 2; y = (im.height - 675) // 2
+        im = im.crop((x, y, x + 1200, y + 675))
+        d = ImageDraw.Draw(im, "RGBA")
+        d.rectangle([0, 615, 1200, 675], fill=(0, 35, 90, 215))
+        d.rectangle([0, 615, 1200, 621], fill=(255, 193, 7, 255))
+        d.text((28, 632), "AMERICA LIFE DAILY", fill=(255, 255, 255, 255))
+        buf = io.BytesIO(); im.save(buf, "JPEG", quality=60, optimize=True)
+        data = buf.getvalue()
+        if os.path.exists(jpg_path):
+            with open(jpg_path, "rb") as f:
+                if f.read() == data:
+                    return True
+        with open(jpg_path, "wb") as f:
+            f.write(data)
+        print("updated assets/share/" + rid + ".jpg")
+        return True
+    except Exception as e:
+        print("share jpg failed", rid, e)
+        return os.path.exists(jpg_path)
+
+
+def update_news_sitemap(rows):
+    """Version 18: Google News sitemap, last 48 hours only, inside
+    share/ so the existing workflow commit paths include it."""
+    from datetime import timedelta
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=48)
+    out = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+           'xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">']
+    for r in rows:
+        when = str(r.get("approved_at") or r.get("created_at") or "")
+        try:
+            dt = datetime.fromisoformat(when.replace("Z", "+00:00"))
+        except Exception:
+            continue
+        if dt < cutoff:
+            continue
+        out.append(
+            f"<url><loc>{xesc(BASE)}share/{xesc(str(r['id']))}.html</loc>"
+            "<news:news><news:publication><news:name>America Life Daily"
+            "</news:name><news:language>en</news:language></news:publication>"
+            f"<news:publication_date>{xesc(dt.isoformat())}</news:publication_date>"
+            f"<news:title>{xesc(str(r.get('title') or ''))}</news:title>"
+            "</news:news></url>")
+    out.append("</urlset>")
+    return write_if_changed("share/news-sitemap.xml", "\n".join(out) + "\n")
+
+
 def update_share_pages(rows):
     changed = False
     ids = []
@@ -358,15 +435,15 @@ def update_share_pages(rows):
         rid = str(r["id"])
         share_rel = f"share/{rid}.html"
         svg_rel = f"assets/share/{rid}.svg"
-        if os.path.exists(os.path.join(ROOT, share_rel)) and "ald-static-article" in read(share_rel):
+        if os.path.exists(os.path.join(ROOT, share_rel)) and "ald-static-article-v18" in read(share_rel) and os.path.exists(os.path.join(ROOT,"assets/share",rid+".jpg")):
             ids.append(rid)
             continue  # already built; approved stories do not change
         desc = re.sub(r"\s+", " ", r.get("story") or "")[:200]
         target = BASE + "community.html?id=" + rid
-        og_img = BASE + "assets/images/us-capitol-congress-veto-override.svg"
+        og_img = BASE + "assets/icon-512.svg"
         has_photo = os.path.exists(os.path.join(ROOT, svg_rel))
         if has_photo:
-            og_img = BASE + f"assets/share/{rid}.svg"
+            og_img = BASE + f"assets/share/{rid}.jpg"
         ph = "" if has_photo else share_photo(rid)
         if re.fullmatch(r"data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+", ph or ""):
             try:  # shrink preview photo so the repo stays small
@@ -386,8 +463,9 @@ def update_share_pages(rows):
                 'xmlns:xlink="http://www.w3.org/1999/xlink" '
                 'viewBox="0 0 1200 675"><image width="1200" height="675" '
                 f'preserveAspectRatio="xMidYMid slice" xlink:href="{ph}"/></svg>')
-            og_img = BASE + f"assets/share/{rid}.svg"
+            og_img = BASE + f"assets/share/{rid}.jpg"
         if ph: has_photo=True
+        if has_photo and write_share_jpg(rid): changed = True
         changed |= write_if_changed(share_rel, story_page(r, og_img, has_photo))
         ids.append(rid)
     # Share button must know which stories have a share page.
@@ -407,6 +485,7 @@ def main():
     c1, urls = update_sitemap(rows)
     c2 = update_feed(rows)
     c3, shares = update_share_pages(rows)
+    c3 = update_news_sitemap(rows) or c3
     # GitHub primary store (Tanvir 2026-12-23): also sync the full
     # archive + share/latest.json here, since this workflow already
     # runs every 30 minutes and commits share/ + assets/share/.

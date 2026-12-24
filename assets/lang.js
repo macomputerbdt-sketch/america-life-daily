@@ -566,3 +566,59 @@
 }catch(e){}})();
 
 /* Version 17: top Admin button removed (bottom Admin link stays). */
+
+/* Version 18 (2026-12-24): Trending news on top of homepage.
+   Light: uses cached share/latest.json, idle-loaded, no extra
+   service. Category-diverse newest stories, photo+title+date,
+   horizontal scroll on phone, dark/light beautiful. Homepage
+   (incl. /bn/ /ar/ language links) only. */
+(function(){try{
+  var path=location.pathname;
+  if(!/^\/(bn|hi|ar|ur|es|fr|de|ru|zh-cn|pt|ja|ko|tr|id)?\/?$/.test(path))return;
+  if(document.getElementById('ald-trending'))return;
+  function run(){
+    fetch('/share/latest.json').then(function(r){return r.json();}).then(function(d){
+      var posts=(d&&d.posts)||[];if(posts.length<3)return;
+      var seen={},pick=[];
+      for(var i=0;i<posts.length&&pick.length<6;i++){var c=posts[i].category||'';
+        if(seen[c]&&pick.length<4)continue;seen[c]=1;pick.push(posts[i]);}
+      for(var j=0;pick.length<6&&j<posts.length;j++)
+        if(pick.indexOf(posts[j])<0)pick.push(posts[j]);
+      var st=document.createElement('style');
+      st.textContent='#ald-trending{max-width:1180px;margin:10px auto 4px;padding:0 12px;font-family:Arial,sans-serif}'
+      +'#ald-trending h2{font-size:17px;margin:6px 2px 8px;color:#c8102e}'
+      +'#ald-trending .row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}'
+      +'#ald-trending .row::-webkit-scrollbar{display:none}'
+      +'#ald-trending a.card{flex:0 0 210px;text-decoration:none;border-radius:14px;overflow:hidden;background:#fff;color:#14213d;box-shadow:0 4px 16px rgba(20,33,61,.14)}'
+      +'#ald-trending img{width:100%;height:104px;object-fit:cover;display:block;background:#dbe6f7}'
+      +'#ald-trending .t{font-size:13.5px;font-weight:700;line-height:1.35;padding:8px 10px 2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}'
+      +'#ald-trending .d{font-size:11px;color:#c8102e;font-weight:700;padding:2px 10px 9px}'
+      +'@media(prefers-color-scheme:dark){#ald-trending a.card{background:#121c30;color:#eef2ff}}'
+      +'html[data-theme="dark"] #ald-trending a.card{background:#121c30;color:#eef2ff}'
+      +'html[data-theme="light"] #ald-trending a.card{background:#fff;color:#14213d}';
+      document.head.appendChild(st);
+      var sec=document.createElement('section');sec.id='ald-trending';
+      sec.setAttribute('aria-label','Trending Now');
+      var h=document.createElement('h2');h.textContent='🔥 Trending Now';sec.appendChild(h);
+      var row=document.createElement('div');row.className='row';
+      pick.forEach(function(p){
+        var a=document.createElement('a');a.className='card';
+        a.href='/community.html?id='+encodeURIComponent(p.id);
+        var img=document.createElement('img');img.loading='lazy';img.alt='';
+        img.src='/assets/share/'+p.id+'.svg';
+        img.onerror=function(){img.remove();};
+        var t=document.createElement('div');t.className='t';t.textContent=p.title||'';
+        var dt=document.createElement('div');dt.className='d';
+        try{dt.textContent=new Date(p.approved_at||p.created_at)
+          .toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});}catch(e){}
+        a.appendChild(img);a.appendChild(t);a.appendChild(dt);row.appendChild(a);
+      });
+      sec.appendChild(row);
+      var head=document.querySelector('header.masthead,header');
+      if(head&&head.parentNode)head.parentNode.insertBefore(sec,head.nextSibling);
+      else document.body.insertBefore(sec,document.body.firstChild);
+    }).catch(function(){});
+  }
+  if(window.requestIdleCallback)requestIdleCallback(run,{timeout:2500});
+  else setTimeout(run,600);
+}catch(e){}})();
