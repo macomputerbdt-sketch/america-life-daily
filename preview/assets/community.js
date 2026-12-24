@@ -443,7 +443,10 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
  function setCount(id,n){var e=document.getElementById(id);if(e)e.textContent=n;}
  function applySearch(){
   var q=search?search.value.trim().toLowerCase():"";
-  [list,pub,contacts,rej].forEach(function(box){if(!box)return;
+  /* Version 38.8 preview: Published search is owned by the preview
+     search script (word/prefix match, best match first). This older
+     exact-phrase filter must not hide its matches, so pub is excluded. */
+  [list,contacts,rej].forEach(function(box){if(!box)return;
    var cards=box.querySelectorAll(".review-card"),shown=0;
    cards.forEach(function(c){var hit=!q||(c.getAttribute("data-search")||"").indexOf(q)>-1;c.style.display=hit?"":"none";if(hit)shown++;});
    var empty=box.querySelector(".admin-empty");

@@ -2118,7 +2118,7 @@ if(tab)tab.addEventListener("click",function(ev){
 })();
 </script>
 <!-- reset form removed 2026-12-19 after use; backend RPC kept for privately generated codes -->
-</article></main><script src="preview/assets/community.js?v=38.7"></script><script>
+</article></main><script src="preview/assets/community.js?v=38.8"></script><script>
 /* Admin refresh stays logged in (2026-12-23, Tanvir): password kept in
    sessionStorage only (same tab; tab/browser close clears it, Logout
    clears it). On refresh it is re-checked by the normal login flow;
@@ -2253,7 +2253,7 @@ setInterval(function(){paint();if(!counts)load();},4000);paint();load();
 @media(max-width:420px){#published-list .pub-card{min-height:178px!important}#published-list .pub-card>img.photo{min-height:178px!important}#published-list .pub-card .pub-main{padding:11px 12px!important}#published-list .pub-card h3{font-size:15px}#published-list .pub-card .excerpt{-webkit-line-clamp:2}}
 @media(min-width:641px){#published-list .pub-card{min-height:210px!important}#published-list .pub-card>img.photo{min-height:210px!important}#published-list .pub-card h3{font-size:17px}}
 </style>
-<script>/* Version 38.7 preview (fast Published load + top viewed first): Published 20/50/100 + See More; search ALL published, exact title first */
+<script>/* Version 38.8 preview (search fix): search ALL published; even 2 letters bring matching news to the front (title-prefix first, then title-word prefix, then contains); exact title first; clearing restores top-viewed 20/50/100 + See More */
 (function(){
  var sec=document.getElementById("admin-sec-published"),list=document.getElementById("published-list");
  if(!sec||!list||document.getElementById("ald-pub-tools"))return;
@@ -2271,11 +2271,12 @@ setInterval(function(){paint();if(!counts)load();},4000);paint();load();
  function cards(){return Array.prototype.filter.call(list.children,function(c){return c.classList&&c.classList.contains("review-card");});}
  function norm(t){return String(t||"").toLowerCase().replace(/[^a-z0-9\u00c0-\u024f\u0980-\u09ff]+/g," ").trim();}
  function stamp(c){
-  if(c.getAttribute("data-ald-stamped"))return;c.setAttribute("data-ald-stamped","1");
   if(!c.getAttribute("data-ald-idx"))c.setAttribute("data-ald-idx",++seq);
+  /* Refresh every time: headline text can change after translation/load,
+     a one-time stamp kept stale text and search missed matching news. */
   var h=c.querySelector("h3");c.setAttribute("data-ald-title",norm(h?h.textContent:""));
-  var keep=c.getAttribute("data-search")||"";
-  c.setAttribute("data-search",(keep+" "+(c.textContent||"")).toLowerCase().slice(0,2000));
+  if(!c.getAttribute("data-ald-orig"))c.setAttribute("data-ald-orig",(c.getAttribute("data-search")||"").slice(0,4000));
+  c.setAttribute("data-search",(c.getAttribute("data-ald-orig")+" "+(c.textContent||"")).toLowerCase().slice(0,6000));
  }
  function matching(){
   var q=norm(((document.getElementById("admin-search")||{}).value||""));
@@ -2286,16 +2287,26 @@ setInterval(function(){paint();if(!counts)load();},4000);paint();load();
   all.forEach(function(c){
    var title=c.getAttribute("data-ald-title")||"";
    var hay=norm(c.getAttribute("data-search")||c.textContent||"");
+   var twords=title.split(" ").filter(Boolean),hwords=hay.split(" ").filter(Boolean);
+   /* Every typed word must match somewhere: as the start of a word
+      (so even 2 letters like "ch" match China/Chile) or inside a word. */
    if(!words.every(function(w){return hay.indexOf(w)>-1;}))return;
    var score=0;
-   if(title===q)score+=10000;
-   else if(title.indexOf(q)===0)score+=5000;
-   else if(title.indexOf(q)>-1)score+=3000;
-   words.forEach(function(w){if(title.split(" ").indexOf(w)>-1)score+=300;else if(title.indexOf(w)>-1)score+=150;});
-   if(words.every(function(w){return title.indexOf(w)>-1;}))score+=1000;
-   scored.push({c:c,score:score,idx:+c.getAttribute("data-ald-idx")});
+   if(title===q)score+=100000;
+   else if(title.indexOf(q)===0)score+=60000; /* headline starts with typed letters: front */
+   else if(twords.some(function(t){return t.indexOf(q)===0;}))score+=40000;
+   else if(title.indexOf(q)>-1)score+=20000;
+   words.forEach(function(w){
+    if(twords.indexOf(w)>-1)score+=3000;
+    else if(twords.some(function(t){return t.indexOf(w)===0;}))score+=2000;
+    else if(title.indexOf(w)>-1)score+=1000;
+    else if(hwords.some(function(t){return t.indexOf(w)===0;}))score+=300;
+    else score+=100;
+   });
+   if(words.every(function(w){return title.indexOf(w)>-1;}))score+=5000;
+   scored.push({c:c,score:score,views:+c.getAttribute("data-ald-views")||0,idx:+c.getAttribute("data-ald-idx")});
   });
-  scored.sort(function(a,b){return b.score-a.score||a.idx-b.idx;});
+  scored.sort(function(a,b){return b.score-a.score||b.views-a.views||a.idx-b.idx;});
   return scored.map(function(x){return x.c;});
  }
  function apply(){
@@ -2319,13 +2330,17 @@ setInterval(function(){paint();if(!counts)load();},4000);paint();load();
  }
  sel.addEventListener("change",function(){pageSize=parseInt(sel.value,10)||20;shown=pageSize;apply();});
  more.addEventListener("click",function(){shown+=pageSize;apply();});
- var search=document.getElementById("admin-search");
- if(search)search.addEventListener("input",function(){
-  var q=search.value.trim();
+ var search=document.getElementById("admin-search"),lastQ="";
+ function onSearch(){
+  var q=search?search.value.trim():"";
   if(q){var tab=document.getElementById("tab-published");if(tab&&tab.getAttribute("aria-selected")!=="true")tab.click();}
   else shown=pageSize;
-  setTimeout(apply,0);setTimeout(apply,80);
- });
+  lastQ=q;apply();setTimeout(apply,60);
+ }
+ if(search){["input","keyup","search","change"].forEach(function(ev){search.addEventListener(ev,onSearch);});}
+ /* Safety net: if a phone keyboard/translate layer swallows the input
+    event, notice the changed value and search anyway. */
+ setInterval(function(){if(search&&search.value.trim()!==lastQ)onSearch();},500);
  var obs=new MutationObserver(function(){apply();});obs.observe(list,{childList:true});
  window.addEventListener("ald-views-ready",function(){apply();});
  apply();
