@@ -443,7 +443,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
  function setCount(id,n){var e=document.getElementById(id);if(e)e.textContent=n;}
  function applySearch(){
   var q=search?search.value.trim().toLowerCase():"";
-  /* Version 38.8 preview: Published search is owned by the preview
+  /* Version 38.9 live: Published search is owned by the Version 38
      search script (word/prefix match, best match first). This older
      exact-phrase filter must not hide its matches, so pub is excluded. */
   [list,contacts,rej].forEach(function(box){if(!box)return;var sec=box.closest?box.closest("section"):null;if(sec&&sec.style.display==="none")return; /* Version 38.9: hidden lists are not scanned per keystroke (phone hang) */
