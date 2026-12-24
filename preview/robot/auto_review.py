@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""America Life Daily auto-review robot (Version 41 preview).
+"""America Life Daily auto-review robot (Version 41.1 preview).
 
 Runs WITHOUT Muse: a scheduled GitHub Actions job calls this script.
 Safety model - the robot only decides when it is sure:
@@ -11,6 +11,18 @@ Safety model - the robot only decides when it is sure:
   HOLD     anything uncertain stays PENDING for a human/Muse check.
            The robot never guesses an approval.
 
+Fake-news training (41.1): lookalike trusted-brand domains and known hoax
+claims are rejected; clickbait, extraordinary claims, fabricated-looking
+quotes, numbers/dates that do not match the source, title/body mismatch,
+title/source contradictions, homepage-only source links, shortener/IP
+sources and bot-wall source pages are held for a human check.
+
+Copyright training (41.1): long verbatim runs and high copied-phrase ratios
+are rejected even inside a longer story; exact copied headlines, over-long
+quotes, copyright notices, lyrics/book text, agency/stock/social-media/
+"image from Google" photos and photo credits with no licence/permission
+are held. A bare "Photo: <name>" is NOT proof of permission.
+
 Limits (honest): rules cannot prove a story is true, cannot judge photo
 ownership, and cannot read meaning like a person. That is why uncertain
 items are held, never approved.
@@ -21,6 +33,7 @@ names, emails or story text (the repo and its logs are public).
 Default is DRY-RUN: set ALD_ROBOT_LIVE=1 to actually decide.
 """
 import json, os, re, sys, urllib.request, urllib.parse
+from datetime import date
 from difflib import SequenceMatcher
 
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://rvbtvnmmztkggtbamxsh.supabase.co")
@@ -47,8 +60,44 @@ SPAM = ["casino", "betting", "viagra", "crypto giveaway", "earn money fast",
         "work from home and earn", "click here to buy", "limited offer buy",
         "free iphone", "lottery winner", "send bitcoin", "investment guaranteed"]
 PHOTO_OK = ["wikimedia", "public domain", "cc by", "cc0", "creative commons",
-            "unsplash", "pexels", "pixabay", "photo:", "photo credit",
-            "image:", "own photo", "my photo"]
+            "unsplash", "pexels", "pixabay", "own photo", "my photo",
+            "photo by me", "with permission", "used with permission",
+            "permission granted", "free to use", "royalty-free",
+            "royalty free"]
+PHOTO_RISK = ["image from google", "photo from google", "from facebook",
+              "from instagram", "from twitter", "screenshot from",
+              "watermark", "stock photo preview", "bbc photo",
+              "cnn photo", "photo: reuters", "photo: ap", "photo: afp",
+              "image credit: getty"]
+COPY_RISK = ["all rights reserved", "\u00a9", "copyrighted material",
+             "lyrics:", "full lyrics", "chapter one", "reproduced from",
+             "originally published in", "subscribe to read the full"]
+BRAND_TOKENS = ["reuters", "apnews", "bbc", "aljazeera", "cnn", "foxnews",
+                "nytimes", "washingtonpost", "theguardian", "usatoday"]
+SHORTENERS = {"bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "rb.gy",
+              "shorturl.at", "is.gd", "buff.ly"}
+CLICKBAIT = ["you won't believe", "you wont believe", "shocking truth",
+             "secret they don't want", "doctors hate", "miracle cure",
+             "100% guaranteed", "what happens next", "will shock you",
+             "mainstream media won't", "they are hiding", "wake up people"]
+HOAX = ["5g causes", "microchip in the vaccine", "vaccine microchip",
+        "flat earth proof", "chemtrails are", "bill gates microchip",
+        "free stimulus for everyone click", "cures cancer in 3 days",
+        "drink bleach", "moon landing was faked"]
+DEBUNK = ["false claim", "fact check", "debunk", "myth", "no evidence",
+          "not true", "hoax"]
+EXTRAORDINARY = ["alien", "ufo", "miracle", "resurrected", "time travel",
+                 "nuclear war", "world war", "assassinated", "coup",
+                 "pandemic declared", "free money for everyone"]
+BOTWALL = ["enable javascript", "are you a robot", "verify you are human",
+           "captcha", "subscribe to continue", "access denied"]
+AGENCY_PHOTO = ["getty images", "getty", "associated press photo",
+                "ap photo", "afp photo", "reuters photo", "epa photo",
+                "shutterstock", "alamy"]
+ANTONYMS = [("dead", "alive"), ("dies", "alive"), ("killed", "survived"),
+            ("wins", "loses"), ("won", "lost"), ("raises", "cuts"),
+            ("increases", "decreases"), ("banned", "allowed"),
+            ("arrested", "released"), ("guilty", "innocent")]
 STOP = set("the a an and or of to in on for with as at by from is are was were "
            "be been it its this that after before over under new says said".split())
 
@@ -87,8 +136,9 @@ def fetch_source_text(url):
     req = urllib.request.Request(url, headers={"User-Agent": "AmericaLifeDaily-ReviewRobot/1.0"})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
-            if r.status != 200:
-                return None
+            if r.status != 200 or not r.geturl().startswith("https://") \
+                    or not trusted_host(host_of(r.geturl())):
+                return None  # redirect left the trusted source: do not trust it
             raw = r.read(600_000).decode("utf-8", "ignore")
     except Exception:
         return None
@@ -97,6 +147,29 @@ def fetch_source_text(url):
 
 def shingles(ws, n=8):
     return {" ".join(ws[i:i + n]) for i in range(max(0, len(ws) - n + 1))}
+
+def numbers_in(t):
+    out = set()
+    for n in re.findall(r"\$?\d[\d,]*(?:\.\d+)?%?", t or ""):
+        n = n.replace(",", "").lstrip("$").rstrip("%")
+        if re.fullmatch(r"(19|20)\d\d", n):
+            continue  # years handled separately
+        out.add(n[:-2] if n.endswith(".0") else n)
+    return out
+
+def quoted_spans(t):
+    spans = re.findall(r'["\u201c]([^"\u201d]{20,})["\u201d]', t or "")
+    return [q for q in spans if len(words(q)) >= 4]
+
+def red_flags(title, story):
+    low = (title + " " + story).lower()
+    flags = [c for c in CLICKBAIT if c in low]
+    if title.count("!") >= 2 or title.count("?") >= 2:
+        flags.append("excessive punctuation")
+    letters = [c for c in title if c.isalpha()]
+    if len(letters) > 20 and sum(c.isupper() for c in letters) / len(letters) > 0.7:
+        flags.append("all-caps headline")
+    return flags
 
 def judge(sub, approved, source_text="__FETCH__"):
     """Return (verdict, reason). verdict: approve / reject / hold."""
@@ -124,8 +197,33 @@ def judge(sub, approved, source_text="__FETCH__"):
             return "reject", "Duplicate of already-published story"
         if SequenceMatcher(None, title.lower(), (a.get("title") or "").lower()).ratio() >= 0.82:
             return "reject", "Duplicate of already-published story"
+        other = a.get("story") or a.get("excerpt") or ""
+        if other:
+            mine, theirs = set(words(story)), set(words(other))
+            if mine and theirs and len(mine & theirs) / min(len(mine), len(theirs)) >= 0.65:
+                return "reject", "Duplicate of already-published story"
 
-    if not trusted_host(host_of(source)):
+    host = host_of(source)
+    if not trusted_host(host) and (host.startswith("xn--") or ".xn--" in host
+            or any(b in host for b in BRAND_TOKENS)):
+        return "reject", "Fake lookalike source domain"
+    if any(h in low for h in HOAX) and not any(d in low for d in DEBUNK):
+        return "reject", "Known hoax claim"
+    if any(c in low for c in COPY_RISK):
+        return "hold", "Possible copied/copyrighted text - needs human check"
+    if len(red_flags(title, story)) >= 2:
+        return "hold", "Clickbait red flags - needs human check"
+    years = [int(y) for y in re.findall(r"\b(19\d\d|20\d\d)\b", title)]
+    if years and max(years) < date.today().year - 1:
+        return "hold", "Old-dated story - may be recycled news"
+    if not source.startswith("https://") or host in SHORTENERS \
+            or re.fullmatch(r"[\d.]+", host or ""):
+        return "hold", "Source link hides the real source"
+    segs = [x for x in urllib.parse.urlparse(source).path.split("/") if x]
+    if not segs or (len(segs) == 1 and segs[0].lower() in
+                    {"news", "world", "home", "index.html", "latest"}):
+        return "hold", "Source link is not a specific article"
+    if not trusted_host(host):
         return "hold", "Source is not on the trusted list"
     if source_text == "__FETCH__":
         source_text = fetch_source_text(source)
@@ -135,14 +233,56 @@ def judge(sub, approved, source_text="__FETCH__"):
     # Story must match the source (title keywords present there)...
     tw = set(words(title))
     sw = set(words(source_text))
+    if len(source_text) < 200 or any(b in source_text.lower() for b in BOTWALL):
+        return "hold", "Source page could not be read fully to verify"
     if tw and len(tw & sw) / len(tw) < 0.5:
         return "hold", "Story does not clearly match the source"
+    if any(e in low for e in EXTRAORDINARY) and tw and len(tw & sw) / len(tw) < 0.75:
+        return "hold", "Extraordinary claim needs stronger source match"
+    bw = set(words(story))
+    if bw and len(bw & sw) / len(bw) < 0.30:
+        return "hold", "Story body does not clearly match the source"
+    if tw and len(tw & bw) / len(tw) < 0.35:
+        return "hold", "Headline does not match the story body"
+    src_nums = numbers_in(source_text)
+    if numbers_in(title) - src_nums:
+        return "hold", "Headline numbers do not match the source"
+    story_nums = numbers_in(story)
+    if len(story_nums) >= 2 and len(story_nums & src_nums) / len(story_nums) < 0.5:
+        return "hold", "Story numbers do not match the source"
+    src_norm = " " + " ".join(words(source_text)) + " "
+    for q in quoted_spans(story):
+        if " " + " ".join(words(q)) + " " not in src_norm:
+            return "hold", "Quoted words not found in the source"
+    title_words = set(words(title))
+    for claim, opposite in ANTONYMS:
+        if claim in title_words and claim not in sw and opposite in sw:
+            return "hold", "Headline may contradict the source"
     # ...but must be own words, not copied sentences.
-    story_sh = shingles(words(story))
+    story_words, source_words = words(story), words(source_text)
+    quoted_words = sum(len(words(q)) for q in quoted_spans(story))
+    if quoted_words > 60 or (story_words and quoted_words / len(story_words) > 0.30):
+        return "hold", "Too much quoted text - copyright check needed"
+    if shingles(story_words, 20) & shingles(source_words, 20):
+        return "reject", "Long copied passage from the source"
+    story_sh = shingles(story_words)
     if story_sh:
-        copied = len(story_sh & shingles(words(source_text))) / len(story_sh)
+        copied = len(story_sh & shingles(source_words)) / len(story_sh)
         if copied > 0.25:
             return "reject", "Copied text from the source"
+    src_short = shingles(source_words, 5)
+    covered = set()
+    for i in range(max(0, len(story_words) - 4)):
+        if " ".join(story_words[i:i + 5]) in src_short:
+            covered.update(range(i, i + 5))
+    if story_words and len(covered) / len(story_words) > 0.45:
+        return "reject", "Copied phrases from the source"
+    if len(words(title)) >= 6 and " ".join(words(title)) in " ".join(source_words):
+        return "hold", "Headline copied exactly from the source"
+    if sub.get("has_photo") and any(k in low for k in AGENCY_PHOTO):
+        return "hold", "Agency photo - licence not proven"
+    if sub.get("has_photo") and any(k in low for k in PHOTO_RISK):
+        return "hold", "Photo source/licence not proven"
     if sub.get("has_photo") and not any(k in low for k in PHOTO_OK):
         return "hold", "Photo licence/credit not stated"
     return "approve", "Trusted source, matches source, own words, not a duplicate"

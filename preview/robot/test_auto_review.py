@@ -39,4 +39,50 @@ check("source unreachable held", GOOD, None, "hold")
 check("photo no credit held", {**GOOD, "has_photo": True,
       "story": GOOD["story"].replace(" Photo: Wikimedia Commons, public domain.", "")}, SRC, "hold")
 check("mismatch held", {**GOOD, "title": "Volcano Erupts on Remote Island Village"}, SRC, "hold")
+check("lookalike reuters domain", {**GOOD, "source_url": "https://reuters-news.example/story"}, SRC, "reject")
+check("lookalike bbc subdomain", {**GOOD, "source_url": "https://bbc.com.evil.example/story"}, SRC, "reject")
+check("known hoax claim", {**GOOD, "story": GOOD["story"] + " 5G causes illness."}, SRC, "reject")
+check("clickbait flags held", {**GOOD, "title": "SHOCKING TRUTH You Won't Believe!!",
+      "story": GOOD["story"] + " Doctors hate this secret they don't want known."}, SRC, "hold")
+check("homepage source held", {**GOOD, "source_url": "https://www.reuters.com/"}, SRC, "hold")
+check("shortener source held", {**GOOD, "source_url": "https://bit.ly/abc123"}, SRC, "hold")
+check("old year held", {**GOOD, "title": "Central Bank Holds Rates Steady in 2019 Decision"}, SRC, "hold")
+check("botwall source held", GOOD, "Please enable JavaScript and verify you are human. " * 10, "hold")
+check("headline number mismatch held", {**GOOD,
+      "title": "Central Bank Cuts Interest Rates by 9 Percent as Inflation Cools"}, SRC, "hold")
+check("fabricated quote held", {**GOOD, "story": GOOD["story"] +
+      ' "We will give every family free money tomorrow morning," officials said.'}, SRC, "hold")
+check("real quote passes", {**GOOD, "story": GOOD["story"] +
+      ' Officials cited "cooling inflation and a strong jobs market" in Washington.'}, SRC, "approve")
+check("headline contradicts source held", {**GOOD,
+      "title": "Central Bank Chief Dies as Inflation Cools in Washington"},
+      SRC + " The chief is alive and spoke to reporters.", "hold")
+check("agency photo held", {**GOOD, "story": GOOD["story"].replace(
+      "Photo: Wikimedia Commons, public domain.", "Photo: Getty Images.")}, SRC, "hold")
+check("body mismatch held", {**GOOD, "story": (
+      "Central bank interest rates inflation families borrowing costs. "
+      "Zebra quantum banana telescope volcano penguin glacier orchestra "
+      "harbour lantern meadow cactus violin tornado blanket safari "
+      "pyramid waffle compass dolphin marble canyon rocket jungle "
+      "velvet harbor." )}, SRC, "hold")
+# --- copyright training ---
+check("long copied passage in long story", {**GOOD, "story": GOOD["story"] + " " + SRC}, SRC, "reject")
+_chunks = R.words(SRC)
+_shuffled = " ".join(" ".join(_chunks[i:i+5]) for i in range(len(_chunks) - 5, -1, -5))
+check("copied phrases shuffled", {**GOOD, "story": _shuffled + " " + _shuffled}, SRC, "reject")
+check("exact copied headline held", {**GOOD,
+      "title": "Central Bank Held Interest Rates Steady on Tuesday"}, SRC, "hold")
+check("bare photo credit held", {**GOOD, "story": GOOD["story"].replace(
+      "Photo: Wikimedia Commons, public domain.", "Photo: John Smith.")}, SRC, "hold")
+check("google image held", {**GOOD, "story": GOOD["story"].replace(
+      "Photo: Wikimedia Commons, public domain.", "Image from Google.")}, SRC, "hold")
+check("social media photo held", {**GOOD, "story": GOOD["story"].replace(
+      "Photo: Wikimedia Commons, public domain.", "Photo from Facebook, with permission.")}, SRC, "hold")
+check("copyright notice held", {**GOOD, "story": GOOD["story"] +
+      " \u00a9 2026 Example News. All rights reserved."}, SRC, "hold")
+check("lyrics held", {**GOOD, "story": GOOD["story"] + " Lyrics: sing along now."}, SRC, "hold")
+_q = '"The central bank held interest rates steady on Tuesday citing cooling inflation and a strong jobs market officials said in Washington"'
+check("overlong quotes held", {**GOOD, "story": GOOD["story"] + " " + _q + " " + _q + " " + _q}, SRC, "hold")
+check("own photo with permission passes", {**GOOD, "story": GOOD["story"].replace(
+      "Photo: Wikimedia Commons, public domain.", "Own photo, used with permission.")}, SRC, "approve")
 print("ALL PASS")
