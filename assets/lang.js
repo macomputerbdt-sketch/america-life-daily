@@ -681,7 +681,7 @@
   /* Version 21 (2026-12-24): new visitor install banner. Auto-download
      without permission is impossible (browser rule) — instead a
      beautiful one-tap Install banner in the visitor's country/page
-     language, dismissible, shown at most once in 7 days, hidden
+     language, dismissible, shown once per day only, auto-hides after 10 seconds, hidden
      after install. Country language itself is Version 3.1 above. */
   var banner=document.createElement('div');
   banner.id='ald-install-banner';banner.hidden=true;
@@ -746,10 +746,10 @@
   bannerLater.addEventListener('click',bannerDismiss);
   function maybeBanner(){
     try{var last=+localStorage.getItem('ald-install-banner-v21')||0;
-      if(Date.now()-last<7*86400000)return;}catch(e){}
+      if(Date.now()-last<86400000)return; /* Version 21.1: banner once per day only */}catch(e){}
     banner.hidden=false;
     try{localStorage.setItem('ald-install-banner-v21',String(Date.now()));}catch(e){}
-    setTimeout(function(){banner.hidden=true;},20000);
+    setTimeout(function(){banner.hidden=true;},10000); /* Version 21.1: banner stays only a short time, then auto-hides */
   }
   setTimeout(maybeBanner,2500);
   var deferred=null,lastY=window.scrollY||0,idle=null;
