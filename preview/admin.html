@@ -2118,7 +2118,7 @@ if(tab)tab.addEventListener("click",function(ev){
 })();
 </script>
 <!-- reset form removed 2026-12-19 after use; backend RPC kept for privately generated codes -->
-</article></main><script src="preview/assets/community.js?v=38.6"></script><script>
+</article></main><script src="preview/assets/community.js?v=38.7"></script><script>
 /* Admin refresh stays logged in (2026-12-23, Tanvir): password kept in
    sessionStorage only (same tab; tab/browser close clears it, Logout
    clears it). On refresh it is re-checked by the normal login flow;
@@ -2220,18 +2220,23 @@ function paint(){document.querySelectorAll("#published-list .review-card").forEa
  if(!b){b=document.createElement("span");b.className="ald-view-count notranslate";b.setAttribute("translate","no");
   b.style.cssText="display:inline-flex;align-items:center;gap:5px;margin:8px 0 2px;padding:6px 14px;border-radius:999px;background:linear-gradient(135deg,#14213d,#0066ff);color:#fff;font-weight:800;font-size:14px;box-shadow:0 5px 14px rgba(0,102,255,.3)";
   var h=card.querySelector("h3");if(h&&h.parentNode)h.parentNode.insertBefore(b,h.nextSibling);else card.appendChild(b);}
- var n=counts?counts["c:"+id]:null;card.setAttribute("data-ald-views",n==null?"0":String(n));b.textContent="👁 "+(n==null?"—":n)+" views";});if(counts)try{window.dispatchEvent(new Event("ald-views-ready"));}catch(e){}}
-function load(){if(loading||!pw()){paint();return;}loading=true;
- fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_admin_story_views",{method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_password:pw()})})
- .then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&typeof d==="object")counts=d;}).catch(function(){}).then(function(){loading=false;paint();});}
+ var n=counts?(counts["c:"+id]||0):null;card.setAttribute("data-ald-views",n==null?"0":String(n));b.textContent="👁 "+(n==null?"0":n)+" views";});if(counts)try{window.dispatchEvent(new Event("ald-views-ready"));}catch(e){}}
+function load(){if(loading||counts){paint();return;}var tries=[];try{var sp=sessionStorage.getItem("ald-admin-session-pw");if(sp)tries.push(sp);}catch(e){}if(window.__aldOwnerPw&&tries.indexOf(window.__aldOwnerPw)<0)tries.push(window.__aldOwnerPw);if(!tries.length){paint();return;}loading=true;
+ function attempt(i){if(i>=tries.length){loading=false;paint();return;}
+  fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_admin_story_views",{method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_password:tries[i]})})
+  .then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&typeof d==="object"&&!Array.isArray(d)){counts=d;loading=false;paint();}else attempt(i+1);}).catch(function(){attempt(i+1);});}
+ attempt(0);}
 var box=document.getElementById("published-list");
 if(box)new MutationObserver(function(){paint();if(!counts)load();}).observe(box,{childList:true});
 setInterval(function(){paint();if(!counts)load();},4000);paint();load();
 })();</script>
 <style>/* Version 38.2 preview: Published card half photo / half text, beautiful */
 #published-list .pub-card{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:0!important;align-items:stretch!important;padding:0!important;margin:0 0 12px!important;border-radius:18px!important;box-sizing:border-box!important;max-width:100%!important;overflow:hidden!important;min-height:196px!important}
-#published-list .pub-card:not(:has(>img.photo)){grid-template-columns:minmax(0,1fr)!important;min-height:0!important}
 #published-list .pub-card>img.photo{width:100%!important;min-width:0!important;max-width:none!important;height:100%!important;min-height:196px!important;max-height:none!important;object-fit:cover!important;object-position:center!important;flex:none!important;margin:0!important;border-radius:0!important;display:block!important}
+#published-list .pub-card>.pub-photo-placeholder{width:100%!important;min-width:0!important;height:100%!important;min-height:196px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;background:linear-gradient(160deg,#071633,#0b3d91 60%,#e8112d 140%)!important;color:#fff!important;font-weight:900!important;box-sizing:border-box!important}
+#published-list .pub-photo-placeholder .ald-blocks{display:flex;gap:5px}#published-list .pub-photo-placeholder .ald-blocks span{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;font-size:19px;background:#003d99}#published-list .pub-photo-placeholder .ald-blocks span:nth-child(2){background:#e8112d}
+@media(max-width:420px){#published-list .pub-card>.pub-photo-placeholder{min-height:178px!important}}
+@media(min-width:641px){#published-list .pub-card>.pub-photo-placeholder{min-height:210px!important}}
 #published-list .pub-card .pub-main{flex:none!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;padding:13px 14px!important;display:flex!important;flex-direction:column!important}
 #published-list .pub-card .kicker{font-size:11px;letter-spacing:.08em;margin:0 0 3px;overflow-wrap:normal!important;word-break:normal!important}
 #published-list .pub-card h3{font-size:16px;line-height:1.32;margin:0 0 4px;overflow-wrap:break-word!important;word-break:normal!important}
@@ -2248,7 +2253,7 @@ setInterval(function(){paint();if(!counts)load();},4000);paint();load();
 @media(max-width:420px){#published-list .pub-card{min-height:178px!important}#published-list .pub-card>img.photo{min-height:178px!important}#published-list .pub-card .pub-main{padding:11px 12px!important}#published-list .pub-card h3{font-size:15px}#published-list .pub-card .excerpt{-webkit-line-clamp:2}}
 @media(min-width:641px){#published-list .pub-card{min-height:210px!important}#published-list .pub-card>img.photo{min-height:210px!important}#published-list .pub-card h3{font-size:17px}}
 </style>
-<script>/* Version 38.6 preview (fast Published load + top viewed first): Published 20/50/100 + See More; search ALL published, exact title first */
+<script>/* Version 38.7 preview (fast Published load + top viewed first): Published 20/50/100 + See More; search ALL published, exact title first */
 (function(){
  var sec=document.getElementById("admin-sec-published"),list=document.getElementById("published-list");
  if(!sec||!list||document.getElementById("ald-pub-tools"))return;

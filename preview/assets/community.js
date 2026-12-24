@@ -489,7 +489,9 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
    pub.textContent="";setCount("count-published",rows.length);aldRememberPhotos(rows);
    if(!rows.length){pub.appendChild(el("p","admin-empty","No published community news yet."));retranslate();return;}
    rows.forEach(function(r){var c=el("div","review-card pub-card");stampSearch(c,r);
-    var pim=photoImg(r,"photo");if(pim)c.appendChild(pim);
+    var pim=photoImg(r,"photo");
+    function pubPlaceholder(){var ph=el("div","pub-photo-placeholder");var bl=el("div","ald-blocks");["A","L","D"].forEach(function(x){bl.appendChild(el("span",null,x));});ph.appendChild(bl);ph.appendChild(el("div",null,"📰 America Life Daily"));return ph;}
+    if(pim){pim.onerror=function(){var ph=pubPlaceholder();if(pim.parentNode)pim.parentNode.replaceChild(ph,pim);};c.appendChild(pim);}else c.appendChild(pubPlaceholder());
     var main=el("div","pub-main");
     main.appendChild(el("div","kicker",CATS[r.category]||r.category));
     main.appendChild(trNode(el("h3",null,r.title)));
