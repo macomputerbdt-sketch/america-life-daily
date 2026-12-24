@@ -565,18 +565,4 @@
   }
 }catch(e){}})();
 
-/* Version 14: separate Admin button below globe/bell, no overlap. */
-(function(){try{
-  if(/\/(admin|submit)\.html$/.test(location.pathname))return;
-  if(document.getElementById('ald-admin-btn'))return;
-  var a=document.createElement('a');
-  a.id='ald-admin-btn';a.href='/admin.html';a.setAttribute('aria-label','Admin panel');
-  a.title='Admin panel';a.className='notranslate';a.setAttribute('translate','no');
-  a.innerHTML='<span aria-hidden="true">\uD83D\uDD10</span><span>Admin</span>';
-  a.style.cssText='position:absolute!important;right:0!important;left:auto!important;top:calc(100% + 50px)!important;bottom:auto!important;z-index:998!important;display:flex!important;align-items:center;justify-content:center;gap:5px;height:34px;min-height:34px;padding:0 12px;box-sizing:border-box;border-radius:999px;background:linear-gradient(135deg,#14213d,#1d3260);color:#fff;border:2px solid #f2c14e;font:700 13px/1 Arial,Helvetica,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(20,33,61,.4);visibility:visible!important;opacity:.96;transition:opacity .3s,transform .3s;white-space:nowrap';
-  var wrap=document.querySelector('.ald-lang');
-  if(wrap){wrap.appendChild(a);}
-  else{a.style.setProperty('position','fixed','important');a.style.setProperty('right','12px','important');a.style.setProperty('top','132px','important');document.body.appendChild(a);}
-  var t=null;
-  addEventListener('scroll',function(){a.style.setProperty('opacity','.45','important');a.style.transform='translateY(4px) scale(.9)';clearTimeout(t);t=setTimeout(function(){a.style.setProperty('opacity','.96','important');a.style.transform='';},800);},{passive:true});
-}catch(e){}})();
+/* Version 17: top Admin button removed (bottom Admin link stays). */
