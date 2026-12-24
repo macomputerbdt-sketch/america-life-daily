@@ -520,6 +520,12 @@
       return navigator.serviceWorker.ready.then(function(){return reg;});
     });
   }
+  bannerInstall.addEventListener('click',function(){
+    if(deferred){var d=deferred;deferred=null;banner.hidden=true;
+      d.prompt();d.userChoice.then(function(c){
+        if(c&&c.outcome==='accepted')markInstalled();}).catch(function(){});}
+    else{banner.hidden=true;note.hidden=false;dim();}
+  });
   btn.addEventListener('click',function(){
     if(!window.isSecureContext){toast('secure');return;}
     if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){toast('unsupported');return;}
@@ -678,6 +684,60 @@
   note.id='ald-install-note';note.hidden=true;
   note.innerHTML='<strong>Install App</strong><br>Open browser menu (⋮) and tap <strong>Install app</strong>. On iPhone Safari: <strong>Share</strong> then <strong>Add to Home Screen</strong>.';
   document.body.appendChild(btn);document.body.appendChild(note);
+  /* Version 21 (2026-12-24): new visitor install banner. Auto-download
+     without permission is impossible (browser rule) — instead a
+     beautiful one-tap Install banner in the visitor's country/page
+     language, dismissible, shown at most once in 7 days, hidden
+     after install. Country language itself is Version 3.1 above. */
+  var banner=document.createElement('div');
+  banner.id='ald-install-banner';banner.hidden=true;
+  var blang='en';
+  try{blang=(location.pathname.match(/^\/([a-z]{2}(?:-[a-z]{2})?)\//)||[])[1]
+    ||(document.cookie.match(/googtrans=\/en\/([a-zA-Z-]+)/)||[])[1]
+    ||localStorage.getItem('ald-lang')||'en';}catch(e){}
+  var BT={
+   en:['Install America Life Daily','News in your language, fast and offline. One tap.','Install','Later'],
+   bn:['America Life Daily ইনস্টল করুন','আপনার ভাষায় খবর, দ্রুত ও অফলাইনে। এক ট্যাপেই।','ইনস্টল','পরে'],
+   ar:['ثبّت America Life Daily','أخبار بلغتك، بسرعة وبدون إنترنت. بضغطة واحدة.','تثبيت','لاحقًا'],
+   hi:['America Life Daily इंस्टॉल करें','आपकी भाषा में समाचार, तेज़ और ऑफ़लाइन। एक टैप में।','इंस्टॉल','बाद में'],
+   ur:['America Life Daily انسٹال کریں','آپ کی زبان میں خبریں، تیز اور آف لائن۔ ایک ٹیپ میں۔','انسٹال','بعد میں'],
+   es:['Instala America Life Daily','Noticias en tu idioma, rápidas y sin conexión. Un toque.','Instalar','Luego'],
+   fr:['Installez America Life Daily','Les infos dans votre langue, rapides et hors ligne.','Installer','Plus tard'],
+   de:['America Life Daily installieren','Nachrichten in Ihrer Sprache, schnell und offline.','Installieren','Später'],
+   ru:['Установите America Life Daily','Новости на вашем языке, быстро и офлайн.','Установить','Позже'],
+   'zh-cn':['安装 America Life Daily','您语言的新闻，快速且可离线阅读。一键安装。','安装','稍后'],
+   pt:['Instale America Life Daily','Notícias no seu idioma, rápidas e offline.','Instalar','Depois'],
+   ja:['America Life Dailyをインストール','あなたの言語でニュースを高速・オフラインで。','インストール','後で'],
+   ko:['America Life Daily 설치','내 언어로 뉴스를 빠르고 오프라인으로.','설치','나중에'],
+   tr:['America Life Daily yükleyin','Dilinizde haberler, hızlı ve çevrimdışı.','Yükle','Sonra'],
+   id:['Pasang America Life Daily','Berita dalam bahasa Anda, cepat dan offline.','Pasang','Nanti']};
+  var bt=BT[String(blang).toLowerCase()]||BT.en;
+  banner.setAttribute('dir',(blang==='ar'||blang==='ur')?'rtl':'ltr');
+  banner.style.cssText='position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:1002;width:min(420px,94vw);box-sizing:border-box;background:linear-gradient(135deg,#14213d,#1d3260);color:#fff;border:1.5px solid #f2c14e;border-radius:18px;box-shadow:0 12px 34px rgba(0,0,0,.4);padding:14px 16px;font-family:system-ui,-apple-system,sans-serif';
+  banner.innerHTML='<div style="display:flex;gap:12px;align-items:center">'
+   +'<img src="/assets/icon-192.svg" alt="" width="46" height="46" style="border-radius:12px;flex:none">'
+   +'<div style="min-width:0"><div style="font-weight:800;font-size:16px;line-height:1.25"></div>'
+   +'<div style="font-size:13px;opacity:.88;line-height:1.4;margin-top:2px"></div></div></div>'
+   +'<div style="display:flex;gap:10px;margin-top:12px">'
+   +'<button type="button" id="ald-banner-install" style="flex:1;min-height:46px;border:0;border-radius:999px;background:linear-gradient(135deg,#e8112d,#b3001b);color:#fff;font-weight:800;font-size:15px;cursor:pointer"></button>'
+   +'<button type="button" id="ald-banner-later" style="min-height:46px;padding:0 18px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);font-weight:700;font-size:14px;cursor:pointer"></button></div>';
+  banner.querySelectorAll('div')[2].textContent=bt[0];
+  banner.querySelectorAll('div')[3].textContent=bt[1];
+  document.body.appendChild(banner);
+  var bannerInstall=banner.querySelector('#ald-banner-install');
+  var bannerLater=banner.querySelector('#ald-banner-later');
+  bannerInstall.textContent='⬇ '+bt[2];bannerLater.textContent=bt[3];
+  function bannerDismiss(){banner.hidden=true;
+    try{localStorage.setItem('ald-install-banner-v21',String(Date.now()));}catch(e){}}
+  bannerLater.addEventListener('click',bannerDismiss);
+  function maybeBanner(){
+    try{var last=+localStorage.getItem('ald-install-banner-v21')||0;
+      if(Date.now()-last<7*86400000)return;}catch(e){}
+    banner.hidden=false;
+    try{localStorage.setItem('ald-install-banner-v21',String(Date.now()));}catch(e){}
+    setTimeout(function(){banner.hidden=true;},20000);
+  }
+  setTimeout(maybeBanner,2500);
   var deferred=null,lastY=window.scrollY||0,idle=null;
   function dim(){clearTimeout(idle);idle=setTimeout(function(){
     btn.classList.add('ald-install-dim');note.hidden=true;},6000);}
@@ -686,13 +746,13 @@
   window.addEventListener('beforeinstallprompt',function(e){
     e.preventDefault();deferred=e;show();});
   function markInstalled(){try{localStorage.setItem('ald-app-installed','1');}catch(e){}
-    hideFooterInstall();btn.remove();note.remove();}
+    hideFooterInstall();btn.remove();note.remove();banner.remove();}
   window.addEventListener('appinstalled',markInstalled);
   if(navigator.getInstalledRelatedApps)
     navigator.getInstalledRelatedApps().then(function(apps){
       if(apps&&apps.length)markInstalled();}).catch(function(){});
   if(mq.addEventListener)mq.addEventListener('change',function(e){
-    if(e.matches){hideFooterInstall();btn.remove();note.remove();}});
+    if(e.matches){hideFooterInstall();btn.remove();note.remove();banner.remove();}});
   btn.addEventListener('click',function(){
     show();
     if(deferred){var d=deferred;deferred=null;
