@@ -80,3 +80,28 @@ begin
 end $$;
 grant execute on function public.ald_robot_pending_detail(text)
   to anon, authenticated;
+
+-- Storage watch (Version 41.2, NOT run yet): token-gated counts/bytes only,
+-- no emails or story text. Robot warns at 75/90/95%; it never deletes.
+create or replace function public.ald_robot_storage(p_token text)
+returns json language plpgsql security definer
+set search_path = public, extensions as $$
+begin
+  perform public.ald_check_token(p_token);
+  return json_build_object(
+    'db_bytes', pg_database_size(current_database()),
+    'limit_bytes', 524288000,
+    'news_bytes', (select coalesce(sum(length(coalesce(title,''))
+      + length(coalesce(story,'')) + length(coalesce(photo_data,''))),0)
+      from public.news_submissions),
+    'photo_bytes', (select coalesce(sum(length(photo_data)),0)
+      from public.news_submissions where photo_data is not null),
+    'approved', (select count(*) from public.news_submissions
+      where status='approved'),
+    'pending', (select count(*) from public.news_submissions
+      where status='pending'),
+    'rejected', (select count(*) from public.news_submissions
+      where status='rejected'));
+end $$;
+grant execute on function public.ald_robot_storage(text)
+  to anon, authenticated;

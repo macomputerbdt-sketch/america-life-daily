@@ -209,4 +209,33 @@ _slow = R.check_site_speed(
     fetch=lambda u: (500, "") if "sitemap" in u else (200, "America Life Daily"))
 print(f"{'PASS' if len(_slow) == 1 else 'FAIL'} speed watch broken page: {_slow}")
 assert len(_slow) == 1
+# --- security / storage / sitemap watch (41.2) ---
+check2("secret in story rejected", {**GOOD, "story": GOOD["story"] +
+       " The password: hunter2example"}, APPROVED, SRC, "reject")
+check2("executable link rejected", {**GOOD, "story": GOOD["story"] +
+       " Download https://files.example/update.exe now"}, APPROVED, SRC, "reject")
+_sm = ("<urlset>" + "".join(
+    f"<url><loc>https://americalifedaily.online/share/{i}.html</loc></url>"
+    for i in range(60)) +
+    "<url><loc>https://americalifedaily.online/</loc></url></urlset>")
+_ok_sm = R.check_sitemap(fetch=lambda u: (200, _sm if "sitemap" in u else "<rss></rss>"))
+print(f"{'PASS' if _ok_sm == [] else 'FAIL'} sitemap healthy: {_ok_sm}")
+assert _ok_sm == []
+_bad_sm = R.check_sitemap(fetch=lambda u: (200, "<urlset><url><loc>"
+    "https://americalifedaily.online/preview/</loc></url></urlset>"
+    if "sitemap" in u else "nope"))
+print(f"{'PASS' if len(_bad_sm) >= 3 else 'FAIL'} sitemap broken caught: {_bad_sm}")
+assert len(_bad_sm) >= 3
+_sec = R.check_security(fetch=lambda u: (200,
+    '<meta name="robots" content="noindex">' if "admin" in u
+    else "America Life Daily"))
+print(f"{'PASS' if _sec == [] else 'FAIL'} security healthy: {_sec}")
+assert _sec == []
+_sec_bad = R.check_security(fetch=lambda u: (200, "sb_secret_abc123"))
+print(f"{'PASS' if _sec_bad else 'FAIL'} exposed secret caught: {len(_sec_bad)}")
+assert _sec_bad
+assert R.storage_warnings({"db_bytes": 100, "limit_bytes": 1000}) == []
+assert len(R.storage_warnings({"db_bytes": 960, "limit_bytes": 1000})) == 1
+assert len(R.storage_warnings(None, github_size_kb=900000)) == 1
+print("PASS storage warnings 75/90/95")
 print("ALL PASS")

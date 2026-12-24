@@ -58,6 +58,18 @@ oversized or broken page, with no Muse/credit. Watching reports
 slowness early - it cannot by itself make a slow host fast, and it never
 edits site code or the isolated translate files.
 
+Security/storage/sitemap watch (41.2): every job checks public pages for
+exposed secret patterns, mixed http resources and missing admin noindex;
+checks sitemap/feed validity, URL count, homepage presence, no admin or
+preview URLs, and that the latest approved story is in the sitemap
+(sitemap itself still auto-updates every 15 minutes by its own workflow -
+the robot watches and reports, it does not rewrite the repo); and checks
+Supabase storage percent (token-gated, counts only) plus GitHub repo
+size, warning at 75/90/95%. It never deletes news itself - the existing
+95% one-old-per-new rule stays in charge. Submissions carrying passwords,
+one-time codes, API keys, seed phrases or executable download links are
+rejected/held.
+
 Every minute (41.2): GitHub Actions cron cannot run every minute (its
 minimum is 5 minutes and starts can be delayed), so one GitHub job starts
 every 5 minutes and the robot loops inside it, reviewing + speed-watching
@@ -405,6 +417,111 @@ def check_site_speed(fetch=None, slow_seconds=None):
             warnings.append(url + " missing site name (broken homepage)")
     return warnings
 
+
+def check_sitemap(fetch=None, approved_ids=()):
+    """Watch sitemap/feed auto-update health. Report only, never rewrite."""
+    warnings = []
+    def get(url):
+        if fetch is not None:
+            return fetch(url)
+        req = urllib.request.Request(
+            url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.status, r.read(2_000_000).decode("utf-8", "ignore")
+    try:
+        status, body = get("https://americalifedaily.online/sitemap.xml")
+    except Exception:
+        return ["sitemap.xml unreachable"]
+    if status != 200:
+        return [f"sitemap.xml HTTP {status}"]
+    locs = re.findall(r"<loc>([^<]+)</loc>", body)
+    if "<urlset" not in body or not locs:
+        warnings.append("sitemap.xml invalid or empty")
+    if "https://americalifedaily.online/" not in locs:
+        warnings.append("sitemap.xml missing homepage")
+    if any("/admin" in u or "/preview/" in u for u in locs):
+        warnings.append("sitemap.xml contains admin/preview URL")
+    if len(locs) < 50:
+        warnings.append(f"sitemap.xml only {len(locs)} URLs (may be stale/broken)")
+    for sid in list(approved_ids or ())[:1]:
+        if sid and not any(str(sid) in u for u in locs):
+            warnings.append("latest approved story not in sitemap yet")
+    try:
+        fstatus, fbody = get("https://americalifedaily.online/feed.xml")
+        if fstatus != 200 or "<rss" not in fbody and "<feed" not in fbody:
+            warnings.append("feed.xml invalid or down")
+    except Exception:
+        warnings.append("feed.xml unreachable")
+    return warnings
+
+_SECRET_PATTERNS = [r"service[_-]?role", r"-----BEGIN [A-Z ]*PRIVATE KEY",
+                    r"sb_secret_[A-Za-z0-9]", r"ghp_[A-Za-z0-9]{20,}",
+                    r"AKIA[0-9A-Z]{16}"]
+def check_security(fetch=None):
+    """Watch public pages for exposed secrets / mixed content / noindex."""
+    warnings = []
+    pages = ["https://americalifedaily.online/",
+             "https://americalifedaily.online/admin.html",
+             "https://americalifedaily.online/submit.html"]
+    for url in pages:
+        try:
+            if fetch is not None:
+                out = fetch(url)
+                status, body = out[0], out[1]
+            else:
+                req = urllib.request.Request(
+                    url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    status = r.status
+                    body = r.read(600_000).decode("utf-8", "ignore")
+        except Exception:
+            warnings.append(url + " unreachable (security watch)")
+            continue
+        if status != 200:
+            warnings.append(f"{url} HTTP {status} (security watch)")
+            continue
+        if any(re.search(pat, body) for pat in _SECRET_PATTERNS):
+            warnings.append(url + " possible exposed secret pattern")
+        if re.search(r'(?:src|href)="http://', body):
+            warnings.append(url + " mixed http resource")
+        if url.endswith("/admin.html") and "noindex" not in body.lower():
+            warnings.append("admin.html missing noindex")
+    return warnings
+
+def storage_warnings(stats=None, github_size_kb=None):
+    """Warn at 75/90/95% storage. Never deletes - 95% rule stays in charge."""
+    warnings = []
+    if isinstance(stats, dict) and stats.get("limit_bytes"):
+        pct = 100.0 * float(stats.get("db_bytes") or 0) / float(stats["limit_bytes"])
+        if pct >= 95:
+            warnings.append(f"Supabase storage {pct:.1f}% - 95% one-old-per-new rule active")
+        elif pct >= 90:
+            warnings.append(f"Supabase storage {pct:.1f}% - nearly full")
+        elif pct >= 75:
+            warnings.append(f"Supabase storage {pct:.1f}% - getting full")
+    if github_size_kb:
+        pct = 100.0 * float(github_size_kb) / (1024 * 1024)  # of ~1GB Pages guide
+        if pct >= 75:
+            warnings.append(f"GitHub repo size about {pct:.1f}% of 1GB guide")
+    return warnings
+
+def check_storage():
+    stats, github_kb = None, None
+    try:
+        stats = rpc("ald_robot_storage", {"p_token": TOKEN})
+    except Exception:
+        pass  # SQL not run yet; stay silent, other watches continue
+    try:
+        req = urllib.request.Request(
+            "https://api.github.com/repos/macomputerbdt-sketch/america-life-daily",
+            headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)",
+                     "Accept": "application/vnd.github+json"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            github_kb = json.loads(r.read() or b"{}").get("size")
+    except Exception:
+        pass
+    return storage_warnings(stats, github_kb)
+
 def _bigrams(t):
     ws = words(t)
     return {" ".join(ws[i:i + 2]) for i in range(max(0, len(ws) - 1))}
@@ -554,6 +671,12 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
        re.search(r"(\+?\d[\d\s-]{8,}\d)", story) or \
        re.search(r"\b\d{1,5}\s+[A-Z][a-z]+\s+(Street|St|Avenue|Ave|Road|Rd)\b", story):
         return "reject", "Personal contact details in the story"
+    if re.search(r"\b(password|passwd|one[- ]time code|otp|api[_ -]?key|"
+                 r"secret key|private key|seed phrase|recovery phrase)\b"
+                 r"[^.]{0,40}[:=]", low) or "-----begin" in low:
+        return "reject", "Security: secret/password material in the story"
+    if re.search(r"https?://\S+\.(?:exe|apk|msi|bat|scr|ps1)\b", low):
+        return "reject", "Security: executable download link"
     _spam_score, _spam_signals = spam_score(title, story)
     if _spam_score >= 6 or low.count("http") > 3:
         return "reject", "Spam or advertising"
@@ -716,15 +839,25 @@ def _fetch_learning():
     return profile, approved_learned
 
 def _fetch_pending():
-    try:
-        return rpc("ald_robot_pending_detail", {"p_token": TOKEN}) or []
-    except Exception:
-        return rpc("ald_token_pending_detail", {"p_token": TOKEN}) or []
+    for name in ("ald_robot_pending_detail", "ald_token_pending_detail"):
+        for _attempt in range(2):  # transient disconnects happen; retry once
+            try:
+                return rpc(name, {"p_token": TOKEN}) or []
+            except Exception:
+                continue
+    print(f"{ROBOT_NAME}: BUG pending check failed, will retry next minute")
+    return []
 
 def run_once(learning, learned_approved, held_ids):
     """One minute of work: site speed watch + review new pending news."""
     for warning in check_site_speed():
         print(f"{ROBOT_NAME}: SITE WATCH {warning}")
+    for warning in check_security():
+        print(f"{ROBOT_NAME}: SECURITY WATCH {warning}")
+    _latest_ids = [a.get("id") for a in learned_approved
+                   if isinstance(a, dict) and a.get("id")]
+    for warning in check_sitemap(approved_ids=_latest_ids):
+        print(f"{ROBOT_NAME}: SITEMAP WATCH {warning}")
     pending = _fetch_pending()
     fresh = [x for x in pending
              if not (isinstance(x, dict) and x.get("id") in held_ids)]
@@ -782,6 +915,8 @@ def main():
         print(f"{ROBOT_NAME}: no ALD_REVIEW_TOKEN secret set; review not done")
         return 0
     learning, learned_approved = _fetch_learning()
+    for warning in check_storage():
+        print(f"{ROBOT_NAME}: STORAGE WATCH {warning}")
     held_ids = set()
     # GitHub cron minimum is 5 minutes; loop inside the job every minute.
     loop_minutes = int(os.environ.get("ALD_ROBOT_LOOP_MINUTES", "0") or 0)
