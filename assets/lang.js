@@ -622,3 +622,66 @@
   if(window.requestIdleCallback)requestIdleCallback(run,{timeout:2500});
   else setTimeout(run,600);
 }catch(e){}})();
+
+/* Version 19 (2026-12-24): Install App side button restored.
+   Small round ⬇ button left side (globe/bell stay right, no overlap),
+   auto-hides on scroll down, returns on scroll up/top, dims idle.
+   Tap installs via beforeinstallprompt when available, else shows
+   short browser-menu instructions. Hidden in installed app. */
+(function(){try{
+  if(/\/(admin|submit)\.html$/.test(location.pathname))return;
+  if(document.getElementById('ald-install-btn'))return;
+  var mq=window.matchMedia('(display-mode: standalone)');
+  if(mq.matches||window.navigator.standalone===true)return;
+  try{if(localStorage.getItem('ald-app-installed')==='1')return;}catch(e){}
+  var st=document.createElement('style');
+  st.textContent='#ald-install-btn{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:998;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:linear-gradient(135deg,#c8102e,#8b1a1a);color:#fff;border:2px solid #fff;font:700 20px/1 Arial,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(20,33,61,.4);cursor:pointer;transition:opacity .25s ease,transform .25s ease}'
+  +'#ald-install-btn.ald-install-hide{opacity:0;visibility:hidden;transform:translateX(-76px);pointer-events:none}'
+  +'#ald-install-btn.ald-install-dim{opacity:.45;transform:scale(.85)}'
+  +'#ald-install-note{position:fixed;left:62px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:998;max-width:min(260px,72vw);background:#14213d;color:#fff;border:1px solid rgba(255,215,0,.5);border-radius:14px;padding:11px 13px;font:13px/1.5 Arial,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35)}'
+  +'#ald-install-note[hidden]{display:none}'
+  +'@media print{#ald-install-btn,#ald-install-note{display:none!important}}';
+  document.head.appendChild(st);
+  var btn=document.createElement('button');
+  btn.type='button';btn.id='ald-install-btn';btn.className='notranslate';
+  btn.setAttribute('translate','no');
+  btn.setAttribute('aria-label','Install App');btn.title='Install App';
+  btn.textContent='⬇';
+  var note=document.createElement('div');
+  note.id='ald-install-note';note.hidden=true;
+  note.innerHTML='<strong>Install App</strong><br>Open browser menu (⋮) and tap <strong>Install app</strong>. On iPhone Safari: <strong>Share</strong> then <strong>Add to Home Screen</strong>.';
+  document.body.appendChild(btn);document.body.appendChild(note);
+  var deferred=null,lastY=window.scrollY||0,idle=null;
+  function dim(){clearTimeout(idle);idle=setTimeout(function(){
+    btn.classList.add('ald-install-dim');note.hidden=true;},6000);}
+  function show(){btn.classList.remove('ald-install-hide','ald-install-dim');dim();}
+  dim();
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();deferred=e;show();});
+  function markInstalled(){try{localStorage.setItem('ald-app-installed','1');}catch(e){}
+    btn.remove();note.remove();}
+  window.addEventListener('appinstalled',markInstalled);
+  if(navigator.getInstalledRelatedApps)
+    navigator.getInstalledRelatedApps().then(function(apps){
+      if(apps&&apps.length)markInstalled();}).catch(function(){});
+  if(mq.addEventListener)mq.addEventListener('change',function(e){
+    if(e.matches){btn.remove();note.remove();}});
+  btn.addEventListener('click',function(){
+    show();
+    if(deferred){var d=deferred;deferred=null;
+      d.prompt();d.userChoice.then(function(c){
+        if(c&&c.outcome==='accepted')markInstalled();
+      }).catch(function(){});}
+    else{note.hidden=!note.hidden;dim();}
+  });
+  document.addEventListener('click',function(e){
+    if(!note.hidden&&!note.contains(e.target)&&e.target!==btn)
+      note.hidden=true;});
+  window.addEventListener('scroll',function(){
+    var y=window.scrollY||0;
+    if(y<24)show();
+    else if(y>lastY+4){btn.classList.add('ald-install-hide');note.hidden=true;}
+    else if(y<lastY-8)show();
+    lastY=y;
+  },{passive:true});
+}catch(e){}})();
