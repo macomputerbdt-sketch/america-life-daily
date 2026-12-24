@@ -678,80 +678,7 @@
   note.id='ald-install-note';note.hidden=true;
   note.innerHTML='<strong>Install App</strong><br>Open browser menu (⋮) and tap <strong>Install app</strong>. On iPhone Safari: <strong>Share</strong> then <strong>Add to Home Screen</strong>.';
   document.body.appendChild(btn);document.body.appendChild(note);
-  /* Version 21 (2026-12-24): new visitor install banner. Auto-download
-     without permission is impossible (browser rule) — instead a
-     beautiful one-tap Install banner in the visitor's country/page
-     language, dismissible, shown once per day only, auto-hides after 10 seconds, hidden
-     after install. Country language itself is Version 3.1 above. */
-  var banner=document.createElement('div');
-  banner.id='ald-install-banner';banner.hidden=true;
-  var blang='en';
-  try{blang=(location.pathname.match(/^\/([a-z]{2}(?:-[a-z]{2})?)\//)||[])[1]
-    ||(document.cookie.match(/googtrans=\/en\/([a-zA-Z-]+)/)||[])[1]
-    ||localStorage.getItem('ald-lang')||'en';}catch(e){}
-  var BT={
-   en:['Install America Life Daily','News in your language, fast and offline. One tap.','Install','Later'],
-   bn:['America Life Daily ইনস্টল করুন','আপনার ভাষায় খবর, দ্রুত ও অফলাইনে। এক ট্যাপেই।','ইনস্টল','পরে'],
-   ar:['ثبّت America Life Daily','أخبار بلغتك، بسرعة وبدون إنترنت. بضغطة واحدة.','تثبيت','لاحقًا'],
-   hi:['America Life Daily इंस्टॉल करें','आपकी भाषा में समाचार, तेज़ और ऑफ़लाइन। एक टैप में।','इंस्टॉल','बाद में'],
-   ur:['America Life Daily انسٹال کریں','آپ کی زبان میں خبریں، تیز اور آف لائن۔ ایک ٹیپ میں۔','انسٹال','بعد میں'],
-   es:['Instala America Life Daily','Noticias en tu idioma, rápidas y sin conexión. Un toque.','Instalar','Luego'],
-   fr:['Installez America Life Daily','Les infos dans votre langue, rapides et hors ligne.','Installer','Plus tard'],
-   de:['America Life Daily installieren','Nachrichten in Ihrer Sprache, schnell und offline.','Installieren','Später'],
-   ru:['Установите America Life Daily','Новости на вашем языке, быстро и офлайн.','Установить','Позже'],
-   'zh-cn':['安装 America Life Daily','您语言的新闻，快速且可离线阅读。一键安装。','安装','稍后'],
-   pt:['Instale America Life Daily','Notícias no seu idioma, rápidas e offline.','Instalar','Depois'],
-   ja:['America Life Dailyをインストール','あなたの言語でニュースを高速・オフラインで。','インストール','後で'],
-   ko:['America Life Daily 설치','내 언어로 뉴스를 빠르고 오프라인으로.','설치','나중에'],
-   tr:['America Life Daily yükleyin','Dilinizde haberler, hızlı ve çevrimdışı.','Yükle','Sonra'],
-   id:['Pasang America Life Daily','Berita dalam bahasa Anda, cepat dan offline.','Pasang','Nanti']};
-  var bt=BT[String(blang).toLowerCase()]||BT.en;
-  banner.setAttribute('dir',(blang==='ar'||blang==='ur')?'rtl':'ltr');
-  /* Version 21.1 (2026-12-24): Install BIG, Later small, very
-     beautiful, best placement = bottom floating card above the
-     corner buttons (thumb reach, covers no header/language/bell
-     buttons, news stays readable above it). One click installs. */
-  var bst=document.createElement('style');
-  bst.textContent='#ald-install-banner{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1002;width:min(440px,94vw);box-sizing:border-box;border-radius:22px;padding:16px;font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(145deg,#ffffff,#fff7e6);color:#14213d;border:1.5px solid #f2c14e;box-shadow:0 18px 44px rgba(20,33,61,.35);animation:aldBannerUp .45s cubic-bezier(.2,.9,.3,1.2)}'
-  +'#ald-install-banner[hidden]{display:none}'
-  +'@keyframes aldBannerUp{from{opacity:0;transform:translate(-50%,26px) scale(.97)}to{opacity:1;transform:translate(-50%,0) scale(1)}}'
-  +'#ald-install-banner .ald-bn-head{display:flex;gap:13px;align-items:center}'
-  +'#ald-install-banner .ald-bn-icon{border-radius:14px;flex:none;box-shadow:0 4px 14px rgba(20,33,61,.3);border:2px solid #f2c14e}'
-  +'#ald-install-banner .ald-bn-title{font-weight:800;font-size:17px;line-height:1.25}'
-  +'#ald-install-banner .ald-bn-sub{font-size:13.5px;opacity:.82;line-height:1.45;margin-top:3px}'
-  +'#ald-install-banner .ald-bn-row{display:flex;gap:10px;margin-top:14px;align-items:stretch}'
-  +'#ald-banner-install{flex:2.6;min-height:58px;border:0;border-radius:999px;background:linear-gradient(135deg,#f02a3c,#b3001b);color:#fff;font-weight:800;font-size:18px;letter-spacing:.2px;cursor:pointer;box-shadow:0 8px 22px rgba(200,16,46,.45);transition:transform .15s ease}'
-  +'#ald-banner-install:active{transform:scale(.97)}'
-  +'#ald-banner-later{flex:1;min-height:58px;padding:0 10px;border-radius:999px;background:transparent;color:#5b6b85;border:1.5px solid rgba(20,33,61,.22);font-weight:700;font-size:14px;cursor:pointer}'
-  +'html[data-theme="dark"] #ald-install-banner{background:linear-gradient(145deg,#1d3260,#14213d);color:#fff;border-color:#f2c14e}'
-  +'html[data-theme="dark"] #ald-banner-later{color:#dbe6f7;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.08)}'
-  +'@media(prefers-color-scheme:dark){html:not([data-theme="light"]) #ald-install-banner{background:linear-gradient(145deg,#1d3260,#14213d);color:#fff}html:not([data-theme="light"]) #ald-banner-later{color:#dbe6f7;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.08)}}'
-  +'@media print{#ald-install-banner{display:none!important}}';
-  document.head.appendChild(bst);
-  banner.innerHTML='<div class="ald-bn-head">'
-   +'<img class="ald-bn-icon" src="/assets/icon-192.svg" alt="" width="52" height="52">'
-   +'<div style="min-width:0"><div class="ald-bn-title"></div>'
-   +'<div class="ald-bn-sub"></div></div></div>'
-   +'<div class="ald-bn-row">'
-   +'<button type="button" id="ald-banner-install"></button>'
-   +'<button type="button" id="ald-banner-later"></button></div>';
-  banner.querySelector('.ald-bn-title').textContent=bt[0];
-  banner.querySelector('.ald-bn-sub').textContent=bt[1];
-  document.body.appendChild(banner);
-  var bannerInstall=banner.querySelector('#ald-banner-install');
-  var bannerLater=banner.querySelector('#ald-banner-later');
-  bannerInstall.textContent='⬇ '+bt[2];bannerLater.textContent=bt[3];
-  function bannerDismiss(){banner.hidden=true;
-    try{localStorage.setItem('ald-install-banner-v21',String(Date.now()));}catch(e){}}
-  bannerLater.addEventListener('click',bannerDismiss);
-  function maybeBanner(){
-    try{var last=+localStorage.getItem('ald-install-banner-v21')||0;
-      if(Date.now()-last<86400000)return; /* Version 21.1: banner once per day only */}catch(e){}
-    banner.hidden=false;
-    try{localStorage.setItem('ald-install-banner-v21',String(Date.now()));}catch(e){}
-    setTimeout(function(){banner.hidden=true;},10000); /* Version 21.1: banner stays only a short time, then auto-hides */
-  }
-  setTimeout(maybeBanner,2500);
+  /* Version 23 (2026-12-24): big install popup/banner removed at Tanvir request; small side install button + footer Download App stay (hide after install). Front news loads first without download. */
   var deferred=null,lastY=window.scrollY||0,idle=null;
   function dim(){clearTimeout(idle);idle=setTimeout(function(){
     btn.classList.add('ald-install-dim');note.hidden=true;},6000);}
@@ -759,21 +686,14 @@
   dim();
   window.addEventListener('beforeinstallprompt',function(e){
     e.preventDefault();deferred=e;show();});
-  /* Version 21.1: one click on the BIG Install button installs. */
-  bannerInstall.addEventListener('click',function(){
-    if(deferred){var d=deferred;deferred=null;banner.hidden=true;
-      d.prompt();d.userChoice.then(function(c){
-        if(c&&c.outcome==='accepted')markInstalled();}).catch(function(){});}
-    else{banner.hidden=true;note.hidden=false;dim();}
-  });
   function markInstalled(){try{localStorage.setItem('ald-app-installed','1');}catch(e){}
-    hideFooterInstall();btn.remove();note.remove();banner.remove();}
+    hideFooterInstall();btn.remove();note.remove();}
   window.addEventListener('appinstalled',markInstalled);
   if(navigator.getInstalledRelatedApps)
     navigator.getInstalledRelatedApps().then(function(apps){
       if(apps&&apps.length)markInstalled();}).catch(function(){});
   if(mq.addEventListener)mq.addEventListener('change',function(e){
-    if(e.matches){hideFooterInstall();btn.remove();note.remove();banner.remove();}});
+    if(e.matches){hideFooterInstall();btn.remove();note.remove();}});
   btn.addEventListener('click',function(){
     show();
     if(deferred){var d=deferred;deferred=null;
