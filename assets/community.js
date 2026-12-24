@@ -164,7 +164,12 @@ function applyTr(entry,retry){
   }else if(t){entry.node.textContent=t;}
  });
 }
-function trNode(node){
+function trNode(node,feed){
+ /* Version 25: homepage feed headline+summary are translated ONLY by
+    the early head script (main news first, top-down). Duplicate
+    requests here raced it and throttled Google, so the main/front
+    news stayed English while the rest translated. */
+ if(feed&&document.documentElement.classList.contains("ald-fast-tr"))return node;
  if(!node||!node.textContent||!node.textContent.trim())return node;
  var entry={node:node,orig:node.textContent};trRegistry.push(entry);applyTr(entry);return node;
 }
@@ -229,8 +234,8 @@ function feedCard(r){
  c.appendChild(badges);
  c.appendChild(el("div","kicker",CATS[r.category]||"Community"));
  var im=photoImg(r);if(im){var _ia=el("a");_ia.href="community.html?id="+encodeURIComponent(r.id);_ia.appendChild(im);c.appendChild(_ia);}
- var h=el("h3");var a=el("a",null,r.title);a.href="community.html?id="+encodeURIComponent(r.id);trNode(a);h.appendChild(a);c.appendChild(h);
- var _ep=el("p");var _ea=el("a","excerpt-link",(r.story||"").slice(0,180)+((r.story||"").length>180?"…":""));_ea.href="community.html?id="+encodeURIComponent(r.id);_ep.appendChild(trNode(_ea));c.appendChild(_ep);
+ var h=el("h3");var a=el("a",null,r.title);a.href="community.html?id="+encodeURIComponent(r.id);trNode(a,true);h.appendChild(a);c.appendChild(h);
+ var _ep=el("p");var _ea=el("a","excerpt-link",(r.story||"").slice(0,180)+((r.story||"").length>180?"…":""));_ea.href="community.html?id="+encodeURIComponent(r.id);_ep.appendChild(trNode(_ea,true));c.appendChild(_ep);
  c.appendChild(el("p","meta",fmtDate(r.approved_at||r.created_at)+" · By "+(r.name||"Reader")));
  return c;
 }
