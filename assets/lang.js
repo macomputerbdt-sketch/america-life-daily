@@ -795,6 +795,8 @@
   }
   function fixNode(node,target){
     if(!node)return;
+    /* Version 24.1: early fast-translate owns posted news; hero fix stands down. */
+    if(document.documentElement.classList.contains('ald-fast-tr'))return;
     var orig=node.getAttribute('data-ald-hero-orig');
     if(!orig){
       orig=(node.textContent||'').trim();if(!orig)return;
@@ -837,4 +839,77 @@
       setTimeout(scan,60);
   },true);
   var n=0,iv=setInterval(function(){scan();if(++n>30)clearInterval(iv);},1000);
+}catch(e){}})();
+
+/* Version 24.1 (2026-12-24): posted/community news rescue.
+   Root cause: three translators raced on the same posted headlines/
+   summaries/story (early fast-translate + community.js direct + hero fix);
+   duplicate Google requests got throttled and a failed one overwrote the
+   translated text back to English, so only posted news stayed English
+   while the rest of the page translated. Now the early script is the ONE
+   owner (community.js/hero stand down when ald-fast-tr is active), and
+   this rescue retries — top-down, one at a time, cached — any posted
+   headline/summary/story node still showing its English original. */
+(function(){try{
+ if(!document.documentElement.classList.contains('ald-fast-tr'))return;
+ var SEL='#unified-feed h3 a,#unified-feed .excerpt-link,'+
+  '.community-card h3 a,.community-card .excerpt-link,'+
+  'article.body h1,article.body>p:not(.ald-article-date)';
+ var seen=new WeakMap(),busy=false,queue=[];
+ function hash(x){var h=5381;for(var i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return h.toString(36);}
+ function targetOf(node){return node.getAttribute('data-ald-tr-lang')||window.__aldTrEarly||'';}
+ function fetchOne(orig,target,retry){
+  var url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+
+   encodeURIComponent(target==='iw'?'he':target)+'&dt=t&q='+encodeURIComponent(orig);
+  return fetch(url).then(function(r){if(!r.ok)throw 0;return r.json();})
+   .then(function(d){
+    var out='';((d&&d[0])||[]).forEach(function(s){if(s&&s[0])out+=s[0];});
+    if(!out||out.trim()===orig)throw 0;
+    return out.trim();
+   }).catch(function(e){
+    if(retry<2)return new Promise(function(res){setTimeout(res,900*(retry+1));})
+     .then(function(){return fetchOne(orig,target,retry+1);});
+    throw e;
+   });
+ }
+ function pump(){
+  if(busy||!queue.length)return;
+  busy=true;
+  var node=queue.shift(),orig=node.getAttribute('data-ald-tr-orig'),target=targetOf(node);
+  var done=function(){busy=false;pump();};
+  if(!node.isConnected||!orig||!target||target==='en'||
+     (node.textContent||'').replace(/\s+/g,' ').trim()!==orig){done();return;}
+  var key='ald-tr231-'+target+'-'+hash(orig)+'-'+orig.length,cached=null;
+  try{cached=localStorage.getItem(key);}catch(e){}
+  if(cached){node.textContent=cached;node.classList.add('ald-tr-done');done();return;}
+  fetchOne(orig,target,0).then(function(t){
+   try{localStorage.setItem(key,t);}catch(e){}
+   if(node.isConnected&&(node.textContent||'').replace(/\s+/g,' ').trim()===orig){
+    node.textContent=t;node.classList.add('ald-tr-done');node.style.visibility='';
+   }
+   done();
+  }).catch(done);
+ }
+ function scan(){
+  var now=Date.now();
+  document.querySelectorAll(SEL).forEach(function(node){
+   var orig=node.getAttribute('data-ald-tr-orig');
+   if(!orig)return;
+   if((node.textContent||'').replace(/\s+/g,' ').trim()!==orig)return;
+   if(!seen.has(node)){seen.set(node,now);return;}
+   /* Give the early script first chance; rescue only nodes it left
+      English (marked done with original) or stuck >8s. */
+   var stuck=now-seen.get(node)>8000;
+   if(!node.classList.contains('ald-tr-done')&&!stuck)return;
+   if(queue.indexOf(node)<0)queue.push(node);
+  });
+  pump();
+ }
+ var n=0,iv=setInterval(function(){scan();if(++n>45)clearInterval(iv);},2000);
+ if(window.MutationObserver){
+  var t=null;
+  new MutationObserver(function(){clearTimeout(t);t=setTimeout(scan,400);})
+   .observe(document.documentElement,{childList:true,subtree:true});
+ }
+ scan();
 }catch(e){}})();
