@@ -1,6 +1,28 @@
 {
- "count": 132,
+ "count": 134,
  "posts": [
+  {
+   "id": "a008260e-85c6-4010-9e60-8534b011e54e",
+   "title": "Canada Seeks Answers After U.S. Excludes Its Military From Two Exercises",
+   "category": "world",
+   "story": "Canada is seeking clarification after the United States excluded its military from two low-level exercises, senior commander Lieutenant-General Steve Boivin told CBC News on Wednesday. Boivin did not say what the exercis",
+   "name": "Shahadat",
+   "source_url": "https://www.reuters.com/world/americas/us-excludes-canadian-military-two-exercises-general-tells-cbc-news-2026-12-23/",
+   "photo": "assets/share/a008260e-85c6-4010-9e60-8534b011e54e.svg",
+   "created_at": "2026-12-24T11:24:07.339214+00:00",
+   "approved_at": "2026-12-24T11:28:34.974095+00:00"
+  },
+  {
+   "id": "5928df26-e582-470f-a633-d27b42b95fa1",
+   "title": "Japan's Honda Reportedly Approaches Nissan About Closer Ties",
+   "category": "world",
+   "story": "Japan's Honda Motor has approached Nissan Motor about working more closely together, possibly including a capital tie-up, public broadcaster NHK reported on Thursday. Neither company confirmed the report. Nissan said it ",
+   "name": "Shahadat",
+   "source_url": "https://www.reuters.com/world/asia-pacific/honda-has-approached-nissan-ties-including-capital-tie-up-nhk-reports-2026-12-24/",
+   "photo": "assets/share/5928df26-e582-470f-a633-d27b42b95fa1.svg",
+   "created_at": "2026-12-24T11:22:00.202532+00:00",
+   "approved_at": "2026-12-24T11:28:34.186693+00:00"
+  },
   {
    "id": "d327ea6e-cff1-4303-a4c6-5ead9f67542e",
    "title": "India Bill Would Raise Foreign Investment Limit in State Banks to 49 Percent",
