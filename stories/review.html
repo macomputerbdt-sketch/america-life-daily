@@ -2,54 +2,150 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Stories Review — America Life Daily</title>
-<link rel="stylesheet" href="/stories/stories.css?v=9.4">
-<link rel="stylesheet" href="/stories/submit.css?v=9.4">
+<title>Stories Admin — America Life Daily</title>
+<link rel="stylesheet" href="/stories/stories.css?v=9.6">
+<link rel="stylesheet" href="/stories/submit.css?v=9.6">
+<link rel="stylesheet" href="/stories/robot.css?v=9.6">
 <style>
-.review-wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+/* Stories 9.6 Admin: same folder-button style as News Admin, needed folders only */
+.review-wrap{max-width:820px;margin:0 auto;padding:20px 16px 60px}
+.admin-bar{display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  border:2px solid #0a7d2c;border-radius:16px;padding:12px 16px;margin:14px 0;background:rgba(10,125,44,.08)}
+.admin-bar.on{display:flex}
+.admin-bar .btns{display:flex;gap:8px}
+.admin-bar button{border:0;border-radius:999px;padding:10px 18px;font:800 14px Arial,sans-serif;color:#fff;cursor:pointer}
+.admin-bar .refresh{background:linear-gradient(135deg,#0066ff,#003d99)}
+.admin-bar .logout{background:linear-gradient(135deg,#e8112d,#b3001b)}
+.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}
+.admin-tab{flex:1;min-width:170px;border:2px solid #5b3a1e;background:#fff;color:#14213d;border-radius:999px;
+  padding:13px 18px;font:700 15px Arial,sans-serif;cursor:pointer;transition:background .18s,color .18s}
+.admin-tab .count{display:inline-block;min-width:26px;padding:1px 7px;margin-left:6px;border-radius:999px;
+  background:#e8112d;color:#fff;font-size:13px}
+.admin-tab[aria-selected="true"]{background:linear-gradient(90deg,#5b3a1e,#b45309);color:#fff;border-color:#b45309;
+  box-shadow:0 4px 14px rgba(180,83,9,.35)}
+.admin-tab.visitors{background:linear-gradient(135deg,#0a7d4f,#0066ff);color:#fff;border-color:#0a7d4f}
+.admin-tab.admins{background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;border-color:#7c3aed}
+.admin-tab.allstories{background:linear-gradient(135deg,#5b3a1e,#b45309);color:#fff;border-color:#b45309}
+.admin-section{margin-top:18px}
+.back-folders{border:2px solid #5b3a1e;background:transparent;color:inherit;border-radius:999px;
+  padding:10px 18px;font:800 14px Arial,sans-serif;cursor:pointer;margin-bottom:12px}
 .review-card{border:1.5px solid rgba(127,127,127,.4);border-radius:16px;padding:16px;margin:0 0 16px}
 .review-card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px}
 .review-card .body{white-space:pre-wrap;line-height:1.6;font-size:15px}
 .review-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.review-actions button{padding:10px 18px;border:none;border-radius:999px;cursor:pointer;font:700 14px system-ui,sans-serif;color:#fff}
-.btn-approve{background:#1c7a34}.btn-reject{background:#b32424}.btn-delete{background:#666}
-#review-login input,#review-claim input,#admin-add input{display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0;
-  border:1.5px solid rgba(127,127,127,.45);border-radius:12px;font-size:16px;background:transparent;color:inherit}
+.review-actions button{flex:1 1 140px;min-height:50px;padding:12px 18px;border:none;border-radius:999px;cursor:pointer;
+  font:900 15px Arial,sans-serif;color:#fff}
+.btn-approve{background:linear-gradient(135deg,#12a150,#0a6b2e)}
+.btn-reject{background:linear-gradient(135deg,#e8112d,#b3001b)}
+.btn-delete{background:linear-gradient(135deg,#263f6e,#14213d)}
+.visitor-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0}
+.visitor-tile{border-radius:18px;padding:18px 12px;text-align:center;color:#fff}
+.visitor-tile.today{background:linear-gradient(135deg,#e8112d,#ff7a18)}
+.visitor-tile.yesterday{background:linear-gradient(135deg,#0066ff,#003d99)}
+.visitor-tile.total{background:linear-gradient(135deg,#5b3a1e,#b45309)}
+.visitor-tile .vnum{display:block;font:900 30px Arial,sans-serif}
+.visitor-tile .vlabel{font:700 13px Arial,sans-serif;opacity:.95}
+.country-chip{display:inline-flex;gap:8px;align-items:center;background:linear-gradient(135deg,#0e7490,#155e75);
+  color:#fff;border-radius:999px;padding:9px 16px;font-weight:800;margin:4px}
+#review-login input,#review-claim input,#admin-add input{display:block;width:100%;box-sizing:border-box;padding:13px 15px;margin:8px 0;
+  border:2px solid rgba(120,140,180,.55);border-radius:15px;font-size:16px;background:transparent;color:inherit}
+#review-login button,#review-claim button,#admin-add button{width:100%;min-height:54px;border:0;border-radius:999px;
+  background:linear-gradient(135deg,#5b3a1e,#b45309);color:#fff;font:900 16px Arial,sans-serif;cursor:pointer;margin-top:8px}
+@media(max-width:640px){.admin-tab{min-width:140px;font-size:14px;padding:12px 10px}}
 </style></head><body>
 <main class="review-wrap">
-  <h1>📖 Stories Review</h1>
-  <p>Waiting stories from readers. Approve publishes on Stories; reject needs a reason.
-     This review uses the separate Stories database only.</p>
+  <h1>📖 Stories Admin</h1>
+  <p>Stories only — separate Stories database. Approve publishes on Stories; reject needs a reason.</p>
   <form id="review-claim" hidden>
-    <p><b>Set review password</b> — first time only. Use the password
-       you saved; after this, only that password opens the review.</p>
+    <p><b>Set review password</b> — first time only. Use the password you saved.</p>
     <input type="password" id="claim-password" placeholder="Set review password (at least 8 characters)" autocomplete="new-password" minlength="8" required>
-    <button type="submit" id="claim-send">Set password</button>
+    <button type="submit">Set password</button>
     <p class="ss-msg err" id="claim-msg"></p>
   </form>
   <form id="review-login">
     <input type="text" id="review-name" placeholder="Admin name (owner: leave blank)" autocomplete="username">
     <input type="password" id="review-password" placeholder="Stories review password" autocomplete="current-password" required>
-    <button type="submit" id="ss-send">Open review</button>
+    <button type="submit">Login &amp; Review</button>
     <p class="ss-msg err" id="review-msg"></p>
   </form>
-  <section id="admin-manage" hidden>
-    <h2>👥 Review admins (owner only)</h2>
-    <p>Appointed admins log in with their name + their own password.
-       They can approve/reject only — delete and admin management stay owner-only.</p>
-    <div id="admin-list"></div>
-    <form id="admin-add">
-      <input type="text" id="admin-new-name" placeholder="Admin name" autocomplete="off" required>
-      <input type="password" id="admin-new-password" placeholder="Admin password (at least 8 characters)" autocomplete="new-password" minlength="8" required>
-      <button type="submit" id="admin-add-send">Appoint admin</button>
-      <p class="ss-msg" id="admin-msg"></p>
-    </form>
-  </section>
-  <div id="review-list"></div>
-  <h2 id="approved-head" hidden>Approved</h2><div id="approved-list"></div>
-  <h2 id="rejected-head" hidden>Rejected</h2><div id="rejected-list"></div>
+  <div id="admin-panel" hidden>
+    <div class="admin-bar on"><strong id="admin-who">✓ Logged in</strong>
+      <span class="btns"><button type="button" class="refresh" id="admin-refresh">↻ Refresh</button>
+      <button type="button" class="logout" id="admin-logout">Logout</button></span></div>
+    <div class="admin-tabs" id="folder-tabs" role="tablist" aria-label="Stories admin folders">
+      <button type="button" class="admin-tab" data-folder="pending">⏳ Waiting for Review<span class="count" id="count-pending">0</span></button>
+      <button type="button" class="admin-tab" data-folder="approved">✅ Approved<span class="count" id="count-approved">0</span></button>
+      <button type="button" class="admin-tab" data-folder="rejected">✕ Rejected<span class="count" id="count-rejected">0</span></button>
+      <button type="button" class="admin-tab admins" data-folder="admins" id="tab-admins">👥 Review Admins<span class="count" id="count-admins">…</span></button>
+      <button type="button" class="admin-tab visitors" data-folder="visitors" id="tab-visitors">👁 Visitors<span class="count" id="count-visitors">Today …</span></button>
+      <button type="button" class="admin-tab allstories" data-folder="allstories">📖 All Stories<span class="count" id="count-allstories">…</span></button>
+      <button type="button" class="admin-tab" data-folder="robot" id="tab-robot" style="background:linear-gradient(135deg,#071a33,#0066ff);color:#fff;border-color:#0066ff;box-shadow:0 6px 16px rgba(0,102,255,.35)">🤖 Stories Robot</button>
+    </div>
+    <section class="admin-section" data-section="pending" hidden>
+      <button type="button" class="back-folders">← All Admin Folders</button>
+      <h2>⏳ Waiting for Review</h2><div id="review-list"></div></section>
+    <section class="admin-section" data-section="approved" hidden>
+      <button type="button" class="back-folders">← All Admin Folders</button>
+      <h2>✅ Approved Stories</h2><div id="approved-list"></div></section>
+    <section class="admin-section" data-section="rejected" hidden>
+      <button type="button" class="back-folders">← All Admin Folders</button>
+      <h2>✕ Rejected Stories</h2><div id="rejected-list"></div></section>
+    <section class="admin-section" data-section="admins" hidden>
+      <button type="button" class="back-folders">← All Admin Folders</button>
+      <h2>👥 Review Admins (owner only)</h2>
+      <p>Appointed admins log in with their name + their own password.
+         They can approve/reject only — delete and admin management stay owner-only.</p>
+      <div id="admin-list"></div>
+      <form id="admin-add">
+        <input type="text" id="admin-new-name" placeholder="Admin name" autocomplete="off" required>
+        <input type="password" id="admin-new-password" placeholder="Admin password (at least 8 characters)" autocomplete="new-password" minlength="8" required>
+        <button type="submit">Appoint admin</button>
+        <p class="ss-msg" id="admin-msg"></p>
+      </form></section>
+    <section class="admin-section" data-section="visitors" hidden>
+      <button type="button" class="back-folders">← All Admin Folders</button>
+      <h2>👁 Stories Visitors (owner only)</h2>
+      <p>Stories visitors counted separately from News. Private — admin only.</p>
+      <div class="visitor-tiles">
+        <div class="visitor-tile today"><span class="vnum" id="vis-today">…</span><span class="vlabel">Today</span></div>
+        <div class="visitor-tile yesterday"><span class="vnum" id="vis-yesterday">…</span><span class="vlabel">Yesterday</span></div>
+        <div class="visitor-tile yesterday"><span class="vnum" id="vis-month">…</span><span class="vlabel">This month</span></div>
+        <div class="visitor-tile total"><span class="vnum" id="vis-total">…</span><span class="vlabel">Lifetime total</span></div>
+      </div>
+      <h3>🌍 Visitor countries (lifetime)</h3><div id="vis-countries">Loading…</div>
+      <p class="ss-msg err" id="vis-msg"></p></section>
+    <section class="admin-section" data-section="allstories" hidden>
+      <button type="button" class="back-folders">← All Admin Folders</button>
+      <h2>📖 All Stories</h2>
+      <div class="visitor-tiles">
+        <div class="visitor-tile total"><span class="vnum" id="all-builtin">25</span><span class="vlabel">Built-in stories + history</span></div>
+        <div class="visitor-tile today"><span class="vnum" id="all-approved">0</span><span class="vlabel">Approved reader stories</span></div>
+        <div class="visitor-tile yesterday"><span class="vnum" id="all-total">25</span><span class="vlabel">Total on Stories</span></div>
+      </div>
+      <p><a href="/stories/">Open Stories site →</a></p></section>
+    <section class="admin-section" data-section="robot" hidden>
+      <button type="button" class="back-folders">← All Admin Folders</button>
+      <h2>🤖 Stories Robot (owner only)</h2>
+      <div class="robot-box">
+        <p>Separate Stories robot — not the News robot. Browser-only helper (no server AI):
+           it checks waiting stories, drafts rejection reasons and gives story ideas.
+           It <b>cannot</b> approve, publish, delete, change the site, or see passwords/secrets.</p>
+        <div class="robot-quick">
+          <button type="button" data-robot="check pending">⏳ Check waiting stories</button>
+          <button type="button" data-robot="rejection reasons">✕ Rejection reasons</button>
+          <button type="button" data-robot="story idea">💡 Story idea</button>
+          <button type="button" data-robot="rules">📋 Review rules</button>
+        </div>
+        <div class="robot-chat" id="robot-chat"></div>
+        <form class="robot-row" id="robot-form">
+          <input type="text" id="robot-input" placeholder="Ask the Stories Robot…" autocomplete="off">
+          <button type="submit" class="robot-send">Send</button>
+        </form>
+      </div></section>
+  </div>
   <p><a href="/stories/">← Back to Stories</a></p>
 </main>
-<script src="/stories/submit-config.js?v=9.4"></script>
-<script src="/stories/review.js?v=9.4"></script>
+<script src="/stories/submit-config.js?v=9.6"></script>
+<script src="/stories/review.js?v=9.6"></script>
+<script src="/stories/robot.js?v=9.6"></script>
 </body></html>

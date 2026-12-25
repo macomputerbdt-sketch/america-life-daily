@@ -1,0 +1,10 @@
+/* Stories Robot (separate from News robot): admin folder styles */
+.robot-box{border:2px solid #0066ff;border-radius:18px;padding:18px;background:linear-gradient(180deg,rgba(0,102,255,.07),transparent)}
+.robot-chat{max-height:340px;overflow:auto;display:grid;gap:10px;margin:14px 0}
+.robot-msg{border-radius:16px;padding:12px 14px;line-height:1.55;white-space:pre-wrap}
+.robot-msg.bot{background:rgba(0,102,255,.10);border:1.5px solid rgba(0,102,255,.35)}
+.robot-msg.me{background:rgba(180,83,9,.12);border:1.5px solid rgba(180,83,9,.4);justify-self:end}
+.robot-quick{display:flex;gap:8px;flex-wrap:wrap}
+.robot-quick button,.robot-send{border:0;border-radius:999px;padding:11px 16px;font:800 14px Arial,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(135deg,#071a33,#0066ff)}
+.robot-row{display:flex;gap:8px;margin-top:12px}
+.robot-row input{flex:1;min-width:0;padding:13px 15px;border:2px solid rgba(120,140,180,.55);border-radius:999px;font-size:16px;background:transparent;color:inherit}

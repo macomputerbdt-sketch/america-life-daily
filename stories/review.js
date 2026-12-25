@@ -1,4 +1,4 @@
-/* Stories Version 9.4 review: separate Stories Supabase only.
+/* Stories Version 9.6 admin (folder buttons like News Admin, needed only): separate Stories Supabase only.
    Password checked server-side (bcrypt hash), memory-only here.
    First-run claim: if no password is set yet, show the set-password
    form (ald_stories_set_admin); Tanvir claims immediately after setup. */
@@ -29,8 +29,14 @@ function decide(id,decision,reason){
     .then(function(r){if(r&&r.ok)load();else alert(errText(r,'Failed'));});
 }
 function render(data){
+  $('count-pending').textContent=data.items.length;
+  $('count-approved').textContent=(data.approved||[]).length;
+  $('count-rejected').textContent=(data.rejected||[]).length;
+  $('all-approved').textContent=(data.approved||[]).length;
+  $('all-total').textContent=25+(data.approved||[]).length;
+  $('count-allstories').textContent=25+(data.approved||[]).length;
   var list=$('review-list');list.textContent='';
-  if(!data.items.length)list.appendChild(el('p','No stories waiting. 🎉'));
+  if(!data.items.length)list.appendChild(el('p','🎉 No stories waiting. All clear!'));
   data.items.forEach(function(s){
     var c=el('article',null,'review-card');
     c.appendChild(el('h3',s.title));
@@ -53,7 +59,8 @@ function render(data){
     act.append(ap,rj);c.appendChild(act);list.appendChild(c);
   });
   function simple(id,head,rows,extra){
-    var box=$(id);box.textContent='';$(head).hidden=!rows.length;
+    var box=$(id);box.textContent='';
+    if(!rows.length)box.appendChild(el('p',extra?'No rejected stories. All clear!':'No approved reader stories yet.'));
     rows.forEach(function(s){
       var c=el('article',null,'review-card');
       c.appendChild(el('b',s.title));
@@ -70,15 +77,15 @@ function render(data){
       c.appendChild(act);box.appendChild(c);
     });
   }
-  simple('approved-list','approved-head',data.approved||[],false);
-  simple('rejected-list','rejected-head',data.rejected||[],true);
+  simple('approved-list',null,data.approved||[],false);
+  simple('rejected-list',null,data.rejected||[],true);
 }
 function loadAdmins(){
-  if(role!=='owner'){$('admin-manage').hidden=true;return;}
-  $('admin-manage').hidden=false;
+  if(role!=='owner')return;
   rpc('ald_stories_admins_list',{p_password:pw}).then(function(r){
     var box=$('admin-list');box.textContent='';
     if(!r||!r.ok){box.appendChild(el('p',errText(r,'Could not load admins.')));return;}
+    $('count-admins').textContent=r.admins.length;
     if(!r.admins.length)box.appendChild(el('p','No admins appointed yet.'));
     r.admins.forEach(function(a){
       var row=el('p',null,'review-card');
@@ -95,10 +102,44 @@ function loadAdmins(){
 function load(){
   rpc('ald_stories_review_pending',{p_name:who,p_password:pw}).then(function(r){
     if(r&&r.ok){role=r.role||(who?'admin':'owner');
-      $('review-login').hidden=true;$('review-claim').hidden=true;render(r);loadAdmins();}
+      $('review-login').hidden=true;$('review-claim').hidden=true;
+      $('admin-panel').hidden=false;
+      $('admin-who').textContent='✓ Logged in as '+(role==='owner'?'Owner':who);
+      $('tab-admins').hidden=role!=='owner';
+      $('tab-visitors').hidden=role!=='owner';
+      $('tab-robot').hidden=role!=='owner';
+      window.__aldStoriesPending=r.items||[];render(r);loadAdmins();loadVisitors();if(window.__aldStoriesRobotBind)window.__aldStoriesRobotBind();}
     else $('review-msg').textContent=errText(r,'Wrong name or password.');
   }).catch(function(e){$('review-msg').textContent=(e&&e.message)||'Could not connect.';});
 }
+function loadVisitors(){
+  if(role!=='owner')return;
+  rpc('ald_admin_stories_counts',{p_password:pw}).then(function(r){
+    if(!r||r.ok===false){$('vis-msg').textContent=errText(r,'Visitors could not load.');return;}
+    $('vis-today').textContent=r.today;$('vis-yesterday').textContent=r.yesterday;
+    $('vis-month').textContent=r.month;$('vis-total').textContent=r.total;
+    $('count-visitors').textContent='Today '+r.today;
+    var box=$('vis-countries');box.textContent='';
+    var rows=r.countries_total||[];
+    if(!rows.length)box.appendChild(el('p','No visitor countries yet.'));
+    rows.forEach(function(c){
+      box.appendChild(el('span','🌍 '+(c.country==='??'?'Unknown':c.country)+' — '+c.count,'country-chip'));});
+  }).catch(function(e){$('vis-msg').textContent=(e&&e.message)||'Could not connect.';});
+}
+function openFolder(name){
+  document.querySelectorAll('.admin-section').forEach(function(x){
+    x.hidden=x.getAttribute('data-section')!==name;});
+  document.querySelectorAll('.admin-tab').forEach(function(t){
+    t.setAttribute('aria-selected',t.getAttribute('data-folder')===name?'true':'false');});
+  $('folder-tabs').hidden=!!name;
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.admin-tab').forEach(function(t){
+  t.addEventListener('click',function(){openFolder(t.getAttribute('data-folder'));});});
+document.querySelectorAll('.back-folders').forEach(function(b){
+  b.addEventListener('click',function(){openFolder(null);});});
+$('admin-refresh').addEventListener('click',load);
+$('admin-logout').addEventListener('click',function(){location.reload();});
 $('review-login').addEventListener('submit',function(e){
   e.preventDefault();
   if(!CFG.url||!CFG.publishableKey){
