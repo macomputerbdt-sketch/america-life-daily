@@ -1,4 +1,4 @@
-/* Version 51 live: maintenance screen Admin link.
+/* Version 53 live: maintenance Admin button visible without scrolling.
    Separate file. Admin one-click toggle; public pages show a beautiful
    maintenance screen while ON, with an Admin Login button at the bottom
    of that screen (the footer Admin link is hidden behind it), so the
@@ -26,18 +26,18 @@ function showScreen(){
  var s=document.createElement("div");
  s.id="ald-maintenance-screen";
  s.setAttribute("role","alert");
- s.style.cssText="position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:20px 20px 96px;background:radial-gradient(900px 500px at 50% -10%,#1d4ed8 0%,transparent 60%),linear-gradient(160deg,#071633,#0b1e3a 55%,#0a2a5e);color:#fff;font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;text-align:center";
+ s.style.cssText="position:fixed;inset:0;height:100dvh;z-index:2147483000;display:grid;place-items:center;padding:16px;overflow:hidden;box-sizing:border-box;background:radial-gradient(900px 500px at 50% -10%,#1d4ed8 0%,transparent 60%),linear-gradient(160deg,#071633,#0b1e3a 55%,#0a2a5e);color:#fff;font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;text-align:center";
  s.innerHTML='<div style="max-width:520px">'
-  +'<div style="display:flex;justify-content:center;gap:6px;margin-bottom:18px" aria-hidden="true">'
-  +'<span style="display:grid;place-items:center;width:46px;height:46px;border-radius:10px;font-size:26px;font-weight:900;background:#003d99">A</span>'
-  +'<span style="display:grid;place-items:center;width:46px;height:46px;border-radius:10px;font-size:26px;font-weight:900;background:#e8112d">L</span>'
-  +'<span style="display:grid;place-items:center;width:46px;height:46px;border-radius:10px;font-size:26px;font-weight:900;background:#003d99">D</span></div>'
-  +'<div style="font-size:44px" aria-hidden="true">🛠️</div>'
-  +'<h1 style="font-size:27px;margin:10px 0 6px">We will be back soon</h1>'
-  +'<div style="width:72px;height:4px;border-radius:99px;background:linear-gradient(90deg,#ffd700,#e8112d);margin:14px auto"></div>'
+  +'<div style="display:flex;justify-content:center;gap:6px;margin-bottom:12px" aria-hidden="true">'
+  +'<span style="display:grid;place-items:center;width:42px;height:42px;border-radius:10px;font-size:26px;font-weight:900;background:#003d99">A</span>'
+  +'<span style="display:grid;place-items:center;width:42px;height:42px;border-radius:10px;font-size:26px;font-weight:900;background:#e8112d">L</span>'
+  +'<span style="display:grid;place-items:center;width:42px;height:42px;border-radius:10px;font-size:26px;font-weight:900;background:#003d99">D</span></div>'
+  +'<div style="font-size:36px;line-height:1" aria-hidden="true">🛠️</div>'
+  +'<h1 style="font-size:clamp(22px,6vw,27px);margin:8px 0 4px">We will be back soon</h1>'
+  +'<div style="width:72px;height:4px;border-radius:99px;background:linear-gradient(90deg,#ffd700,#e8112d);margin:10px auto"></div>'
   +'<p style="line-height:1.75;color:#dbeafe;font-size:16px;margin:0">America Life Daily is under maintenance right now. Please come back a little later. Thank you for your patience.</p>'
-  +'</div>'
-  +'<a href="/admin.html" style="position:absolute;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 26px;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;text-decoration:none;font-weight:800;font-size:16px;box-shadow:0 10px 26px rgba(0,102,255,.45);white-space:nowrap">🔐 Admin Login</a>';
+  +'<a class="notranslate" translate="no" href="/admin.html" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin-top:22px;padding:13px 30px;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;text-decoration:none;font-weight:900;font-size:17px;box-shadow:0 10px 26px rgba(0,102,255,.45);white-space:nowrap">🔐 Admin Login</a>'
+  +'</div>';
  document.body.appendChild(s);
  document.documentElement.style.overflow="hidden";
 }
