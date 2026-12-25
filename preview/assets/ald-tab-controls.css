@@ -1,0 +1,20 @@
+/* Version 62.1 preview: same small controls on every section tab.
+   Separate file; translate code files are NOT touched. */
+.ald-tab-controls{position:fixed;right:10px;top:112px;z-index:9997;display:flex;flex-direction:column;gap:8px;transition:transform .28s ease,opacity .28s ease}
+[dir="rtl"] .ald-tab-controls{right:auto;left:10px}
+.ald-tab-controls button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(20,33,61,.22);background:rgba(255,255,255,.94);color:#14213d;font-size:18px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(7,22,51,.22);-webkit-tap-highlight-color:transparent;touch-action:manipulation;padding:0}
+.ald-tab-controls button:active{transform:scale(.92)}
+.ald-tab-controls button:focus-visible{outline:3px solid #0066ff;outline-offset:2px}
+.ald-tab-controls.ald-controls-dim{opacity:.45;transform:scale(.92)}
+.ald-tab-controls.ald-controls-hidden{transform:translateX(calc(100% + 16px));opacity:0;pointer-events:none}
+[dir="rtl"] .ald-tab-controls.ald-controls-hidden{transform:translateX(calc(-100% - 16px))}
+.ald-lang-menu{position:fixed;right:58px;top:112px;z-index:9998;max-height:62vh;overflow:auto;width:190px;border-radius:16px;padding:8px;background:rgba(255,255,255,.98);border:1px solid rgba(20,33,61,.18);box-shadow:0 14px 36px rgba(7,22,51,.3)}
+[dir="rtl"] .ald-lang-menu{right:auto;left:58px}
+.ald-lang-menu[hidden]{display:none}
+.ald-lang-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:10px;font-size:15px;font-weight:700;color:#14213d;cursor:pointer}
+.ald-lang-menu button:hover,.ald-lang-menu button:focus-visible{background:#eaf1ff;outline:none}
+@media(prefers-color-scheme:dark){.ald-tab-controls button{background:rgba(17,28,49,.95);color:#fff;border-color:rgba(255,255,255,.25)}.ald-lang-menu{background:rgba(13,25,48,.98)}.ald-lang-menu button{color:#fff}.ald-lang-menu button:hover{background:rgba(255,255,255,.12)}}
+html[data-theme="dark"] body{background:#0b1220!important;color:#eef3ff!important}
+html[data-theme="dark"] .card,html[data-theme="dark"] .reader,html[data-theme="dark"] form{background:#14213d!important;color:#eef3ff!important}
+html[data-theme="light"] body{background:#fdfcf8!important;color:#14213d!important}
+@media(prefers-reduced-motion:reduce){.ald-tab-controls{transition:none}}
