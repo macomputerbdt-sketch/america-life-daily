@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Stories Review — America Life Daily</title>
-<link rel="stylesheet" href="/stories/stories.css?v=9.3">
-<link rel="stylesheet" href="/stories/submit.css?v=9.3">
+<link rel="stylesheet" href="/stories/stories.css?v=9.4">
+<link rel="stylesheet" href="/stories/submit.css?v=9.4">
 <style>
 .review-wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
 .review-card{border:1.5px solid rgba(127,127,127,.4);border-radius:16px;padding:16px;margin:0 0 16px}
@@ -13,7 +13,7 @@
 .review-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .review-actions button{padding:10px 18px;border:none;border-radius:999px;cursor:pointer;font:700 14px system-ui,sans-serif;color:#fff}
 .btn-approve{background:#1c7a34}.btn-reject{background:#b32424}.btn-delete{background:#666}
-#review-login input,#review-claim input{display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0;
+#review-login input,#review-claim input,#admin-add input{display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0;
   border:1.5px solid rgba(127,127,127,.45);border-radius:12px;font-size:16px;background:transparent;color:inherit}
 </style></head><body>
 <main class="review-wrap">
@@ -28,15 +28,28 @@
     <p class="ss-msg err" id="claim-msg"></p>
   </form>
   <form id="review-login">
+    <input type="text" id="review-name" placeholder="Admin name (owner: leave blank)" autocomplete="username">
     <input type="password" id="review-password" placeholder="Stories review password" autocomplete="current-password" required>
     <button type="submit" id="ss-send">Open review</button>
     <p class="ss-msg err" id="review-msg"></p>
   </form>
+  <section id="admin-manage" hidden>
+    <h2>👥 Review admins (owner only)</h2>
+    <p>Appointed admins log in with their name + their own password.
+       They can approve/reject only — delete and admin management stay owner-only.</p>
+    <div id="admin-list"></div>
+    <form id="admin-add">
+      <input type="text" id="admin-new-name" placeholder="Admin name" autocomplete="off" required>
+      <input type="password" id="admin-new-password" placeholder="Admin password (at least 8 characters)" autocomplete="new-password" minlength="8" required>
+      <button type="submit" id="admin-add-send">Appoint admin</button>
+      <p class="ss-msg" id="admin-msg"></p>
+    </form>
+  </section>
   <div id="review-list"></div>
   <h2 id="approved-head" hidden>Approved</h2><div id="approved-list"></div>
   <h2 id="rejected-head" hidden>Rejected</h2><div id="rejected-list"></div>
   <p><a href="/stories/">← Back to Stories</a></p>
 </main>
-<script src="/stories/submit-config.js?v=9.3"></script>
-<script src="/stories/review.js?v=9.3"></script>
+<script src="/stories/submit-config.js?v=9.4"></script>
+<script src="/stories/review.js?v=9.4"></script>
 </body></html>

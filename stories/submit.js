@@ -1,4 +1,4 @@
-/* Stories Version 9: Submit Story (like newspaper Submit News) +
+/* Stories Version 9.4: Submit Story (like newspaper Submit News) +
    approved reader stories. Backend: SEPARATE Stories Supabase project
    (submit-config.js) — never the newspaper project/tables/data.
    Language module untouched; new text re-translates via the existing
@@ -14,7 +14,7 @@ function rpc(name,body){
              'Content-Type':'application/json'},
     body:JSON.stringify(body||{})}).then(function(r){
       return r.json().catch(function(){return null;}).then(function(j){
-        if(!r.ok)throw new Error((j&&(j.message||j.error))||('HTTP '+r.status));
+        if(!r.ok)throw new Error(((j&&(j.error||j.message||j.code))||('HTTP '+r.status))+(j&&j.code&&(j.error||j.message)?' ('+j.code+')':''));
         return j;});});
 }
 function notify(){try{document.dispatchEvent(new CustomEvent('ald-stories-rendered'));}catch(e){}}
@@ -104,8 +104,8 @@ $('submit-form').addEventListener('submit',function(e){
       $('submit-form').reset();photoData=null;$('ss-preview').hidden=true;
       msg.textContent='Thank you! Your story was received. It will appear on Stories after review.';
       msg.className='ss-msg ok';
-    }else fail((r&&r.error)||'Could not send. Please try again.');
+    }else fail((r&&(r.error||r.message||r.code))||'Could not send. Please try again.');
     notify();
-  }).catch(function(){btn.disabled=false;fail('Could not send. Please check your internet and try again.');});
+  }).catch(function(e){btn.disabled=false;fail((e&&e.message)||'Could not send. Please check your internet and try again.');});
 });
 })();
