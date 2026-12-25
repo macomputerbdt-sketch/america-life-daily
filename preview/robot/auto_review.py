@@ -977,6 +977,27 @@ def safe_self_fix(check_fn, retries=1):
         actions.append("still broken after re-check, reported for human fix, no code changed")
     return warnings, actions
 
+def personal_contact_reason(story):
+    """Real personal contact only. News numbers (dates, amounts,
+    measurements, statistics) must NOT trigger this (Version 48:
+    a tanker story with 3.5m / 7,333-ton / 648,000 litres was
+    wrongly rejected). Phone needs a phone-shaped grouping or an
+    explicit call/contact context."""
+    text = str(story or "")
+    if re.search(r"[\w.+-]+@[\w-]+\.[A-Za-z]{2,}", text):
+        return "Personal contact details in the story"
+    phone_patterns = [
+        r"\+\d{1,3}[\s.-]\(?\d{2,4}\)?[\s.-]\d{3,4}[\s.-]\d{3,4}\b",  # +880 1712 345 678
+        r"\b\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b",                      # 555-123-4567
+        r"\b01\d{9}\b",                                                      # BD mobile
+        r"\b(?:call|phone|whatsapp|contact|tel|mobile)\b[^.\n]{0,30}?(?:\+?\d[\d\s().-]{7,}\d)",
+    ]
+    if any(re.search(pat, text, re.I) for pat in phone_patterns):
+        return "Personal contact details in the story"
+    if re.search(r"\b\d{1,5}\s+[A-Z][a-z]+\s+(Street|St|Avenue|Ave|Road|Rd)\b", text):
+        return "Personal contact details in the story"
+    return ""
+
 def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=None):
     """Return (verdict, reason). verdict: approve / reject / hold."""
     if not isinstance(sub, dict) or not all(
@@ -1015,10 +1036,9 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
         except ValueError:
             return "hold", "Bug: broken submission date"
 
-    if re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", story) or \
-       re.search(r"(\+?\d[\d\s-]{8,}\d)", story) or \
-       re.search(r"\b\d{1,5}\s+[A-Z][a-z]+\s+(Street|St|Avenue|Ave|Road|Rd)\b", story):
-        return "reject", "Personal contact details in the story"
+    _contact = personal_contact_reason(story)
+    if _contact:
+        return "reject", _contact
     if re.search(r"\b(password|passwd|one[- ]time code|otp|api[_ -]?key|"
                  r"secret key|private key|seed phrase|recovery phrase)\b"
                  r"[^.]{0,40}[:=]", low) or "-----begin" in low:

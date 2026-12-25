@@ -428,4 +428,16 @@ assert _src.index("def minute():") < _src.index("minute()", _src.index("while Tr
 print("PASS immediate action: finder + review every minute, same minute")
 assert "ald_robot_power_check" in _src and "stopped by Admin" in _src
 print("PASS Admin one-click stop/start checked every minute")
+
+# --- Version 48: personal-contact false positive ---
+assert R.personal_contact_reason(
+    "The hole was 3.5 metres by 2.5 metres in a 7,333-ton tanker "
+    "holding 648,000 litres. More than 20 vessels and 35 crew took "
+    "part on 2026-12-25 at 13:44, officials said.") == ""
+print("PASS news numbers not contact")
+check("real phone rejected", {**GOOD, "story": GOOD["story"] +
+      " Call me on +880 1712 345 678 today."}, SRC, "reject")
+check("us phone rejected", {**GOOD, "story": GOOD["story"] +
+      " Reach us at 555-123-4567 for details."}, SRC, "reject")
 print("ALL PASS")
+
