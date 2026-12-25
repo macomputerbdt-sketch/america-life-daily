@@ -1,4 +1,4 @@
-/* Stories Version 3: logic only. Content lives in data.js.
+/* Stories Version 4: logic only. Content lives in data.js.
    Stories data stays separate: ald-stories-* keys only, except the shared
    theme key, entry choice, and the existing notification system. */
 (function(){
@@ -27,7 +27,12 @@ function toast(msg){
   t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));z-index:1002;background:linear-gradient(135deg,#14213d,#1d3260);color:#fff;padding:11px 16px;border:1.5px solid #f2c14e;border-radius:16px;font:600 13.5px/1.4 system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.4);max-width:min(340px,92vw);text-align:center';
   document.body.appendChild(t);
   clearTimeout(toastT);toastT=setTimeout(function(){t.remove();},3200);
+  notifyRendered();
 }
+
+/* Render hook for the separate Stories language module
+   (ald-stories-translate.js). No language logic/data lives here. */
+function notifyRendered(){try{document.dispatchEvent(new CustomEvent('ald-stories-rendered'));}catch(e){}}
 
 /* ---------- Featured: Story of the Day + On This Day ---------- */
 function dayIndex(){var n=new Date();return Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/86400000);}
@@ -51,6 +56,7 @@ function renderFeatured(){
     var hist=items.filter(function(it){return it.type==='history';});
     featureCard($('on-this-day'),'🕰️ Featured from History',hist[di%hist.length],'No dated event for today in our library yet');
   }
+  notifyRendered();
 }
 
 /* ---------- Filtering / sorting / cards ---------- */
@@ -117,6 +123,7 @@ function render(){
   }
   countEl.textContent=currentList.length?('Showing '+slice.length+' of '+currentList.length+' '+(currentList.length===1?'story':'stories')):'';
   loadBtn.hidden=currentList.length<=state.shown;
+  notifyRendered();
 }
 function resetShown(){state.shown=12;render();}
 function toggleSave(slug){
@@ -187,6 +194,7 @@ function openStory(slug,push){
   if(push!==false){try{history.pushState({story:slug},'','/stories/?story='+encodeURIComponent(slug));}catch(e){}}
   if(!dlg.open&&dlg.showModal)dlg.showModal();
   dlg.scrollTop=0;
+  notifyRendered();
 }
 function syncReaderSave(){
   if(!currentSlug)return;
@@ -241,20 +249,9 @@ window.addEventListener('popstate',function(){
   window.addEventListener('scroll',function(){if(b.classList.contains('ald-theme-dim'))wake();},{passive:true});
   b.addEventListener('focus',wake);scheduleDim();
 })();
-/* Globe panel (links to news language pages; Translate files untouched) */
-(function(){
-  var btn=$('ald-lang-btn'),panel=$('ald-lang-panel');if(!btn||!panel)return;
-  var dimT=null;
-  function scheduleDim(){clearTimeout(dimT);dimT=setTimeout(function(){if(panel.hidden)btn.classList.add('ald-lang-dim');},3500);}
-  function wake(){btn.classList.remove('ald-lang-dim');scheduleDim();}
-  function setOpen(open){panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));if(open)wake();}
-  btn.addEventListener('click',function(e){e.stopPropagation();setOpen(panel.hidden);});
-  $('ald-lang-close').addEventListener('click',function(e){e.stopPropagation();setOpen(false);btn.focus();});
-  document.addEventListener('click',function(e){if(!panel.hidden&&!panel.contains(e.target)&&e.target!==btn)setOpen(false);});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden){setOpen(false);btn.focus();}});
-  window.addEventListener('scroll',function(){if(btn.classList.contains('ald-lang-dim'))wake();},{passive:true});
-  btn.addEventListener('focus',wake);scheduleDim();
-})();
+/* 🌐 language button/panel: owned entirely by the separate Stories
+   language module (ald-stories-translate.js/.css). Do not add language
+   logic or data here. */
 /* Bell: existing notification system, same backend as news */
 (function(){
   var btn=$('ald-bell');if(!btn)return;
@@ -337,7 +334,7 @@ window.addEventListener('popstate',function(){
 (function(){
   var deferred=null;
   var b=document.createElement('button');b.type='button';b.id='ald-install-btn';b.textContent='⬇';
-  b.setAttribute('aria-label','Install app');b.title='Install app';b.className='ald-install-hide';
+  b.setAttribute('aria-label','Install app');b.title='Install app';b.className='ald-install-hide notranslate';b.setAttribute('translate','no');
   document.body.appendChild(b);
   function installed(){
     return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;

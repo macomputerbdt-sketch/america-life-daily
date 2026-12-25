@@ -1,6 +1,6 @@
-/* Stories Version 3: design only. Separate from news, robot, translate.
-   News reader buttons (theme / globe+bell / scroll / install) copied at
-   the same place, size and style as the news website. */
+/* Stories Version 4: design only. Separate from news and robot.
+   Language (🌐) styles live ONLY in ald-stories-translate.css — the
+   separate Stories language module. Do not add language styles here. */
 *{box-sizing:border-box}
 :root{--ink:#17233b;--muted:#5b4a22;--card:#fffdf4;--card2:#fdf6df;--gold:#c9a227;--gold2:#b45309;--line:#e3d3a3;--hero1:rgba(255,252,240,.96);--hero2:rgba(246,232,196,.92);--title:#3d2c07}
 html[data-theme="dark"]{--ink:#e5e7eb;--muted:#d8c491;--card:#1e180e;--card2:#171208;--line:#4a3a16;--hero1:#241b0d;--hero2:#1a1409;--title:#f3e2ac}
@@ -30,15 +30,7 @@ button{font:inherit}
 /* News reader buttons — same place/size/style as news website */
 .ald-theme-btn{position:absolute;left:12px;top:12px;z-index:1000;width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;background:#14213d;color:#fff;border:2px solid #f2c14e;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(20,33,61,.35);opacity:.94;transition:opacity .4s,transform .4s}
 .ald-theme-btn.ald-theme-dim{opacity:.35}
-.ald-lang{position:absolute;right:12px;top:12px;z-index:1000;font-family:Arial,sans-serif}
-.ald-lang-btn{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;background:#14213d;color:#fff;border:2px solid #8b1a1a;font-size:18px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(20,33,61,.35);opacity:.94;transition:opacity .4s,transform .4s}
-.ald-lang-btn.ald-lang-dim{opacity:.35}
 #ald-bell{position:absolute;right:0;left:auto;top:calc(100% + 8px);z-index:999;display:flex;align-items:center;justify-content:center;font-size:15px}
-.ald-lang-panel{position:absolute;right:0;top:42px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 45px rgba(0,0,0,.3);padding:8px;min-width:210px;max-height:60vh;overflow:auto}
-.ald-lang-head{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 8px}
-.ald-lang-close{border:0;background:transparent;color:var(--ink);font-size:16px;cursor:pointer;width:32px;height:32px}
-.ald-lang-item{display:block;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--ink);font-weight:600}
-.ald-lang-item:hover{background:rgba(201,162,39,.18)}
 .ald-scroll-fab{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:59;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(20,33,61,.88);color:#fff;border:2px solid #fff;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(20,33,61,.35);cursor:pointer;transition:opacity .18s ease,transform .18s ease;opacity:.45}
 .ald-scroll-fab.ald-scroll-active{opacity:.15}
 .ald-scroll-fab.ald-scroll-bright{opacity:.95}
