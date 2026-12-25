@@ -2388,6 +2388,19 @@ document.addEventListener('click',function(e){if(!note.hidden&&!note.contains(e.
 <h2 style="font-size:26px;margin:0 0 6px;color:#14213d">🤖 ALD Robot</h2>
 <p style="color:#334155;line-height:1.65">Review by <b>ALD Robot</b> — separate robot folder. Only robot information is shown here.</p>
 <div style="display:grid;gap:12px;margin-top:16px">
+<div style="border:1px solid #c4b5fd;border-radius:16px;padding:14px;background:linear-gradient(180deg,#f5f3ff,#fff)"><b>💬 Talk with ALD Robot — 41.4</b>
+<p style="margin:4px 0 10px;color:#334155;line-height:1.6">Simple talk robot inside Admin. Ask about review, news finder, trusted sources, own words, share, bugs or going live. It answers by itself in this page — no Muse, no credit, nothing you type leaves this page. It cannot change the site or approve news by chat.</p>
+<div id="ald-talk-log" aria-live="polite" style="display:grid;gap:8px;max-height:300px;overflow:auto;padding:12px;border-radius:14px;background:#071a33;color:#fff"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+<button type="button" class="ald-talk-chip" data-q="What do you do?" style="border:0;border-radius:999px;padding:9px 14px;background:#dbeafe;color:#14213d;font-weight:800;cursor:pointer">What do you do?</button>
+<button type="button" class="ald-talk-chip" data-q="How do you find news?" style="border:0;border-radius:999px;padding:9px 14px;background:#dcfce7;color:#14213d;font-weight:800;cursor:pointer">How do you find news?</button>
+<button type="button" class="ald-talk-chip" data-q="Which sources do you trust?" style="border:0;border-radius:999px;padding:9px 14px;background:#fef3c7;color:#14213d;font-weight:800;cursor:pointer">Trusted sources?</button>
+<button type="button" class="ald-talk-chip" data-q="Are you live yet?" style="border:0;border-radius:999px;padding:9px 14px;background:#ffe4e6;color:#14213d;font-weight:800;cursor:pointer">Are you live yet?</button>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<input id="ald-talk-input" type="text" maxlength="300" placeholder="Type a question for ALD Robot..." aria-label="Type a question for ALD Robot" style="flex:1;min-width:200px;padding:13px 16px;border:1px solid #c4b5fd;border-radius:999px;font-size:16px;color:#14213d;background:#fff">
+<button type="button" id="ald-talk-send" style="border:0;border-radius:999px;padding:13px 24px;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;font-weight:900;font-size:16px;cursor:pointer">Send</button>
+</div></div>
 <div style="border:1px solid #bfdbfe;border-radius:16px;padding:14px;background:#fff"><b>⏱️ Every minute</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">GitHub starts a job every 5 minutes (its minimum, sometimes delayed); inside it ALD Robot reviews and speed-watches every 60 seconds for 4 minutes. No Muse, no credit cost.</p></div>
 <div style="border:1px solid #bbf7d0;border-radius:16px;padding:14px;background:#fff"><b>✅ Trained checks</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Fake news, copyright, bug detection, duplicate (same source/headline/core event/reused photo), spam scoring, and photo licence/fingerprint/EXIF checks. Clear good approved, clear bad rejected with reason, unsure held in Waiting.</p></div>
 <div style="border:1px solid #fde68a;border-radius:16px;padding:14px;background:#fff"><b>🧠 Self-learning</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Learns from past human decisions only — never from its own decisions. One example teaches nothing; learning never approves by itself.</p></div>
@@ -2395,9 +2408,55 @@ document.addEventListener('click',function(e){if(!note.hidden&&!note.contains(e.
 <div style="border:1px solid #a5f3fc;border-radius:16px;padding:14px;background:#fff"><b>🔐 Security · 💾 Storage · 🗺️ Sitemap</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Watches exposed secrets, mixed http and admin noindex; warns at 75/90/95% Supabase/GitHub storage without deleting news; checks the auto sitemap/feed is valid and includes the latest approved story.</p></div>
 <div style="border:1px solid #bbf7d0;border-radius:16px;padding:14px;background:#fff"><b>📣 Safe share ping</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Twice a day only, one ping with public site name/link/feed, rotating safe places. No personal data, account or group spam.</p></div>
 <div style="border:1px solid #bbf7d0;border-radius:16px;padding:14px;background:#fff"><b>🔎 News finder merged in — 41.3</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">One ALD Robot finds + reviews: twice a day it reads trusted feeds (BBC, DW, Al Jazeera, UN News, NPR, The Guardian), brings only stories confirmed by two trusted sources, writes them in its own words (no copied text/headline/photo, copied-phrase check before submitting), and submits to Waiting — never publishes directly. Trusted sources are taught in tiers (wire/official/public/major); state media is held without non-state corroboration.</p></div>
-<div style="border:1px solid #ddd6fe;border-radius:16px;padding:14px;background:#fff"><b>📌 Status: Preview Version 41.3 — not live yet</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Goes live only after your approval, plus one secret key in GitHub and one small SQL run in Supabase. Decisions will show <b>Review by ALD Robot</b> in Admin.</p>
-<p style="margin:12px 0 0"><a href="/preview/robot.html?v=41.3" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;text-decoration:none;font-weight:800;padding:12px 22px;border-radius:999px">🤖 Open Robot Preview</a></p></div>
+<div style="border:1px solid #ddd6fe;border-radius:16px;padding:14px;background:#fff"><b>📌 Status: Preview Version 41.4 — not live yet</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Goes live only after your approval, plus one secret key in GitHub and one small SQL run in Supabase. Decisions will show <b>Review by ALD Robot</b> in Admin.</p>
+<p style="margin:12px 0 0"><a href="/preview/robot.html?v=41.4" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;text-decoration:none;font-weight:800;padding:12px 22px;border-radius:999px">🤖 Open Robot Preview</a></p></div>
 </div></section>
+<script>
+/* Version 41.4 preview: simple talk robot in Admin robot folder.
+   Rule-based answers only, runs in this page, sends nothing anywhere,
+   cannot change the site or decide news by chat. Not Muse. */
+(function(){
+ function reply(q){
+  q=" "+String(q||"").toLowerCase()+" ";
+  function has(){for(var i=0;i<arguments.length;i++)if(q.indexOf(arguments[i])>-1)return true;return false;}
+  if(has("hello","hi ","hey","salam","assalamu","kemon"))return "Hello! I am ALD Robot. I review news, find news from trusted sources, watch the site, and share safely. Ask me what I do.";
+  if(has("who are you","your name","tumi ke"))return "I am ALD Robot, the America Life Daily robot. In Admin my decisions show as Review by ALD Robot. I am a simple robot, not Muse and not a person.";
+  if(has("what do you do","your work","ki koro","kaj ki","help"))return "I do five jobs: 1) review submitted news every minute, 2) find news twice a day from trusted feeds, 3) watch site speed, security, storage and sitemap, 4) safe share ping twice a day, 5) learn from human decisions only.";
+  if(has("find news","finder","bring news","khobor ano","news ano"))return "Twice a day I read trusted feeds: BBC, DW, Al Jazeera, UN News, NPR and The Guardian. I only bring a story when the same event appears in at least two trusted sources. I submit it to Waiting for Review, at most 4 a day. I never publish directly.";
+  if(has("own words","copy","copyright","nijer vasay","likho"))return "I never copy a sentence, headline or photo. I take facts only - names, numbers and topic - and write a fresh short brief in my own words. Before submitting I check copied phrases; any copied 4-word run and I drop the story.";
+  if(has("trusted","source","reuters","bbc","state media"))return "Trusted sources are taught in tiers: wire services like Reuters, AP and AFP; official bodies like government, UN and WHO; public broadcasters like BBC, DW, CBC, NHK, PBS and NPR; and major outlets. State-media sources are not trusted alone - I hold them without non-state corroboration. Unknown sources hold, fake lookalike domains are rejected.";
+  if(has("approve","reject","hold","review","fake","spam","duplicate"))return "Clear good news I approve: trusted source, story matches the source, own words, not a duplicate, photo credited. Clear bad news I reject with a reason: spam, personal data, duplicate, copied text or no source. Unsure news I hold in Waiting - I never guess.";
+  if(has("photo","image","chobi"))return "I check photo fingerprint, reused photos, fake files, private EXIF/GPS data and credit wording. A photo needs a licence, own-photo or permission statement. I cannot see what a photo shows or prove who owns it, so unsure photos are held.";
+  if(has("bug","broken","speed","fast","slow","hang"))return "Every minute I check home, community, submit, sitemap, feed and the translate script, and report slow or broken pages in my run log. I report bugs - I do not edit site code or translate files by myself.";
+  if(has("share","visitor","facebook","group"))return "I share safely at most twice a day: one ping with only the public site name, homepage link and RSS feed, rotating safe places. No personal data, no account, no group spam. Visitors or income are not guaranteed.";
+  if(has("learn","shikho","training"))return "I learn from past human decisions only, never from my own decisions, so my mistakes cannot teach me. One example teaches nothing, and learning never approves a story by itself.";
+  if(has("live","active","start","chalu","when"))return "I am in Preview Version 41.4 and not live yet. I go live only after the owner approves, plus one secret key saved in GitHub and one small SQL run in Supabase. Then I work by myself without Muse credit.";
+  if(has("every minute","how often","schedule","time"))return "GitHub starts my job every 5 minutes, its minimum, and inside it I loop every 60 seconds for 4 minutes. News finding and safe sharing run twice a day on their own schedules.";
+  if(has("password","secret","token","email","personal"))return "I never show or ask for passwords, secret keys or personal email in chat. Secrets stay in GitHub/Supabase settings, never in code or logs.";
+  if(has("thank","good","nice","dhonnobad"))return "You are welcome! I will keep checking news and the site carefully.";
+  if(has("bye","allah hafez"))return "Allah Hafez! I will keep working in the background when I am live.";
+  return "I am a simple robot, so I only understand questions about my work: review, news finder, trusted sources, own words, photo, bugs, speed, share, learning or going live. Please ask one of those.";
+ }
+ window.aldRobotReply=reply;
+ var log=document.getElementById("ald-talk-log"),input=document.getElementById("ald-talk-input"),send=document.getElementById("ald-talk-send");
+ if(!log||!input||!send)return;
+ function bubble(text,me){
+  var d=document.createElement("div");
+  d.textContent=(me?"You: ":"🤖 ALD Robot: ")+text;
+  d.style.cssText="padding:10px 14px;border-radius:16px;line-height:1.6;max-width:92%;"+(me?"justify-self:end;background:#0066ff;color:#fff":"justify-self:start;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,215,0,.45)");
+  log.appendChild(d);log.scrollTop=log.scrollHeight;
+ }
+ function ask(text){
+  text=String(text||"").trim();if(!text)return;
+  bubble(text,true);input.value="";
+  setTimeout(function(){bubble(reply(text),false);},250);
+ }
+ bubble("Hello! I am ALD Robot. Ask me about review, news finding, trusted sources or going live.",false);
+ send.addEventListener("click",function(){ask(input.value);});
+ input.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();ask(input.value);}});
+ document.querySelectorAll(".ald-talk-chip").forEach(function(c){c.addEventListener("click",function(){ask(c.getAttribute("data-q"));});});
+})();
+</script>
 <style id="ald-admin-folders-css">
 /* Version 39 preview: each Admin button is its own folder/page */
 #ald-folder-home{margin:4px 0 14px;padding:14px 18px;border-radius:18px;background:linear-gradient(135deg,#071a33,#0a2a5e);color:#fff;font-weight:800;font-size:17px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
