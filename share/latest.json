@@ -2,6 +2,61 @@
  "count": 200,
  "posts": [
   {
+   "id": "7d0479eb-6618-4fc4-8168-a6d5cf31ba64",
+   "title": "Pakistan Funeral Bombing Kills at Least 27 in Khyber Pakhtunkhwa",
+   "category": "world",
+   "story": "A suicide attack killed at least 27 people and wounded dozens during funeral prayers on Thursday in Qambar Khel village, in the Bara area of Pakistan's Khyber Pakhtunkhwa province, which borders Afghanistan, Al Jazeera r",
+   "name": "Raju",
+   "source_url": "https://www.aljazeera.com/amp/news/2026/12/24/bomb-kills-at-least-10-people-at-funeral-ceremony-in-northwestern-pakistan",
+   "photo": null,
+   "created_at": "2026-12-25T08:25:28.953038+00:00",
+   "approved_at": "2026-12-25T08:28:45.15314+00:00"
+  },
+  {
+   "id": "7e4a9599-2f11-49a0-8c92-ad3149c93a6a",
+   "title": "Sudan Says RSF Fighters Crossed From Ethiopia Into Gedaref State",
+   "category": "world",
+   "story": "Sudan's armed forces said on Friday that they were fighting paramilitary Rapid Support Forces fighters who had crossed the border from Ethiopia to attack army positions in Gedaref State. The army said the fighters crosse",
+   "name": "Raju",
+   "source_url": "https://www.reuters.com/world/africa/sudans-military-says-rsf-crossed-border-ethiopia-fighting-continues-2026-12-25/",
+   "photo": null,
+   "created_at": "2026-12-25T08:24:54.858951+00:00",
+   "approved_at": "2026-12-25T08:28:44.693942+00:00"
+  },
+  {
+   "id": "8b744d11-dc8e-4df1-848c-2d8ddf83fc12",
+   "title": "South Korea Battles Oil Spill After Tankers Collide Off Southwest Coast",
+   "category": "world",
+   "story": "Strong winds and high waves hampered efforts in South Korea on Friday to contain an oil spill after two tankers collided off the southwest coast, leaving officials unable to say how much oil had leaked. The collision ear",
+   "name": "Raju",
+   "source_url": "https://www.reuters.com/business/environment/south-korea-battles-oil-spill-rough-seas-after-tankers-collide-2026-12-25/",
+   "photo": "assets/share/8b744d11-dc8e-4df1-848c-2d8ddf83fc12.svg",
+   "created_at": "2026-12-25T08:24:23.380317+00:00",
+   "approved_at": "2026-12-25T08:28:44.140387+00:00"
+  },
+  {
+   "id": "44a22d19-3a2e-402d-920b-144129a96256",
+   "title": "Japan to Pay Record $10 Billion to Host US Troops Over Five Years",
+   "category": "world",
+   "story": "Japan will increase what it pays towards hosting United States troops by more than half, to a record 1.66 trillion yen, about $10.25 billion, over five years, the government said on Friday. The support will cover the fis",
+   "name": "Raju",
+   "source_url": "https://www.reuters.com/world/japan-agrees-record-10-bln-us-troop-hosting-payment-2026-12-25/",
+   "photo": "assets/share/44a22d19-3a2e-402d-920b-144129a96256.svg",
+   "created_at": "2026-12-25T08:23:32.48503+00:00",
+   "approved_at": "2026-12-25T08:28:43.630866+00:00"
+  },
+  {
+   "id": "9677549a-2f21-41bd-aa0c-67aa7f17a32b",
+   "title": "United Kingdom: Royal Family Gathers at Sandringham for Christmas Day Service",
+   "category": "world",
+   "story": "Members of the British Royal Family were expected to gather in Norfolk on Christmas Day for their traditional church service at Sandringham. King Charles III and Queen Camilla were due to attend St Mary Magdalene Church,",
+   "name": "Md",
+   "source_url": "https://www.bbc.co.uk/news/articles/crz66j8wze87o",
+   "photo": null,
+   "created_at": "2026-12-25T07:40:16.406658+00:00",
+   "approved_at": "2026-12-25T07:58:25.990992+00:00"
+  },
+  {
    "id": "d7684856-bb2c-48e7-8419-69854d372fd5",
    "title": "India Summons Samsung Executives in TV Tax Investigation",
    "category": "money-benefits",
@@ -2145,61 +2200,6 @@
    "photo": "assets/share/445f40ee-770f-4582-aedb-8170ba7b904b.svg",
    "created_at": "2026-12-20T08:25:10.811579+00:00",
    "approved_at": "2026-12-20T08:27:35.436466+00:00"
-  },
-  {
-   "id": "dfda367d-03e7-47b5-b15a-f91e2c655585",
-   "title": "UK Plans to Replace House of Lords With Elected Senate",
-   "category": "world",
-   "story": "Britain's Prime Minister Andy Burnham told Parliament on 17 December that his government will bring forward legislation to replace the House of Lords with a Senate of the Nations and Regions. The new chamber's membership",
-   "name": "Mojib",
-   "source_url": "https://www.gov.uk/government/news/pm-statement-to-the-house-of-commons-17-december-2026",
-   "photo": "assets/share/dfda367d-03e7-47b5-b15a-f91e2c655585.svg",
-   "created_at": "2026-12-20T04:19:07.771417+00:00",
-   "approved_at": "2026-12-20T04:28:10.575439+00:00"
-  },
-  {
-   "id": "9ab5b154-6140-48bf-9788-28e727fb76f6",
-   "title": "US Strike on Alleged Drug Boat in Caribbean Kills Four",
-   "category": "world",
-   "story": "Four people were killed when United States forces struck a boat in the Caribbean that officials accused of carrying drugs, the US Southern Command said on Saturday, Reuters reported. The command said confirmed intelligen",
-   "name": "Ea Munna",
-   "source_url": "https://www.reuters.com/world/us-strike-alleged-drug-boat-caribbean-kills-four-2026-12-20/",
-   "photo": "assets/share/9ab5b154-6140-48bf-9788-28e727fb76f6.svg",
-   "created_at": "2026-12-20T04:18:19.385325+00:00",
-   "approved_at": "2026-12-20T04:28:10.198883+00:00"
-  },
-  {
-   "id": "fc514a70-6699-4669-8988-7713632f312e",
-   "title": "India Coal Mine Death Toll Reaches 50 as Safety Review Begins",
-   "category": "world",
-   "story": "Rescuers have found 50 bodies after last Sunday's explosion at the Chinakuri coal mine in West Bengal, eastern India, while about eight workers remain missing, Reuters reported on Saturday. Eastern Coalfields Ltd, the st",
-   "name": "শুভ",
-   "source_url": "https://www.reuters.com/world/india/india-coal-mine-disaster-prompts-review-private-mining-contract-safety-audits-2026-12-19/",
-   "photo": "assets/share/fc514a70-6699-4669-8988-7713632f312e.svg",
-   "created_at": "2026-12-20T03:05:52.494852+00:00",
-   "approved_at": "2026-12-20T03:28:20.11473+00:00"
-  },
-  {
-   "id": "4f2fa0be-347f-48dc-823a-b8432fb7bc46",
-   "title": "Japan Raises Interest Rate to 1.5%, Highest in 31 Years",
-   "category": "money-benefits",
-   "story": "The Bank of Japan has raised its key interest rate to around 1.5 percent, taking borrowing costs in Japan to their highest level since 1995. The decision was approved by seven votes to two at the central bank’s policy me",
-   "name": "শুভ",
-   "source_url": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf",
-   "photo": "assets/share/4f2fa0be-347f-48dc-823a-b8432fb7bc46.svg",
-   "created_at": "2026-12-19T23:10:35.64455+00:00",
-   "approved_at": "2026-12-19T23:14:29.412087+00:00"
-  },
-  {
-   "id": "650ccf54-7f39-44c1-a12a-59824a694196",
-   "title": "At Least Five Killed in Bangladesh Clashes Over Hasina Return Plan",
-   "category": "world",
-   "story": "At least five people were killed and more than 60 injured in Bangladesh on Saturday when security forces clashed with supporters of former Prime Minister Sheikh Hasina, the Associated Press reported. The violence broke o",
-   "name": "শুভ",
-   "source_url": "https://www.reuters.com/world/asia-pacific/five-people-killed-scores-hurt-bangladesh-clashes-ap-reports-2026-12-19/",
-   "photo": "assets/share/650ccf54-7f39-44c1-a12a-59824a694196.svg",
-   "created_at": "2026-12-19T23:12:52.80182+00:00",
-   "approved_at": "2026-12-19T23:14:21.676645+00:00"
   }
  ]
 }

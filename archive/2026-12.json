@@ -1,5 +1,57 @@
 [
  {
+  "id": "7d0479eb-6618-4fc4-8168-a6d5cf31ba64",
+  "title": "Pakistan Funeral Bombing Kills at Least 27 in Khyber Pakhtunkhwa",
+  "category": "world",
+  "story": "A suicide attack killed at least 27 people and wounded dozens during funeral prayers on Thursday in Qambar Khel village, in the Bara area of Pakistan's Khyber Pakhtunkhwa province, which borders Afghanistan, Al Jazeera reported. A provincial government spokesperson said the death toll had risen to 27. There was no immediate claim of responsibility. Provincial police blamed armed groups they referred to as khawarij, a term the government uses for the Pakistan Taliban and similar groups, while the Pakistan Taliban denied responsibility and condemned the attack. The injured were taken to hospitals in Peshawar, where emergencies were declared. Pakistan's president, prime minister and interior minister condemned the bombing.",
+  "name": "Raju",
+  "source_url": "https://www.aljazeera.com/amp/news/2026/12/24/bomb-kills-at-least-10-people-at-funeral-ceremony-in-northwestern-pakistan",
+  "created_at": "2026-12-25T08:25:28.953038+00:00",
+  "approved_at": "2026-12-25T08:28:45.15314+00:00"
+ },
+ {
+  "id": "7e4a9599-2f11-49a0-8c92-ad3149c93a6a",
+  "title": "Sudan Says RSF Fighters Crossed From Ethiopia Into Gedaref State",
+  "category": "world",
+  "story": "Sudan's armed forces said on Friday that they were fighting paramilitary Rapid Support Forces fighters who had crossed the border from Ethiopia to attack army positions in Gedaref State. The army said the fighters crossed from dawn and that its forces were engaging them. A resident on the Ethiopian side of the border told Reuters heavy gunfire was heard in the morning. Spokespeople for the RSF and Ethiopia's government did not immediately respond to requests for comment. Ethiopia's prime minister said on Thursday that RSF elements had been told to move away from the border and that no attacks would be launched from Ethiopian territory. The fighting risks opening a new front in Sudan's civil war.",
+  "name": "Raju",
+  "source_url": "https://www.reuters.com/world/africa/sudans-military-says-rsf-crossed-border-ethiopia-fighting-continues-2026-12-25/",
+  "created_at": "2026-12-25T08:24:54.858951+00:00",
+  "approved_at": "2026-12-25T08:28:44.693942+00:00"
+ },
+ {
+  "id": "8b744d11-dc8e-4df1-848c-2d8ddf83fc12",
+  "title": "South Korea Battles Oil Spill After Tankers Collide Off Southwest Coast",
+  "category": "world",
+  "story": "Strong winds and high waves hampered efforts in South Korea on Friday to contain an oil spill after two tankers collided off the southwest coast, leaving officials unable to say how much oil had leaked. The collision early on Friday tore a hole measuring 3.5 metres by 2.5 metres in a 7,333-ton oil products tanker near Jindo county, the coast guard said. The damaged tank held an estimated 648,000 litres of heavy fuel oil, and a thin slick formed nearby, Yonhap reported. More than 20 vessels and two aircraft responded. No casualties were reported among the 35 crew members aboard the two vessels.\n\nIllustrative file photo of an oil tanker, not one of the vessels involved. Photo: El Pollock, CC BY-SA 2.0, via Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Oil_Tanker_%22Elia%22,_River_Mersey_(geograph_3147778).jpg",
+  "name": "Raju",
+  "source_url": "https://www.reuters.com/business/environment/south-korea-battles-oil-spill-rough-seas-after-tankers-collide-2026-12-25/",
+  "created_at": "2026-12-25T08:24:23.380317+00:00",
+  "approved_at": "2026-12-25T08:28:44.140387+00:00",
+  "photo": "assets/share/8b744d11-dc8e-4df1-848c-2d8ddf83fc12.svg"
+ },
+ {
+  "id": "44a22d19-3a2e-402d-920b-144129a96256",
+  "title": "Japan to Pay Record $10 Billion to Host US Troops Over Five Years",
+  "category": "world",
+  "story": "Japan will increase what it pays towards hosting United States troops by more than half, to a record 1.66 trillion yen, about $10.25 billion, over five years, the government said on Friday. The support will cover the fiscal years 2027 to 2031, up from about 1.05 trillion yen in the previous five-year period. Japan hosts the largest concentration of US troops stationed overseas, a presence seen as deterring China and North Korea and anchoring American power in Asia. Much of the money pays Japanese workers on US bases, utilities and maintenance. The deal followed months of talks with Washington, Reuters reported.\n\nFile photo of Tokyo, Japan. Photo: Olivier Van Aken, CC BY-SA 3.0, via Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Tokyo_Shinjuku_Skyline_View_(149709057).jpeg",
+  "name": "Raju",
+  "source_url": "https://www.reuters.com/world/japan-agrees-record-10-bln-us-troop-hosting-payment-2026-12-25/",
+  "created_at": "2026-12-25T08:23:32.48503+00:00",
+  "approved_at": "2026-12-25T08:28:43.630866+00:00",
+  "photo": "assets/share/44a22d19-3a2e-402d-920b-144129a96256.svg"
+ },
+ {
+  "id": "9677549a-2f21-41bd-aa0c-67aa7f17a32b",
+  "title": "United Kingdom: Royal Family Gathers at Sandringham for Christmas Day Service",
+  "category": "world",
+  "story": "Members of the British Royal Family were expected to gather in Norfolk on Christmas Day for their traditional church service at Sandringham. King Charles III and Queen Camilla were due to attend St Mary Magdalene Church, joined by the Prince and Princess of Wales and their three children, Prince George, Princess Charlotte and Prince Louis. Crowds usually wait outside the church to greet the family as they arrive. After the service, the royals were expected to share Christmas lunch together. Later in the afternoon, the King's annual Christmas message was scheduled for broadcast at 3pm GMT. This year, the speech was recorded for the first time at Highgrove, his home in Gloucestershire, and was expected to highlight the connection between people and nature.",
+  "name": "Md",
+  "source_url": "https://www.bbc.co.uk/news/articles/crz66j8wze87o",
+  "created_at": "2026-12-25T07:40:16.406658+00:00",
+  "approved_at": "2026-12-25T07:58:25.990992+00:00"
+ },
+ {
   "id": "d7684856-bb2c-48e7-8419-69854d372fd5",
   "title": "India Summons Samsung Executives in TV Tax Investigation",
   "category": "money-benefits",
