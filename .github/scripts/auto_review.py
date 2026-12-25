@@ -1,0 +1,1523 @@
+#!/usr/bin/env python3
+"""ALD Robot - America Life Daily review + news finder robot (Version 41.5 preview).
+
+Name: ALD Robot. Every decision it makes is recorded in Admin as
+decided_by = "ALD Robot" (Review by ALD Robot), never as Muse review.
+
+Runs WITHOUT Muse: a scheduled GitHub Actions job calls this script.
+Safety model - the robot only decides when it is sure:
+  APPROVE  trusted source, source page reachable, story matches the source,
+           written in own words (not copied), not a duplicate, no spam,
+           no personal data, photo credited / free-license or no photo.
+  REJECT   clear spam/ad, personal data, duplicate of published news,
+           copied text, or no source link at all. Always with a reason.
+  HOLD     anything uncertain stays PENDING for a human/Muse check.
+           The robot never guesses an approval.
+
+Fake-news training (41.1): lookalike trusted-brand domains and known hoax
+claims are rejected; clickbait, extraordinary claims, fabricated-looking
+quotes, numbers/dates that do not match the source, title/body mismatch,
+title/source contradictions, homepage-only source links, shortener/IP
+sources and bot-wall source pages are held for a human check.
+
+Copyright training (41.1): long verbatim runs and high copied-phrase ratios
+are rejected even inside a longer story; exact copied headlines, over-long
+quotes, copyright notices, lyrics/book text, agency/stock/social-media/
+"image from Google" photos and photo credits with no licence/permission
+are held. A bare "Photo: <name>" is NOT proof of permission.
+
+Bug detection (41.1): malformed submissions (missing/wrong-type fields,
+HTML/script injection, javascript:/credential URLs, mojibake/control
+characters, repeated-word/sentence stuffing, future-dated submissions),
+broken source links (404/410 named in the hold reason), duplicate pending
+items in one batch, and per-item errors are caught and held/logged instead
+of crashing or approving. Each run also checks the site itself (home,
+community, submit, sitemap, feed) and logs any page that is down/broken.
+
+Duplicate training (41.2): canonical source URLs (tracking/AMP/mobile
+variants stripped), exact/near headline, headline word-set, story phrase
+overlap, and same core event (shared named entities + numbers + headline
+words) are compared with published and same-batch pending news. Strong
+matches reject; medium same-event matches hold, because a genuine update
+must not be guessed away. A reused photo fingerprint also holds/rejects.
+
+Spam training (41.2): a spam score over promotional phrases, contact/
+messaging calls to action, many/repeated/shortened/affiliate links, link
+density, hashtag/emoji/caps/exclamation stuffing. Clear spam rejects,
+borderline promotion holds.
+
+Photo training (41.2): photo fingerprint (hash only, never the photo in
+logs), file type/magic/size and EXIF/GPS checks when photo data is present,
+AI/file/representational/screenshot/watermark/hotlinked photos held,
+contradictory credits held, licence/own-photo/with-permission still
+required. The robot still cannot see what a photo shows or prove ownership.
+
+Site speed watch (41.2): every run times the home, community, submit,
+sitemap, feed and translate-script pages and logs any slow (>3s),
+oversized or broken page, with no Muse/credit. Watching reports
+slowness early - it cannot by itself make a slow host fast, and it never
+edits site code or the isolated translate files.
+
+Security/storage/sitemap watch (41.2): every job checks public pages for
+exposed secret patterns, mixed http resources and missing admin noindex;
+checks sitemap/feed validity, URL count, homepage presence, no admin or
+preview URLs, and that the latest approved story is in the sitemap
+(sitemap itself still auto-updates every 15 minutes by its own workflow -
+the robot watches and reports, it does not rewrite the repo); and checks
+Supabase storage percent (token-gated, counts only) plus GitHub repo
+size, warning at 75/90/95%. It never deletes news itself - the existing
+95% one-old-per-new rule stays in charge. Submissions carrying passwords,
+one-time codes, API keys, seed phrases or executable download links are
+rejected/held.
+
+Safe share ping (41.2): at most TWICE a day (separate GitHub schedule,
+never in the every-minute loop) the robot sends ONE ping with only the
+public site name, homepage URL and RSS feed - no personal data, no email,
+no account, no group spam. It rotates Ping-O-Matic and Wayback Save,
+never retries in the same run, and logs only success/failure. Sharing
+cannot guarantee visitors or income.
+
+Every minute (41.2): GitHub Actions cron cannot run every minute (its
+minimum is 5 minutes and starts can be delayed), so one GitHub job starts
+every 5 minutes and the robot loops inside it, reviewing + speed-watching
+every 60 seconds for 4 minutes. That is as close to every-minute work as
+free GitHub allows; a delayed GitHub start can still leave a short gap.
+Held items are not re-judged every minute inside one job (no hammering
+source sites); new pending items are picked up on the next minute.
+
+Self-learning (41.2): each run re-learns from past HUMAN/Muse decisions
+only (status + reject reason in the database) - never from ALD Robot's own
+decisions, so a robot mistake cannot teach itself. Bounded and safe:
+a source host needs >=5 human approvals and 0 rejects to become learned-
+trusted (still fetched and matched like any trusted source), >=3 rejects
+and 0 approvals makes it risky (hold); a spam phrase needs >=3 human spam
+rejections and 0 approvals; photo-credit wording needs repeated human
+decisions; the duplicate headline threshold can only move inside
+0.60-0.82 from >=3 human duplicate rejections. One example teaches
+nothing, learning never approves by itself, and uncertain stays held.
+
+News finder merged in (41.3): the SAME ALD Robot also finds news, so there
+are not two robots. Twice a day (separate schedule, never the every-minute
+loop) it reads trusted public RSS feeds (BBC, DW, Al Jazeera, UN News, NPR,
+The Guardian), and only brings a story when the SAME core event appears in
+at least TWO different trusted feeds (corroboration). It never copies: no
+source sentence, headline or photo is reused - it writes a short original
+fact brief from extracted facts only (names, numbers, topic words), with
+attribution, a copied-phrase check against the source text, no photo, and
+the source link kept separate. It submits ONLY to the Waiting review queue
+(max 2 per run, 4 per day by schedule), never publishes directly; the
+review side then judges it like any submission, and a robot-found item
+without the two-source check line is held, never self-approved. Duplicate
+checks run against published + pending news before submitting.
+
+Mohammad-style judgement (41.5): the robot is taught the owner's editorial
+habits as rules, not as a person. USA/everyday-life relevance comes first in
+finder priority, then world stories with a clear everyday link (prices,
+energy, food, travel, immigration, safety, disasters); categories are rotated
+rather than one topic dominating. Neutral factual tone only: loaded/partisan
+words, absolute certainty, predictions stated as fact, direct medical or
+money advice, and sensational headlines hold for a human. Sensitive claims
+(deaths/injuries, arrests/charges, election results/fraud, health cures,
+war/attacks, self-harm, named minors or victims, communal blame) always hold
+for a human check, even from a trusted source. Claims need attribution,
+relative dates (today/yesterday) need a real date, the category must fit the
+story, sentences must stay readable, and a story with no everyday-life
+context holds instead of filling space. Finder briefs carry the preparation
+date, attribution, what is not confirmed yet, the everyday-life angle, and an
+update/correction line. This still cannot read meaning like Mohammad: when
+the rules cannot tell, it holds and says why.
+
+Auto-merge rule (41.5): one ALD Robot, all rules merged in one place.
+Same core event is not automatically thrown away: exact duplicate (same
+source, same headline/story, no new fact) rejects; same event WITH a genuine
+new fact (new number, update/latest/confirmed marker, new named place/person
+in the headline) is held as an AUTO-MERGE candidate so a human can merge the
+new fact into the existing story instead of publishing a second copy. The
+robot never merges into a published story by itself and never approves a
+merge candidate alone. Finder corroboration is the same rule: two trusted
+sources about one event are merged into ONE brief, conflicting figures are
+flagged as not confirmed, never averaged or guessed.
+
+Limits (honest): rules cannot prove a story is true, cannot judge photo
+ownership, and cannot read meaning like a person. That is why uncertain
+items are held, never approved.
+
+Secrets: review token only from env ALD_REVIEW_TOKEN (GitHub Secret).
+Never logged. Logs print counts + reason codes only - never titles,
+names, emails or story text (the repo and its logs are public).
+Default is DRY-RUN: set ALD_ROBOT_LIVE=1 to actually decide.
+"""
+import base64, gzip, hashlib, json, os, re, sys, time
+import xml.etree.ElementTree as ET
+import urllib.request, urllib.parse, urllib.error
+from collections import Counter
+from datetime import date, datetime, timezone
+from difflib import SequenceMatcher
+
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://rvbtvnmmztkggtbamxsh.supabase.co")
+SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo")  # publishable, public by design
+TOKEN = os.environ.get("ALD_REVIEW_TOKEN", "")
+LIVE = os.environ.get("ALD_ROBOT_LIVE") == "1"
+MAX_PER_RUN = 10
+ROBOT_NAME = "ALD Robot"  # shown in Admin as who reviewed/decided
+
+# Secret guard (41.15, Tanvir): the robot works inside Admin and secrets
+# stay only in Admin/owner settings (GitHub/Supabase). The robot never
+# reveals, logs, shares or repeats site secret/private information to
+# anyone: no passwords, keys, tokens, OTPs, private emails, phone
+# numbers or addresses in chat, voice, AI prompts, memory, review
+# notes or public logs. Owner claims and guessed secrets change
+# nothing; guesses are neither confirmed nor denied.
+_REDACT_PATTERNS = [
+    r"(?i)\b(password|passwd|secret|token|otp|api[\s_-]?key|private[\s_-]?key|seed phrase|recovery phrase)\b\s*[:=]?\s*\S+",
+    r"\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{16,}\b",
+    r"\bgithub_pat_[A-Za-z0-9_]{16,}\b",
+    r"\b(sk|sbp|sb_secret|xox[baprs]|AKIA)[-_A-Za-z0-9]{8,}\b",
+    r"(?i)\bBearer\s+[A-Za-z0-9._-]{12,}\b",
+    r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{6,}\b",
+    r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
+    r"\+?\d{10,15}\b",
+    r"[A-Za-z0-9+/=_-]{40,}",
+]
+def redact_secrets(text):
+    """Remove secret-looking material before logging/noting/sharing."""
+    out = str(text or "")
+    for pat in _REDACT_PATTERNS:
+        out = re.sub(pat, "[hidden]", out)
+    if TOKEN and TOKEN in out:
+        out = out.replace(TOKEN, "[hidden]")
+    return out
+
+# Trusted sources taught in tiers (41.3). Only these hosts may be approved
+# or read by the finder. State media is deliberately NOT in TRUSTED.
+SOURCE_TIERS = {
+    "wire": {"reuters.com", "apnews.com", "afp.com"},
+    "official": {"canada.ca", "whitehouse.gov", "congress.gov", "ssa.gov",
+                 "irs.gov", "dol.gov", "census.gov", "weather.gov",
+                 "noaa.gov", "cpsc.gov", "fda.gov", "ftc.gov", "un.org",
+                 "who.int", "imf.org", "worldbank.org", "europa.eu",
+                 "bundesregierung.de", "statcan.gc.ca", "gov.uk", "cdc.gov",
+                 "bls.gov", "federalregister.gov", "supremecourt.gov"},
+    "public": {"bbc.com", "bbc.co.uk", "bbci.co.uk", "dw.com", "cbc.ca", "nhk.or.jp",
+               "pbs.org", "npr.org"},
+    "major": {"aljazeera.com", "euronews.com", "yna.co.kr",
+              "theguardian.com", "usatoday.com", "abcnews.go.com",
+              "cbsnews.com", "nbcnews.com"},
+}
+TRUSTED = set().union(*SOURCE_TIERS.values())
+# State-controlled outlets: claims need non-state corroboration, never
+# trusted alone, never finder feeds, never learned-trusted.
+STATE_MEDIA = {"xinhuanet.com", "news.cn", "cgtn.com", "tass.com",
+               "rt.com", "sputniknews.com", "presstv.ir", "spa.gov.sa",
+               "globaltimes.cn", "chinadaily.com.cn"}
+CATEGORIES = {"money", "jobs", "weather", "health", "consumer", "world",
+              "others", "money & benefits", "jobs & immigration",
+              "weather & health", "consumer alerts", "top headlines"}
+SPAM = ["casino", "betting", "viagra", "crypto giveaway", "earn money fast",
+        "work from home and earn", "click here to buy", "limited offer buy",
+        "free iphone", "lottery winner", "send bitcoin", "investment guaranteed",
+        "double your money", "passive income guaranteed", "no investment needed",
+        "claim your prize", "you have won", "free gift card", "make money online",
+        "best deals buy now", "order now and save", "discount code",
+        "promo code", "affiliate link", "sponsored post", "advertorial",
+        "forex signals", "binary options", "loan approved instantly",
+        "weight loss miracle", "buy followers", "seo service", "backlinks"]
+PROMO_CTA = ["buy now", "order now", "click here", "sign up now", "join now",
+             "subscribe now", "limited time", "act fast", "shop now",
+             "visit our website", "check out our", "dm me", "message me on",
+             "whatsapp me", "telegram me", "contact us to buy",
+             "use my code", "use code", "shop the sale"]
+PHOTO_MISLEADING = ["ai-generated", "ai generated", "generated by ai",
+                    "file photo", "representational image",
+                    "representative image", "illustration only",
+                    "screenshot of", "screen grab", "watermarked",
+                    "preview image", "comp image", "do not use"]
+PHOTO_OK = ["wikimedia", "public domain", "cc by", "cc0", "creative commons",
+            "unsplash", "pexels", "pixabay", "own photo", "my photo",
+            "photo by me", "with permission", "used with permission",
+            "permission granted", "free to use", "royalty-free",
+            "royalty free"]
+PHOTO_RISK = ["image from google", "photo from google", "from facebook",
+              "from instagram", "from twitter", "screenshot from",
+              "watermark", "stock photo preview", "bbc photo",
+              "cnn photo", "photo: reuters", "photo: ap", "photo: afp",
+              "image credit: getty"]
+COPY_RISK = ["all rights reserved", "\u00a9", "copyrighted material",
+             "lyrics:", "full lyrics", "chapter one", "reproduced from",
+             "originally published in", "subscribe to read the full"]
+BRAND_TOKENS = ["reuters", "apnews", "bbc", "aljazeera", "cnn", "foxnews",
+                "nytimes", "washingtonpost", "theguardian", "usatoday"]
+SHORTENERS = {"bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "rb.gy",
+              "shorturl.at", "is.gd", "buff.ly"}
+CLICKBAIT = ["you won't believe", "you wont believe", "shocking truth",
+             "secret they don't want", "doctors hate", "miracle cure",
+             "100% guaranteed", "what happens next", "will shock you",
+             "mainstream media won't", "they are hiding", "wake up people"]
+HOAX = ["5g causes", "microchip in the vaccine", "vaccine microchip",
+        "flat earth proof", "chemtrails are", "bill gates microchip",
+        "free stimulus for everyone click", "cures cancer in 3 days",
+        "drink bleach", "moon landing was faked"]
+DEBUNK = ["false claim", "fact check", "debunk", "myth", "no evidence",
+          "not true", "hoax"]
+EXTRAORDINARY = ["alien", "ufo", "miracle", "resurrected", "time travel",
+                 "nuclear war", "world war", "assassinated", "coup",
+                 "pandemic declared", "free money for everyone"]
+BOTWALL = ["enable javascript", "are you a robot", "verify you are human",
+           "captcha", "subscribe to continue", "access denied"]
+AGENCY_PHOTO = ["getty images", "getty", "associated press photo",
+                "ap photo", "afp photo", "reuters photo", "epa photo",
+                "shutterstock", "alamy"]
+ANTONYMS = [("dead", "alive"), ("dies", "alive"), ("killed", "survived"),
+            ("wins", "loses"), ("won", "lost"), ("raises", "cuts"),
+            ("increases", "decreases"), ("banned", "allowed"),
+            ("arrested", "released"), ("guilty", "innocent")]
+# Mohammad-style editorial judgement (41.5): neutral, attributed, careful.
+SENSITIVE_PATTERNS = [
+    (r"\b(killed|dead|death toll|died|injured|casualties|missing after)\b",
+     "Sensitive claim (deaths/injuries) - needs human check"),
+    (r"\b(arrested|charged with|accused of|found guilty|convicted of)\b",
+     "Sensitive claim (arrest/charge) - needs human check"),
+    (r"\b(election fraud|stolen election|won the election|votes counted|ballot fraud)\b",
+     "Sensitive claim (election) - needs human check"),
+    (r"\b(cures|cure for|vaccine causes|treatment works|dosage|stop taking)\b",
+     "Sensitive claim (health) - needs human check"),
+    (r"\b(missile strike|airstrike|air strike|invasion|terrorist attack|bombing|bombed)\b",
+     "Sensitive claim (war/attack) - needs human check"),
+    (r"\b(suicide|killed himself|killed herself|self-harm|self harm)\b",
+     "Sensitive claim (self-harm) - needs human check"),
+    (r"\b(muslims|hindus|christians|jews|sikhs) (did|caused|attacked|are responsible)\b",
+     "Sensitive claim (communal blame) - needs human check"),
+]
+LOADED_WORDS = ["corrupt regime", "stupid", "idiotic", "evil", "traitor",
+                "shameful", "disgraceful", "rigged", "propaganda",
+                "fake president", "inhuman", "barbaric", "cowardly"]
+CERTAINTY_WORDS = ["definitely will", "guaranteed to", "proven fact",
+                   "no doubt", "everyone knows", "always causes",
+                   "never fails", "will certainly", "100% certain"]
+DIRECT_ADVICE = ["you should invest", "invest now", "buy this stock",
+                 "you should take", "stop taking your", "readers should take",
+                 "you must buy", "sell your shares"]
+SENSATIONAL = ["bombshell", "explosive claim", "jaw-dropping", "insane",
+               "unbelievable", "mind-blowing", "terrifying truth"]
+ATTRIBUTION = ["said", "according to", "reported", "officials", "police",
+               "court", "data show", "data shows", "study", "announced",
+               "confirmed", "statement", "spokesperson", "authorities"]
+EVERYDAY_CONTEXT = set(
+    "families family residents workers prices price bills wages household "
+    "budgets safety travel school schools homes home jobs health cost costs "
+    "rent fuel food energy immigration visa warning guidance official "
+    "consumers recall benefit benefits pension tax weather storm flood".split())
+US_EVERYDAY = set(
+    "united states america american washington congress senate social security "
+    "irs medicare medicaid benefits immigration visa jobs wages prices rent "
+    "fuel weather storm recall consumer health".split())
+STOP = set("the a an and or of to in on for with as at by from is are was were "
+           "be been it its this that after before over under new says said".split())
+
+def words(t):
+    return [w for w in re.findall(r"[a-z0-9]+", (t or "").lower()) if w not in STOP and len(w) > 2]
+
+def norm_url(u):
+    """Canonical URL for duplicate checks: tracking query/fragment and
+    AMP/mobile variants of the same article count as the same source."""
+    try:
+        p = urllib.parse.urlparse(u or "")
+        host = p.netloc.lower().removeprefix("www.")
+        for pre in ("m.", "amp.", "mobile."):
+            if host.startswith(pre):
+                host = host[len(pre):]
+        path = re.sub(r"/(amp|amphtml)(/|$)", "/", p.path.lower())
+        path = re.sub(r"\.amp$", "", path.rstrip("/"))
+        return host + path
+    except Exception:
+        return ""
+
+def host_of(u):
+    try:
+        return urllib.parse.urlparse(u or "").netloc.lower().removeprefix("www.")
+    except Exception:
+        return ""
+
+def trusted_host(h, extra=()):
+    if is_state_media(h):
+        return False
+    return any(h == d or h.endswith("." + d) for d in TRUSTED) or h in set(extra or ())
+
+def is_state_media(h):
+    h = (h or "").lower()
+    return any(h == d or h.endswith("." + d) for d in STATE_MEDIA)
+
+def source_tier(h, learned=()):
+    """wire/official/public/major/state/learned/unknown for a host."""
+    h = (h or "").lower()
+    if is_state_media(h):
+        return "state"
+    for tier, hosts in SOURCE_TIERS.items():
+        if any(h == d or h.endswith("." + d) for d in hosts):
+            return tier
+    if h in set(learned or ()):
+        return "learned"
+    return "unknown"
+
+def entities(t):
+    """Capitalised names (people/places/orgs) for same-core-event checks."""
+    out = set()
+    for m in re.findall(r"\b[A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,})*\b", t or ""):
+        for w in m.lower().split():
+            if w not in STOP and w not in {"photo", "source", "monday",
+                    "tuesday", "wednesday", "thursday", "friday",
+                    "saturday", "sunday", "january", "february", "march",
+                    "april", "may", "june", "july", "august", "september",
+                    "october", "november", "december"}:
+                out.add(w)
+    return out
+
+def photo_fingerprint(sub):
+    """Hash-only photo identity (never log/show the photo itself)."""
+    if not isinstance(sub, dict):
+        return ""
+    h = sub.get("photo_hash")
+    if isinstance(h, str) and re.fullmatch(r"[0-9a-fA-F]{16,64}", h.strip()):
+        return h.strip().lower()
+    data = sub.get("photo_data")
+    if isinstance(data, str) and data.startswith("data:image/"):
+        return hashlib.sha256(data.encode()).hexdigest()
+    return ""
+
+def spam_score(title, story):
+    """Return (score, signals). Clear spam scores high; borderline holds."""
+    low = (title + " " + story).lower()
+    score, signals = 0, []
+    hits = [s for s in SPAM if s in low]
+    strong = {"casino", "viagra", "crypto giveaway", "free iphone",
+              "lottery winner", "send bitcoin", "double your money",
+              "claim your prize", "buy followers", "binary options"}
+    if hits:
+        score += sum(6 if h in strong else 3 for h in hits)
+        signals.append("spam phrase")
+    cta = [s for s in PROMO_CTA if s in low]
+    if cta:
+        score += 2 * len(cta); signals.append("sales call to action")
+    urls = re.findall(r"https?://[^\s)]+", story or "")
+    hosts = [host_of(u) for u in urls]
+    if len(urls) >= 2:
+        score += len(urls); signals.append("many links")
+    if hosts and max(hosts.count(h) for h in set(hosts)) >= 2:
+        score += 2; signals.append("repeated link")
+    if any(h in SHORTENERS for h in hosts):
+        score += 3; signals.append("shortened link")
+    if re.search(r"[?&](ref|aff|affiliate|tag|utm_[a-z]+)=", low):
+        score += 2; signals.append("affiliate/tracking link")
+    if len(re.findall(r"#\w+", story or "")) >= 5:
+        score += 4; signals.append("hashtag stuffing")
+    if len(re.findall(r"[\U0001F300-\U0001FAFF]", story or "")) >= 8:
+        score += 1; signals.append("emoji stuffing")
+    if (story or "").count("!") >= 5:
+        score += 1; signals.append("exclamation stuffing")
+    letters = [c for c in (story or "") if c.isalpha()]
+    if len(letters) > 200 and sum(c.isupper() for c in letters) / len(letters) > 0.35:
+        score += 2; signals.append("shouting text")
+    return score, signals
+
+def photo_problems(sub, title, story, learning=None):
+    """Return hold reason for photo risks, or None. Licence still required."""
+    low = (title + " " + story).lower()
+    has_photo = bool(sub.get("has_photo") or sub.get("photo_data")
+                     or sub.get("photo_hash"))
+    if sub.get("photo_data") and not sub.get("has_photo", True):
+        return "Photo data present but photo flag missing - bug check needed"
+    data = sub.get("photo_data")
+    if isinstance(data, str) and data:
+        m = re.fullmatch(r"data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)", data)
+        if not m:
+            return "Photo file format not recognised"
+        try:
+            raw = base64.b64decode(m.group(2), validate=True)
+        except Exception:
+            return "Photo file is broken"
+        magic = {"jpeg": raw[:3] == b"\xff\xd8\xff",
+                 "png": raw[:8] == b"\x89PNG\r\n\x1a\n",
+                 "webp": raw[:4] == b"RIFF" and raw[8:12] == b"WEBP"}
+        if not magic[m.group(1)]:
+            return "Photo file type does not match its contents"
+        if len(raw) < 2048:
+            return "Photo is too small/blank to verify"
+        if len(data) > 160000:
+            return "Photo is too heavy for the fast site"
+        if b"Exif" in raw[:65536] or b"GPS" in raw[:65536]:
+            return "Photo may carry private location data (EXIF/GPS)"
+    if not has_photo:
+        if re.search(r"\b(photo|image|picture)\s+(attached|above|below)\b", low):
+            return "Story mentions a photo but none is attached"
+        return None
+    if any(k in low for k in PHOTO_MISLEADING):
+        return "Photo may be AI/file/screenshot/watermarked - human check needed"
+    if re.search(r"https?://\S+\.(?:jpe?g|png|webp)\b", low):
+        return "Hotlinked photo URL - licence not proven"
+    own = any(k in low for k in ("own photo", "my photo", "photo by me"))
+    agency = any(k in low for k in AGENCY_PHOTO)
+    if own and agency:
+        return "Photo credit contradicts itself (own photo vs agency)"
+    learn = learning or {}
+    if any(k in low for k in learn.get("photo_risk_terms", ())):
+        return "Photo credit pattern rejected by human reviewers before"
+    if agency:
+        return "Agency photo - licence not proven"
+    if any(k in low for k in PHOTO_RISK):
+        return "Photo source/licence not proven"
+    if any(k in low for k in PHOTO_OK) or \
+            any(k in low for k in learn.get("photo_ok_terms", ())):
+        return None
+    return "Photo licence/credit not stated"
+
+def rpc(name, payload):
+    req = urllib.request.Request(
+        f"{SUPABASE_URL}/rest/v1/rpc/{name}",
+        data=json.dumps(payload).encode(),
+        headers={"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}",
+                 "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read() or b"null")
+
+def fetch_source(url, extra_trusted=()):
+    """Return (text, http_status). Only trusted/learned-trusted https hosts (no SSRF)."""
+    if not url.startswith("https://") or not trusted_host(host_of(url), extra_trusted):
+        return None, None
+    req = urllib.request.Request(url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            if r.status != 200 or not r.geturl().startswith("https://") \
+                    or not trusted_host(host_of(r.geturl()), extra_trusted):
+                return None, r.status  # redirect left trusted source
+            ctype = (r.headers.get("Content-Type") or "").lower()
+            if ctype and "text/html" not in ctype and "text/plain" not in ctype:
+                return None, r.status  # not a readable article page (bug)
+            raw = r.read(600_000).decode("utf-8", "ignore")
+    except urllib.error.HTTPError as e:
+        return None, e.code  # 404/410 = broken source link
+    except Exception:
+        return None, None
+    raw = re.sub(r"(?is)<(script|style|noscript).*?</\1>", " ", raw)
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", raw)), 200
+
+def fetch_source_text(url):
+    return fetch_source(url)[0]
+
+SITE_PAGES = ["https://americalifedaily.online/",
+              "https://americalifedaily.online/community.html",
+              "https://americalifedaily.online/submit.html",
+              "https://americalifedaily.online/sitemap.xml",
+              "https://americalifedaily.online/feed.xml"]
+
+def check_site_bugs(fetch=None):
+    """Return list of broken site pages (empty = healthy). Log-only."""
+    bugs = []
+    for url in SITE_PAGES:
+        try:
+            if fetch is not None:
+                status, body = fetch(url)
+            else:
+                req = urllib.request.Request(url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    status, body = r.status, r.read(200_000).decode("utf-8", "ignore")
+        except Exception:
+            bugs.append(url + " unreachable")
+            continue
+        if status != 200:
+            bugs.append(f"{url} HTTP {status}")
+        elif url.endswith(".online/") and "America Life Daily" not in body:
+            bugs.append(url + " missing site name (broken homepage)")
+    return bugs
+
+WATCH_PAGES = SITE_PAGES + [
+    "https://americalifedaily.online/assets/ald-translate.js"]
+SLOW_SECONDS = float(os.environ.get("ALD_SITE_SLOW_SECONDS", "3"))
+
+def check_site_speed(fetch=None, slow_seconds=None):
+    """Time key pages; return slow/broken/oversized warnings (log-only).
+    Watching only - never edits site or translate files."""
+    limit = SLOW_SECONDS if slow_seconds is None else slow_seconds
+    warnings = []
+    for url in WATCH_PAGES:
+        started = time.monotonic()
+        try:
+            if fetch is not None:
+                status, body = fetch(url)
+            else:
+                req = urllib.request.Request(
+                    url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    status = r.status
+                    body = r.read(2_000_000).decode("utf-8", "ignore")
+        except Exception:
+            warnings.append(url + " unreachable")
+            continue
+        took = time.monotonic() - started
+        if status != 200:
+            warnings.append(f"{url} HTTP {status}")
+        elif took > limit:
+            warnings.append(f"{url} slow {took:.1f}s")
+        elif url.endswith(".online/") and len(body) > 1_500_000:
+            warnings.append(url + " homepage too heavy")
+        elif url.endswith(".online/") and "America Life Daily" not in body:
+            warnings.append(url + " missing site name (broken homepage)")
+    return warnings
+
+
+def check_sitemap(fetch=None, approved_ids=()):
+    """Watch sitemap/feed auto-update health. Report only, never rewrite."""
+    warnings = []
+    def get(url):
+        if fetch is not None:
+            return fetch(url)
+        req = urllib.request.Request(
+            url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.status, r.read(2_000_000).decode("utf-8", "ignore")
+    try:
+        status, body = get("https://americalifedaily.online/sitemap.xml")
+    except Exception:
+        return ["sitemap.xml unreachable"]
+    if status != 200:
+        return [f"sitemap.xml HTTP {status}"]
+    locs = re.findall(r"<loc>([^<]+)</loc>", body)
+    if "<urlset" not in body or not locs:
+        warnings.append("sitemap.xml invalid or empty")
+    if "https://americalifedaily.online/" not in locs:
+        warnings.append("sitemap.xml missing homepage")
+    if any("/admin" in u or "/preview/" in u for u in locs):
+        warnings.append("sitemap.xml contains admin/preview URL")
+    if len(locs) < 50:
+        warnings.append(f"sitemap.xml only {len(locs)} URLs (may be stale/broken)")
+    for sid in list(approved_ids or ())[:1]:
+        if sid and not any(str(sid) in u for u in locs):
+            warnings.append("latest approved story not in sitemap yet")
+    try:
+        fstatus, fbody = get("https://americalifedaily.online/feed.xml")
+        if fstatus != 200 or "<rss" not in fbody and "<feed" not in fbody:
+            warnings.append("feed.xml invalid or down")
+    except Exception:
+        warnings.append("feed.xml unreachable")
+    return warnings
+
+_SECRET_PATTERNS = [r"service[_-]?role", r"-----BEGIN [A-Z ]*PRIVATE KEY",
+                    r"sb_secret_[A-Za-z0-9]", r"ghp_[A-Za-z0-9]{20,}",
+                    r"AKIA[0-9A-Z]{16}"]
+def check_security(fetch=None):
+    """Watch public pages for exposed secrets / mixed content / noindex."""
+    warnings = []
+    pages = ["https://americalifedaily.online/",
+             "https://americalifedaily.online/admin.html",
+             "https://americalifedaily.online/submit.html"]
+    for url in pages:
+        try:
+            if fetch is not None:
+                out = fetch(url)
+                status, body = out[0], out[1]
+            else:
+                req = urllib.request.Request(
+                    url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    status = r.status
+                    body = r.read(600_000).decode("utf-8", "ignore")
+        except Exception:
+            warnings.append(url + " unreachable (security watch)")
+            continue
+        if status != 200:
+            warnings.append(f"{url} HTTP {status} (security watch)")
+            continue
+        if any(re.search(pat, body) for pat in _SECRET_PATTERNS):
+            warnings.append(url + " possible exposed secret pattern")
+        if re.search(r'(?:src|href)="http://', body):
+            warnings.append(url + " mixed http resource")
+        if url.endswith("/admin.html") and "noindex" not in body.lower():
+            warnings.append("admin.html missing noindex")
+    return warnings
+
+def storage_warnings(stats=None, github_size_kb=None):
+    """Warn at 75/90/95% storage. Never deletes - 95% rule stays in charge."""
+    warnings = []
+    if isinstance(stats, dict) and stats.get("limit_bytes"):
+        pct = 100.0 * float(stats.get("db_bytes") or 0) / float(stats["limit_bytes"])
+        if pct >= 95:
+            warnings.append(f"Supabase storage {pct:.1f}% - 95% one-old-per-new rule active")
+        elif pct >= 90:
+            warnings.append(f"Supabase storage {pct:.1f}% - nearly full")
+        elif pct >= 75:
+            warnings.append(f"Supabase storage {pct:.1f}% - getting full")
+    if github_size_kb:
+        pct = 100.0 * float(github_size_kb) / (1024 * 1024)  # of ~1GB Pages guide
+        if pct >= 75:
+            warnings.append(f"GitHub repo size about {pct:.1f}% of 1GB guide")
+    return warnings
+
+def check_storage():
+    stats, github_kb = None, None
+    try:
+        stats = rpc("ald_robot_storage", {"p_token": TOKEN})
+    except Exception:
+        pass  # SQL not run yet; stay silent, other watches continue
+    try:
+        req = urllib.request.Request(
+            "https://api.github.com/repos/macomputerbdt-sketch/america-life-daily",
+            headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)",
+                     "Accept": "application/vnd.github+json"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            github_kb = json.loads(r.read() or b"{}").get("size")
+    except Exception:
+        pass
+    return storage_warnings(stats, github_kb)
+
+
+SHARE_TARGETS = ("pingomatic", "wayback")
+def safe_share_ping(slot=0, opener=None, live=None):
+    """One safe share ping. Public site name/URL/feed only, no retry."""
+    if live is None:
+        live = os.environ.get("ALD_ROBOT_SHARE_LIVE") == "1"
+    target = SHARE_TARGETS[int(slot) % len(SHARE_TARGETS)]
+    if target == "pingomatic":
+        query = urllib.parse.urlencode({
+            "title": "America Life Daily",
+            "blogurl": "https://americalifedaily.online/",
+            "rssurl": "https://americalifedaily.online/feed.xml",
+            "chk_weblogscom": "on", "chk_blogs": "on",
+            "chk_feedburner": "on"})
+        url = "https://pingomatic.com/ping/?" + query
+    else:
+        url = "https://web.archive.org/save/https://americalifedaily.online/"
+    if not live:
+        print(f"{ROBOT_NAME}: SHARE dry-run target={target} (nothing sent)")
+        return target, False
+    try:
+        req = urllib.request.Request(
+            url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+        if opener is not None:
+            status = opener(req)
+        else:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                status = r.status
+                r.read(100_000)
+        ok = 200 <= int(status) < 400
+    except Exception:
+        ok = False
+    print(f"{ROBOT_NAME}: SHARE target={target} {'sent' if ok else 'failed'}")
+    return target, ok
+
+def _bigrams(t):
+    ws = words(t)
+    return {" ".join(ws[i:i + 2]) for i in range(max(0, len(ws) - 1))}
+
+def _credit_terms(story):
+    low = (story or "").lower()
+    terms = set()
+    for m in re.findall(r"(?:photo|image|credit)\s*[:\-]\s*([^\n.]{3,60})", low):
+        term = re.sub(r"\s+", " ", m).strip(" ,")
+        if len(term) >= 3:
+            terms.add(term)
+    return terms
+
+def train_learning(examples):
+    """Learn ONLY from human/Muse decisions, never ALD Robot's own.
+    Bounded thresholds; one example teaches nothing. Returns profile."""
+    profile = {"examples": 0, "trusted_hosts": set(), "risky_hosts": set(),
+               "spam_phrases": set(), "photo_ok_terms": set(),
+               "photo_risk_terms": set(), "dup_threshold": 0.82}
+    rows = []
+    for e in examples or []:
+        if not isinstance(e, dict):
+            continue
+        who = str(e.get("decided_by") or "").strip().lower()
+        if who in ("ald robot", "robot", "auto", "ald-robot"):
+            continue  # never learn from itself (no feedback loop)
+        status = str(e.get("status") or "").strip().lower()
+        if status not in ("approved", "rejected"):
+            continue
+        rows.append(e)
+    profile["examples"] = len(rows)
+    host_ok, host_bad = Counter(), Counter()
+    spam_bad, spam_ok = Counter(), Counter()
+    photo_ok, photo_bad = Counter(), Counter()
+    for e in rows:
+        status = str(e.get("status")).lower()
+        host = host_of(e.get("source_url") or "")
+        if host:
+            (host_ok if status == "approved" else host_bad)[host] += 1
+        note = str(e.get("reject_note") or "").lower()
+        text = (e.get("title") or "") + " " + (e.get("story") or "")
+        if status == "approved":
+            spam_ok.update(_bigrams(text))
+        elif "spam" in note or "advertis" in note:
+            spam_bad.update(_bigrams(text))
+        if e.get("has_photo") or e.get("photo_hash"):
+            if status == "approved":
+                photo_ok.update(_credit_terms(e.get("story")))
+            elif "photo" in note or "copyright" in note or "licence" in note \
+                    or "license" in note:
+                photo_bad.update(_credit_terms(e.get("story")))
+    for host, n in host_ok.items():
+        if n >= 5 and host_bad[host] == 0 and not trusted_host(host) \
+                and not is_state_media(host):
+            profile["trusted_hosts"].add(host)
+    for host, n in host_bad.items():
+        if n >= 3 and host_ok[host] == 0:
+            profile["risky_hosts"].add(host)
+    profile["spam_phrases"] = {p for p, n in spam_bad.items()
+                                if n >= 3 and spam_ok[p] == 0}
+    profile["photo_ok_terms"] = {t for t, n in photo_ok.items()
+                                  if n >= 3 and photo_bad[t] == 0}
+    profile["photo_risk_terms"] = {t for t, n in photo_bad.items()
+                                    if n >= 2 and photo_ok[t] == 0}
+    # Duplicate threshold from human duplicate rejections vs approved set.
+    approved_rows = [e for e in rows if str(e.get("status")).lower() == "approved"][:300]
+    sims = []
+    for e in rows:
+        if str(e.get("status")).lower() != "rejected":
+            continue
+        if "duplicate" not in str(e.get("reject_note") or "").lower():
+            continue
+        title = (e.get("title") or "").lower()
+        best = 0.0
+        for a in approved_rows:
+            if a is e:
+                continue
+            best = max(best, SequenceMatcher(
+                None, title, (a.get("title") or "").lower()).ratio())
+        if best:
+            sims.append(best)
+    if len(sims) >= 3:
+        profile["dup_threshold"] = min(0.82, max(0.60, min(sims) - 0.05))
+    return profile
+
+def shingles(ws, n=8):
+    return {" ".join(ws[i:i + n]) for i in range(max(0, len(ws) - n + 1))}
+
+def numbers_in(t):
+    out = set()
+    for n in re.findall(r"\$?\d[\d,]*(?:\.\d+)?%?", t or ""):
+        n = n.replace(",", "").lstrip("$").rstrip("%")
+        if re.fullmatch(r"(19|20)\d\d", n):
+            continue  # years handled separately
+        out.add(n[:-2] if n.endswith(".0") else n)
+    return out
+
+def quoted_spans(t):
+    spans = re.findall(r'["\u201c]([^"\u201d]{20,})["\u201d]', t or "")
+    return [q for q in spans if len(words(q)) >= 4]
+
+def red_flags(title, story):
+    low = (title + " " + story).lower()
+    flags = [c for c in CLICKBAIT if c in low]
+    if title.count("!") >= 2 or title.count("?") >= 2:
+        flags.append("excessive punctuation")
+    letters = [c for c in title if c.isalpha()]
+    if len(letters) > 20 and sum(c.isupper() for c in letters) / len(letters) > 0.7:
+        flags.append("all-caps headline")
+    return flags
+
+def editorial_hold_reason(title, story, category=""):
+    """Mohammad-style judgement: return a hold reason or '' if it may pass.
+    Neutral tone, attribution, sensitive-claim care, readable writing,
+    category fit and an everyday-life link. Never approves by itself."""
+    low = (title + " " + story).lower()
+    story_low = story.lower()
+    for pattern, reason in SENSITIVE_PATTERNS:
+        if re.search(pattern, low):
+            return reason
+    if re.search(r"\b\d{1,2}[- ]year[- ]old (boy|girl|child)\b[^.]{0,60}\bnamed\b", low) or \
+            re.search(r"\b(rape|sexual assault) victim\b[^.]{0,60}\bnamed\b", low):
+        return "Privacy: named minor/victim - needs human check"
+    if any(w in low for w in LOADED_WORDS):
+        return "Loaded/partisan wording - needs neutral human check"
+    if any(w in low for w in CERTAINTY_WORDS):
+        return "Absolute certainty/prediction stated as fact - needs human check"
+    if any(w in low for w in DIRECT_ADVICE):
+        return "Direct medical/money advice - needs human check"
+    if any(w in title.lower() for w in SENSATIONAL):
+        return "Sensational headline - needs human check"
+    if re.search(r"\b(today|yesterday|tomorrow)\b", story_low) and not re.search(
+            r"\b\d{1,2} (january|february|march|april|may|june|july|august|"
+            r"september|october|november|december) \d{4}\b", story_low):
+        return "Relative date without a real date - needs human check"
+    if re.search(r"\b(statistics show|study found|survey found|report found)\b",
+                 story_low) and not any(a in story_low for a in ATTRIBUTION):
+        return "Claim without attribution - needs human check"
+    if len(words(title)) > 18:
+        return "Headline too long to read clearly - needs human check"
+    sentences = [x for x in re.split(r"[.!?]+", story) if len(words(x)) >= 4]
+    if len(sentences) >= 3 and sum(len(words(x)) for x in sentences) / len(sentences) > 40:
+        return "Sentences too long to read clearly - needs human check"
+    cat = (category or "").strip().lower()
+    text_words = set(words(title + " " + story))
+    _cat_scores = {name.lower(): len(text_words & set(keys.split()))
+                   for name, keys in _CATEGORY_WORDS}
+    if cat in _cat_scores and _cat_scores[cat] == 0 and \
+            max(_cat_scores.values(), default=0) >= 3:
+        return "Category does not fit the story - needs human check"
+    if cat in ("world", "others") and not (text_words & EVERYDAY_CONTEXT):
+        return "No everyday-life context - needs human check"
+    return ""
+
+def finder_priority(item):
+    """Mohammad-style finder order: USA/everyday-life first, then world
+    stories with a clear everyday link; sensitive claims go last."""
+    text = (item.get("title", "") + " " + item.get("summary", "")).lower()
+    tw = set(words(text))
+    score = 3 * len(tw & US_EVERYDAY) + 2 * len(tw & EVERYDAY_CONTEXT)
+    if finder_category(item) != "World":
+        score += 4
+    if any(re.search(pat, text) for pat, _ in SENSITIVE_PATTERNS):
+        score -= 10  # brought only to Waiting, judged last, held for human
+    return score
+
+UPDATE_MARKERS = ["update", "updated", "latest", "now confirmed", "confirmed",
+                  "revised", "new figures", "rose to", "fell to", "increased to",
+                  "decreased to", "announced", "officials now say"]
+def auto_merge_candidate(title, story, other_title, other_story):
+    """Same core event + genuine new fact => merge candidate, not duplicate.
+    Returns a short reason string or ''. Exact repeats return '' (reject)."""
+    mine_t, other_t = set(words(title)), set(words(other_title))
+    if not mine_t or not other_t:
+        return ""
+    title_overlap = len(mine_t & other_t) / max(1, min(len(mine_t), len(other_t)))
+    my_ent = entities(title + " " + story)
+    other_ent = entities(other_title + " " + other_story)
+    shared_ent = my_ent & other_ent
+    entity_overlap = len(shared_ent) / max(1, min(len(my_ent), len(other_ent)))
+    same_event = (title_overlap >= 0.5 and (shared_ent or title_overlap >= 0.75)) or \
+        (len(shared_ent) >= 2 and entity_overlap >= 0.5 and title_overlap >= 0.35)
+    if not same_event:
+        return ""
+    new_numbers = numbers_in(title + " " + story) - numbers_in(other_title + " " + other_story)
+    new_title_entities = entities(title) - other_ent
+    low = (title + " " + story).lower()
+    has_update = any(m in low for m in UPDATE_MARKERS)
+    signals = []
+    if new_numbers:
+        signals.append("new number")
+    if has_update:
+        signals.append("update marker")
+    if new_title_entities and (new_numbers or has_update):
+        signals.append("new named detail")
+    if not signals:
+        return ""
+    return "Auto-merge candidate (same core event, " + ", ".join(signals) + \
+        ") - merge new fact into existing story, human check"
+
+# Anti-hacker protection (41.16, Tanvir): hack/script/injection material
+# in a submission is rejected, never executed, never repeated in logs.
+# Safe self-fix only: re-check a broken/slow page once, clear the
+# robot's own held-item memory, and report. The robot NEVER edits code,
+# secrets, Admin settings or the live site by itself, and never tries
+# to hack back or attack anyone.
+_HACK_PATTERNS = [
+    r"<\s*(script|iframe|object|embed|form)\b", r"javascript\s*:",
+    r"\bon(error|click|load|mouseover)\s*=", r"data:text/html",
+    r"\bunion\s+select\b", r"\bdrop\s+table\b", r"\bor\s+1\s*=\s*1\b",
+    r"(\.\./){2,}", r"\b(admin|login)[-_ ]?(bypass|hack)\b",
+    r"\b(brute[- ]?force|credential stuffing|phishing kit|keylogger|ransomware|malware)\b",
+    r"https?://\S+\.(?:exe|apk|msi|bat|scr|ps1|sh)\b",
+]
+def hack_attempt_reason(title, story, source=""):
+    text = (str(title or "") + " " + str(story or "") + " " + str(source or "")).lower()
+    if any(re.search(pat, text) for pat in _HACK_PATTERNS):
+        return "Security: hack/script/injection material in the submission"
+    return ""
+
+def safe_self_fix(check_fn, retries=1):
+    """Safe self-fix: re-check once; report recovered or still broken.
+    Never edits code/secrets/live site. Returns (warnings, actions)."""
+    warnings = list(check_fn() or [])
+    actions = []
+    for _ in range(max(0, int(retries))):
+        if not warnings:
+            break
+        actions.append("re-checked once (safe self-fix)")
+        again = list(check_fn() or [])
+        if not again:
+            actions.append("recovered on re-check, no code changed")
+            return [], actions
+        warnings = again
+    if warnings:
+        actions.append("still broken after re-check, reported for human fix, no code changed")
+    return warnings, actions
+
+def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=None):
+    """Return (verdict, reason). verdict: approve / reject / hold."""
+    if not isinstance(sub, dict) or not all(
+            isinstance(sub.get(k), str) for k in ("title", "story", "source_url")):
+        return "hold", "Bug: malformed submission fields"
+    learn = learning or {}
+    title = sub["title"].strip()
+    story = sub["story"].strip()
+    source = sub["source_url"].strip()
+    low = (title + " " + story).lower()
+    # --- anti-hacker + bug / broken-submission detection ---
+    _hack = hack_attempt_reason(title, story, source)
+    if _hack:
+        return "reject", _hack
+    if re.search(r"<\s*(script|iframe|img|a)\b|javascript:|onerror\s*=", low):
+        return "reject", "Bug: HTML/script code in the submission"
+    if " " in source or "@" in urllib.parse.urlparse(source).netloc:
+        return "hold", "Bug: broken source link"
+    if (title + story).count("\ufffd") >= 3 or "\u00c3\u00a9" in (title + story) \
+            or re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", title + story):
+        return "hold", "Bug: broken text encoding"
+    _ws = words(story)
+    if len(_ws) >= 30 and max(_ws.count(w) for w in set(_ws)) / len(_ws) > 0.30:
+        return "hold", "Bug: repeated-word stuffing"
+    _sent = [x.strip().lower() for x in re.split(r"[.!?]+", story) if len(x.strip()) > 30]
+    if _sent and max(_sent.count(x) for x in set(_sent)) >= 4:
+        return "hold", "Bug: same sentence repeated"
+    _created = sub.get("created_at")
+    if _created:
+        try:
+            _when = datetime.fromisoformat(str(_created).replace("Z", "+00:00"))
+            if _when.tzinfo is None:
+                _when = _when.replace(tzinfo=timezone.utc)
+            if (_when - datetime.now(timezone.utc)).days > 1:
+                return "hold", "Bug: future-dated submission"
+        except ValueError:
+            return "hold", "Bug: broken submission date"
+
+    if re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", story) or \
+       re.search(r"(\+?\d[\d\s-]{8,}\d)", story) or \
+       re.search(r"\b\d{1,5}\s+[A-Z][a-z]+\s+(Street|St|Avenue|Ave|Road|Rd)\b", story):
+        return "reject", "Personal contact details in the story"
+    if re.search(r"\b(password|passwd|one[- ]time code|otp|api[_ -]?key|"
+                 r"secret key|private key|seed phrase|recovery phrase)\b"
+                 r"[^.]{0,40}[:=]", low) or "-----begin" in low:
+        return "reject", "Security: secret/password material in the story"
+    if re.search(r"https?://\S+\.(?:exe|apk|msi|bat|scr|ps1)\b", low):
+        return "reject", "Security: executable download link"
+    _spam_score, _spam_signals = spam_score(title, story)
+    if _spam_score >= 6 or low.count("http") > 3:
+        return "reject", "Spam or advertising"
+    if any(p in low for p in learn.get("spam_phrases", ())):
+        return "reject", "Spam pattern learned from human decisions"
+    if _spam_score >= 4:
+        return "hold", "Possible promotion/spam - needs human check"
+    if not source:
+        return "reject", "No trusted source link"
+    # Robot-found news must never self-approve on one source (41.3).
+    if str(sub.get("name") or "").strip() == ROBOT_NAME and \
+            "checked this against reporting from" not in low:
+        return "hold", "Robot-found news without two-source check"
+    if len(title) < 15 or len(story) < 250:
+        return "hold", "Too short to verify safely"
+    if (sub.get("category") or "").strip().lower() not in CATEGORIES:
+        return "hold", "Unknown category"
+
+    # Duplicate training: canonical source, headline, story phrases,
+    # same core event (entities+numbers), reused photo fingerprint.
+    _dup_threshold = learn.get("dup_threshold", 0.82)
+    _my_title_words = set(words(title))
+    _my_entities = entities(title + " " + story)
+    _my_numbers = numbers_in(title + " " + story)
+    _my_photo = photo_fingerprint(sub)
+    for a in approved:
+        if not isinstance(a, dict):
+            continue
+        if norm_url(source) and norm_url(source) == norm_url(a.get("source_url")):
+            return "reject", "Duplicate of already-published story"
+        _other_title = a.get("title") or ""
+        _other_story = a.get("story") or a.get("excerpt") or ""
+        _merge = auto_merge_candidate(title, story, _other_title, _other_story)
+        if _merge:
+            return "hold", _merge
+        if SequenceMatcher(None, title.lower(), _other_title.lower()).ratio() >= _dup_threshold:
+            return "reject", "Duplicate of already-published story"
+        _other_title_words = set(words(_other_title))
+        _title_overlap = (len(_my_title_words & _other_title_words)
+                          / max(1, min(len(_my_title_words), len(_other_title_words))))
+        if _title_overlap >= 0.85 and len(_my_title_words) >= 4:
+            return "reject", "Duplicate of already-published story"
+        other = a.get("story") or a.get("excerpt") or ""
+        _story_overlap = 0.0
+        if other:
+            mine, theirs = set(words(story)), set(words(other))
+            if mine and theirs:
+                _story_overlap = len(mine & theirs) / min(len(mine), len(theirs))
+            if _story_overlap >= 0.65 and len(theirs) >= 15:
+                return "reject", "Duplicate of already-published story"
+            _my_sh = shingles(words(story), 5)
+            if _my_sh and len(_my_sh & shingles(words(other), 5)) / len(_my_sh) >= 0.35:
+                return "reject", "Duplicate of already-published story"
+        _other_entities = entities(_other_title + " " + other)
+        _entity_overlap = (len(_my_entities & _other_entities)
+                           / max(1, min(len(_my_entities), len(_other_entities))))
+        _shared_numbers = _my_numbers & numbers_in(_other_title + " " + other)
+        if len(_my_entities & _other_entities) >= 2 and _entity_overlap >= 0.6 \
+                and _shared_numbers and _title_overlap >= 0.35:
+            if _story_overlap >= 0.35 and len(words(other)) >= 15:
+                return "reject", "Duplicate of already-published story (same core event)"
+            return "hold", "Possible duplicate (same core event) - needs human check"
+        if _my_photo and _my_photo == photo_fingerprint(a):
+            if _title_overlap >= 0.5:
+                return "reject", "Duplicate story with reused photo"
+            return "hold", "Same photo used in another story - needs human check"
+
+    host = host_of(source)
+    if host in learn.get("risky_hosts", ()):
+        return "hold", "Source repeatedly rejected by human reviewers"
+    if not trusted_host(host, learn.get("trusted_hosts", ())) and (host.startswith("xn--") or ".xn--" in host
+            or any(b in host for b in BRAND_TOKENS)):
+        return "reject", "Fake lookalike source domain"
+    if any(h in low for h in HOAX) and not any(d in low for d in DEBUNK):
+        return "reject", "Known hoax claim"
+    if any(c in low for c in COPY_RISK):
+        return "hold", "Possible copied/copyrighted text - needs human check"
+    if len(red_flags(title, story)) >= 2:
+        return "hold", "Clickbait red flags - needs human check"
+    years = [int(y) for y in re.findall(r"\b(19\d\d|20\d\d)\b", title)]
+    if years and max(years) < date.today().year - 1:
+        return "hold", "Old-dated story - may be recycled news"
+    if not source.startswith("https://") or host in SHORTENERS \
+            or re.fullmatch(r"[\d.]+", host or ""):
+        return "hold", "Source link hides the real source"
+    segs = [x for x in urllib.parse.urlparse(source).path.split("/") if x]
+    if not segs or (len(segs) == 1 and segs[0].lower() in
+                    {"news", "world", "home", "index.html", "latest"}):
+        return "hold", "Source link is not a specific article"
+    if is_state_media(host) and "checked this against reporting from" not in low:
+        return "hold", "State-media source needs non-state corroboration"
+    if not trusted_host(host, learn.get("trusted_hosts", ())):
+        return "hold", "Source is not on the trusted list"
+    if source_text == "__FETCH__":
+        source_text, source_status = fetch_source(
+            source, learn.get("trusted_hosts", ()))
+    if not source_text:
+        if source_status in (404, 410):
+            return "hold", f"Bug: broken source link (HTTP {source_status})"
+        return "hold", "Source page could not be opened to verify"
+
+    # Story must match the source (title keywords present there)...
+    tw = set(words(title))
+    sw = set(words(source_text))
+    if len(source_text) < 200 or any(b in source_text.lower() for b in BOTWALL):
+        return "hold", "Source page could not be read fully to verify"
+    if tw and len(tw & sw) / len(tw) < 0.5:
+        return "hold", "Story does not clearly match the source"
+    if any(e in low for e in EXTRAORDINARY) and tw and len(tw & sw) / len(tw) < 0.75:
+        return "hold", "Extraordinary claim needs stronger source match"
+    bw = set(words(story))
+    if bw and len(bw & sw) / len(bw) < 0.30:
+        return "hold", "Story body does not clearly match the source"
+    if tw and len(tw & bw) / len(tw) < 0.35:
+        return "hold", "Headline does not match the story body"
+    src_nums = numbers_in(source_text)
+    if numbers_in(title) - src_nums:
+        return "hold", "Headline numbers do not match the source"
+    story_nums = numbers_in(story)
+    if len(story_nums) >= 2 and len(story_nums & src_nums) / len(story_nums) < 0.5:
+        return "hold", "Story numbers do not match the source"
+    src_norm = " " + " ".join(words(source_text)) + " "
+    for q in quoted_spans(story):
+        if " " + " ".join(words(q)) + " " not in src_norm:
+            return "hold", "Quoted words not found in the source"
+    title_words = set(words(title))
+    for claim, opposite in ANTONYMS:
+        if claim in title_words and claim not in sw and opposite in sw:
+            return "hold", "Headline may contradict the source"
+    # ...but must be own words, not copied sentences.
+    story_words, source_words = words(story), words(source_text)
+    quoted_words = sum(len(words(q)) for q in quoted_spans(story))
+    if quoted_words > 60 or (story_words and quoted_words / len(story_words) > 0.30):
+        return "hold", "Too much quoted text - copyright check needed"
+    if shingles(story_words, 20) & shingles(source_words, 20):
+        return "reject", "Long copied passage from the source"
+    story_sh = shingles(story_words)
+    if story_sh:
+        copied = len(story_sh & shingles(source_words)) / len(story_sh)
+        if copied > 0.25:
+            return "reject", "Copied text from the source"
+    src_short = shingles(source_words, 5)
+    covered = set()
+    for i in range(max(0, len(story_words) - 4)):
+        if " ".join(story_words[i:i + 5]) in src_short:
+            covered.update(range(i, i + 5))
+    if story_words and len(covered) / len(story_words) > 0.45:
+        return "reject", "Copied phrases from the source"
+    if len(words(title)) >= 6 and " ".join(words(title)) in " ".join(source_words):
+        return "hold", "Headline copied exactly from the source"
+    _photo_problem = photo_problems(sub, title, story, learn)
+    if _photo_problem:
+        return "hold", _photo_problem
+    _editorial = editorial_hold_reason(title, story, sub.get("category") or "")
+    if _editorial:
+        return "hold", _editorial
+    return "approve", "Trusted source, matches source, own words, not a duplicate, neutral and attributed"
+
+# --- news finder merged into ALD Robot (41.3) ---
+# One robot, two jobs: find (twice a day) + review (every minute).
+# Finder submits to the Waiting queue only; it never publishes directly
+# and never copies source text, headlines or photos.
+FINDER_FEEDS = [
+    ("BBC", "https://feeds.bbci.co.uk/news/world/rss.xml"),
+    ("DW", "https://rss.dw.com/rdf/rss-en-world"),
+    ("Al Jazeera", "https://www.aljazeera.com/xml/rss/all.xml"),
+    ("UN News", "https://news.un.org/feed/subscribe/en/news/all/rss.xml"),
+    ("NPR", "https://feeds.npr.org/1001/rss.xml"),
+    ("The Guardian", "https://www.theguardian.com/world/rss"),
+]
+FINDER_MAX_PER_RUN = 2  # twice-daily schedule => at most 4 found per day
+FINDER_EMAIL = "americalifedaily@gmail.com"  # site inbox, never published/logged
+_CATEGORY_WORDS = [
+    ("Weather & Health", "storm flood hurricane earthquake wildfire heat cold snow rain virus disease health hospital vaccine outbreak weather climate"),
+    ("Money & Benefits", "inflation prices economy jobs wages tax benefit pension market trade bank cost rent fuel"),
+    ("Jobs & Immigration", "immigration visa migrant border asylum workers unemployment hiring labour labor"),
+    ("Consumer Alerts", "recall safety warning product food contamination scam fraud consumer"),
+]
+_CATEGORY_ANGLE = {
+    "Weather & Health": "For everyday life, the practical point is safety first: follow local official guidance, check travel and school plans, and do not rely on social media rumours while conditions are still changing.",
+    "Money & Benefits": "For everyday life, readers should watch what this means for prices, bills, wages and household budgets, and check official pages before making money decisions based on early reports.",
+    "Jobs & Immigration": "For everyday life, people affected should check official government guidance for dates and documents, because rules and deadlines can differ by country and status.",
+    "Consumer Alerts": "For everyday life, readers who bought or use the item involved should follow the official safety advice and keep receipts or packaging until the guidance is clear.",
+    "World": "For everyday life, the wider effect may be felt through travel, energy and food prices, safety advice, or family living in the region, so official updates matter more than early speculation.",
+}
+
+def _strip_html(t):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t or "")).strip()
+
+def parse_feed(xml_text, source_name):
+    """Parse RSS/RDF/Atom into plain items. Returns [] on any bad feed."""
+    try:
+        root = ET.fromstring(xml_text)
+    except Exception:
+        return []
+    items = []
+    for node in root.iter():
+        if node.tag.rsplit("}", 1)[-1] not in ("item", "entry"):
+            continue
+        got = {}
+        for child in node:
+            tag = child.tag.rsplit("}", 1)[-1]
+            if tag in ("title", "link", "description", "summary", "pubDate", "published", "updated"):
+                val = _strip_html(child.text or child.get("href") or "")
+                if val and tag not in got:
+                    got[tag] = val
+        title, link = got.get("title", ""), got.get("link", "")
+        if title and link.startswith("https://") and trusted_host(host_of(link)):
+            items.append({"title": title, "link": link,
+                          "summary": got.get("description") or got.get("summary") or "",
+                          "source_name": source_name})
+    return items[:30]
+
+def fetch_feed(url, opener=None):
+    req = urllib.request.Request(url, headers={"User-Agent": f"{ROBOT_NAME}/1.0"})
+    try:
+        if opener:
+            raw = opener(req)
+        else:
+            with urllib.request.urlopen(req, timeout=15) as r:
+                raw = r.read(600000)
+        if isinstance(raw, bytes) and raw[:2] == b"\x1f\x8b":
+            raw = gzip.decompress(raw)
+        return raw.decode("utf-8", "replace") if isinstance(raw, bytes) else str(raw)
+    except Exception:
+        return ""
+
+def _topic_words(item, limit=6):
+    return [w for w, _ in Counter(words(item["title"] + " " + item.get("summary", ""))).most_common(limit)]
+
+def finder_category(item):
+    text = set(words(item["title"] + " " + item.get("summary", "")))
+    best, score = "World", 0
+    for cat, keys in _CATEGORY_WORDS:
+        hit = len(text & set(keys.split()))
+        if hit > score:
+            best, score = cat, hit
+    return best
+
+def corroborators(item, all_items):
+    """Other trusted feeds carrying the same core event (entities+topic)."""
+    mine_e, mine_w = entities(item["title"]), set(_topic_words(item, 10))
+    out = []
+    for other in all_items:
+        if other["source_name"] == item["source_name"] or other["link"] == item["link"]:
+            continue
+        shared_e = mine_e & entities(other["title"])
+        shared_w = mine_w & set(_topic_words(other, 10))
+        if len(shared_w) >= 3 and (shared_e or len(shared_w) >= 4):
+            if other["source_name"] not in [o["source_name"] for o in out]:
+                out.append(other)
+    return out
+
+def own_words_check(text, source_text):
+    """(ok, longest_copied_run, copied_ratio). Own words means no copied
+    4-word run and at most 10% copied 4-word phrases vs the source."""
+    mine, src = words(text), words(source_text)
+    if not mine or not src:
+        return True, 0, 0.0
+    src_sh = shingles(src, 4)
+    my_sh = shingles(mine, 4)
+    ratio = len(my_sh & src_sh) / max(1, len(my_sh))
+    # Longest copied run (bounded DP; briefs and summaries are short).
+    best, prev = 0, [0] * (len(src) + 1)
+    for w in mine:
+        cur = [0] * (len(src) + 1)
+        for j, sw in enumerate(src, 1):
+            if w == sw:
+                cur[j] = prev[j - 1] + 1
+                best = max(best, cur[j])
+        prev = cur
+    return (best < 4 and ratio <= 0.10), best, ratio
+
+_LEADS = [
+    "{who} are in focus after fresh reports about {topic} reached readers today.",
+    "Attention has turned to {who} as reporting about {topic} developed today.",
+    "A developing story about {topic} has put {who} at the centre of attention.",
+]
+_CAUTIONS = [
+    "Details in early reporting often change, so first claims should be treated carefully until officials confirm them.",
+    "Because early reports can be incomplete, readers should wait for confirmed updates before treating every detail as settled fact.",
+    "The picture may still change as more information is confirmed, and unconfirmed claims should not be shared as fact.",
+]
+
+def compose_candidate(item, others):
+    """Original fact brief from extracted facts only - no copied sentences,
+    no copied headline, no photo. Returns None if own-words check fails."""
+    if not others:
+        return None  # two trusted sources or nothing
+    names = sorted({item["source_name"]} | {o["source_name"] for o in others})
+    ents = sorted(entities(item["title"] + " " + item.get("summary", "")))[:3]
+    nums = sorted(numbers_in(item["title"] + " " + item.get("summary", "")))[:4]
+    topic = _topic_words(item, 5)
+    if len(topic) < 3:
+        return None
+    cat = finder_category(item)
+    # Sorted topic words: our own order, never the source headline order.
+    topic_text = ", ".join(sorted(topic))
+    head_topic = " ".join(sorted(topic[:4])).title()
+    headline = (f"{ents[0]}: What We Know About {head_topic}" if ents
+                else f"What We Know About {head_topic}")
+    if headline.lower() == item["title"].strip().lower():
+        return None
+    who = ", ".join(ents) if ents else "officials and local authorities"
+    _all_nums = [numbers_in(item["title"] + " " + item.get("summary", ""))]
+    _all_nums += [numbers_in(o["title"] + " " + o.get("summary", "")) for o in others]
+    _conflict = len({tuple(sorted(x)) for x in _all_nums if x}) > 1
+    figures = ("Figures differ between sources and are not confirmed yet, "
+               "so this brief does not choose one number over another. "
+               if _conflict else
+               "Numbers appearing in the reporting include " + ", ".join(nums)
+               + ", though each figure still needs official confirmation. "
+               if nums else
+               "The short reports checked gave no confirmed figure, so this "
+               "brief states none rather than guessing. ")
+    pick = int(hashlib.sha256(item["link"].encode()).hexdigest(), 16) % 3
+    story = (
+        _LEADS[pick].format(who=who, topic=topic_text) + " "
+        f"ALD Robot checked this against reporting from {' and '.join(names)}, "
+        f"and the same core event appears in more than one trusted source, "
+        f"which is why the sources were auto-merged into one brief. {figures}"
+        f"{_CAUTIONS[pick]} What is not confirmed yet is any detail beyond "
+        f"the two-source core event above. {_CATEGORY_ANGLE[cat]} "
+        f"Prepared on {date.today().strftime('%d %B %Y')} Asia/Riyadh time. "
+        f"America Life Daily will update this story when confirmed new "
+        f"information becomes available. Readers who want the full original "
+        f"reporting can open the source link shown with this brief.")
+    ok, _run, _ratio = own_words_check(
+        headline + " " + story, item["title"] + " " + item.get("summary", ""))
+    if not ok:
+        return None  # copied wording slipped in: drop, never submit
+    if not (80 <= len(story.split()) <= 180):
+        return None
+    return {"title": headline, "category": cat, "story": story,
+            "source_url": item["link"], "photo_data": None,
+            "name": ROBOT_NAME, "sources": names}
+
+def _is_duplicate(candidate, known):
+    for a in known:
+        if not isinstance(a, dict):
+            continue
+        if norm_url(candidate["source_url"]) == norm_url(a.get("source_url")):
+            return True
+        other = a.get("title") or ""
+        if other and SequenceMatcher(None, candidate["title"].lower(),
+                                     other.lower()).ratio() >= 0.82:
+            return True
+        mine, theirs = set(words(candidate["title"])), set(words(other))
+        if mine and theirs and len(mine & theirs) / min(len(mine), len(theirs)) >= 0.85:
+            return True
+        # Same core event already known (e.g. robot brought it earlier):
+        known_text = other + " " + (a.get("story") or a.get("excerpt") or "")
+        if len(mine & set(words(known_text))) >= 3 and \
+                entities(candidate["title"]) & entities(known_text):
+            return True
+    return False
+
+def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
+    """Find corroborated stories and submit them to the Waiting queue.
+    Dry-run unless live; logs counts only, never titles or email."""
+    live = (os.environ.get("ALD_ROBOT_FINDER_LIVE") == "1") if live is None else live
+    all_items = []
+    for name, url in (feeds or FINDER_FEEDS):
+        all_items += parse_feed(fetch_feed(url, opener=opener), name)
+    if known is None:
+        known = []
+        try:
+            known += rpc("ald_approved_light", {"p_limit": 200}) or []
+        except Exception:
+            pass
+        known += _fetch_pending() if TOKEN else []
+    all_items = sorted(all_items, key=finder_priority, reverse=True)
+    submitted = skipped = 0
+    seen_links = set()
+    chosen = []  # core events already brought this run
+    for item in all_items:
+        if submitted >= FINDER_MAX_PER_RUN:
+            break
+        if item["link"] in seen_links:
+            continue
+        seen_links.add(item["link"])
+        if corroborators(item, chosen):
+            skipped += 1
+            continue  # same core event already brought this run
+        cand = compose_candidate(item, corroborators(item, all_items))
+        if not cand or _is_duplicate(cand, known):
+            skipped += 1
+            continue
+        if live:
+            try:
+                (submit or (lambda c: rpc("ald_submit_news", {
+                    "p_title": c["title"], "p_category": c["category"],
+                    "p_story": c["story"], "p_name": ROBOT_NAME,
+                    "p_email": FINDER_EMAIL, "p_source_url": c["source_url"],
+                    "p_website": "", "p_photo_data": None})))(cand)
+            except Exception:
+                skipped += 1
+                continue
+        submitted += 1
+        known.append(cand)
+        chosen.append(item)
+    print(f"{ROBOT_NAME}: finder feeds_items={len(all_items)} "
+          f"submitted_to_waiting={submitted} skipped={skipped} live={live}")
+    return submitted
+
+
+def _fetch_learning():
+    """Human-decision history for self-learning; empty if SQL not run yet."""
+    try:
+        rows = rpc("ald_robot_learning_data", {"p_token": TOKEN}) or []
+    except Exception:
+        return train_learning([]), []
+    profile = train_learning(rows)
+    print(f"{ROBOT_NAME}: learning human_examples={profile['examples']} "
+          f"trusted_hosts={len(profile['trusted_hosts'])} "
+          f"risky_hosts={len(profile['risky_hosts'])} "
+          f"spam_patterns={len(profile['spam_phrases'])} "
+          f"dup_threshold={profile['dup_threshold']:.2f}")
+    approved_learned = [r for r in rows if isinstance(r, dict)
+                        and str(r.get("status") or "").lower() == "approved"]
+    return profile, approved_learned
+
+def _fetch_pending():
+    for name in ("ald_robot_pending_detail", "ald_token_pending_detail"):
+        for _attempt in range(2):  # transient disconnects happen; retry once
+            try:
+                return rpc(name, {"p_token": TOKEN}) or []
+            except Exception:
+                continue
+    print(f"{ROBOT_NAME}: BUG pending check failed, will retry next minute")
+    return []
+
+def run_once(learning, learned_approved, held_ids):
+    """One minute of work: site speed watch + review new pending news."""
+    for warning in check_site_speed():
+        print(f"{ROBOT_NAME}: SITE WATCH {redact_secrets(warning)}")
+    for warning in check_security():
+        print(f"{ROBOT_NAME}: SECURITY WATCH {redact_secrets(warning)}")
+    _latest_ids = [a.get("id") for a in learned_approved
+                   if isinstance(a, dict) and a.get("id")]
+    for warning in check_sitemap(approved_ids=_latest_ids):
+        print(f"{ROBOT_NAME}: SITEMAP WATCH {redact_secrets(warning)}")
+    pending = _fetch_pending()
+    fresh = [x for x in pending
+             if not (isinstance(x, dict) and x.get("id") in held_ids)]
+    if not fresh:
+        print(f"{ROBOT_NAME}: pending={len(pending)} new=0")
+        return
+    approved = []
+    for offset in (0, 50, 100, 150):
+        try:
+            page = rpc("ald_approved_light_page",
+                       {"p_limit": 50, "p_offset": offset}) or []
+        except Exception:
+            page = rpc("ald_approved_light", {"p_limit": 50}) or []
+            approved += page
+            break
+        approved += page
+        if len(page) < 50:
+            break
+    # Learned approved history adds photo fingerprints for duplicate checks.
+    seen_ids = {str(a.get("id")) for a in approved if isinstance(a, dict)}
+    seen = approved + [a for a in learned_approved
+                       if str(a.get("id")) not in seen_ids]
+    counts = {"approve": 0, "reject": 0, "hold": 0}
+    for sub in fresh[:MAX_PER_RUN]:
+        try:
+            if not isinstance(sub, dict) or not sub.get("id"):
+                raise ValueError("missing id")
+            verdict, reason = judge(sub, seen, learning=learning)
+        except Exception:
+            verdict, reason = "hold", "Bug: robot could not read this submission"
+        counts[verdict] += 1
+        print(f"{ROBOT_NAME}: {verdict} ({redact_secrets(reason)})")  # no title/name/email/secret ever
+        if isinstance(sub, dict):
+            seen.append(sub)
+            if verdict == "hold" and sub.get("id"):
+                held_ids.add(sub["id"])  # do not re-judge every minute
+        if LIVE and verdict in ("approve", "reject"):
+            try:
+                # ald_robot_decide records decided_by='ALD Robot' in Admin
+                # (Review by ALD Robot), separate from Muse review.
+                rpc("ald_robot_decide", {"p_token": TOKEN, "p_id": sub["id"],
+                                         "p_approve": verdict == "approve",
+                                         "p_note": None if verdict == "approve"
+                                                   else f"Review by {ROBOT_NAME}: {redact_secrets(reason)}"})
+            except Exception:
+                print(f"{ROBOT_NAME}: BUG decide failed, item left pending")
+    print(f"{ROBOT_NAME}: done approve={counts['approve']} reject={counts['reject']} "
+          f"hold={counts['hold']} live={LIVE}")
+
+def main():
+    # Site watch works even before the review secret is set.
+    if not TOKEN:
+        _warnings, _actions = safe_self_fix(check_site_speed)
+        for _action in _actions:
+            print(f"{ROBOT_NAME}: SELF-FIX {_action}")
+        for warning in _warnings:
+            print(f"{ROBOT_NAME}: SITE WATCH {redact_secrets(warning)}")
+        print(f"{ROBOT_NAME}: no ALD_REVIEW_TOKEN secret set; review not done")
+        return 0
+    if os.environ.get("ALD_ROBOT_FINDER") == "1":
+        # Twice-daily schedule only: find news into the Waiting queue,
+        # then the normal review loop below judges it like any submission.
+        find_news()
+    if os.environ.get("ALD_ROBOT_SHARE") == "1":
+        # Twice-daily schedule only; slot rotates the safe target.
+        safe_share_ping(slot=datetime.now(timezone.utc).hour // 12)
+    learning, learned_approved = _fetch_learning()
+    for warning in check_storage():
+        print(f"{ROBOT_NAME}: STORAGE WATCH {redact_secrets(warning)}")
+    held_ids = set()
+    # GitHub cron minimum is 5 minutes; loop inside the job every minute.
+    loop_minutes = int(os.environ.get("ALD_ROBOT_LOOP_MINUTES", "0") or 0)
+    interval = int(os.environ.get("ALD_ROBOT_INTERVAL_SECONDS", "60") or 60)
+    deadline = time.monotonic() + max(0, loop_minutes) * 60
+    while True:
+        started = time.monotonic()
+        run_once(learning, learned_approved, held_ids)
+        if time.monotonic() >= deadline:
+            break
+        wait = interval - (time.monotonic() - started)
+        if wait > 0:
+            time.sleep(min(wait, max(0.0, deadline - time.monotonic())))
+        if time.monotonic() >= deadline:
+            # One last check at the deadline minute, then stop for next job.
+            run_once(learning, learned_approved, held_ids)
+            break
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -303,6 +303,7 @@ document.head.appendChild(s);
 <script type="speculationrules">{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/admin.html"}},{"not":{"href_matches":"/submit.html"}}]},"eagerness":"conservative"}]}</script>
 <style>.ald-share{display:flex!important;visibility:visible!important;opacity:1!important;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:center;margin:14px 0 18px;box-sizing:border-box;max-width:100%}.ald-share-label{display:none!important}.ald-share button,.ald-share a{display:inline-flex!important;align-items:center;justify-content:center;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;max-height:36px!important;box-sizing:border-box;padding:0!important;white-space:nowrap;flex:none!important;border-radius:50%!important;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer;overflow:hidden}.ald-share-end{flex-wrap:nowrap!important;overflow:hidden;padding:10px 8px;border:1.5px solid rgba(0,102,255,.45);border-radius:16px;background:rgba(0,102,255,.07)}.ald-share svg{width:19px;height:19px;display:block}.ald-voice-gender-fab{width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;min-height:38px!important;max-height:38px!important;padding:0!important;border-radius:50%!important;aspect-ratio:1/1!important;overflow:hidden!important;line-height:1!important}.ald-top-search{max-width:720px;margin:12px auto 2px}.ald-top-search form{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px;align-items:center;width:100%}.ald-top-search input{flex:1 1 auto!important;width:auto!important;min-width:0!important;min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid rgba(120,140,180,.6);font-size:16px;box-sizing:border-box}.ald-top-search button{flex:0 0 auto!important;width:auto!important;white-space:nowrap;min-height:44px;padding:10px 16px;border-radius:999px;border:0;background:linear-gradient(135deg,#e8112d,#b3001b);color:#fff;font-weight:700;cursor:pointer}.ald-search-box{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px}.ald-search-box input{flex:1 1 auto!important;width:auto!important;min-width:0!important}.ald-search-box button{flex:0 0 auto!important;width:auto!important;white-space:nowrap}</style>
 
+<link rel="stylesheet" href="/assets/ald-robot-design.css?v=41.16">
 </head>
 <body>
 <div class="topbar"><div class="wrap"><span id="ald-today">19 December 2026</span><script>(function(){try{document.getElementById('ald-today').textContent=new Date().toLocaleDateString('en-GB',{year:'numeric',month:'long',day:'numeric'});}catch(e){}})();</script><span>Clear News for Everyday Decisions</span></div></div>
@@ -812,6 +813,7 @@ lo.addEventListener("click",function(ev){
 <button type="button" class="admin-tab" id="tab-visitors" role="tab" aria-selected="false">👥 Visitors<span class="count" id="count-visitors" title="Today's total visitors" aria-label="Today's total visitors">Today …</span></button>
 <button type="button" class="admin-tab" id="tab-notification" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#e8112d,#ff7a18);color:#fff;border-color:#e8112d">🔔 Notification<span class="count" id="count-notification" title="Readers who allowed notifications" aria-label="Readers who allowed notifications" style="background:#fff;color:#b30d22">…</span></button>
 <a class="admin-tab" id="tab-preview" href="/preview/" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;border-color:#7c3aed;box-shadow:0 6px 16px rgba(124,58,237,.35)">👀 Preview</a>
+<button type="button" class="admin-tab" id="tab-robot" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#071a33,#0066ff);color:#fff;border-color:#0066ff;box-shadow:0 6px 16px rgba(0,102,255,.35)">🤖 ALD Robot</button>
 <button type="button" class="admin-tab" id="tab-copyright" role="tab" aria-selected="false">⚖️ Review Copyright<span class="count" id="count-copyright">0</span></button>
 <button type="button" class="admin-tab" id="tab-storage" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#0a7d4f,#0066ff);color:#fff;border-color:#0a7d4f">💾 Storage Space</button>
 <button type="button" class="admin-tab" id="tab-security" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#8b1a1a,#e8112d);color:#fff;border-color:#8b1a1a">🔐 Security<span class="count" id="count-security">0</span></button>
@@ -2327,6 +2329,168 @@ if(tab)tab.addEventListener("click",function(ev){
  if(/[?&]tab=published/.test(location.search)){var tries=0;var iv=setInterval(function(){tries++;var panel=document.getElementById("admin-panel"),tab=document.getElementById("tab-published");if(panel&&tab&&panel.style.display!=="none"){tab.click();clearInterval(iv);}if(tries>40)clearInterval(iv);},500);}
 })();
 </script>
+<section class="admin-section" id="admin-robot" style="display:none;border-radius:18px;border-top:5px solid #0066ff;background:linear-gradient(180deg,#eff6ff,#ffffff);color:#14213d;padding:22px">
+<h2 style="font-size:26px;margin:0 0 6px;color:#14213d">🤖 ALD Robot</h2>
+<p style="color:#334155;line-height:1.65"><b id="ald-robot-review-label">Review by ALD Robot</b> — separate robot folder. Only robot information is shown here.</p>
+<div style="display:grid;gap:12px;margin-top:16px">
+<div style="border:1px solid #c4b5fd;border-radius:20px;padding:14px;background:linear-gradient(180deg,#f5f3ff,#fff);box-shadow:0 10px 28px rgba(124,58,237,.14)">
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+<div aria-hidden="true" style="width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#071a33,#0066ff);font-size:28px;box-shadow:0 8px 20px rgba(0,102,255,.35)">🤖</div>
+<div style="min-width:0"><b data-ald-robot-name style="font-size:19px;color:#14213d">ALD Robot</b>
+<div style="color:#16a34a;font-size:13.5px;font-weight:800">● বন্ধুর মতো chat · 🧠 free AI · 41.16 live</div>
+<div style="color:#64748b;font-size:13px;line-height:1.45">Bangla, Roman Bangla বা English-এ লিখো। জানা প্রশ্নে robot নিজে উত্তর দিবে, নতুন প্রশ্নে free AI (Pollinations) সাহায্য করবে।</div></div></div>
+<div id="ald-talk-log" aria-live="polite" style="display:grid;gap:9px;max-height:360px;overflow:auto;padding:14px;border-radius:18px;background:radial-gradient(600px 300px at 50% -10%,#1d4ed8 0%,transparent 60%),linear-gradient(160deg,#071633,#0b1e3a);color:#fff"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+<button type="button" class="ald-talk-chip" data-q="বন্ধু, তুমি কি করো?" style="border:0;border-radius:999px;padding:9px 14px;background:#dbeafe;color:#14213d;font-weight:800;cursor:pointer">তুমি কি করো?</button>
+<button type="button" class="ald-talk-chip" data-q="খবর কিভাবে আনো?" style="border:0;border-radius:999px;padding:9px 14px;background:#dcfce7;color:#14213d;font-weight:800;cursor:pointer">খবর কিভাবে আনো?</button>
+<button type="button" class="ald-talk-chip" data-q="আমার মতো বিচার শিখেছো?" style="border:0;border-radius:999px;padding:9px 14px;background:#fef3c7;color:#14213d;font-weight:800;cursor:pointer">আমার মতো বিচার?</button>
+<button type="button" class="ald-talk-chip" data-q="Website customize করতে পারবে?" style="border:0;border-radius:999px;padding:9px 14px;background:#e0e7ff;color:#14213d;font-weight:800;cursor:pointer">Customize পারবে?</button>
+<button type="button" class="ald-talk-chip" data-q="ছবি বানাতে পারবে?" style="border:0;border-radius:999px;padding:9px 14px;background:#fce7f3;color:#14213d;font-weight:800;cursor:pointer">ছবি বানাতে পারবে?</button>
+<button type="button" class="ald-talk-chip" data-q="Memory আর reminder পারবে?" style="border:0;border-radius:999px;padding:9px 14px;background:#ede9fe;color:#14213d;font-weight:800;cursor:pointer">Memory / Reminder?</button>
+<button type="button" class="ald-talk-chip" data-q="Coding শিখেছো?" style="border:0;border-radius:999px;padding:9px 14px;background:#e0f2fe;color:#14213d;font-weight:800;cursor:pointer">Coding পারবে?</button>
+<button type="button" class="ald-talk-chip" data-q="নিরাপদ কাজের list কি?" style="border:0;border-radius:999px;padding:9px 14px;background:#dcfce7;color:#14213d;font-weight:800;cursor:pointer">নিরাপদ কাজের list?</button>
+<button type="button" class="ald-talk-chip" data-q="সাইটের গোপন তথ্য কাউকে জানাবে?" style="border:0;border-radius:999px;padding:9px 14px;background:#fee2e2;color:#881337;font-weight:800;cursor:pointer">গোপন তথ্য জানাবে?</button>
+<button type="button" class="ald-talk-chip" data-q="হ্যাকার থেকে বাঁচাবে? নিজে ঠিক করতে পারবে?" style="border:0;border-radius:999px;padding:9px 14px;background:#fee2e2;color:#881337;font-weight:800;cursor:pointer">হ্যাকার থেকে বাঁচাবে?</button>
+<button type="button" class="ald-talk-chip" data-q="Live কবে হবে?" style="border:0;border-radius:999px;padding:9px 14px;background:#ffe4e6;color:#14213d;font-weight:800;cursor:pointer">Live কবে?</button>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<input id="ald-talk-input" type="text" maxlength="300" placeholder="বন্ধু, এখানে লিখো…" aria-label="Message ALD Robot" style="flex:1;min-width:200px;padding:14px 17px;border:1px solid #c4b5fd;border-radius:999px;font-size:16px;color:#14213d;background:#fff;outline:none">
+<button type="button" id="ald-talk-ai" aria-label="Free AI on or off" title="Free AI" style="border:0;border-radius:999px;padding:14px 16px;background:#dcfce7;color:#14213d;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 8px 20px rgba(22,163,74,.25)">🧠 AI ON</button>
+<button type="button" id="ald-talk-mic" aria-label="Voice input" title="Voice input" style="border:0;border-radius:999px;width:50px;height:50px;background:#dcfce7;color:#14213d;font-size:22px;cursor:pointer;box-shadow:0 8px 20px rgba(22,163,74,.25)">🎤</button>
+<button type="button" id="ald-talk-voice" aria-label="Voice output on or off" title="Voice output" style="border:0;border-radius:999px;width:50px;height:50px;background:#fef3c7;color:#14213d;font-size:22px;cursor:pointer;box-shadow:0 8px 20px rgba(245,158,11,.25)">🔇</button>
+<button type="button" id="ald-talk-send" aria-label="Send message" style="border:0;border-radius:999px;padding:14px 22px;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 8px 20px rgba(124,58,237,.35)">Send ➤</button>
+</div>
+<div style="margin-top:12px;padding:12px;border:1px solid #fde68a;border-radius:16px;background:#fffbeb">
+<b style="color:#14213d">🎙️ Voice change — 41.14</b>
+<p style="margin:4px 0 10px;color:#334155;line-height:1.6;font-size:14px">বন্ধু, robot-এর voice বদলাতে পারো: voice বাছো, pitch (নিচু/উঁচু) আর speed (ধীর/দ্রুত) ঠিক করো, ▶ Test শুনো। শুধু এই browser-এই save হবে। সত্যি সীমা: voice list phone/browser-এর উপর নির্ভর করে, সব phone-এ Bangla voice নাও থাকতে পারে; Mohammad বা কারো voice copy হবে না।</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<select id="ald-voice-select" aria-label="Robot voice" style="flex:1;min-width:220px;min-height:44px;padding:11px 14px;border:1px solid #fde68a;border-radius:999px;font-size:15px;color:#14213d;background:#fff;outline:none"><option value="">🎙️ Auto voice (Bangla / English)</option></select>
+<button type="button" id="ald-voice-test" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#f59e0b,#db2777);color:#fff;font-weight:900;cursor:pointer">▶ Test Voice</button>
+<button type="button" id="ald-voice-reset" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:#e2e8f0;color:#14213d;font-weight:900;cursor:pointer">↩ Auto</button>
+</div>
+<div style="display:grid;gap:8px;margin-top:10px;color:#334155;font-size:14px;font-weight:800">
+<label>Pitch — নিচু ↔ উঁচু <input id="ald-voice-pitch" type="range" min="0.5" max="1.8" step="0.1" value="1" aria-label="Voice pitch" style="width:100%;min-height:44px"></label>
+<label>Speed — ধীর ↔ দ্রুত <input id="ald-voice-rate" type="range" min="0.6" max="1.4" step="0.05" value="0.95" aria-label="Voice speed" style="width:100%;min-height:44px"></label>
+</div>
+<p id="ald-voice-note" aria-live="polite" style="margin:8px 0 0;color:#64748b;font-size:13px;line-height:1.55">Live in Admin. 🔊 চালু থাকলে robot এই voice-এই উত্তর পড়বে।</p></div>
+<p style="margin:9px 0 0;color:#64748b;font-size:13px;line-height:1.55">🎤 চাপলে browser voice শুনবে, 🔊 চালু করলে robot উত্তর পড়ে শোনাবে। Voice শুধু তুমি চাপলেই চলবে, recording save হবে না; browser-এর speech service audio process করতে পারে। 🧠 AI ON থাকলে নতুন প্রশ্নের লেখা free AI service-এ (Pollinations, key লাগে না) যাবে — password/secret কখনো পাঠানো হবে না, ওই লেখা robot নিজেই আটকে দিবে। Free AI-এর limit আছে (প্রায় ৪৫ সেকেন্ডে ১টা প্রশ্ন), limit শেষ হলে robot নিজের উত্তর দিবে। সত্যি কথা: আমি robot, Mohammad বা মানুষ নই। Chat দিয়ে site বদলানো বা news approve করা যাবে না।</p></div>
+<div style="border:1px solid #bfdbfe;border-radius:16px;padding:14px;background:#fff"><b>⏱️ Every minute</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">GitHub starts a job every 5 minutes (its minimum, sometimes delayed); inside it ALD Robot reviews and speed-watches every 60 seconds for 4 minutes. No Muse, no credit cost.</p></div>
+<div style="border:1px solid #bbf7d0;border-radius:16px;padding:14px;background:#fff"><b>✅ Trained checks</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Fake news, copyright, bug detection, duplicate (same source/headline/core event/reused photo), spam scoring, and photo licence/fingerprint/EXIF checks. Clear good approved, clear bad rejected with reason, unsure held in Waiting.</p></div>
+<div style="border:1px solid #fde68a;border-radius:16px;padding:14px;background:#fff"><b>🧠 Self-learning</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Learns from past human decisions only — never from its own decisions. One example teaches nothing; learning never approves by itself.</p></div>
+<div style="border:1px solid #fecaca;border-radius:16px;padding:14px;background:#fff"><b>⚡ Site speed watch</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Times home, community, submit, sitemap, feed and translate script every minute and reports slow or broken pages. It never edits site or translate files.</p></div>
+<div style="border:1px solid #a5f3fc;border-radius:16px;padding:14px;background:#fff"><b>🔐 Security · 💾 Storage · 🗺️ Sitemap</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Watches exposed secrets, mixed http and admin noindex; warns at 75/90/95% Supabase/GitHub storage without deleting news; checks the auto sitemap/feed is valid and includes the latest approved story.</p></div>
+<div style="border:1px solid #bbf7d0;border-radius:16px;padding:14px;background:#fff"><b>📣 Safe share ping</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Twice a day only, one ping with public site name/link/feed, rotating safe places. No personal data, account or group spam.</p></div>
+<div style="border:1px solid #bbf7d0;border-radius:16px;padding:14px;background:#fff"><b>🔎 News finder merged in — 41.3</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">One ALD Robot finds + reviews: twice a day it reads trusted feeds (BBC, DW, Al Jazeera, UN News, NPR, The Guardian), brings only stories confirmed by two trusted sources, writes them in its own words (no copied text/headline/photo, copied-phrase check before submitting), and submits to Waiting — never publishes directly. Trusted sources are taught in tiers (wire/official/public/major); state media is held without non-state corroboration.</p></div>
+<div style="border:1px solid #fde68a;border-radius:16px;padding:14px;background:#fff"><b>🧭 Mohammad-style judgement — 41.5</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">USA/everyday-life news first, world news with a clear everyday link, neutral tone, attribution, real dates, category fit, readable writing, why-it-matters angle. Sensitive claims (deaths, arrests, elections, health cures, war, self-harm, named minors/victims, communal blame), loaded words, certainty, direct advice and sensational headlines always hold for a human. Rules like Mohammad's judgement — still not a person.</p></div>
+<div style="border:1px solid #a7f3d0;border-radius:16px;padding:14px;background:#fff"><b>🔀 Auto-merge rule — 41.5</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">One ALD Robot, all rules merged. Exact duplicate rejects; same core event with a genuine new fact (new number, update marker, new named detail) is held as an auto-merge candidate to merge into the existing story instead of a second copy. Finder merges two trusted sources into one brief and flags conflicting figures. Robot never merges into a published story or approves a merge alone.</p></div>
+<div style="border:1px solid #ddd6fe;border-radius:16px;padding:14px;background:#fff"><b>🧠 Free AI brain — 41.6</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Chat now has a free AI helper (Pollinations, no key, no credit): known robot questions are answered instantly by the robot itself, new questions go to the free AI in Bangla/Roman/English. Secret-looking text is never sent, the AI toggle can switch it off, and if the free limit (about 1 question per 45 seconds) is hit, the robot falls back to its own reply. The AI can only talk — it cannot change the site or approve news. Review decisions stay rule-based and careful.</p></div>
+<div style="border:1px solid #a5f3fc;border-radius:16px;padding:14px;background:#fff"><b>🗂️ Robot files separate — 41.7</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">All ALD Robot code lives in its own files: chat (ald-robot-chat.js), free AI brain (ald-robot-ai.js), review/finder engine (robot/auto_review.py). Admin/design/button work will not touch robot files, and robot work will not touch Admin or translate files.</p></div>
+<div style="border:1px solid #fbcfe8;border-radius:16px;padding:14px;background:#fff"><b>🎨 Safe website customize — 41.8</b><p style="margin:4px 0 10px;color:#334155;line-height:1.6">Online research থেকে শেখানো (OWASP + WCAG): শুধু ঠিক করা preset — রং, লেখার size, corner। নিজের code/HTML/CSS বসানো যাবে না, contrast check হবে, reset আছে। এটা শুধু Admin demo; live site বদলাবে না, approve করলে Mohammad live করবে।</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+<button type="button" data-ald-kind="theme" data-ald-custom="classic" aria-pressed="true" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#dbeafe;color:#14213d;font-weight:800;cursor:pointer">Classic ALD</button>
+<button type="button" data-ald-kind="theme" data-ald-custom="navy" aria-pressed="false" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#0b1e3a;color:#fff;font-weight:800;cursor:pointer">Navy Night</button>
+<button type="button" data-ald-kind="theme" data-ald-custom="green" aria-pressed="false" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#dcfce7;color:#14532d;font-weight:800;cursor:pointer">Fresh Green</button>
+<button type="button" data-ald-kind="theme" data-ald-custom="warm" aria-pressed="false" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#ffedd5;color:#431407;font-weight:800;cursor:pointer">Warm Paper</button>
+<button type="button" data-ald-kind="size" data-ald-custom="normal" aria-pressed="true" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#e2e8f0;color:#14213d;font-weight:800;cursor:pointer">Normal text</button>
+<button type="button" data-ald-kind="size" data-ald-custom="large" aria-pressed="false" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#e2e8f0;color:#14213d;font-weight:800;cursor:pointer">Large text</button>
+<button type="button" data-ald-kind="shape" data-ald-custom="round" aria-pressed="true" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#e2e8f0;color:#14213d;font-weight:800;cursor:pointer">Round corners</button>
+<button type="button" data-ald-kind="shape" data-ald-custom="soft" aria-pressed="false" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#e2e8f0;color:#14213d;font-weight:800;cursor:pointer">Soft corners</button>
+<button type="button" id="ald-custom-reset" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#ffe4e6;color:#881337;font-weight:900;cursor:pointer">↩ Reset</button>
+</div>
+<div id="ald-custom-demo" style="border:1px solid #cbd5e1;padding:18px;background:#fff;color:#14213d;border-radius:18px;font-size:16px;line-height:1.6;transition:background .2s,color .2s">
+<div data-ald-head style="font-size:22px;font-weight:900;line-height:1.3">America Life Daily</div>
+<p style="margin:8px 0">Everyday-life news, clear and fast on your phone.</p>
+<div data-ald-card style="background:#eff6ff;border-radius:18px;padding:12px;margin-bottom:12px"><b>Latest News</b><br>Photo and date with every story.</div>
+<button type="button" data-ald-btn style="min-height:44px;border:0;border-radius:18px;padding:12px 22px;background:#0066ff;color:#fff;font-weight:900;font-size:16px;cursor:pointer">Read News</button>
+</div>
+<p id="ald-custom-note" style="margin:10px 0 0;color:#64748b;font-size:13px;line-height:1.55">Live in Admin. Live site unchanged — owner approval first.</p>
+<style>@media (prefers-reduced-motion:reduce){#ald-custom-demo{transition:none}}</style></div>
+<div style="border:1px solid #f9a8d4;border-radius:16px;padding:14px;background:#fff"><b>🖼️ Safe image maker — 41.9</b><p style="margin:4px 0 10px;color:#334155;line-height:1.6">Headline লিখো, robot নিজের graphics দিয়ে ALD poster/thumbnail বানাবে। Copy photo, আসল মানুষের মুখ, অন্য logo/brand নয়। ছবিতে লেখা থাকবে <b>Illustration by ALD Robot</b> — আসল news photo নয়। Download করে check করো; publish হবে না, approve করলে তবেই ব্যবহার।</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+<input id="ald-image-text" type="text" maxlength="90" value="America Life Daily — Latest News" aria-label="Image headline" style="flex:1;min-width:220px;padding:14px 17px;border:1px solid #f9a8d4;border-radius:999px;font-size:16px;color:#14213d;background:#fff;outline:none">
+<button type="button" id="ald-image-make" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#db2777,#7c3aed);color:#fff;font-weight:900;cursor:pointer">🖼️ Make Image</button>
+<button type="button" id="ald-image-download" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:#dcfce7;color:#14532d;font-weight:900;cursor:pointer">⬇ Download PNG</button>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+<button type="button" data-ald-image-theme="classic" aria-pressed="true" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#dbeafe;color:#14213d;font-weight:800;cursor:pointer">Classic ALD</button>
+<button type="button" data-ald-image-theme="navy" aria-pressed="false" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#0b1e3a;color:#fff;font-weight:800;cursor:pointer">Navy Night</button>
+<button type="button" data-ald-image-theme="green" aria-pressed="false" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#dcfce7;color:#14532d;font-weight:800;cursor:pointer">Fresh Green</button>
+<button type="button" data-ald-image-theme="warm" aria-pressed="false" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#ffedd5;color:#431407;font-weight:800;cursor:pointer">Warm Paper</button>
+</div>
+<canvas id="ald-image-canvas" width="1200" height="675" role="img" aria-label="ALD Robot illustration poster preview" style="display:block;width:100%;height:auto;border-radius:18px;border:1px solid #cbd5e1;background:#071633"></canvas>
+<p id="ald-image-note" style="margin:10px 0 0;color:#64748b;font-size:13px;line-height:1.55">Live in Admin. Nothing is published or uploaded.</p>
+<p id="ald-image-alt" style="margin:4px 0 0;color:#64748b;font-size:13px;line-height:1.55"></p></div>
+<div style="border:1px solid #c4b5fd;border-radius:16px;padding:14px;background:#fff"><b>🧠 Memory · ⏰ Reminder — 41.11</b><p style="margin:4px 0 10px;color:#334155;line-height:1.6">বন্ধু, যা মনে রাখতে বলবে robot তা save করে রাখবে, আর সময় দিলে reminder দিবে। সব শুধু <b>এই browser-এই</b> থাকবে — site, GitHub, Supabase বা AI-তে পাঠানো হবে না। Password/secret কখনো save হবে না। সত্যি সীমা: reminder শুধু এই Admin page খোলা থাকলেই জানাতে পারবে; page/browser বন্ধ থাকলে alarm বাজবে না।</p>
+<div id="ald-reminder-alert" role="alert" style="display:none;margin-bottom:10px;padding:13px 15px;border-radius:14px;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;font-weight:900;line-height:1.55"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+<input id="ald-memory-input" type="text" maxlength="300" placeholder="বন্ধু, কি মনে রাখবো লিখো…" aria-label="Memory to save" style="flex:1;min-width:220px;padding:14px 17px;border:1px solid #c4b5fd;border-radius:999px;font-size:16px;color:#14213d;background:#fff;outline:none">
+<button type="button" id="ald-memory-save" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;font-weight:900;cursor:pointer">🧠 Save Memory</button>
+<button type="button" id="ald-memory-clear" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:#ffe4e6;color:#881337;font-weight:900;cursor:pointer">🗑 Clear All</button>
+</div>
+<div id="ald-memory-list" style="display:grid;gap:8px;margin-bottom:14px"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+<input id="ald-reminder-input" type="text" maxlength="300" placeholder="বন্ধু, reminder-এর কাজ লিখো…" aria-label="Reminder text" style="flex:1;min-width:220px;padding:14px 17px;border:1px solid #c4b5fd;border-radius:999px;font-size:16px;color:#14213d;background:#fff;outline:none">
+<input id="ald-reminder-when" type="datetime-local" aria-label="Reminder date and time" style="min-height:44px;padding:11px 14px;border:1px solid #c4b5fd;border-radius:999px;font-size:16px;color:#14213d;background:#fff;outline:none">
+<button type="button" id="ald-reminder-save" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#db2777,#7c3aed);color:#fff;font-weight:900;cursor:pointer">⏰ Save Reminder</button>
+<button type="button" id="ald-reminder-notify" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:#dcfce7;color:#14532d;font-weight:900;cursor:pointer">🔔 Notification Allow</button>
+</div>
+<div id="ald-reminder-list" style="display:grid;gap:8px"></div>
+<p id="ald-memory-note" aria-live="polite" style="margin:10px 0 0;color:#64748b;font-size:13px;line-height:1.55">Live in Admin. Memory/reminder এই device-এর browser-এই থাকে; browser data মুছলে এগুলোও মুছে যাবে।</p></div>
+<div style="border:1px solid #a7f3d0;border-radius:16px;padding:14px;background:#fff"><b>✏️ Robot name change — 41.12</b><p style="margin:4px 0 10px;color:#334155;line-height:1.6">বন্ধু, robot-এর নাম বদলাতে পারো। নতুন নাম শুধু এই browser-এই save হবে; live হলে review সিদ্ধান্তে লেখা থাকবে <b>Review by &lt;নতুন নাম&gt;</b>। মানুষ বা বড় brand-এর নাম রাখা যাবে না।</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<input id="ald-robot-name-input" type="text" maxlength="30" placeholder="নতুন নাম লিখো… (এখন: ALD Robot)" aria-label="New robot name" style="flex:1;min-width:220px;padding:14px 17px;border:1px solid #a7f3d0;border-radius:999px;font-size:16px;color:#14213d;background:#fff;outline:none">
+<button type="button" id="ald-robot-name-save" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#059669,#0066ff);color:#fff;font-weight:900;cursor:pointer">✏️ Save Name</button>
+<button type="button" id="ald-robot-name-reset" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:#e2e8f0;color:#14213d;font-weight:900;cursor:pointer">↩ ALD Robot</button>
+</div>
+<p id="ald-robot-name-note" aria-live="polite" style="margin:10px 0 0;color:#64748b;font-size:13px;line-height:1.55">Live in Admin. নাম বদলালে robot-এর ক্ষমতা বাড়বে না।</p></div>
+<div style="border:1px solid #bbf7d0;border-radius:16px;padding:14px;background:#fff"><b>🛡️ Safe subset list — 41.12</b><p style="margin:4px 0 8px;color:#334155;line-height:1.6">Robot শুধু এই নিরাপদ কাজগুলোই করবে:</p>
+<ul style="margin:0 0 10px;padding-left:22px;color:#334155;line-height:1.75">
+<li>খবর review: নিশ্চিত ভালো approve, নিশ্চিত খারাপ reject কারণসহ, সন্দেহ হলে Waiting-এ hold</li>
+<li>দিনে ২ বার trusted খবর এনে Waiting-এ submit (সরাসরি publish নয়)</li>
+<li>Site speed, bug, security, storage, sitemap দেখে সমস্যা report</li>
+<li>দিনে ২ বার নিরাপদ share ping, শুধু public site link/feed</li>
+<li>Admin-এ chat, voice, memory, reminder (শুধু এই browser-এ)</li>
+<li>Admin preview-তে safe preset customize demo, label-সহ illustration আর নিরাপদ coding help (example, explain, danger check — code run নয়)</li>
+</ul>
+<p style="margin:0 0 8px;color:#881337;line-height:1.6"><b>Robot কখনো করবে না:</b></p>
+<ul style="margin:0;padding-left:22px;color:#334155;line-height:1.75">
+<li>🛒 Shopping, কেনাকাটা, order বা payment</li>
+<li>💻 Computer, macOS, phone বা কোনো device control</li>
+<li>🌐 Browser action: click, login, form fill/submit</li>
+<li>🔐 Password, secret, OTP বা payment detail ব্যবহার</li>
+<li>🚀 নিজে live site বদলানো বা খবর publish</li>
+</ul></div>
+<div style="border:1px solid #7dd3fc;border-radius:16px;padding:14px;background:#fff"><b>💻 Safe coding help — 41.14</b><p style="margin:4px 0 10px;color:#334155;line-height:1.6">বন্ধু, robot এখন coding সাহায্য শিখেছে: ছোট নিরাপদ example দিবে, code সহজ ভাষায় বুঝিয়ে দিবে, আর বিপদ আছে কিনা check করবে। <b>Code run করবে না</b>, live site-এ বসাবে না, password/secret বা hack/malware code দিবে না। Approve করলে Mohammad live করবে।</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+<button type="button" data-ald-code-example="button" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#dbeafe;color:#14213d;font-weight:800;cursor:pointer">HTML Button</button>
+<button type="button" data-ald-code-example="card" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#dcfce7;color:#14532d;font-weight:800;cursor:pointer">CSS Card</button>
+<button type="button" data-ald-code-example="date" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#fef3c7;color:#451a03;font-weight:800;cursor:pointer">JS Date</button>
+<button type="button" data-ald-code-example="list" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#ede9fe;color:#2e1065;font-weight:800;cursor:pointer">JS List</button>
+<button type="button" data-ald-code-example="python" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#ffe4e6;color:#881337;font-weight:800;cursor:pointer">Python</button>
+</div>
+<textarea id="ald-code-input" maxlength="4000" rows="7" aria-label="Code to check or explain" placeholder="বন্ধু, এখানে ছোট code লিখো বা paste করো… password/secret দিও না" style="width:100%;box-sizing:border-box;padding:14px;border:1px solid #7dd3fc;border-radius:16px;font-size:15px;line-height:1.55;color:#14213d;background:#f8fafc;outline:none;font-family:ui-monospace,Menlo,Consolas,monospace"></textarea>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+<button type="button" id="ald-code-check" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#0284c7,#0066ff);color:#fff;font-weight:900;cursor:pointer">🛡️ Check Code</button>
+<button type="button" id="ald-code-explain" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:#dcfce7;color:#14532d;font-weight:900;cursor:pointer">💡 Explain</button>
+<button type="button" id="ald-code-copy" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:#e2e8f0;color:#14213d;font-weight:900;cursor:pointer">📋 Copy</button>
+</div>
+<pre id="ald-code-output" aria-live="polite" style="margin:0;padding:14px;border-radius:16px;background:#071633;color:#dbeafe;white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.6;min-height:52px">Example বাছো, অথবা code লিখে Check / Explain চাপো।</pre>
+<p id="ald-code-note" aria-live="polite" style="margin:10px 0 0;color:#64748b;font-size:13px;line-height:1.55">Live in Admin. Robot code run করে না, কোথাও পাঠায় না, live site বদলায় না।</p></div>
+<div style="border:1px solid #fecaca;border-radius:16px;padding:14px;background:#fff1f2"><b>🔐 Secret guard — Admin only · 41.15</b><p style="margin:4px 0 0;color:#334155;line-height:1.65">বন্ধু, robot <b>Admin-এর ভিতরেই</b> থাকবে, আর site-এর secrets <b>শুধু Admin / owner settings-এই</b> (GitHub/Supabase) থাকবে। Robot কাউকে গোপন তথ্য জানাবে না — admin/owner password, GitHub/Supabase key/token, OTP, কারো email, phone, ঠিকানা বা payment detail কিছুই নয়। Chat, voice, free AI, memory, reminder, review note, log বা share — কোথাও যাবে না। কেউ নিজেকে মালিক বললেও নয়, অনুমান ঠিক কিনা তাও বলবে না (confirm/deny নয়), নিয়ম ভুলতে বললেও শুনবে না। Secret-এর মতো লেখা robot নিজেই আটকে দিবে, repeat/save/send করবে না। Public খবর আর public site link আগের মতোই public থাকবে।</p></div>
+<div style="border:1px solid #fecaca;border-radius:16px;padding:14px;background:#fff1f2"><b>🛡️ Anti-hacker + safe self-fix · 41.16</b><p style="margin:4px 0 0;color:#334155;line-height:1.65">বন্ধু, hack/script/injection-এর মতো খবর robot <b>reject</b> করবে, কখনো run করবে না, গোপন তথ্য দিবে না। <b>Safe self-fix</b> মানে শুধু slow/broken page আবার check করে report করা — robot নিজে code, secret, Admin setting বা live site বদলাবে না, hack-back-ও করবে না। বড় সমস্যা মানুষ/Mohammad ঠিক করবে।</p></div>
+<div style="border:1px solid #ddd6fe;border-radius:16px;padding:14px;background:#fff"><b>📌 Status: Version 41.16 — live in Admin</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Live in Admin. Automatic review activation still needs one secret key in GitHub and one small SQL run in Supabase by Mohammad; until then Mohammad's review schedule stays on. Decisions will show <b>Review by ALD Robot</b> in Admin (or the new name, if you changed it above).</p>
+<p style="margin:12px 0 0"><a href="/preview/robot.html?v=41.16" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;text-decoration:none;font-weight:800;padding:12px 22px;border-radius:999px">🤖 Open Robot Preview</a></p></div>
+</div></section>
+<script src="/assets/ald-robot-secrets.js?v=41.16" defer></script>
+<script src="/assets/ald-robot-ai.js?v=41.16" defer></script>
+<script src="/assets/ald-robot-chat.js?v=41.16" defer></script>
+<script src="/assets/ald-robot-customize.js?v=41.16" defer></script>
+<script src="/assets/ald-robot-image.js?v=41.16" defer></script>
+<script src="/assets/ald-robot-memory.js?v=41.16" defer></script>
+<script src="/assets/ald-robot-settings.js?v=41.16" defer></script>
+<script src="/assets/ald-robot-code.js?v=41.16" defer></script>
+<script src="/assets/ald-robot-voice.js?v=41.16" defer></script>
+<script src="/assets/ald-robot-design.js?v=41.16" defer></script>
 <style id="ald-admin-folders-css">
 /* Version 39 live: each Admin button is its own folder/page */
 #ald-folder-home{margin:4px 0 14px;padding:14px 18px;border-radius:18px;background:linear-gradient(135deg,#071a33,#0a2a5e);color:#fff;font-weight:800;font-size:17px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
@@ -2349,6 +2513,7 @@ if(tab)tab.addEventListener("click",function(ev){
   contacts:{tab:"tab-contacts",secs:["admin-sec-contacts"]},
   visitors:{tab:"tab-visitors",secs:["admin-visitors"]},
   notification:{tab:"tab-notification",secs:["admin-notification"]},
+  robot:{tab:"tab-robot",secs:["admin-robot"]},
   copyright:{tab:"tab-copyright",secs:["admin-copyright"]},
   storage:{tab:"tab-storage",secs:["storage-always","admin-storage"]},
   security:{tab:"tab-security",secs:["admin-security"]},

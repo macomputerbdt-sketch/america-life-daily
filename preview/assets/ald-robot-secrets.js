@@ -1,4 +1,4 @@
-/* ALD Robot secret guard — SEPARATE FILE (Version 41.15 preview).
+/* ALD Robot secret guard — SEPARATE FILE (Version 41.16 preview (secret guard 41.15, anti-hacker 41.16)).
    Tanvir's rule: the robot must NEVER reveal the site's secret/private
    information to anyone — not in chat, not by voice, not through the
    free AI, not in memory/reminders, not in review notes or logs.
@@ -75,7 +75,15 @@
     return t;
   }
 
+  /* Anti-hacker (41.16): hack/script/injection requests are refused,
+     never executed, never repeated. Safe self-fix means re-check and
+     report only — the robot never edits code, secrets or live site,
+     and never hacks back. */
+  var HACK = /(hack|hacking|malware|phishing|keylogger|ransomware|brute[- ]?force|admin bypass|login bypass|sql injection|xss|script injection|হ্যাক|ম্যালওয়্যার)/i;
+  function isHackAttempt(text) { return HACK.test(String(text || "")); }
+
   window.aldRobotSecrets = {
+    isHackAttempt: isHackAttempt,
     looksSecret: looksSecret,
     isSecretRequest: isSecretRequest,
     redact: redact,

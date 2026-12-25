@@ -903,6 +903,44 @@ def auto_merge_candidate(title, story, other_title, other_story):
     return "Auto-merge candidate (same core event, " + ", ".join(signals) + \
         ") - merge new fact into existing story, human check"
 
+# Anti-hacker protection (41.16, Tanvir): hack/script/injection material
+# in a submission is rejected, never executed, never repeated in logs.
+# Safe self-fix only: re-check a broken/slow page once, clear the
+# robot's own held-item memory, and report. The robot NEVER edits code,
+# secrets, Admin settings or the live site by itself, and never tries
+# to hack back or attack anyone.
+_HACK_PATTERNS = [
+    r"<\s*(script|iframe|object|embed|form)\b", r"javascript\s*:",
+    r"\bon(error|click|load|mouseover)\s*=", r"data:text/html",
+    r"\bunion\s+select\b", r"\bdrop\s+table\b", r"\bor\s+1\s*=\s*1\b",
+    r"(\.\./){2,}", r"\b(admin|login)[-_ ]?(bypass|hack)\b",
+    r"\b(brute[- ]?force|credential stuffing|phishing kit|keylogger|ransomware|malware)\b",
+    r"https?://\S+\.(?:exe|apk|msi|bat|scr|ps1|sh)\b",
+]
+def hack_attempt_reason(title, story, source=""):
+    text = (str(title or "") + " " + str(story or "") + " " + str(source or "")).lower()
+    if any(re.search(pat, text) for pat in _HACK_PATTERNS):
+        return "Security: hack/script/injection material in the submission"
+    return ""
+
+def safe_self_fix(check_fn, retries=1):
+    """Safe self-fix: re-check once; report recovered or still broken.
+    Never edits code/secrets/live site. Returns (warnings, actions)."""
+    warnings = list(check_fn() or [])
+    actions = []
+    for _ in range(max(0, int(retries))):
+        if not warnings:
+            break
+        actions.append("re-checked once (safe self-fix)")
+        again = list(check_fn() or [])
+        if not again:
+            actions.append("recovered on re-check, no code changed")
+            return [], actions
+        warnings = again
+    if warnings:
+        actions.append("still broken after re-check, reported for human fix, no code changed")
+    return warnings, actions
+
 def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=None):
     """Return (verdict, reason). verdict: approve / reject / hold."""
     if not isinstance(sub, dict) or not all(
@@ -913,7 +951,10 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
     story = sub["story"].strip()
     source = sub["source_url"].strip()
     low = (title + " " + story).lower()
-    # --- bug / broken-submission detection ---
+    # --- anti-hacker + bug / broken-submission detection ---
+    _hack = hack_attempt_reason(title, story, source)
+    if _hack:
+        return "reject", _hack
     if re.search(r"<\s*(script|iframe|img|a)\b|javascript:|onerror\s*=", low):
         return "reject", "Bug: HTML/script code in the submission"
     if " " in source or "@" in urllib.parse.urlparse(source).netloc:
@@ -1442,7 +1483,10 @@ def run_once(learning, learned_approved, held_ids):
 def main():
     # Site watch works even before the review secret is set.
     if not TOKEN:
-        for warning in check_site_speed():
+        _warnings, _actions = safe_self_fix(check_site_speed)
+        for _action in _actions:
+            print(f"{ROBOT_NAME}: SELF-FIX {_action}")
+        for warning in _warnings:
             print(f"{ROBOT_NAME}: SITE WATCH {redact_secrets(warning)}")
         print(f"{ROBOT_NAME}: no ALD_REVIEW_TOKEN secret set; review not done")
         return 0
