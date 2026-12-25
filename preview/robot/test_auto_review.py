@@ -399,10 +399,23 @@ assert not R.auto_merge_candidate(
     "Washington Officials Hold Rates at 5 Percent",
     "Washington officials held rates at 5 percent for families.")
 print("PASS exact repeat is not auto-merge")
-check2("auto-merge candidate held not rejected",
-       {**GOOD, "title": "Washington Officials Update Borrowing Costs to 6 Percent",
-        "story": GOOD["story"] + " Latest update: Washington officials now confirmed the rate rose to 6 percent."},
-       _core, SRC, "hold")
+_upd_src = ("Washington officials confirmed borrowing costs rose to 6 percent, "
+            "the central bank announcement said. Inflation, jobs market, "
+            "families, homes, cars, payments, rates, households, prices, "
+            "officials, watching, steadier, predictable, year, news, "
+            "welcomed, stable, strong, cooling, Tuesday, unchanged, cut, "
+            "warned, keep, watching prices before any decision on rates.")
+_upd = {**GOOD, "title": "Washington Officials Update Borrowing Costs to 6 Percent",
+        "story": GOOD["story"] + " Latest update: Washington officials now confirmed the rate rose to 6 percent."}
+check2("auto-merge update approved not held (Version 54)", _upd, _core, _upd_src, "approve")
+check2("auto-merge update untrusted source still held",
+       {**_upd, "source_url": "https://unknown-blog.example/post"},
+       _core, _upd_src, "hold")
+check2("auto-merge update sensitive still held",
+       {**_upd, "story": _upd["story"] + " One man died near the bank office."},
+       _core, _upd_src, "hold")
+check2("auto-merge update copied story still rejected", _upd,
+       [{**_core[0], "story": GOOD["story"]}], _upd_src, "reject")
 assert "auto-merged into one brief" in _cand["story"]
 print("PASS finder sources auto-merged into one brief")
 _conflict_cand = R.compose_candidate(_items[0], [{**_other,
