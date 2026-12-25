@@ -1,12 +1,1 @@
-/* America Life Daily preview Version 59: per-tab About design (separate file).
-   Each section tab has its own About card. Touching this file changes only
-   the About cards, never news, translation or any other tab code. */
-.ald-about{max-width:980px;margin:22px auto 6px;padding:22px 20px;border-radius:20px;color:#14213d;background:linear-gradient(135deg,#eaf1ff,#fff7d6);border:1px solid #cbd8f2;box-shadow:0 6px 24px #14213d18;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
-.ald-about .ald-about-head{display:flex;align-items:center;gap:14px}
-.ald-about .ald-about-icon{display:grid;place-items:center;flex:0 0 auto;width:52px;height:52px;border-radius:16px;font-size:28px;background:#fff;box-shadow:0 4px 14px #14213d22}
-.ald-about h2{margin:0;font-size:22px;line-height:1.25}
-.ald-about p{margin:12px 0 0;line-height:1.75;font-size:16px}
-.ald-about .ald-about-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.ald-about .ald-about-chips span{background:#fff;border:1px solid #cbd8f2;border-radius:999px;padding:7px 13px;font-size:14px;font-weight:700}
-@media(max-width:640px){.ald-about{margin:18px 14px 6px;padding:18px 16px}.ald-about h2{font-size:20px}}
-@media(prefers-color-scheme:dark){.ald-about{color:#eef4ff;background:linear-gradient(135deg,#14213d,#1c2b47);border-color:#2b3d63}.ald-about .ald-about-icon,.ald-about .ald-about-chips span{background:#0b1220;border-color:#2b3d63;color:#eef4ff}}
+/* Cancelled preview update removed. */

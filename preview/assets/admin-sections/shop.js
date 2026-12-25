@@ -1,2 +1,1 @@
-/* Version 57: Shop Admin folder only. Separate file so fixing Shop cannot break another tab. */
-window.ALD_SECTION_ADMIN=window.ALD_SECTION_ADMIN||[];window.ALD_SECTION_ADMIN.push({"slug": "shop", "icon": "🛍️", "name": "Shop", "description": "Products and dropshipping only. No order or payment in preview.", "folders": ["⏳ Waiting Products", "🛍️ Published Products", "📦 Orders", "✋ Hold", "➕ Add Product"]});
+/* Cancelled preview update removed. */

@@ -1,5 +1,1 @@
-/* Version 58 preview: bottom section tabs auto-hide while reading. */
-.ald-bottom-tabs{transition:transform .28s ease,opacity .28s ease;will-change:transform}
-.ald-bottom-tabs.ald-tabs-hidden{transform:translateY(calc(100% + 12px));opacity:0;pointer-events:none}
-.ald-tabs-edge{position:fixed;left:0;right:0;bottom:0;height:18px;z-index:9998;background:transparent}
-@media(prefers-reduced-motion:reduce){.ald-bottom-tabs{transition:none}}
+/* Cancelled preview update removed. */

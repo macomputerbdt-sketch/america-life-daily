@@ -1,10 +1,1 @@
-/* Version 60: compact beautiful bottom section buttons (separate file) */
-.ald-bottom-tabs{left:8px!important;right:8px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;gap:2px!important;padding:6px!important;border-radius:22px!important;background:rgba(255,255,255,.94)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(20,33,61,.12);box-shadow:0 10px 32px rgba(7,22,51,.28)!important;scrollbar-width:none}
-.ald-bottom-tabs::-webkit-scrollbar{display:none}
-.ald-bottom-tabs a{flex:1 0 62px!important;min-width:62px!important;min-height:54px;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px!important;border-radius:16px!important;background:transparent!important;color:#52627d!important;font-size:11px!important;line-height:1.1;font-weight:750!important;white-space:nowrap;transition:background .18s,color .18s,transform .18s}
-.ald-bottom-tabs a::first-letter{font-size:20px}
-.ald-bottom-tabs a:active{transform:scale(.96)}
-.ald-bottom-tabs a.active{background:linear-gradient(135deg,#e8112d,#c40024)!important;color:#fff!important;box-shadow:0 6px 16px rgba(232,17,45,.35)}
-body{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
-@media(prefers-color-scheme:dark){.ald-bottom-tabs{background:rgba(13,25,48,.94)!important;border-color:rgba(255,255,255,.14)}.ald-bottom-tabs a{color:#aebdd6!important}.ald-bottom-tabs a.active{color:#fff!important}}
-@media(min-width:760px){.ald-bottom-tabs{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(760px,calc(100vw - 24px))}.ald-bottom-tabs a{flex:1!important}}
+/* Cancelled preview update removed. */

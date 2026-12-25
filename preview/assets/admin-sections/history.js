@@ -1,2 +1,1 @@
-/* Version 57: History & Stories Admin folder only. Separate file so fixing History & Stories cannot break another tab. */
-window.ALD_SECTION_ADMIN=window.ALD_SECTION_ADMIN||[];window.ALD_SECTION_ADMIN.push({"slug": "history", "icon": "🏛️", "name": "History & Stories", "description": "Historical events and stories together, part by part. No news in this folder.", "folders": ["⏳ Waiting", "📖 Published Parts", "✋ Hold", "✕ Rejected", "➕ Add Part"]});
+/* Cancelled preview update removed. */
