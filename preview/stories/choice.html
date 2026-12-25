@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>America Life Daily — News or Stories?</title>
+<script>
+/* Stories Version 2 preview: entry choice, shown only the first time.
+   Saved choice is remembered; ?reset=1 clears it for testing. */
+(function(){
+  var KEY='ald-entry-choice-preview';
+  try{
+    var q=new URLSearchParams(location.search);
+    if(q.get('reset')==='1'){localStorage.removeItem(KEY);return;}
+    var saved=localStorage.getItem(KEY);
+    if(saved==='news'){location.replace('/preview/news.html');}
+    else if(saved==='stories'){location.replace('/preview/stories/');}
+  }catch(e){}
+})();
+</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:20px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#17233b;background:radial-gradient(900px 420px at 50% -80px,rgba(212,175,55,.35),transparent 65%),linear-gradient(180deg,#f3ead3,#f8f3e4 45%,#efe4c8)}
+.wrap{width:min(760px,100%);text-align:center;padding:38px 22px 30px;border:2px solid #c9a227;border-radius:26px;background:linear-gradient(180deg,rgba(255,252,240,.96),rgba(246,232,196,.92));box-shadow:inset 0 0 0 6px rgba(201,162,39,.14),0 18px 44px rgba(90,64,10,.18)}
+.logo{display:flex;gap:3px;justify-content:center;margin-bottom:14px}
+.logo span{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;font-weight:900;font-size:19px;color:#fff;background:#003d99}
+.logo .l{background:#e8112d}
+.badge{display:inline-block;background:#e8112d;color:#fff;border-radius:999px;padding:5px 13px;font-weight:900;font-size:12px;letter-spacing:.04em}
+.kicker{color:#b91c1c;font-weight:900;letter-spacing:.12em;text-transform:uppercase;font-size:13px;margin:16px 0 4px}
+h1{font-family:Georgia,serif;font-size:clamp(32px,7vw,52px);line-height:1.08;margin:8px 0;color:#3d2c07}
+.sub{font-size:17px;line-height:1.65;color:#5b4a22;max-width:560px;margin:0 auto}
+.ornament{display:flex;align-items:center;gap:14px;justify-content:center;color:#b45309;font-size:24px;margin:18px auto 6px;max-width:520px}
+.ornament span{height:2px;flex:1;background:linear-gradient(90deg,transparent,#c9a227,transparent)}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0 8px}
+.option{display:block;text-decoration:none;color:#17233b;border:1px solid #e3d3a3;border-top:6px solid #003d99;border-radius:20px;padding:28px 18px 24px;background:linear-gradient(180deg,#fffdf4,#fdf6df);box-shadow:0 10px 30px rgba(90,64,10,.13);transition:transform .15s ease,box-shadow .15s ease}
+.option.stories{border-top-color:#c9a227}
+.option:hover,.option:focus-visible{transform:translateY(-3px);box-shadow:0 16px 36px rgba(90,64,10,.2);outline:none}
+.option .icon{font-size:46px;line-height:1}
+.option h2{font-family:Georgia,serif;font-size:30px;margin:12px 0 6px;color:#3d2c07}
+.option p{color:#5b4a22;line-height:1.6;margin:0;font-size:15px}
+.note{color:#6b5a2e;font-size:14px;margin:16px 0 0}
+footer{color:#6b5a2e;font-size:13px;margin-top:20px}
+@media(max-width:560px){.options{grid-template-columns:1fr}.wrap{padding:28px 16px 22px}}
+@media(prefers-color-scheme:dark){
+  body{background:radial-gradient(900px 420px at 50% -80px,rgba(212,175,55,.22),transparent 65%),linear-gradient(180deg,#171208,#0f0d08);color:#e5e7eb}
+  .wrap{background:linear-gradient(180deg,#241b0d,#1a1409);border-color:#8a6d1f}
+  h1,.option h2{color:#f3e2ac}.sub,.option p{color:#d8c491}.note,footer{color:#cbb26a}
+  .option{background:linear-gradient(180deg,#1e180e,#171208);border-color:#4a3a16}
+}
+</style>
+</head><body>
+<main class="wrap">
+  <div class="logo" aria-hidden="true"><span>A</span><span class="l">L</span><span>D</span></div>
+  <span class="badge">PREVIEW — STORIES VERSION 2</span>
+  <p class="kicker">America Life Daily</p>
+  <h1>What would you like to read?</h1>
+  <p class="sub">Choose once — we will remember your choice and take you straight there next time. You can always cross over with the button at the top.</p>
+  <div class="ornament" aria-hidden="true"><span></span>❦<span></span></div>
+  <div class="options">
+    <a class="option" id="opt-news" href="/preview/news.html">
+      <div class="icon" aria-hidden="true">📰</div>
+      <h2>News</h2>
+      <p>U.S. &amp; world news, benefits, jobs and everyday life — clear and verified.</p>
+    </a>
+    <a class="option stories" id="opt-stories" href="/preview/stories/">
+      <div class="icon" aria-hidden="true">📖</div>
+      <h2>Stories</h2>
+      <p>Heart-touching stories and great events from world history, in one calm place.</p>
+    </a>
+  </div>
+  <p class="note">Shown only the first time. Your choice is saved on this device.</p>
+  <footer>America Life Daily — Stories preview · Version 2</footer>
+</main>
+<script>
+(function(){
+  var KEY='ald-entry-choice-preview';
+  function save(v){try{localStorage.setItem(KEY,v);}catch(e){}}
+  document.getElementById('opt-news').addEventListener('click',function(){save('news');});
+  document.getElementById('opt-stories').addEventListener('click',function(){save('stories');});
+})();
+</script>
+</body></html>
