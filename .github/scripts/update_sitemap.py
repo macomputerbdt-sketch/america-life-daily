@@ -234,13 +234,87 @@ def prune_github_if_needed(rows):
     return deleted_posts > 0 and not PRUNE_DRY_RUN
 
 
+def pretty_url(entry):
+    """Tanvir 2026-12-26: news sitemap in the same proper XML format
+    as the Stories sitemap screenshot -- one tag per line, indented:
+      <url>
+        <loc>...</loc>
+        <lastmod>...</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>0.9</priority>
+        ...
+      </url>
+    Adds changefreq/priority when missing (home 1.0, others 0.9).
+    URLs and other tags are unchanged."""
+    entry = re.sub(r">\s+<", "><", entry.strip())
+    if "<changefreq>" not in entry:
+        loc = re.search(r"<loc>([^<]+)</loc>", entry)
+        prio = "1.0" if loc and re.fullmatch(re.escape(BASE) + r"([a-z]{2}(-[a-z]{2})?/)?", loc.group(1)) else "0.9"
+        entry = re.sub(r"(</lastmod>)",
+                       r"\1<changefreq>daily</changefreq>"
+                       f"<priority>{prio}</priority>",
+                       entry, count=1)
+    body = re.sub(r"><", ">\n    <", entry)
+    body = body.replace("<url>\n    ", "  <url>\n    ", 1)
+    body = body.replace("\n    </url>", "\n  </url>")
+    return body
+
+
+def lang_sitemap_name(lang):
+    return "sitemap-" + lang.lower() + ".xml"
+
+
+def entry_for_lang(entry, lang):
+    """Same entry, but <loc> is that language's URL (from its own
+    hreflang alternate; English keeps the plain URL)."""
+    entry = re.sub(r">\s+<", "><", entry.strip())
+    if lang == "en":
+        return entry
+    alt = re.search(r'hreflang="' + re.escape(lang) + r'" href="([^"]+)"', entry)
+    loc = re.search(r"<loc>([^<]+)</loc>", entry)
+    if not loc:
+        return entry
+    target = alt.group(1) if alt else loc.group(1) + "?lang=" + lang
+    return entry[:loc.start(1)] + target + entry[loc.end(1):]
+
+
+def write_language_sitemaps(entries, fresh):
+    """Tanvir 2026-12-26: separate sitemap per language.
+    sitemap.xml is the sitemap index; sitemap-en.xml, sitemap-bn.xml,
+    sitemap-ar.xml ... each hold that language's URLs, same proper
+    XML format as the Stories sitemap."""
+    changed = False
+    for lang in HREFLANG_LANGS:
+        sm = ['<?xml version="1.0" encoding="UTF-8"?>',
+              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+              'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" '
+              'xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+        sm += [pretty_url(entry_for_lang(e, lang)) for e in entries]
+        sm.append("</urlset>")
+        changed = write_if_changed(lang_sitemap_name(lang),
+                                   "\n".join(sm) + "\n") or changed
+    idx = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for lang in HREFLANG_LANGS:
+        idx.append("  <sitemap>")
+        idx.append(f"    <loc>{BASE}{lang_sitemap_name(lang)}</loc>")
+        idx.append(f"    <lastmod>{fresh}</lastmod>")
+        idx.append("  </sitemap>")
+    idx.append("</sitemapindex>")
+    changed = write_if_changed("sitemap.xml", "\n".join(idx) + "\n") or changed
+    return changed
+
+
 def update_sitemap(rows):
     old = read("sitemap.xml")
+    if "<sitemapindex" in old:
+        # sitemap.xml is now the language index; static entries live
+        # in the English sitemap.
+        old = read(lang_sitemap_name("en"))
     fresh = max([story_date(r) for r in rows] + ["2026-12-18"])
     keep = []
-    for line in old.splitlines():
-        if not line.startswith("<url>"):
-            continue
+    for line in re.findall(r"<url>.*?</url>", old, re.S):
+        line = re.sub(r">\s+<", "><", line)  # pretty or compact input
         if "community.html?id=" in line:
             continue  # rebuilt below from the live approved list
         if "/share/" in line:
@@ -263,11 +337,7 @@ def update_sitemap(rows):
         keep.append(line)
     if not keep:
         raise RuntimeError("existing sitemap has no static entries; abort")
-    sm = ['<?xml version="1.0" encoding="UTF-8"?>',
-          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
-          'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" '
-          'xmlns:xhtml="http://www.w3.org/1999/xhtml">']
-    sm += keep
+    entries = list(keep)
     for r in rows:
         cu = BASE + "share/" + str(r["id"]) + ".html"
         entry = (f"<url><loc>{xesc(cu)}</loc>"
@@ -283,7 +353,7 @@ def update_sitemap(rows):
                   f'{xesc(str(r["id"]))}.jpg</image:loc>'
                   f'<image:title>{xesc(str(r.get("title") or ""))}'
                   f'</image:title></image:image></url>')
-        sm.append(entry)
+        entries.append(entry)
     # Version 32: archived/old news must stay discoverable in search.
     # Add every archived story whose static share page exists, even if
     # it is no longer in the live approved list or old sitemap.
@@ -308,9 +378,8 @@ def update_sitemap(rows):
                       f'href="{xesc(alt)}"/>')
         entry += (f'<xhtml:link rel="alternate" hreflang="x-default" '
                   f'href="{xesc(cu)}"/></url>')
-        sm.append(entry)
-    sm.append("</urlset>")
-    return write_if_changed("sitemap.xml", "\n".join(sm) + "\n"), len(sm) - 3
+        entries.append(entry)
+    return write_language_sitemaps(entries, fresh), len(entries)
 
 
 def update_feed(rows):
@@ -465,13 +534,13 @@ def update_news_sitemap(rows):
             continue
         if dt < cutoff:
             continue
-        out.append(
+        out.append(pretty_url(
             f"<url><loc>{xesc(BASE)}share/{xesc(str(r['id']))}.html</loc>"
             "<news:news><news:publication><news:name>America Life Daily"
             "</news:name><news:language>en</news:language></news:publication>"
             f"<news:publication_date>{xesc(dt.isoformat())}</news:publication_date>"
             f"<news:title>{xesc(str(r.get('title') or ''))}</news:title>"
-            "</news:news></url>")
+            "</news:news></url>"))
     out.append("</urlset>")
     return write_if_changed("share/news-sitemap.xml", "\n".join(out) + "\n")
 
