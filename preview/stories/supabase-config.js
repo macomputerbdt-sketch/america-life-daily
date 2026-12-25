@@ -5,5 +5,5 @@
    visitor counting sends NOTHING anywhere — never to newspaper. */
 window.ALD_STORIES_SUPABASE = {
   url: 'https://fvwruafwbvocowxyyjqw.supabase.co',
-  publishableKey: ''
+  publishableKey: 'sb_publishable_fEwdcLPdWTKhmoMWJ2HU5Q_s-UIvcWJ'
 };
