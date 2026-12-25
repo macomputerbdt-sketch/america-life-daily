@@ -126,3 +126,18 @@ footer{text-align:center;color:var(--muted);padding:24px 16px 90px;max-width:820
 @media(prefers-reduced-motion:reduce){
   *{transition:none!important;scroll-behavior:auto!important}
 }
+
+/* Stories Version 5: all-stories list + static story pages (SEO). */
+.allstories{max-width:860px;margin:28px auto 8px;padding:0 16px}
+.allstories h2{font-family:Georgia,serif;text-align:center}
+.allstories ul{list-style:none;padding:0;display:grid;gap:8px}
+@media(min-width:700px){.allstories ul{grid-template-columns:1fr 1fr}}
+.allstories li{background:var(--card,#fff8ea);border:1px solid var(--line,#e3d3ae);border-radius:12px;padding:10px 14px}
+.allstories li span{display:block;font-size:.82em;opacity:.75}
+.allstories .langlinks{text-align:center;line-height:2}
+.storypage{max-width:760px;margin:0 auto;padding:24px 18px 8px}
+.storypage h1{font-family:Georgia,serif;line-height:1.15}
+.storypage .lede{font-size:1.12em;line-height:1.6}
+.storypage p{line-height:1.75}
+.storypage .appread{text-align:center;margin:26px 0 6px}
+.storypage .appread a{font-weight:700}
