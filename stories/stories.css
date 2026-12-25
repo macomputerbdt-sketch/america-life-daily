@@ -155,14 +155,14 @@ footer{text-align:center;color:var(--muted);padding:24px 16px 90px;max-width:820
 .card .ph figcaption,.feature .ph figcaption{display:none}
 #r-body .ph{margin:16px 0;cursor:zoom-in}
 #r-body .ph.big{margin-left:-28px;margin-right:-28px;cursor:zoom-out}
-#r-body .ph.big img{aspect-ratio:auto;height:auto;max-height:85svh;object-fit:contain;border-radius:0;background:#111}
+#r-body .ph.big img{aspect-ratio:auto;width:auto;max-width:100%;height:auto;max-height:85svh;margin:0 auto;object-fit:contain;border-radius:0;background:#111}
 #r-body .ph.big figcaption{padding:0 28px}
 @media(max-width:640px){#r-body .ph.big{margin-left:-18px;margin-right:-18px}#r-body .ph.big figcaption{padding:0 18px}}
 .related .ph-thumb{margin:0 0 10px}
 .related .ph-thumb img{border-radius:10px}
 .related .ph-thumb figcaption{display:none}
 .storypage .ph{margin:18px 0;cursor:zoom-in}
-.storypage .ph.big img{aspect-ratio:auto;height:auto;max-height:85svh;object-fit:contain;background:#111}
+.storypage .ph.big img{aspect-ratio:auto;width:auto;max-width:100%;height:auto;max-height:85svh;margin:0 auto;object-fit:contain;background:#111}
 .ald-share{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:nowrap;margin-top:12px}
 .ald-share.ald-share-end{padding:10px 8px;border:1.5px solid rgba(0,102,255,.45);border-radius:16px;background:rgba(0,102,255,.07);margin:22px 0;box-shadow:0 4px 18px rgba(20,33,61,.12)}
 .ald-share button,.ald-share a{width:34px;height:34px;flex:0 0 34px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border:0;color:#fff;cursor:pointer;text-decoration:none;box-shadow:0 2px 6px rgba(20,33,61,.16)}
@@ -208,3 +208,10 @@ font[style*="background-color"]{background:none!important;box-shadow:none!import
 .next-big{display:block;width:100%;text-align:left;border:2px solid var(--gold);border-radius:18px;padding:16px;background:linear-gradient(180deg,var(--card),var(--card2));color:var(--ink);cursor:pointer}
 .next-big b{font-family:Georgia,serif;display:block;font-size:21px;color:var(--title);margin-bottom:4px}
 .next-big small{color:var(--muted);font-weight:700}
+
+/* Version 9.13: enlarged photo like newspaper lightbox — fits phone
+   screen (max 85svh), tap/scroll closes, no cross button. */
+.ald-stories-lightbox{touch-action:none;position:fixed;inset:0;z-index:99999;background:rgba(3,8,20,.94);display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+.ald-stories-lightbox.open{display:flex}
+.ald-stories-lightbox img{max-width:100%;max-height:85svh;width:auto;height:auto;object-fit:contain;border-radius:12px;box-shadow:0 18px 60px rgba(0,0,0,.55);cursor:zoom-out}
+.ald-stories-lightbox figcaption{position:absolute;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));color:#fff;font:600 14px/1.45 system-ui,Arial,sans-serif;text-shadow:0 2px 8px #000;text-align:center}

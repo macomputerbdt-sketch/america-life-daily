@@ -61,10 +61,31 @@ function photoFigure(src,alt,caption,credit,reader){
   }
   if(reader){
     img.title='Tap to enlarge';
-    fig.addEventListener('click',function(){fig.classList.toggle('big');});
+    fig.addEventListener('click',function(){openPhotoLightbox(img,caption);});
   }
   return fig;
 }
+
+/* Version 9.13: newspaper-style photo lightbox (fits screen, tap or
+   scroll closes, no cross button). */
+var photoBox=null,photoBoxAt=0;
+function closePhotoLightbox(){if(photoBox)photoBox.classList.remove('open');}
+function openPhotoLightbox(img,caption){
+  if(!photoBox){
+    photoBox=document.createElement('div');photoBox.className='ald-stories-lightbox';
+    photoBox.setAttribute('role','dialog');photoBox.setAttribute('aria-label','Enlarged photo. Tap or scroll to close.');
+    photoBox.innerHTML='<img alt=""><figcaption></figcaption>';
+    photoBox.addEventListener('click',function(){if(Date.now()-photoBoxAt>250)closePhotoLightbox();});
+    document.body.appendChild(photoBox);
+  }
+  var big=photoBox.querySelector('img');
+  big.src=img.currentSrc||img.src;big.alt=img.alt||'';
+  photoBox.querySelector('figcaption').textContent=caption||img.alt||'';
+  photoBoxAt=Date.now();photoBox.classList.add('open');
+}
+document.addEventListener('wheel',function(e){if(e.deltaY>0)closePhotoLightbox();},{passive:true,capture:true});
+document.addEventListener('touchmove',function(e){closePhotoLightbox();},{passive:true,capture:true});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closePhotoLightbox();});
 function mainPhoto(it,reader){return it.image?photoFigure(it.image,it.imageAlt,it.imageCaption,it.imageCredit,reader):null;}
 
 /* ---------- Share bar: exactly as the newspaper ----------
@@ -310,7 +331,7 @@ function updateProgress(){
   return ratio;
 }
 dlg.addEventListener('scroll',function(){
-  dlg.querySelectorAll('.ph.big').forEach(function(f){f.classList.remove('big');});
+  dlg.querySelectorAll('.ph.big').forEach(function(f){f.classList.remove('big');});closePhotoLightbox();
   var ratio=updateProgress();
   clearTimeout(progT);progT=setTimeout(function(){saveProgress(ratio);},250);
 },{passive:true});
