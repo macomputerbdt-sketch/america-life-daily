@@ -71,3 +71,8 @@
   #ald-talk-mic,#ald-talk-voice{width:44px!important;height:44px!important;flex-basis:44px}
 }
 @media (prefers-reduced-motion:reduce){#ald-talk-log{scroll-behavior:auto}}
+
+/* News count + hide extra + clear — Version 41.18.
+   Compact robot folder: only chat (first card) shows; extra detail
+   cards hide until "Show extra". Status card stays visible. */
+#admin-robot.ald-robot-compact>div>div:not(:first-child):not(:last-child){display:none!important}
