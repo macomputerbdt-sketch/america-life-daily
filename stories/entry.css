@@ -1,0 +1,29 @@
+/* Stories Version 2: entry choice overlay (News / Stories), first visit only.
+   Separate Stories file; news content stays in the homepage DOM underneath. */
+#ald-entry{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px 16px;overflow-y:auto;background:radial-gradient(900px 420px at 50% -80px,rgba(212,175,55,.35),transparent 65%),linear-gradient(180deg,#f3ead3,#f8f3e4 45%,#efe4c8);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+#ald-entry .ald-entry-wrap{width:min(760px,100%);text-align:center;padding:38px 22px 30px;border:2px solid #c9a227;border-radius:26px;background:linear-gradient(180deg,rgba(255,252,240,.96),rgba(246,232,196,.92));box-shadow:inset 0 0 0 6px rgba(201,162,39,.14),0 18px 44px rgba(90,64,10,.18)}
+#ald-entry .ald-entry-logo{display:flex;gap:3px;justify-content:center;margin-bottom:14px}
+#ald-entry .ald-entry-logo span{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;font-weight:900;font-size:19px;color:#fff;background:#003d99}
+#ald-entry .ald-entry-logo .l{background:#e8112d}
+#ald-entry .ald-entry-kicker{color:#b91c1c;font-weight:900;letter-spacing:.12em;text-transform:uppercase;font-size:13px;margin:6px 0 4px}
+#ald-entry h2{font-family:Georgia,serif;font-size:clamp(32px,7vw,52px);line-height:1.08;margin:8px 0;color:#3d2c07}
+#ald-entry .ald-entry-sub{font-size:17px;line-height:1.65;color:#5b4a22;max-width:560px;margin:0 auto}
+#ald-entry .ald-entry-ornament{display:flex;align-items:center;gap:14px;justify-content:center;color:#b45309;font-size:24px;margin:18px auto 6px;max-width:520px}
+#ald-entry .ald-entry-ornament span{height:2px;flex:1;background:linear-gradient(90deg,transparent,#c9a227,transparent)}
+#ald-entry .ald-entry-options{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0 8px}
+#ald-entry .ald-entry-option{display:block;text-decoration:none;color:#17233b;border:1px solid #e3d3a3;border-top:6px solid #003d99;border-radius:20px;padding:28px 18px 24px;background:linear-gradient(180deg,#fffdf4,#fdf6df);box-shadow:0 10px 30px rgba(90,64,10,.13);transition:transform .15s ease,box-shadow .15s ease}
+#ald-entry .ald-entry-option.stories{border-top-color:#c9a227}
+#ald-entry .ald-entry-option:hover,#ald-entry .ald-entry-option:focus-visible{transform:translateY(-3px);box-shadow:0 16px 36px rgba(90,64,10,.2);outline:none}
+#ald-entry .ald-entry-icon{font-size:46px;line-height:1}
+#ald-entry .ald-entry-option h3{font-family:Georgia,serif;font-size:30px;margin:12px 0 6px;color:#3d2c07}
+#ald-entry .ald-entry-option p{color:#5b4a22;line-height:1.6;margin:0;font-size:15px}
+#ald-entry .ald-entry-note{color:#6b5a2e;font-size:14px;margin:16px 0 0}
+@media(max-width:560px){#ald-entry .ald-entry-options{grid-template-columns:1fr}#ald-entry .ald-entry-wrap{padding:28px 16px 22px}}
+@media(prefers-color-scheme:dark){
+  #ald-entry{background:radial-gradient(900px 420px at 50% -80px,rgba(212,175,55,.22),transparent 65%),linear-gradient(180deg,#171208,#0f0d08)}
+  #ald-entry .ald-entry-wrap{background:linear-gradient(180deg,#241b0d,#1a1409);border-color:#8a6d1f}
+  #ald-entry h2,#ald-entry .ald-entry-option h3{color:#f3e2ac}
+  #ald-entry .ald-entry-sub,#ald-entry .ald-entry-option p{color:#d8c491}
+  #ald-entry .ald-entry-note{color:#cbb26a}
+  #ald-entry .ald-entry-option{background:linear-gradient(180deg,#1e180e,#171208);border-color:#4a3a16}
+}
