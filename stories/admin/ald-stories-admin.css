@@ -1,0 +1,8 @@
+/* Stories admin folder only — separate from News admin styles. */
+.ald-stories-admin{border-top:5px solid #b45309;border-radius:18px;background:linear-gradient(180deg,#fff8ec,#fff);padding:22px}
+.ald-stories-admin h2{color:#5b3a1e;margin-top:0}
+.ald-stories-admin h3{font-family:Arial,sans-serif;margin:18px 0 0}
+#stories-refresh{width:auto;padding:12px 22px;border:0;border-radius:999px;background:linear-gradient(135deg,#5b3a1e,#b45309);color:#fff;font-weight:800;cursor:pointer}
+@media(prefers-color-scheme:dark){.ald-stories-admin{background:linear-gradient(180deg,#241a10,#131c2e)}.ald-stories-admin h2,.ald-stories-admin h3{color:#fde68a}}
+html[data-theme="dark"] .ald-stories-admin{background:linear-gradient(180deg,#241a10,#131c2e)}
+html[data-theme="dark"] .ald-stories-admin h2,html[data-theme="dark"] .ald-stories-admin h3{color:#fde68a}
