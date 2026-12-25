@@ -96,19 +96,24 @@ decisions; the duplicate headline threshold can only move inside
 0.60-0.82 from >=3 human duplicate rejections. One example teaches
 nothing, learning never approves by itself, and uncertain stays held.
 
-News finder merged in (41.3): the SAME ALD Robot also finds news, so there
-are not two robots. Twice a day (separate schedule, never the every-minute
-loop) it reads trusted public RSS feeds (BBC, DW, Al Jazeera, UN News, NPR,
-The Guardian), and only brings a story when the SAME core event appears in
-at least TWO different trusted feeds (corroboration). It never copies: no
-source sentence, headline or photo is reused - it writes a short original
-fact brief from extracted facts only (names, numbers, topic words), with
-attribution, a copied-phrase check against the source text, no photo, and
-the source link kept separate. It submits ONLY to the Waiting review queue
-(max 2 per run, 4 per day by schedule), never publishes directly; the
-review side then judges it like any submission, and a robot-found item
-without the two-source check line is held, never self-approved. Duplicate
-checks run against published + pending news before submitting.
+News finder merged in (41.3, all-day since Version 45): the SAME ALD Robot
+also finds news, so there are not two robots. It searches ALL DAY with NO
+time limit: every scheduled run (every 5 minutes, day and night) it reads
+trusted public RSS feeds (BBC, DW, Al Jazeera, UN News, NPR, The Guardian),
+and whenever it finds a story whose SAME core event appears in at least TWO
+different trusted feeds (corroboration) it uploads it at once. It never
+copies: no source sentence, headline or photo is reused - it writes a short
+original fact brief from extracted facts only (names, numbers, topic words),
+with attribution, a copied-phrase check against the source text, no photo,
+and the source link kept separate. Upload goes to the Waiting review queue
+(max 1 per minute check so one burst cannot flood the site; the next
+minute continues, there is no daily cap and no time-of-day limit), and the review
+side judges it in the same run like any submission: clear stories are
+approved and published, unsure/sensitive stories go to the Hold folder for
+the owner, duplicates are rejected. A robot-found item without the
+two-source check line is held, never self-approved. Duplicate checks run
+against published + pending + held + rejected news before submitting, so a
+story already brought once is never uploaded again.
 
 Mohammad-style judgement (41.5): the robot is taught the owner's editorial
 habits as rules, not as a person. USA/everyday-life relevance comes first in
@@ -160,6 +165,7 @@ TOKEN = os.environ.get("ALD_REVIEW_TOKEN", "")
 LIVE = os.environ.get("ALD_ROBOT_LIVE") == "1"
 MAX_PER_RUN = 10
 ROBOT_NAME = "ALD Robot"  # shown in Admin as who reviewed/decided
+FINDER_NAME = "ALD STAFF"  # byline name on news the finder uploads (45.1)
 
 # Secret guard (41.15, Tanvir): the robot works inside Admin and secrets
 # stay only in Admin/owner settings (GitHub/Supabase). The robot never
@@ -1029,7 +1035,7 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
     if not source:
         return "reject", "No trusted source link"
     # Robot-found news must never self-approve on one source (41.3).
-    if str(sub.get("name") or "").strip() == ROBOT_NAME and \
+    if str(sub.get("name") or "").strip() in (ROBOT_NAME, FINDER_NAME) and \
             "checked this against reporting from" not in low:
         return "hold", "Robot-found news without two-source check"
     if len(title) < 15 or len(story) < 250:
@@ -1178,7 +1184,7 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
     return "approve", "Trusted source, matches source, own words, not a duplicate, neutral and attributed"
 
 # --- news finder merged into ALD Robot (41.3) ---
-# One robot, two jobs: find (twice a day) + review (every minute).
+# One robot, two jobs: find (all day, no time limit) + review (every minute).
 # Finder submits to the Waiting queue only; it never publishes directly
 # and never copies source text, headlines or photos.
 FINDER_FEEDS = [
@@ -1189,7 +1195,7 @@ FINDER_FEEDS = [
     ("NPR", "https://feeds.npr.org/1001/rss.xml"),
     ("The Guardian", "https://www.theguardian.com/world/rss"),
 ]
-FINDER_MAX_PER_RUN = 2  # twice-daily schedule => at most 4 found per day
+FINDER_MAX_PER_RUN = 1  # per minute check only; all day, no daily/time cap
 FINDER_EMAIL = "americalifedaily@gmail.com"  # site inbox, never published/logged
 _CATEGORY_WORDS = [
     ("Weather & Health", "storm flood hurricane earthquake wildfire heat cold snow rain virus disease health hospital vaccine outbreak weather climate"),
@@ -1337,7 +1343,7 @@ def compose_candidate(item, others):
     pick = int(hashlib.sha256(item["link"].encode()).hexdigest(), 16) % 3
     story = (
         _LEADS[pick].format(who=who, topic=topic_text) + " "
-        f"ALD Robot checked this against reporting from {' and '.join(names)}, "
+        f"ALD STAFF checked this against reporting from {' and '.join(names)}, "
         f"and the same core event appears in more than one trusted source, "
         f"which is why the sources were auto-merged into one brief. {figures}"
         f"{_CAUTIONS[pick]} What is not confirmed yet is any detail beyond "
@@ -1354,7 +1360,7 @@ def compose_candidate(item, others):
         return None
     return {"title": headline, "category": cat, "story": story,
             "source_url": item["link"], "photo_data": None,
-            "name": ROBOT_NAME, "sources": names}
+            "name": FINDER_NAME, "sources": names}
 
 def _is_duplicate(candidate, known):
     for a in known:
@@ -1390,6 +1396,15 @@ def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
         except Exception:
             pass
         known += _fetch_pending() if TOKEN else []
+        if TOKEN:
+            # Held/rejected stories already brought once must never be
+            # uploaded again by the all-day finder (Version 45 SQL adds
+            # status='hold' rows to this token-gated list).
+            try:
+                known += rpc("ald_robot_learning_data",
+                             {"p_token": TOKEN}) or []
+            except Exception:
+                pass
     all_items = sorted(all_items, key=finder_priority, reverse=True)
     submitted = skipped = 0
     seen_links = set()
@@ -1411,7 +1426,7 @@ def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
             try:
                 (submit or (lambda c: rpc("ald_submit_news", {
                     "p_title": c["title"], "p_category": c["category"],
-                    "p_story": c["story"], "p_name": ROBOT_NAME,
+                    "p_story": c["story"], "p_name": FINDER_NAME,
                     "p_email": FINDER_EMAIL, "p_source_url": c["source_url"],
                     "p_website": "", "p_photo_data": None})))(cand)
             except Exception:
@@ -1430,7 +1445,7 @@ def _fetch_learning():
     try:
         rows = rpc("ald_robot_learning_data", {"p_token": TOKEN}) or []
     except Exception:
-        return train_learning([]), []
+        return train_learning([]), [], []
     profile = train_learning(rows)
     print(f"{ROBOT_NAME}: learning human_examples={profile['examples']} "
           f"trusted_hosts={len(profile['trusted_hosts'])} "
@@ -1439,7 +1454,7 @@ def _fetch_learning():
           f"dup_threshold={profile['dup_threshold']:.2f}")
     approved_learned = [r for r in rows if isinstance(r, dict)
                         and str(r.get("status") or "").lower() == "approved"]
-    return profile, approved_learned
+    return profile, approved_learned, rows
 
 def _fetch_pending():
     for name in ("ald_robot_pending_detail", "ald_token_pending_detail"):
@@ -1528,14 +1543,10 @@ def main():
             print(f"{ROBOT_NAME}: SITE WATCH {redact_secrets(warning)}")
         print(f"{ROBOT_NAME}: no ALD_REVIEW_TOKEN secret set; review not done")
         return 0
-    if os.environ.get("ALD_ROBOT_FINDER") == "1":
-        # Twice-daily schedule only: find news into the Waiting queue,
-        # then the normal review loop below judges it like any submission.
-        find_news()
     if os.environ.get("ALD_ROBOT_SHARE") == "1":
         # Twice-daily schedule only; slot rotates the safe target.
         safe_share_ping(slot=datetime.now(timezone.utc).hour // 12)
-    learning, learned_approved = _fetch_learning()
+    learning, learned_approved, known_rows = _fetch_learning()
     for warning in check_storage():
         print(f"{ROBOT_NAME}: STORAGE WATCH {redact_secrets(warning)}")
     held_ids = set()
@@ -1543,9 +1554,31 @@ def main():
     loop_minutes = int(os.environ.get("ALD_ROBOT_LOOP_MINUTES", "0") or 0)
     interval = int(os.environ.get("ALD_ROBOT_INTERVAL_SECONDS", "60") or 60)
     deadline = time.monotonic() + max(0, loop_minutes) * 60
+    def robot_enabled():
+        # Admin one-click stop/start (46.2): checked every minute.
+        # Before the power SQL is run the RPC is missing -> robot stays
+        # on (previous behaviour); once installed, OFF stops everything.
+        try:
+            d = rpc("ald_robot_power_check", {"p_token": TOKEN}) or {}
+            return d.get("enabled") is not False
+        except Exception:
+            return True
+    def minute():
+        if not robot_enabled():
+            print(f"{ROBOT_NAME}: OFF - stopped by Admin, no finder/review")
+            return
+        # Immediate action on news (46.1): every minute, all day, first
+        # find + upload new corroborated news as ALD STAFF, then review
+        # in the same minute (clear publishes at once, unsure to Hold).
+        if os.environ.get("ALD_ROBOT_FINDER") == "1":
+            try:
+                find_news(known=list(known_rows) + _fetch_pending())
+            except Exception:
+                print(f"{ROBOT_NAME}: BUG finder check failed, retry next minute")
+        run_once(learning, learned_approved, held_ids)
     while True:
         started = time.monotonic()
-        run_once(learning, learned_approved, held_ids)
+        minute()
         if time.monotonic() >= deadline:
             break
         wait = interval - (time.monotonic() - started)
@@ -1553,7 +1586,7 @@ def main():
             time.sleep(min(wait, max(0.0, deadline - time.monotonic())))
         if time.monotonic() >= deadline:
             # One last check at the deadline minute, then stop for next job.
-            run_once(learning, learned_approved, held_ids)
+            minute()
             break
     return 0
 
