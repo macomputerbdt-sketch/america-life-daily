@@ -1,0 +1,15 @@
+/* Version 62 preview: bottom-tab click/tap behaviour (separate file).
+   Loaded after v61 sizing; only click feedback, focus and label layout. */
+.ald-bottom-tabs{scroll-snap-type:x proximity!important;overscroll-behavior-x:contain}
+.ald-bottom-tabs a{flex-direction:column!important;gap:2px!important;min-height:52px!important;padding:5px 4px!important;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;scroll-snap-align:center;outline:none}
+.ald-bottom-tabs a .ald-tab-icon{font-size:17px;line-height:1;pointer-events:none}
+.ald-bottom-tabs a .ald-tab-label{font-size:11px;line-height:1.05;font-weight:800;white-space:nowrap;pointer-events:none}
+.ald-bottom-tabs a::first-letter{font-size:inherit}
+.ald-bottom-tabs a:hover{background:rgba(20,33,61,.08)!important}
+.ald-bottom-tabs a.active:hover{background:#c40025!important}
+.ald-bottom-tabs a:active,.ald-bottom-tabs a.is-pressed{transform:scale(.94)!important;background:rgba(20,33,61,.16)!important}
+.ald-bottom-tabs a.active:active,.ald-bottom-tabs a.active.is-pressed{background:#a80020!important;color:#fff!important}
+.ald-bottom-tabs a:focus-visible{box-shadow:0 0 0 3px #fff,0 0 0 6px #0066ff!important}
+.ald-bottom-tabs a[aria-disabled="true"]{pointer-events:none}
+@media(prefers-color-scheme:dark){.ald-bottom-tabs a:hover{background:rgba(255,255,255,.12)!important}.ald-bottom-tabs a:active,.ald-bottom-tabs a.is-pressed{background:rgba(255,255,255,.2)!important}.ald-bottom-tabs a:focus-visible{box-shadow:0 0 0 3px #0d1930,0 0 0 6px #7db4ff!important}}
+@media(prefers-reduced-motion:reduce){.ald-bottom-tabs a{transition:none!important}.ald-bottom-tabs a:active,.ald-bottom-tabs a.is-pressed{transform:none!important}}
