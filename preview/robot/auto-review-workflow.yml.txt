@@ -1,4 +1,4 @@
-# INACTIVE TEMPLATE (Version 41.3 preview). Robot name: ALD Robot
+# INACTIVE TEMPLATE (Version 45 preview: finder all day, no time limit). Robot name: ALD Robot
 # (Admin shows Review by ALD Robot; run ald-robot-decide.sql once in
 # Supabase on live approval so decided_by='ALD Robot'). On live approval this file moves to
 # .github/workflows/auto-review.yml and the review token is added ONCE as the
@@ -13,10 +13,9 @@ on:
     - cron: "*/5 * * * *"
     # Safe share ping only twice a day (11:25 + 23:25 Asia/Riyadh)
     - cron: "25 8,20 * * *"
-    # News finder (merged into ALD Robot) twice a day
-    # (06:25 + 18:25 Asia/Riyadh): trusted feeds, two-source check,
-    # own-words brief into Waiting only, max 2 per run / 4 per day
-    - cron: "25 3,15 * * *"
+    # News finder (Version 45): ALL DAY, no time limit and no separate
+    # finder schedule - it runs inside every */5 run above, day and night,
+    # and uploads new corroborated stories as soon as it finds them.
   workflow_dispatch:
 
 permissions:
@@ -42,6 +41,6 @@ jobs:
           ALD_ROBOT_INTERVAL_SECONDS: "60"
           ALD_ROBOT_SHARE: ${{ github.event.schedule == '25 8,20 * * *' && '1' || '0' }}
           ALD_ROBOT_SHARE_LIVE: "1"
-          ALD_ROBOT_FINDER: ${{ github.event.schedule == '25 3,15 * * *' && '1' || '0' }}
+          ALD_ROBOT_FINDER: "1"  # all day, every run, no time limit
           ALD_ROBOT_FINDER_LIVE: "1"
         run: python3 .github/scripts/auto_review.py

@@ -96,19 +96,24 @@ decisions; the duplicate headline threshold can only move inside
 0.60-0.82 from >=3 human duplicate rejections. One example teaches
 nothing, learning never approves by itself, and uncertain stays held.
 
-News finder merged in (41.3): the SAME ALD Robot also finds news, so there
-are not two robots. Twice a day (separate schedule, never the every-minute
-loop) it reads trusted public RSS feeds (BBC, DW, Al Jazeera, UN News, NPR,
-The Guardian), and only brings a story when the SAME core event appears in
-at least TWO different trusted feeds (corroboration). It never copies: no
-source sentence, headline or photo is reused - it writes a short original
-fact brief from extracted facts only (names, numbers, topic words), with
-attribution, a copied-phrase check against the source text, no photo, and
-the source link kept separate. It submits ONLY to the Waiting review queue
-(max 2 per run, 4 per day by schedule), never publishes directly; the
-review side then judges it like any submission, and a robot-found item
-without the two-source check line is held, never self-approved. Duplicate
-checks run against published + pending news before submitting.
+News finder merged in (41.3, all-day since Version 45): the SAME ALD Robot
+also finds news, so there are not two robots. It searches ALL DAY with NO
+time limit: every scheduled run (every 5 minutes, day and night) it reads
+trusted public RSS feeds (BBC, DW, Al Jazeera, UN News, NPR, The Guardian),
+and whenever it finds a story whose SAME core event appears in at least TWO
+different trusted feeds (corroboration) it uploads it at once. It never
+copies: no source sentence, headline or photo is reused - it writes a short
+original fact brief from extracted facts only (names, numbers, topic words),
+with attribution, a copied-phrase check against the source text, no photo,
+and the source link kept separate. Upload goes to the Waiting review queue
+(max 2 per 5-minute run so one burst cannot flood the site; the next run
+continues, there is no daily cap and no time-of-day limit), and the review
+side judges it in the same run like any submission: clear stories are
+approved and published, unsure/sensitive stories go to the Hold folder for
+the owner, duplicates are rejected. A robot-found item without the
+two-source check line is held, never self-approved. Duplicate checks run
+against published + pending + held + rejected news before submitting, so a
+story already brought once is never uploaded again.
 
 Mohammad-style judgement (41.5): the robot is taught the owner's editorial
 habits as rules, not as a person. USA/everyday-life relevance comes first in
@@ -1178,7 +1183,7 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
     return "approve", "Trusted source, matches source, own words, not a duplicate, neutral and attributed"
 
 # --- news finder merged into ALD Robot (41.3) ---
-# One robot, two jobs: find (twice a day) + review (every minute).
+# One robot, two jobs: find (all day, no time limit) + review (every minute).
 # Finder submits to the Waiting queue only; it never publishes directly
 # and never copies source text, headlines or photos.
 FINDER_FEEDS = [
@@ -1189,7 +1194,7 @@ FINDER_FEEDS = [
     ("NPR", "https://feeds.npr.org/1001/rss.xml"),
     ("The Guardian", "https://www.theguardian.com/world/rss"),
 ]
-FINDER_MAX_PER_RUN = 2  # twice-daily schedule => at most 4 found per day
+FINDER_MAX_PER_RUN = 2  # per 5-minute run only; all day, no daily/time cap
 FINDER_EMAIL = "americalifedaily@gmail.com"  # site inbox, never published/logged
 _CATEGORY_WORDS = [
     ("Weather & Health", "storm flood hurricane earthquake wildfire heat cold snow rain virus disease health hospital vaccine outbreak weather climate"),
@@ -1390,6 +1395,15 @@ def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
         except Exception:
             pass
         known += _fetch_pending() if TOKEN else []
+        if TOKEN:
+            # Held/rejected stories already brought once must never be
+            # uploaded again by the all-day finder (Version 45 SQL adds
+            # status='hold' rows to this token-gated list).
+            try:
+                known += rpc("ald_robot_learning_data",
+                             {"p_token": TOKEN}) or []
+            except Exception:
+                pass
     all_items = sorted(all_items, key=finder_priority, reverse=True)
     submitted = skipped = 0
     seen_links = set()
@@ -1529,8 +1543,10 @@ def main():
         print(f"{ROBOT_NAME}: no ALD_REVIEW_TOKEN secret set; review not done")
         return 0
     if os.environ.get("ALD_ROBOT_FINDER") == "1":
-        # Twice-daily schedule only: find news into the Waiting queue,
-        # then the normal review loop below judges it like any submission.
+        # All day, no time limit (Version 45): every run first finds and
+        # uploads new corroborated news into the Waiting queue, then the
+        # normal review loop below judges it like any submission (clear
+        # publishes, unsure goes to Hold for the owner).
         find_news()
     if os.environ.get("ALD_ROBOT_SHARE") == "1":
         # Twice-daily schedule only; slot rotates the safe target.

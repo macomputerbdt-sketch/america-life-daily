@@ -403,4 +403,15 @@ _conflict_cand = R.compose_candidate(_items[0], [{**_other,
     "summary": "A storm brought flooding to Valencia roads, with warnings for 90 towns."}])
 assert _conflict_cand and "Figures differ between sources" in _conflict_cand["story"]
 print("PASS conflicting figures flagged, not guessed")
+# --- finder all day, no time limit (Version 45) ---
+_wf = open("auto-review-workflow.yml.txt").read()
+assert 'ALD_ROBOT_FINDER: "1"' in _wf and "25 3,15" not in _wf
+assert R.FINDER_MAX_PER_RUN == 2  # per 5-minute run; no daily cap in code
+print("PASS finder runs every run all day, no time limit, no daily cap")
+_n3 = R.find_news(feeds=_feeds, live=False,
+                  known=[{"title": _cand["title"], "status": "hold",
+                          "source_url": _cand["source_url"]}],
+                  opener=lambda req: _rss if "bbci" in req.full_url else _dw)
+assert _n3 == 0
+print("PASS finder never re-uploads a held story")
 print("ALL PASS")
