@@ -460,6 +460,13 @@ assert R.helper_robot_names() == (
     "Security & Watch Helper", "Monetization Guard")
 assert R.ROBOT_NAME == "ALD Robot"
 print("PASS helper robots merged into one ALD Robot")
+# --- Stories Robot shared learning merged into News Robot (Version 64) ---
+_rules = " ".join(R.shared_learning_rules()).lower()
+assert "teaching either robot teaches both" in _rules
+assert "never shared: data, admin, supabase, github" in _rules
+assert "news robot writes only news, never stories" in _rules
+assert "shared learning alone never approves" in _rules
+print("PASS stories robot shared learning merged, news only")
 print("ALL PASS")
 
 

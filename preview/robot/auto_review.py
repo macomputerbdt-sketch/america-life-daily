@@ -143,6 +143,16 @@ merge candidate alone. Finder corroboration is the same rule: two trusted
 sources about one event are merged into ONE brief, conflicting figures are
 flagged as not confirmed, never averaged or guessed.
 
+Shared learning with Stories Robot (Version 64, Tanvir): teaching either
+robot teaches both - new rules/checks auto-merge into News Robot and
+Stories Robot alike (duplicate/copy guard, photo credit, monetization,
+SEO/sitemap watch, security watch, secret guard, Hold/Reject-with-reason).
+ONLY knowledge is shared. Data, admin, Supabase, GitHub, passwords, tokens,
+visitor counts and submissions NEVER cross between the two sites. This
+News Robot writes ONLY news on the news site, never stories; the Stories
+Robot writes only stories. Shared learning alone never approves anything,
+and self-learning still comes from human decisions only.
+
 Limits (honest): rules cannot prove a story is true, cannot judge photo
 ownership, and cannot read meaning like a person. That is why uncertain
 items are held, never approved.
@@ -182,6 +192,21 @@ HELPER_ROBOTS = (
 def helper_robot_names():
     """Names of helpers merged inside ALD Robot (Version 56)."""
     return HELPER_ROBOTS
+
+# Shared learning merged from Stories Robot (Version 64, Tanvir): rules
+# only, never data/admin/secrets. News Robot writes only news.
+SHARED_LEARNING_RULES = (
+    "teaching either robot teaches both; rules auto-merge",
+    "shared: duplicate/copy guard, photo credit, monetization, SEO, "
+    "security, secret guard, hold/reject-with-reason",
+    "never shared: data, admin, Supabase, GitHub, passwords, tokens, "
+    "visitor counts, submissions",
+    "news robot writes only news, never stories",
+    "shared learning alone never approves; human decisions only",
+)
+def shared_learning_rules():
+    """Stories Robot shared-learning rules merged in (Version 64)."""
+    return SHARED_LEARNING_RULES
 
 # Secret guard (41.15, Tanvir): the robot works inside Admin and secrets
 # stay only in Admin/owner settings (GitHub/Supabase). The robot never
