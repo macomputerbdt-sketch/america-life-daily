@@ -2392,13 +2392,14 @@ document.addEventListener('click',function(e){if(!note.hidden&&!note.contains(e.
 <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
 <div aria-hidden="true" style="width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#071a33,#0066ff);font-size:28px;box-shadow:0 8px 20px rgba(0,102,255,.35)">🤖</div>
 <div style="min-width:0"><b style="font-size:19px;color:#14213d">ALD Robot</b>
-<div style="color:#16a34a;font-size:13.5px;font-weight:800">● বন্ধুর মতো chat · 🧠 free AI · 41.7 preview</div>
+<div style="color:#16a34a;font-size:13.5px;font-weight:800">● বন্ধুর মতো chat · 🧠 free AI · 41.8 preview</div>
 <div style="color:#64748b;font-size:13px;line-height:1.45">Bangla, Roman Bangla বা English-এ লিখো। জানা প্রশ্নে robot নিজে উত্তর দিবে, নতুন প্রশ্নে free AI (Pollinations) সাহায্য করবে।</div></div></div>
 <div id="ald-talk-log" aria-live="polite" style="display:grid;gap:9px;max-height:360px;overflow:auto;padding:14px;border-radius:18px;background:radial-gradient(600px 300px at 50% -10%,#1d4ed8 0%,transparent 60%),linear-gradient(160deg,#071633,#0b1e3a);color:#fff"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
 <button type="button" class="ald-talk-chip" data-q="বন্ধু, তুমি কি করো?" style="border:0;border-radius:999px;padding:9px 14px;background:#dbeafe;color:#14213d;font-weight:800;cursor:pointer">তুমি কি করো?</button>
 <button type="button" class="ald-talk-chip" data-q="খবর কিভাবে আনো?" style="border:0;border-radius:999px;padding:9px 14px;background:#dcfce7;color:#14213d;font-weight:800;cursor:pointer">খবর কিভাবে আনো?</button>
 <button type="button" class="ald-talk-chip" data-q="আমার মতো বিচার শিখেছো?" style="border:0;border-radius:999px;padding:9px 14px;background:#fef3c7;color:#14213d;font-weight:800;cursor:pointer">আমার মতো বিচার?</button>
+<button type="button" class="ald-talk-chip" data-q="Website customize করতে পারবে?" style="border:0;border-radius:999px;padding:9px 14px;background:#e0e7ff;color:#14213d;font-weight:800;cursor:pointer">Customize পারবে?</button>
 <button type="button" class="ald-talk-chip" data-q="Live কবে হবে?" style="border:0;border-radius:999px;padding:9px 14px;background:#ffe4e6;color:#14213d;font-weight:800;cursor:pointer">Live কবে?</button>
 </div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -2420,11 +2421,32 @@ document.addEventListener('click',function(e){if(!note.hidden&&!note.contains(e.
 <div style="border:1px solid #a7f3d0;border-radius:16px;padding:14px;background:#fff"><b>🔀 Auto-merge rule — 41.5</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">One ALD Robot, all rules merged. Exact duplicate rejects; same core event with a genuine new fact (new number, update marker, new named detail) is held as an auto-merge candidate to merge into the existing story instead of a second copy. Finder merges two trusted sources into one brief and flags conflicting figures. Robot never merges into a published story or approves a merge alone.</p></div>
 <div style="border:1px solid #ddd6fe;border-radius:16px;padding:14px;background:#fff"><b>🧠 Free AI brain — 41.6</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Chat now has a free AI helper (Pollinations, no key, no credit): known robot questions are answered instantly by the robot itself, new questions go to the free AI in Bangla/Roman/English. Secret-looking text is never sent, the AI toggle can switch it off, and if the free limit (about 1 question per 45 seconds) is hit, the robot falls back to its own reply. The AI can only talk — it cannot change the site or approve news. Review decisions stay rule-based and careful.</p></div>
 <div style="border:1px solid #a5f3fc;border-radius:16px;padding:14px;background:#fff"><b>🗂️ Robot files separate — 41.7</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">All ALD Robot code lives in its own files: chat (ald-robot-chat.js), free AI brain (ald-robot-ai.js), review/finder engine (robot/auto_review.py). Admin/design/button work will not touch robot files, and robot work will not touch Admin or translate files.</p></div>
-<div style="border:1px solid #ddd6fe;border-radius:16px;padding:14px;background:#fff"><b>📌 Status: Preview Version 41.7 — not live yet</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Goes live only after your approval, plus one secret key in GitHub and one small SQL run in Supabase. Decisions will show <b>Review by ALD Robot</b> in Admin.</p>
-<p style="margin:12px 0 0"><a href="/preview/robot.html?v=41.7" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;text-decoration:none;font-weight:800;padding:12px 22px;border-radius:999px">🤖 Open Robot Preview</a></p></div>
+<div style="border:1px solid #fbcfe8;border-radius:16px;padding:14px;background:#fff"><b>🎨 Safe website customize — 41.8</b><p style="margin:4px 0 10px;color:#334155;line-height:1.6">Online research থেকে শেখানো (OWASP + WCAG): শুধু ঠিক করা preset — রং, লেখার size, corner। নিজের code/HTML/CSS বসানো যাবে না, contrast check হবে, reset আছে। এটা শুধু preview demo; live site বদলাবে না, approve করলে Mohammad live করবে।</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+<button type="button" data-ald-kind="theme" data-ald-custom="classic" aria-pressed="true" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#dbeafe;color:#14213d;font-weight:800;cursor:pointer">Classic ALD</button>
+<button type="button" data-ald-kind="theme" data-ald-custom="navy" aria-pressed="false" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#0b1e3a;color:#fff;font-weight:800;cursor:pointer">Navy Night</button>
+<button type="button" data-ald-kind="theme" data-ald-custom="green" aria-pressed="false" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#dcfce7;color:#14532d;font-weight:800;cursor:pointer">Fresh Green</button>
+<button type="button" data-ald-kind="theme" data-ald-custom="warm" aria-pressed="false" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#ffedd5;color:#431407;font-weight:800;cursor:pointer">Warm Paper</button>
+<button type="button" data-ald-kind="size" data-ald-custom="normal" aria-pressed="true" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#e2e8f0;color:#14213d;font-weight:800;cursor:pointer">Normal text</button>
+<button type="button" data-ald-kind="size" data-ald-custom="large" aria-pressed="false" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#e2e8f0;color:#14213d;font-weight:800;cursor:pointer">Large text</button>
+<button type="button" data-ald-kind="shape" data-ald-custom="round" aria-pressed="true" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#e2e8f0;color:#14213d;font-weight:800;cursor:pointer">Round corners</button>
+<button type="button" data-ald-kind="shape" data-ald-custom="soft" aria-pressed="false" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#e2e8f0;color:#14213d;font-weight:800;cursor:pointer">Soft corners</button>
+<button type="button" id="ald-custom-reset" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#ffe4e6;color:#881337;font-weight:900;cursor:pointer">↩ Reset</button>
+</div>
+<div id="ald-custom-demo" style="border:1px solid #cbd5e1;padding:18px;background:#fff;color:#14213d;border-radius:18px;font-size:16px;line-height:1.6;transition:background .2s,color .2s">
+<div data-ald-head style="font-size:22px;font-weight:900;line-height:1.3">America Life Daily</div>
+<p style="margin:8px 0">Everyday-life news, clear and fast on your phone.</p>
+<div data-ald-card style="background:#eff6ff;border-radius:18px;padding:12px;margin-bottom:12px"><b>Latest News</b><br>Photo and date with every story.</div>
+<button type="button" data-ald-btn style="min-height:44px;border:0;border-radius:18px;padding:12px 22px;background:#0066ff;color:#fff;font-weight:900;font-size:16px;cursor:pointer">Read News</button>
+</div>
+<p id="ald-custom-note" style="margin:10px 0 0;color:#64748b;font-size:13px;line-height:1.55">Preview only. Live site unchanged — owner approval first.</p>
+<style>@media (prefers-reduced-motion:reduce){#ald-custom-demo{transition:none}}</style></div>
+<div style="border:1px solid #ddd6fe;border-radius:16px;padding:14px;background:#fff"><b>📌 Status: Preview Version 41.8 — not live yet</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Goes live only after your approval, plus one secret key in GitHub and one small SQL run in Supabase. Decisions will show <b>Review by ALD Robot</b> in Admin.</p>
+<p style="margin:12px 0 0"><a href="/preview/robot.html?v=41.8" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;text-decoration:none;font-weight:800;padding:12px 22px;border-radius:999px">🤖 Open Robot Preview</a></p></div>
 </div></section>
-<script src="/preview/assets/ald-robot-ai.js?v=41.7" defer></script>
-<script src="/preview/assets/ald-robot-chat.js?v=41.7" defer></script>
+<script src="/preview/assets/ald-robot-ai.js?v=41.8" defer></script>
+<script src="/preview/assets/ald-robot-chat.js?v=41.8" defer></script>
+<script src="/preview/assets/ald-robot-customize.js?v=41.8" defer></script>
 <style id="ald-admin-folders-css">
 /* Version 39 preview: each Admin button is its own folder/page */
 #ald-folder-home{margin:4px 0 14px;padding:14px 18px;border-radius:18px;background:linear-gradient(135deg,#071a33,#0a2a5e);color:#fff;font-weight:800;font-size:17px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
