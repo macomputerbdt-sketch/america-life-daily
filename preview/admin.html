@@ -2392,8 +2392,8 @@ document.addEventListener('click',function(e){if(!note.hidden&&!note.contains(e.
 <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
 <div aria-hidden="true" style="width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#071a33,#0066ff);font-size:28px;box-shadow:0 8px 20px rgba(0,102,255,.35)">🤖</div>
 <div style="min-width:0"><b style="font-size:19px;color:#14213d">ALD Robot</b>
-<div style="color:#16a34a;font-size:13.5px;font-weight:800">● বন্ধুর মতো chat · 41.5 preview</div>
-<div style="color:#64748b;font-size:13px;line-height:1.45">Bangla, Roman Bangla বা English-এ লিখো। উত্তর এই page-এর ভিতরেই, বাইরে যাবে না।</div></div></div>
+<div style="color:#16a34a;font-size:13.5px;font-weight:800">● বন্ধুর মতো chat · 🧠 free AI · 41.6 preview</div>
+<div style="color:#64748b;font-size:13px;line-height:1.45">Bangla, Roman Bangla বা English-এ লিখো। জানা প্রশ্নে robot নিজে উত্তর দিবে, নতুন প্রশ্নে free AI (Pollinations) সাহায্য করবে।</div></div></div>
 <div id="ald-talk-log" aria-live="polite" style="display:grid;gap:9px;max-height:360px;overflow:auto;padding:14px;border-radius:18px;background:radial-gradient(600px 300px at 50% -10%,#1d4ed8 0%,transparent 60%),linear-gradient(160deg,#071633,#0b1e3a);color:#fff"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
 <button type="button" class="ald-talk-chip" data-q="বন্ধু, তুমি কি করো?" style="border:0;border-radius:999px;padding:9px 14px;background:#dbeafe;color:#14213d;font-weight:800;cursor:pointer">তুমি কি করো?</button>
@@ -2403,11 +2403,12 @@ document.addEventListener('click',function(e){if(!note.hidden&&!note.contains(e.
 </div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
 <input id="ald-talk-input" type="text" maxlength="300" placeholder="বন্ধু, এখানে লিখো…" aria-label="Message ALD Robot" style="flex:1;min-width:200px;padding:14px 17px;border:1px solid #c4b5fd;border-radius:999px;font-size:16px;color:#14213d;background:#fff;outline:none">
+<button type="button" id="ald-talk-ai" aria-label="Free AI on or off" title="Free AI" style="border:0;border-radius:999px;padding:14px 16px;background:#dcfce7;color:#14213d;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 8px 20px rgba(22,163,74,.25)">🧠 AI ON</button>
 <button type="button" id="ald-talk-mic" aria-label="Voice input" title="Voice input" style="border:0;border-radius:999px;width:50px;height:50px;background:#dcfce7;color:#14213d;font-size:22px;cursor:pointer;box-shadow:0 8px 20px rgba(22,163,74,.25)">🎤</button>
 <button type="button" id="ald-talk-voice" aria-label="Voice output on or off" title="Voice output" style="border:0;border-radius:999px;width:50px;height:50px;background:#fef3c7;color:#14213d;font-size:22px;cursor:pointer;box-shadow:0 8px 20px rgba(245,158,11,.25)">🔇</button>
 <button type="button" id="ald-talk-send" aria-label="Send message" style="border:0;border-radius:999px;padding:14px 22px;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 8px 20px rgba(124,58,237,.35)">Send ➤</button>
 </div>
-<p style="margin:9px 0 0;color:#64748b;font-size:13px;line-height:1.55">🎤 চাপলে browser voice শুনবে, 🔊 চালু করলে robot উত্তর পড়ে শোনাবে। Voice শুধু তুমি চাপলেই চলবে, recording save হবে না; browser-এর speech service audio process করতে পারে। সত্যি কথা: আমি simple robot, Mohammad বা মানুষ নই। Chat দিয়ে site বদলানো বা news approve করা যাবে না।</p></div>
+<p style="margin:9px 0 0;color:#64748b;font-size:13px;line-height:1.55">🎤 চাপলে browser voice শুনবে, 🔊 চালু করলে robot উত্তর পড়ে শোনাবে। Voice শুধু তুমি চাপলেই চলবে, recording save হবে না; browser-এর speech service audio process করতে পারে। 🧠 AI ON থাকলে নতুন প্রশ্নের লেখা free AI service-এ (Pollinations, key লাগে না) যাবে — password/secret কখনো পাঠানো হবে না, ওই লেখা robot নিজেই আটকে দিবে। Free AI-এর limit আছে (প্রায় ৪৫ সেকেন্ডে ১টা প্রশ্ন), limit শেষ হলে robot নিজের উত্তর দিবে। সত্যি কথা: আমি robot, Mohammad বা মানুষ নই। Chat দিয়ে site বদলানো বা news approve করা যাবে না।</p></div>
 <div style="border:1px solid #bfdbfe;border-radius:16px;padding:14px;background:#fff"><b>⏱️ Every minute</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">GitHub starts a job every 5 minutes (its minimum, sometimes delayed); inside it ALD Robot reviews and speed-watches every 60 seconds for 4 minutes. No Muse, no credit cost.</p></div>
 <div style="border:1px solid #bbf7d0;border-radius:16px;padding:14px;background:#fff"><b>✅ Trained checks</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Fake news, copyright, bug detection, duplicate (same source/headline/core event/reused photo), spam scoring, and photo licence/fingerprint/EXIF checks. Clear good approved, clear bad rejected with reason, unsure held in Waiting.</p></div>
 <div style="border:1px solid #fde68a;border-radius:16px;padding:14px;background:#fff"><b>🧠 Self-learning</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Learns from past human decisions only — never from its own decisions. One example teaches nothing; learning never approves by itself.</p></div>
@@ -2417,11 +2418,13 @@ document.addEventListener('click',function(e){if(!note.hidden&&!note.contains(e.
 <div style="border:1px solid #bbf7d0;border-radius:16px;padding:14px;background:#fff"><b>🔎 News finder merged in — 41.3</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">One ALD Robot finds + reviews: twice a day it reads trusted feeds (BBC, DW, Al Jazeera, UN News, NPR, The Guardian), brings only stories confirmed by two trusted sources, writes them in its own words (no copied text/headline/photo, copied-phrase check before submitting), and submits to Waiting — never publishes directly. Trusted sources are taught in tiers (wire/official/public/major); state media is held without non-state corroboration.</p></div>
 <div style="border:1px solid #fde68a;border-radius:16px;padding:14px;background:#fff"><b>🧭 Mohammad-style judgement — 41.5</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">USA/everyday-life news first, world news with a clear everyday link, neutral tone, attribution, real dates, category fit, readable writing, why-it-matters angle. Sensitive claims (deaths, arrests, elections, health cures, war, self-harm, named minors/victims, communal blame), loaded words, certainty, direct advice and sensational headlines always hold for a human. Rules like Mohammad's judgement — still not a person.</p></div>
 <div style="border:1px solid #a7f3d0;border-radius:16px;padding:14px;background:#fff"><b>🔀 Auto-merge rule — 41.5</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">One ALD Robot, all rules merged. Exact duplicate rejects; same core event with a genuine new fact (new number, update marker, new named detail) is held as an auto-merge candidate to merge into the existing story instead of a second copy. Finder merges two trusted sources into one brief and flags conflicting figures. Robot never merges into a published story or approves a merge alone.</p></div>
-<div style="border:1px solid #ddd6fe;border-radius:16px;padding:14px;background:#fff"><b>📌 Status: Preview Version 41.5 — not live yet</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Goes live only after your approval, plus one secret key in GitHub and one small SQL run in Supabase. Decisions will show <b>Review by ALD Robot</b> in Admin.</p>
-<p style="margin:12px 0 0"><a href="/preview/robot.html?v=41.5" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;text-decoration:none;font-weight:800;padding:12px 22px;border-radius:999px">🤖 Open Robot Preview</a></p></div>
+<div style="border:1px solid #ddd6fe;border-radius:16px;padding:14px;background:#fff"><b>🧠 Free AI brain — 41.6</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Chat now has a free AI helper (Pollinations, no key, no credit): known robot questions are answered instantly by the robot itself, new questions go to the free AI in Bangla/Roman/English. Secret-looking text is never sent, the AI toggle can switch it off, and if the free limit (about 1 question per 45 seconds) is hit, the robot falls back to its own reply. The AI can only talk — it cannot change the site or approve news. Review decisions stay rule-based and careful.</p></div>
+<div style="border:1px solid #ddd6fe;border-radius:16px;padding:14px;background:#fff"><b>📌 Status: Preview Version 41.6 — not live yet</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Goes live only after your approval, plus one secret key in GitHub and one small SQL run in Supabase. Decisions will show <b>Review by ALD Robot</b> in Admin.</p>
+<p style="margin:12px 0 0"><a href="/preview/robot.html?v=41.6" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;text-decoration:none;font-weight:800;padding:12px 22px;border-radius:999px">🤖 Open Robot Preview</a></p></div>
 </div></section>
+<script src="/preview/assets/ald-robot-ai.js?v=41.6" defer></script>
 <script>
-/* Version 41.5 preview: Mohammad-like chat interface for ALD Robot.
+/* Version 41.6 preview: Mohammad-like chat + free AI brain (ald-robot-ai.js). for ALD Robot.
    Warm friend style, mirrors Bangla/Roman/English, short answers,
    remembers the last topic in this page only. Rule-based, sends
    nothing anywhere, cannot change the site or decide news by chat.
@@ -2433,7 +2436,7 @@ document.addEventListener('click',function(e){if(!note.hidden&&!note.contains(e.
   var bn=/[\u0980-\u09FF]/.test(text);
   var roman=/\b(bondhu|tumi|tomar|kemon|khobor|kivabe|ki koro|kaj|shikho|shikhecho|chalu|dhonnobad|valo|bhalo|keno|ar ki|live kobe|dao|mon kharap|klanto)\b/.test(q);
   function has(){for(var i=0;i<arguments.length;i++)if(q.indexOf(arguments[i])>-1)return true;return false;}
-  function say(topic,bangla,english,romanText){lastTopic=topic;return bn?bangla:(roman&&romanText?romanText:english);}
+  function say(topic,bangla,english,romanText){lastTopic=topic;window.aldRobotTopic=topic;return bn?bangla:(roman&&romanText?romanText:english);}
   if(has("password","secret","token","otp","পাসওয়ার্ড","গোপন"))return say("secret","বন্ধু, password/secret chat-এ দিও না। ওগুলো GitHub/Supabase settings-এই থাকবে, আমি দেখবোও না, চাইবোও না।","Friend, never put a password or secret in chat. Secrets stay in GitHub/Supabase settings; I will not show or ask for them.","Bondhu, password/secret chat-e dio na. Ogulo GitHub/Supabase settings-ei thakbe.");
   if(has("sad","tired","mon kharap","klanto","মন খারাপ","ক্লান্ত","কষ্ট"))return say("care","বন্ধু, একটু বিশ্রাম নাও। আমি robot, তবু তোমার কাজের খবর আর site-এর দিকে খেয়াল রাখবো, ইনশাআল্লাহ।","Friend, please take a little rest. I am a robot, but I will keep watching the news and the site for you, inshallah.");
   if(has("salam","assalamu","আসসালামু","সালাম"))return say("greet","ওয়ালাইকুম আসসালাম বন্ধু। কেমন আছো? খবর, review, নাকি live নিয়ে জানতে চাও?","Wa alaikum assalam, friend. How are you? Ask me about news, review, or going live.");
@@ -2449,7 +2452,7 @@ document.addEventListener('click',function(e){if(!note.hidden&&!note.contains(e.
   if(has("share","visitor","facebook","group","শেয়ার"))return say("share","বন্ধু, দিনে মাত্র ২ বার নিরাপদ জায়গায় share ping দিবো — শুধু public site link/feed। Personal data, account বা group spam নয়।","Friend, at most twice a day I send a safe share ping with only the public site link/feed. No personal data, account or group spam.");
   if(has("learn","shikho","training","শিখো","শেখো"))return say("learn","বন্ধু, মানুষের আগের সিদ্ধান্ত থেকে শিখবো, নিজের সিদ্ধান্ত থেকে নয়। তাই নিজের ভুল নিজে বাড়াতে পারবো না।","Friend, I learn from past human decisions only, never my own, so my mistakes cannot teach me.");
   if(has("every minute","how often","schedule","প্রতি মিনিট","কখন কাজ"))return say("schedule","বন্ধু, GitHub job ৫ মিনিটে শুরু হয়, ভিতরে আমি প্রতি ৬০ সেকেন্ডে review আর site check করি। খবর আনা আর share দিনে ২ বার।","Friend, the GitHub job starts every 5 minutes and inside it I review and check the site every 60 seconds. News finding and sharing run twice a day.");
-  if(has("live","active","start","chalu","when","live kobe","লাইভ","কবে"))return say("live","বন্ধু, এখন Version 41.5 preview, live নয়। তুমি live বললে, GitHub-এ একটা secret key আর Supabase-এ ছোট্ট SQL বসিয়ে চালু করা হবে।","Friend, this is Version 41.5 preview, not live yet. When you say live, it starts after one GitHub secret key and one small Supabase SQL run.","Bondhu, ekhon Version 41.5 preview, live noy. Tumi live bolle GitHub secret key ar Supabase SQL diye chalu hobe.");
+  if(has("live","active","start","chalu","when","live kobe","লাইভ","কবে"))return say("live","বন্ধু, এখন Version 41.6 preview, live নয়। তুমি live বললে, GitHub-এ একটা secret key আর Supabase-এ ছোট্ট SQL বসিয়ে চালু করা হবে।","Friend, this is Version 41.6 preview, not live yet. When you say live, it starts after one GitHub secret key and one small Supabase SQL run.","Bondhu, ekhon Version 41.6 preview, live noy. Tumi live bolle GitHub secret key ar Supabase SQL diye chalu hobe.");
   if(has("merge","auto merge","auto-merge","মার্জ","একসাথে"))return say("merge","বন্ধু, auto-merge নিয়ম: exact duplicate reject, কিন্তু একই খবরে নতুন fact এলে দ্বিতীয় copy না ছেড়ে মূল খবরের সাথে merge করার জন্য Waiting-এ hold রাখবো। দুই trusted source একই খবর দিলে এক brief-এ merge করবো, number মিল না হলে সতর্কতা দিবো।","Friend, auto-merge rule: exact duplicates are rejected, but a genuine new fact on the same event is held to merge into the existing story instead of a second copy. Two trusted sources on one event merge into one brief, with conflicting figures flagged.","Bondhu, exact duplicate reject, kintu ek khobore notun fact ele mul khoborer sathe merge korar jonno Waiting-e hold rakhbo.");
   if(has("voice","mic","microphone","speak","listen","ভয়েস","কথা বলো","শোনাও"))return say("voice","বন্ধু, 🎤 চাপলে তুমি বলে প্রশ্ন করতে পারবে, 🔊 চালু করলে আমি উত্তর পড়ে শোনাবো। Voice শুধু তুমি চাপলেই চলবে, recording save হবে না।","Friend, tap 🎤 to ask by voice and turn on 🔊 to hear my answer read aloud. Voice runs only when you tap it and no recording is saved.","Bondhu, mic chaple bole proshno korte parbe, speaker chalu korle ami uttor pore shonabo.");
   if(has("what do you do","your work","ki koro","kaj ki","help","কি করো","কাজ কি","কী করো"))return say("work","বন্ধু, আমার কাজ: প্রতি মিনিটে খবর review, দিনে ২ বার trusted খবর আনা, site fast/security/storage/sitemap দেখা, নিরাপদ share, আর মানুষের সিদ্ধান্ত থেকে শেখা।","Friend, my work is: review news every minute, find trusted news twice a day, watch site speed/security/storage/sitemap, share safely, and learn from human decisions.","Bondhu, amar kaj: proti minute-e khobor review, dine 2 bar trusted khobor ana, site dekha, nirapod share, ar manusher siddhanto theke shekha.");
@@ -2458,6 +2461,7 @@ document.addEventListener('click',function(e){if(!note.hidden&&!note.contains(e.
   if(has("thank","dhonnobad","ধন্যবাদ","ভালো","valo","bhalo"))return say("thanks","আলহামদুলিল্লাহ বন্ধু। আমি যত্ন করে খবর আর site দেখবো, ইনশাআল্লাহ।","Alhamdulillah, friend. I will watch the news and site carefully, inshallah.");
   if(has("bye","allah hafez","আল্লাহ হাফেজ"))return say("bye","আল্লাহ হাফেজ বন্ধু। Live হলে আমি background-এ কাজ চালিয়ে যাবো।","Allah Hafez, friend. Once live, I will keep working in the background.");
   if(has("ok","oke","ওকে","ঠিক আছে"))return say(lastTopic||"ok","ওকে বন্ধু। আর কিছু জানতে চাইলে বলো।","Okay, friend. Tell me if you want to know anything else.");
+  if(has("ai ","artificial","pollinations","বুদ্ধি","এআই"))return say("ai","হ্যাঁ বন্ধু, এখন আমার free AI brain আছে (Pollinations, key লাগে না)। জানা প্রশ্নে আমি নিজে উত্তর দিই, নতুন প্রশ্নে AI সাহায্য করে। 🧠 button দিয়ে বন্ধও করা যায়। Free limit আছে — প্রায় ৪৫ সেকেন্ডে ১টা AI প্রশ্ন।","Yes, friend — I now have a free AI brain (Pollinations, no key needed). Known questions I answer myself; new questions get AI help. The 🧠 button can switch it off. Free limit: about one AI question per 45 seconds.","Ha bondhu, ekhon amar free AI brain ache. Jana proshne ami nije uttor dii, notun proshne AI shahajjo kore.");
   return say("unknown","বন্ধু, এই কথাটা আমি এখনো বুঝি না — আমি simple robot। খবর আনা, review, trusted source, ছবি, bug, share বা live নিয়ে জিজ্ঞেস করো, ছোট করে বলবো।","Friend, I do not understand that yet — I am a simple robot. Ask about news finding, review, trusted sources, photos, bugs, sharing or going live, and I will answer shortly.");
  }
  window.aldRobotReply=reply;
@@ -2477,11 +2481,24 @@ document.addEventListener('click',function(e){if(!note.hidden&&!note.contains(e.
   wrap.appendChild(d);log.appendChild(wrap);log.scrollTop=log.scrollHeight;
   return wrap;
  }
+ var aiOn=true,aiBtn=document.getElementById("ald-talk-ai");
+ if(aiBtn)aiBtn.addEventListener("click",function(){
+  aiOn=!aiOn;aiBtn.textContent=aiOn?"🧠 AI ON":"🧠 AI OFF";
+  aiBtn.style.background=aiOn?"#dcfce7":"#e2e8f0";
+  bubble(aiOn?"বন্ধু, free AI চালু। নতুন প্রশ্নে AI সাহায্য করবে।":"বন্ধু, AI বন্ধ। এখন শুধু robot নিজে উত্তর দিবে, কিছু বাইরে যাবে না।",false);
+ });
  function ask(text){
   text=String(text||"").trim();if(!text)return;
   bubble(text,true);input.value="";input.focus();
   var typing=bubble("লিখছি…",false);
-  setTimeout(function(){typing.remove();bubble(reply(text),false);},450);
+  var local=reply(text);
+  var useAI=aiOn&&window.aldRobotTopic==="unknown"&&window.aldRobotAI&&!window.aldRobotAI.looksSecret(text);
+  if(!useAI){setTimeout(function(){typing.remove();bubble(local,false);},450);return;}
+  window.aldRobotAI.ask(text).then(function(out){
+   typing.remove();
+   if(out)bubble(out,false);
+   else bubble(local+" (বন্ধু, free AI এখন limit-এ আছে, একটু পরে আবার জিজ্ঞেস করো।)",false);
+  });
  }
  var mic=document.getElementById("ald-talk-mic"),voiceBtn=document.getElementById("ald-talk-voice"),voiceOn=false,recognition=null;
  function speak(text){
