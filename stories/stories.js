@@ -353,6 +353,9 @@ function openStory(slug,push,resumeRatio){
     nb.append(nt,nm);nb.addEventListener('click',function(){openStory(nextIt.slug);});
     end.append(eh,nb);
   }
+  var dn=document.createElement('p');dn.className='donate-end';dn.style.cssText='text-align:center;margin:18px 0 4px';
+  dn.innerHTML='Enjoyed this story? <a href="/stories/support.html" style="display:inline-block;padding:7px 16px;border-radius:999px;background:#b3001b;color:#fff;font-weight:700;text-decoration:none">❤️ Donate</a>';
+  end.appendChild(dn);
   var rel=$('r-related');rel.textContent='';
   items.filter(function(x){return x.slug!==slug&&(x.category===it.category||x.type===it.type);})
     .slice(0,3).forEach(function(x){
