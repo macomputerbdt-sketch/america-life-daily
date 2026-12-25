@@ -7,6 +7,7 @@
 (function () {
   "use strict";
   function countFrom(id) {
+    if (typeof document === "undefined") return "—";
     var el = document.getElementById(id);
     if (!el) return "—";
     var m = String(el.textContent || "").match(/(\d[\d,]*)\s*$/);
@@ -60,6 +61,7 @@
   function refresh() { label.textContent = reportText(); }
   [800, 2000, 4500].forEach(function (ms) { setTimeout(refresh, ms); });
   ["tab-pending", "tab-published", "tab-rejected"].forEach(function (id) {
+    if (typeof document === "undefined") return "—";
     var el = document.getElementById(id);
     if (el && window.MutationObserver) {
       new MutationObserver(refresh).observe(el, { childList: true, characterData: true, subtree: true });
