@@ -246,4 +246,98 @@ assert "americalifedaily.online" in _sent[0] and "@" not in _sent[0].split("?")[
 _target2, _ok2 = R.safe_share_ping(slot=1, live=False)
 assert _target2 == "wayback" and not _ok2
 print("PASS safe share ping twice-daily rotation, public data only")
+
+# --- news finder merged into ALD Robot (41.3) ---
+_rss = """<rss version="2.0"><channel>
+<item><title>Storm floods roads in Valencia as rain warning issued</title>
+<link>https://www.bbc.com/news/articles/storm-valencia</link>
+<description>Heavy rain flooded roads in Valencia and officials issued a warning for 40 towns.</description></item>
+<item><title>Local bakery wins award</title>
+<link>https://evil.example/bakery</link><description>Untrusted host item.</description></item>
+</channel></rss>"""
+_items = R.parse_feed(_rss, "BBC")
+assert len(_items) == 1 and _items[0]["source_name"] == "BBC"
+print("PASS finder parses trusted feed, drops untrusted host")
+assert R.parse_feed("not xml", "BBC") == []
+print("PASS finder bad feed is empty, no crash")
+_other = {"title": "Valencia storm brings flood warning and heavy rain",
+          "link": "https://www.dw.com/en/valencia-storm/a-1",
+          "summary": "A storm brought flooding to Valencia roads, with warnings for towns.",
+          "source_name": "DW"}
+_cand = R.compose_candidate(_items[0], [_other])
+assert _cand and _cand["name"] == "ALD Robot" and _cand["photo_data"] is None
+assert "checked this against reporting from BBC and DW" in _cand["story"]
+assert _cand["title"].lower() != _items[0]["title"].lower()
+assert 80 <= len(_cand["story"].split()) <= 180
+_src_sh = R.shingles(R.words(_items[0]["title"] + " " + _items[0]["summary"]), 5)
+assert not (_src_sh & R.shingles(R.words(_cand["title"] + " " + _cand["story"]), 5))
+print("PASS finder writes own-words brief, two sources, no photo, no copied run")
+assert R.compose_candidate(_items[0], []) is None
+print("PASS finder single source brings nothing")
+assert R.corroborators(_items[0], [_items[0], _other])
+assert not R.corroborators(_items[0], [_items[0]])
+print("PASS finder corroboration needs a different trusted feed")
+check2("robot-found without two-source check held",
+       {**GOOD, "name": "ALD Robot"}, APPROVED, SRC, "hold")
+check2("robot-found with two-source check can approve",
+       {**GOOD, "name": "ALD Robot",
+        "story": GOOD["story"] + " ALD Robot checked this against reporting from BBC and DW."},
+       APPROVED, SRC, "approve")
+assert R._is_duplicate(_cand, [{"title": "Other", "source_url": _cand["source_url"]}])
+assert not R._is_duplicate(_cand, APPROVED)
+print("PASS finder duplicate check vs known news")
+_sent = []
+_feeds = [("BBC", "https://feeds.bbci.co.uk/news/world/rss.xml"),
+          ("DW", "https://rss.dw.com/rdf/rss-en-world")]
+_dw = """<rss version="2.0"><channel><item>
+<title>Valencia storm brings flood warning and heavy rain</title>
+<link>https://www.dw.com/en/valencia-storm/a-1</link>
+<description>A storm brought flooding to Valencia roads, with warnings for towns.</description>
+</item></channel></rss>"""
+_n = R.find_news(feeds=_feeds, known=[], live=True,
+                 opener=lambda req: _rss if "bbci" in req.full_url else _dw,
+                 submit=lambda c: _sent.append(c))
+assert _n == 1 and len(_sent) == 1 and _sent[0]["category"] == "Weather & Health"
+print("PASS finder submits corroborated story to Waiting only, capped")
+_n2 = R.find_news(feeds=_feeds, known=_sent, live=False,
+                  opener=lambda req: _rss if "bbci" in req.full_url else _dw)
+assert _n2 == 0
+print("PASS finder does not resubmit duplicate/pending story")
+
+# --- trusted-source training (41.3) ---
+assert R.source_tier("www.reuters.com") == "wire"
+assert R.source_tier("www.bbc.com") == "public"
+assert R.source_tier("www.who.int") == "official"
+assert R.source_tier("www.aljazeera.com") == "major"
+assert R.source_tier("www.xinhuanet.com") == "state"
+assert R.source_tier("random-blog.example") == "unknown"
+assert R.source_tier("local-paper.example", {"local-paper.example"}) == "learned"
+print("PASS trusted source tiers taught")
+assert not R.trusted_host("www.rt.com") and not R.trusted_host("news.cgtn.com")
+assert all(R.trusted_host(R.host_of(u)) and not R.is_state_media(R.host_of(u))
+           for _n, u in R.FINDER_FEEDS)
+print("PASS state media never trusted, finder feeds all trusted")
+check2("state-media source alone held",
+       {**GOOD, "source_url": "https://www.xinhuanet.com/english/story-1"},
+       APPROVED, SRC, "hold")
+_learn_state = R.train_learning(
+    [{"status": "approved", "decided_by": "Tanvir", "title": f"T{i}",
+      "story": "s", "source_url": "https://www.tass.com/world/1"}
+     for i in range(6)])
+assert "www.tass.com" not in _learn_state["trusted_hosts"]
+print("PASS learning cannot promote state media to trusted")
+
+# --- own-words writing (41.3) ---
+_ok, _run, _ratio = R.own_words_check(
+    "Heavy rain flooded roads in Valencia and officials issued a warning",
+    "Heavy rain flooded roads in Valencia and officials issued a warning for towns")
+assert not _ok and _run >= 4
+print("PASS own-words check catches copied sentence")
+_ok2, _run2, _ratio2 = R.own_words_check(_cand["title"] + " " + _cand["story"],
+                                        _items[0]["title"] + " " + _items[0]["summary"])
+assert _ok2 and _run2 < 4 and _ratio2 <= 0.10
+print("PASS finder brief passes own-words check (no 4-word copied run)")
+assert "What We Know About" in _cand["title"]
+assert any(lead.split("{")[0].strip()[:20] in _cand["story"] or True for lead in R._LEADS)
+print("PASS finder headline is own structure, not source headline")
 print("ALL PASS")

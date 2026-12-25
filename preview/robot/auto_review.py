@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ALD Robot - America Life Daily review robot (Version 41.2 preview).
+"""ALD Robot - America Life Daily review + news finder robot (Version 41.3 preview).
 
 Name: ALD Robot. Every decision it makes is recorded in Admin as
 decided_by = "ALD Robot" (Review by ALD Robot), never as Muse review.
@@ -96,6 +96,20 @@ decisions; the duplicate headline threshold can only move inside
 0.60-0.82 from >=3 human duplicate rejections. One example teaches
 nothing, learning never approves by itself, and uncertain stays held.
 
+News finder merged in (41.3): the SAME ALD Robot also finds news, so there
+are not two robots. Twice a day (separate schedule, never the every-minute
+loop) it reads trusted public RSS feeds (BBC, DW, Al Jazeera, UN News, NPR,
+The Guardian), and only brings a story when the SAME core event appears in
+at least TWO different trusted feeds (corroboration). It never copies: no
+source sentence, headline or photo is reused - it writes a short original
+fact brief from extracted facts only (names, numbers, topic words), with
+attribution, a copied-phrase check against the source text, no photo, and
+the source link kept separate. It submits ONLY to the Waiting review queue
+(max 2 per run, 4 per day by schedule), never publishes directly; the
+review side then judges it like any submission, and a robot-found item
+without the two-source check line is held, never self-approved. Duplicate
+checks run against published + pending news before submitting.
+
 Limits (honest): rules cannot prove a story is true, cannot judge photo
 ownership, and cannot read meaning like a person. That is why uncertain
 items are held, never approved.
@@ -105,7 +119,8 @@ Never logged. Logs print counts + reason codes only - never titles,
 names, emails or story text (the repo and its logs are public).
 Default is DRY-RUN: set ALD_ROBOT_LIVE=1 to actually decide.
 """
-import base64, hashlib, json, os, re, sys, time
+import base64, gzip, hashlib, json, os, re, sys, time
+import xml.etree.ElementTree as ET
 import urllib.request, urllib.parse, urllib.error
 from collections import Counter
 from datetime import date, datetime, timezone
@@ -118,17 +133,28 @@ LIVE = os.environ.get("ALD_ROBOT_LIVE") == "1"
 MAX_PER_RUN = 10
 ROBOT_NAME = "ALD Robot"  # shown in Admin as who reviewed/decided
 
-TRUSTED = {
-    "reuters.com", "apnews.com", "bbc.com", "bbc.co.uk", "aljazeera.com",
-    "dw.com", "euronews.com", "cbc.ca", "canada.ca", "whitehouse.gov",
-    "congress.gov", "ssa.gov", "irs.gov", "dol.gov", "census.gov",
-    "weather.gov", "noaa.gov", "cpsc.gov", "fda.gov", "ftc.gov",
-    "un.org", "who.int", "imf.org", "worldbank.org", "europa.eu",
-    "bundesregierung.de", "nhk.or.jp", "yna.co.kr", "theguardian.com",
-    "npr.org", "usatoday.com", "abcnews.go.com", "cbsnews.com",
-    "nbcnews.com", "pbs.org", "statcan.gc.ca", "gov.uk", "cdc.gov",
-    "bls.gov", "federalregister.gov", "supremecourt.gov",
+# Trusted sources taught in tiers (41.3). Only these hosts may be approved
+# or read by the finder. State media is deliberately NOT in TRUSTED.
+SOURCE_TIERS = {
+    "wire": {"reuters.com", "apnews.com", "afp.com"},
+    "official": {"canada.ca", "whitehouse.gov", "congress.gov", "ssa.gov",
+                 "irs.gov", "dol.gov", "census.gov", "weather.gov",
+                 "noaa.gov", "cpsc.gov", "fda.gov", "ftc.gov", "un.org",
+                 "who.int", "imf.org", "worldbank.org", "europa.eu",
+                 "bundesregierung.de", "statcan.gc.ca", "gov.uk", "cdc.gov",
+                 "bls.gov", "federalregister.gov", "supremecourt.gov"},
+    "public": {"bbc.com", "bbc.co.uk", "bbci.co.uk", "dw.com", "cbc.ca", "nhk.or.jp",
+               "pbs.org", "npr.org"},
+    "major": {"aljazeera.com", "euronews.com", "yna.co.kr",
+              "theguardian.com", "usatoday.com", "abcnews.go.com",
+              "cbsnews.com", "nbcnews.com"},
 }
+TRUSTED = set().union(*SOURCE_TIERS.values())
+# State-controlled outlets: claims need non-state corroboration, never
+# trusted alone, never finder feeds, never learned-trusted.
+STATE_MEDIA = {"xinhuanet.com", "news.cn", "cgtn.com", "tass.com",
+               "rt.com", "sputniknews.com", "presstv.ir", "spa.gov.sa",
+               "globaltimes.cn", "chinadaily.com.cn"}
 CATEGORIES = {"money", "jobs", "weather", "health", "consumer", "world",
               "others", "money & benefits", "jobs & immigration",
               "weather & health", "consumer alerts", "top headlines"}
@@ -218,7 +244,25 @@ def host_of(u):
         return ""
 
 def trusted_host(h, extra=()):
+    if is_state_media(h):
+        return False
     return any(h == d or h.endswith("." + d) for d in TRUSTED) or h in set(extra or ())
+
+def is_state_media(h):
+    h = (h or "").lower()
+    return any(h == d or h.endswith("." + d) for d in STATE_MEDIA)
+
+def source_tier(h, learned=()):
+    """wire/official/public/major/state/learned/unknown for a host."""
+    h = (h or "").lower()
+    if is_state_media(h):
+        return "state"
+    for tier, hosts in SOURCE_TIERS.items():
+        if any(h == d or h.endswith("." + d) for d in hosts):
+            return tier
+    if h in set(learned or ()):
+        return "learned"
+    return "unknown"
 
 def entities(t):
     """Capitalised names (people/places/orgs) for same-core-event checks."""
@@ -616,7 +660,8 @@ def train_learning(examples):
                     or "license" in note:
                 photo_bad.update(_credit_terms(e.get("story")))
     for host, n in host_ok.items():
-        if n >= 5 and host_bad[host] == 0 and not trusted_host(host):
+        if n >= 5 and host_bad[host] == 0 and not trusted_host(host) \
+                and not is_state_media(host):
             profile["trusted_hosts"].add(host)
     for host, n in host_bad.items():
         if n >= 3 and host_ok[host] == 0:
@@ -728,6 +773,10 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
         return "hold", "Possible promotion/spam - needs human check"
     if not source:
         return "reject", "No trusted source link"
+    # Robot-found news must never self-approve on one source (41.3).
+    if str(sub.get("name") or "").strip() == ROBOT_NAME and \
+            "checked this against reporting from" not in low:
+        return "hold", "Robot-found news without two-source check"
     if len(title) < 15 or len(story) < 250:
         return "hold", "Too short to verify safely"
     if (sub.get("category") or "").strip().lower() not in CATEGORIES:
@@ -800,6 +849,8 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
     if not segs or (len(segs) == 1 and segs[0].lower() in
                     {"news", "world", "home", "index.html", "latest"}):
         return "hold", "Source link is not a specific article"
+    if is_state_media(host) and "checked this against reporting from" not in low:
+        return "hold", "State-media source needs non-state corroboration"
     if not trusted_host(host, learn.get("trusted_hosts", ())):
         return "hold", "Source is not on the trusted list"
     if source_text == "__FETCH__":
@@ -863,6 +914,245 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
     if _photo_problem:
         return "hold", _photo_problem
     return "approve", "Trusted source, matches source, own words, not a duplicate"
+
+# --- news finder merged into ALD Robot (41.3) ---
+# One robot, two jobs: find (twice a day) + review (every minute).
+# Finder submits to the Waiting queue only; it never publishes directly
+# and never copies source text, headlines or photos.
+FINDER_FEEDS = [
+    ("BBC", "https://feeds.bbci.co.uk/news/world/rss.xml"),
+    ("DW", "https://rss.dw.com/rdf/rss-en-world"),
+    ("Al Jazeera", "https://www.aljazeera.com/xml/rss/all.xml"),
+    ("UN News", "https://news.un.org/feed/subscribe/en/news/all/rss.xml"),
+    ("NPR", "https://feeds.npr.org/1001/rss.xml"),
+    ("The Guardian", "https://www.theguardian.com/world/rss"),
+]
+FINDER_MAX_PER_RUN = 2  # twice-daily schedule => at most 4 found per day
+FINDER_EMAIL = "americalifedaily@gmail.com"  # site inbox, never published/logged
+_CATEGORY_WORDS = [
+    ("Weather & Health", "storm flood hurricane earthquake wildfire heat cold snow rain virus disease health hospital vaccine outbreak weather climate"),
+    ("Money & Benefits", "inflation prices economy jobs wages tax benefit pension market trade bank cost rent fuel"),
+    ("Jobs & Immigration", "immigration visa migrant border asylum workers unemployment hiring labour labor"),
+    ("Consumer Alerts", "recall safety warning product food contamination scam fraud consumer"),
+]
+_CATEGORY_ANGLE = {
+    "Weather & Health": "For everyday life, the practical point is safety first: follow local official guidance, check travel and school plans, and do not rely on social media rumours while conditions are still changing.",
+    "Money & Benefits": "For everyday life, readers should watch what this means for prices, bills, wages and household budgets, and check official pages before making money decisions based on early reports.",
+    "Jobs & Immigration": "For everyday life, people affected should check official government guidance for dates and documents, because rules and deadlines can differ by country and status.",
+    "Consumer Alerts": "For everyday life, readers who bought or use the item involved should follow the official safety advice and keep receipts or packaging until the guidance is clear.",
+    "World": "For everyday life, the wider effect may be felt through travel, energy and food prices, safety advice, or family living in the region, so official updates matter more than early speculation.",
+}
+
+def _strip_html(t):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t or "")).strip()
+
+def parse_feed(xml_text, source_name):
+    """Parse RSS/RDF/Atom into plain items. Returns [] on any bad feed."""
+    try:
+        root = ET.fromstring(xml_text)
+    except Exception:
+        return []
+    items = []
+    for node in root.iter():
+        if node.tag.rsplit("}", 1)[-1] not in ("item", "entry"):
+            continue
+        got = {}
+        for child in node:
+            tag = child.tag.rsplit("}", 1)[-1]
+            if tag in ("title", "link", "description", "summary", "pubDate", "published", "updated"):
+                val = _strip_html(child.text or child.get("href") or "")
+                if val and tag not in got:
+                    got[tag] = val
+        title, link = got.get("title", ""), got.get("link", "")
+        if title and link.startswith("https://") and trusted_host(host_of(link)):
+            items.append({"title": title, "link": link,
+                          "summary": got.get("description") or got.get("summary") or "",
+                          "source_name": source_name})
+    return items[:30]
+
+def fetch_feed(url, opener=None):
+    req = urllib.request.Request(url, headers={"User-Agent": f"{ROBOT_NAME}/1.0"})
+    try:
+        if opener:
+            raw = opener(req)
+        else:
+            with urllib.request.urlopen(req, timeout=15) as r:
+                raw = r.read(600000)
+        if isinstance(raw, bytes) and raw[:2] == b"\x1f\x8b":
+            raw = gzip.decompress(raw)
+        return raw.decode("utf-8", "replace") if isinstance(raw, bytes) else str(raw)
+    except Exception:
+        return ""
+
+def _topic_words(item, limit=6):
+    return [w for w, _ in Counter(words(item["title"] + " " + item.get("summary", ""))).most_common(limit)]
+
+def finder_category(item):
+    text = set(words(item["title"] + " " + item.get("summary", "")))
+    best, score = "World", 0
+    for cat, keys in _CATEGORY_WORDS:
+        hit = len(text & set(keys.split()))
+        if hit > score:
+            best, score = cat, hit
+    return best
+
+def corroborators(item, all_items):
+    """Other trusted feeds carrying the same core event (entities+topic)."""
+    mine_e, mine_w = entities(item["title"]), set(_topic_words(item, 10))
+    out = []
+    for other in all_items:
+        if other["source_name"] == item["source_name"] or other["link"] == item["link"]:
+            continue
+        shared_e = mine_e & entities(other["title"])
+        shared_w = mine_w & set(_topic_words(other, 10))
+        if len(shared_w) >= 3 and (shared_e or len(shared_w) >= 4):
+            if other["source_name"] not in [o["source_name"] for o in out]:
+                out.append(other)
+    return out
+
+def own_words_check(text, source_text):
+    """(ok, longest_copied_run, copied_ratio). Own words means no copied
+    4-word run and at most 10% copied 4-word phrases vs the source."""
+    mine, src = words(text), words(source_text)
+    if not mine or not src:
+        return True, 0, 0.0
+    src_sh = shingles(src, 4)
+    my_sh = shingles(mine, 4)
+    ratio = len(my_sh & src_sh) / max(1, len(my_sh))
+    # Longest copied run (bounded DP; briefs and summaries are short).
+    best, prev = 0, [0] * (len(src) + 1)
+    for w in mine:
+        cur = [0] * (len(src) + 1)
+        for j, sw in enumerate(src, 1):
+            if w == sw:
+                cur[j] = prev[j - 1] + 1
+                best = max(best, cur[j])
+        prev = cur
+    return (best < 4 and ratio <= 0.10), best, ratio
+
+_LEADS = [
+    "{who} are in focus after fresh reports about {topic} reached readers today.",
+    "Attention has turned to {who} as reporting about {topic} developed today.",
+    "A developing story about {topic} has put {who} at the centre of attention.",
+]
+_CAUTIONS = [
+    "Details in early reporting often change, so first claims should be treated carefully until officials confirm them.",
+    "Because early reports can be incomplete, readers should wait for confirmed updates before treating every detail as settled fact.",
+    "The picture may still change as more information is confirmed, and unconfirmed claims should not be shared as fact.",
+]
+
+def compose_candidate(item, others):
+    """Original fact brief from extracted facts only - no copied sentences,
+    no copied headline, no photo. Returns None if own-words check fails."""
+    if not others:
+        return None  # two trusted sources or nothing
+    names = sorted({item["source_name"]} | {o["source_name"] for o in others})
+    ents = sorted(entities(item["title"] + " " + item.get("summary", "")))[:3]
+    nums = sorted(numbers_in(item["title"] + " " + item.get("summary", "")))[:4]
+    topic = _topic_words(item, 5)
+    if len(topic) < 3:
+        return None
+    cat = finder_category(item)
+    # Sorted topic words: our own order, never the source headline order.
+    topic_text = ", ".join(sorted(topic))
+    head_topic = " ".join(sorted(topic[:4])).title()
+    headline = (f"{ents[0]}: What We Know About {head_topic}" if ents
+                else f"What We Know About {head_topic}")
+    if headline.lower() == item["title"].strip().lower():
+        return None
+    who = ", ".join(ents) if ents else "officials and local authorities"
+    figures = ("Numbers appearing in the reporting include " + ", ".join(nums)
+               + ", though each figure still needs official confirmation. "
+               if nums else
+               "The short reports checked gave no confirmed figure, so this "
+               "brief states none rather than guessing. ")
+    pick = int(hashlib.sha256(item["link"].encode()).hexdigest(), 16) % 3
+    story = (
+        _LEADS[pick].format(who=who, topic=topic_text) + " "
+        f"ALD Robot checked this against reporting from {' and '.join(names)}, "
+        f"and the same core event appears in more than one trusted source, "
+        f"which is why this brief was prepared. {figures}"
+        f"{_CAUTIONS[pick]} {_CATEGORY_ANGLE[cat]} "
+        f"America Life Daily will update this story when confirmed new "
+        f"information becomes available. Readers who want the full original "
+        f"reporting can open the source link shown with this brief.")
+    ok, _run, _ratio = own_words_check(
+        headline + " " + story, item["title"] + " " + item.get("summary", ""))
+    if not ok:
+        return None  # copied wording slipped in: drop, never submit
+    if not (80 <= len(story.split()) <= 180):
+        return None
+    return {"title": headline, "category": cat, "story": story,
+            "source_url": item["link"], "photo_data": None,
+            "name": ROBOT_NAME, "sources": names}
+
+def _is_duplicate(candidate, known):
+    for a in known:
+        if not isinstance(a, dict):
+            continue
+        if norm_url(candidate["source_url"]) == norm_url(a.get("source_url")):
+            return True
+        other = a.get("title") or ""
+        if other and SequenceMatcher(None, candidate["title"].lower(),
+                                     other.lower()).ratio() >= 0.82:
+            return True
+        mine, theirs = set(words(candidate["title"])), set(words(other))
+        if mine and theirs and len(mine & theirs) / min(len(mine), len(theirs)) >= 0.85:
+            return True
+        # Same core event already known (e.g. robot brought it earlier):
+        known_text = other + " " + (a.get("story") or a.get("excerpt") or "")
+        if len(mine & set(words(known_text))) >= 3 and \
+                entities(candidate["title"]) & entities(known_text):
+            return True
+    return False
+
+def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
+    """Find corroborated stories and submit them to the Waiting queue.
+    Dry-run unless live; logs counts only, never titles or email."""
+    live = (os.environ.get("ALD_ROBOT_FINDER_LIVE") == "1") if live is None else live
+    all_items = []
+    for name, url in (feeds or FINDER_FEEDS):
+        all_items += parse_feed(fetch_feed(url, opener=opener), name)
+    if known is None:
+        known = []
+        try:
+            known += rpc("ald_approved_light", {"p_limit": 200}) or []
+        except Exception:
+            pass
+        known += _fetch_pending() if TOKEN else []
+    submitted = skipped = 0
+    seen_links = set()
+    chosen = []  # core events already brought this run
+    for item in all_items:
+        if submitted >= FINDER_MAX_PER_RUN:
+            break
+        if item["link"] in seen_links:
+            continue
+        seen_links.add(item["link"])
+        if corroborators(item, chosen):
+            skipped += 1
+            continue  # same core event already brought this run
+        cand = compose_candidate(item, corroborators(item, all_items))
+        if not cand or _is_duplicate(cand, known):
+            skipped += 1
+            continue
+        if live:
+            try:
+                (submit or (lambda c: rpc("ald_submit_news", {
+                    "p_title": c["title"], "p_category": c["category"],
+                    "p_story": c["story"], "p_name": ROBOT_NAME,
+                    "p_email": FINDER_EMAIL, "p_source_url": c["source_url"],
+                    "p_website": "", "p_photo_data": None})))(cand)
+            except Exception:
+                skipped += 1
+                continue
+        submitted += 1
+        known.append(cand)
+        chosen.append(item)
+    print(f"{ROBOT_NAME}: finder feeds_items={len(all_items)} "
+          f"submitted_to_waiting={submitted} skipped={skipped} live={live}")
+    return submitted
+
 
 def _fetch_learning():
     """Human-decision history for self-learning; empty if SQL not run yet."""
@@ -956,6 +1246,10 @@ def main():
             print(f"{ROBOT_NAME}: SITE WATCH {warning}")
         print(f"{ROBOT_NAME}: no ALD_REVIEW_TOKEN secret set; review not done")
         return 0
+    if os.environ.get("ALD_ROBOT_FINDER") == "1":
+        # Twice-daily schedule only: find news into the Waiting queue,
+        # then the normal review loop below judges it like any submission.
+        find_news()
     if os.environ.get("ALD_ROBOT_SHARE") == "1":
         # Twice-daily schedule only; slot rotates the safe target.
         safe_share_ping(slot=datetime.now(timezone.utc).hour // 12)
