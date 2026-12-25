@@ -477,7 +477,7 @@ window.addEventListener('popstate',function(){
      Not subscribed, permission default/denied: bell stays visible to enable. */
   function markOn(){try{localStorage.setItem('ald-stories-notif-on','1');}catch(e){}btn.classList.add('ald-bell-hide');btn.style.display='none';btn.setAttribute('aria-hidden','true');if(btn.parentNode)btn.parentNode.removeChild(btn);}
   function markOff(){try{localStorage.removeItem('ald-stories-notif-on');}catch(e){}btn.textContent='🔔';btn.title='Get news notifications';btn.classList.remove('ald-bell-hide');btn.style.display='';btn.removeAttribute('aria-hidden');}
-  function regSW(){return navigator.serviceWorker.register('/sw.js').then(function(){return navigator.serviceWorker.ready;});}
+  function regSW(){return navigator.serviceWorker.register('/sw.js',{scope:'/'});}
   function save(sub){
     var j=sub.toJSON();
     return fetch(SB+'/rest/v1/rpc/ald_push_subscribe',{method:'POST',keepalive:true,

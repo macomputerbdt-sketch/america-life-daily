@@ -44,9 +44,7 @@
     /* Granted but no active subscription: show the bell again to enable. */
     if(!flagged()&&window.Notification&&Notification.permission==='granted'&&
        'serviceWorker' in navigator&&'PushManager' in window){
-      navigator.serviceWorker.register('/sw.js').then(function(){
-        return navigator.serviceWorker.ready;
-      }).then(function(reg){return reg.pushManager.getSubscription();})
+      navigator.serviceWorker.register('/sw.js',{scope:'/'}).then(function(reg){return reg.pushManager.getSubscription();})
       .then(function(sub){
         if(sub){setFlag(true);removeBell();}
         else{var b2=bell();if(b2&&b2.textContent.trim()!=='\u2713'){
