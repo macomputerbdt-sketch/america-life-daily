@@ -353,8 +353,10 @@ window.addEventListener('popstate',function(){
     ur:{off:'اطلاعات بند ہو گئیں۔',on:'اطلاعات آن ہیں — دن میں زیادہ سے زیادہ 1۔',allow:'اطلاعات آن کرنے کے لیے Allow دبائیں۔',fail:'اطلاعات آن نہیں ہوئیں۔',unsupported:'اس براؤزر میں اطلاعات سپورٹ نہیں ہیں۔'}
   };
   function msg(k){var l=pageLang();var d=MSG[l]||MSG[l.split('-')[0]]||MSG.en;return d[k]||MSG.en[k];}
-  function markOn(){btn.textContent='✓';btn.title='Notifications on — tap to turn off';}
-  function markOff(){btn.textContent='🔔';btn.title='Get news notifications';}
+  /* Bell auto-hide: once notifications are on / reader allowed, bell hides.
+     Not subscribed, permission default/denied: bell stays visible to enable. */
+  function markOn(){btn.textContent='✓';btn.title='Notifications on';btn.classList.add('ald-bell-hide');btn.setAttribute('aria-hidden','true');}
+  function markOff(){btn.textContent='🔔';btn.title='Get news notifications';btn.classList.remove('ald-bell-hide');btn.removeAttribute('aria-hidden');}
   function regSW(){return navigator.serviceWorker.register('/sw.js').then(function(){return navigator.serviceWorker.ready;});}
   function save(sub){
     var j=sub.toJSON();
