@@ -441,3 +441,13 @@ check("us phone rejected", {**GOOD, "story": GOOD["story"] +
       " Reach us at 555-123-4567 for details."}, SRC, "reject")
 print("ALL PASS")
 
+
+# --- all-language Google SEO watch (Version 50) ---
+_hreflang = "".join(f'<link rel="alternate" hreflang="{l}" href="https://americalifedaily.online/"/>'
+                    for l in R.SEO_LANGS + ["x-default"])
+_ok_seo = R.check_seo_languages(fetch=lambda u: (200, _hreflang))
+print(f"{'PASS' if _ok_seo == [] else 'FAIL'} seo all languages healthy: {_ok_seo}")
+assert _ok_seo == []
+_bad_seo = R.check_seo_languages(fetch=lambda u: (200, "<html></html>"))
+print(f"{'PASS' if len(_bad_seo) >= 30 else 'FAIL'} seo missing hreflang caught: {len(_bad_seo)}")
+assert len(_bad_seo) >= 30

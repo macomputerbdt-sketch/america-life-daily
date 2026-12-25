@@ -636,6 +636,51 @@ def check_sitemap(fetch=None, approved_ids=()):
         warnings.append("feed.xml unreachable")
     return warnings
 
+SEO_LANGS = ["en","bn","ar","hi","ur","es","fr","de","ru","zh-CN","pt","ja","ko","tr","id"]
+
+def check_seo_languages(fetch=None):
+    """All-language Google SEO watch (Version 50): every language link,
+    hreflang + x-default on homepage and in sitemap. Report only;
+    never edit code, never keyword-stuff/cloak/spam. Ranking is Google's."""
+    warnings = []
+    def get(url):
+        if fetch is not None:
+            return fetch(url)
+        req = urllib.request.Request(
+            url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.status, r.read(2_000_000).decode("utf-8", "ignore")
+    try:
+        status, home = get("https://americalifedaily.online/")
+    except Exception:
+        return ["seo: homepage unreachable"]
+    if status != 200:
+        return [f"seo: homepage HTTP {status}"]
+    for lang in SEO_LANGS + ["x-default"]:
+        if f'hreflang="{lang}"' not in home:
+            warnings.append(f"seo: homepage missing hreflang {lang}")
+    try:
+        sstatus, smap = get("https://americalifedaily.online/sitemap.xml")
+        if sstatus != 200:
+            warnings.append(f"seo: sitemap HTTP {sstatus}")
+        else:
+            for lang in SEO_LANGS + ["x-default"]:
+                if f'hreflang="{lang}"' not in smap:
+                    warnings.append(f"seo: sitemap missing hreflang {lang}")
+    except Exception:
+        warnings.append("seo: sitemap unreachable")
+    for lang in SEO_LANGS:
+        url = ("https://americalifedaily.online/" if lang == "en"
+               else f"https://americalifedaily.online/{lang.lower()}/")
+        try:
+            lstatus, _ = get(url)
+            if lstatus != 200:
+                warnings.append(f"seo: language {lang} HTTP {lstatus}")
+        except Exception:
+            warnings.append(f"seo: language {lang} unreachable")
+    return warnings
+
+
 _SECRET_PATTERNS = [r"service[_-]?role", r"-----BEGIN [A-Z ]*PRIVATE KEY",
                     r"sb_secret_[A-Za-z0-9]", r"ghp_[A-Za-z0-9]{20,}",
                     r"AKIA[0-9A-Z]{16}"]
@@ -1496,6 +1541,8 @@ def run_once(learning, learned_approved, held_ids):
                    if isinstance(a, dict) and a.get("id")]
     for warning in check_sitemap(approved_ids=_latest_ids):
         print(f"{ROBOT_NAME}: SITEMAP WATCH {redact_secrets(warning)}")
+    for warning in check_seo_languages():
+        print(f"{ROBOT_NAME}: SEO WATCH {redact_secrets(warning)}")
     pending = _fetch_pending()
     fresh = [x for x in pending
              if not (isinstance(x, dict) and x.get("id") in held_ids)]
