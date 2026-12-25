@@ -807,6 +807,7 @@ lo.addEventListener("click",function(ev){
 <div id="admin-panel" class="admin-panel" style="display:none">
 <div class="admin-tabs" role="tablist" aria-label="Admin sections">
 <button type="button" class="admin-tab" id="tab-pending" role="tab" aria-selected="false">⏳ Waiting for Review<span class="count" id="count-pending">0</span></button>
+<button type="button" class="admin-tab" id="tab-hold" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;border-color:#b45309;box-shadow:0 6px 16px rgba(245,158,11,.35)">✋ Hold<span class="count" id="count-hold">0</span></button>
 <button type="button" class="admin-tab" id="tab-published" role="tab" aria-selected="false">📰 Published Posts<span class="count" id="count-published">0</span></button>
 <button type="button" class="admin-tab" id="tab-rejected" role="tab" aria-selected="false">✕ Rejected<span class="count" id="count-rejected">0</span></button>
 <button type="button" class="admin-tab" id="tab-contacts" role="tab" aria-selected="false">✉️ Contributor Contacts<span class="count" id="count-contacts">0</span></button>
@@ -832,6 +833,9 @@ lo.addEventListener("click",function(ev){
 <section class="admin-section" id="admin-sec-pending" style="display:none"><h2>⏳ Waiting for Review</h2>
 <p>Check each story carefully. <strong>Approve</strong> publishes it instantly; <strong>Reject</strong> moves it to the Rejected tab.</p>
 <div id="pending-list"></div></section>
+<section class="admin-section" id="admin-sec-hold" style="display:none"><h2>✋ Hold</h2>
+<p>News <strong>ALD Robot</strong> held for a human check, with the hold reason. <strong>Approve</strong> publishes it; <strong>Reject</strong> moves it to Rejected.</p>
+<div id="hold-list"></div></section>
 <section class="admin-section" id="admin-sec-published" style="display:none"><h2>📰 Published Posts</h2>
 <p>All reader news now live on the site. <strong>View</strong> opens the post; <strong>Delete</strong> removes a wrong story from the site.</p>
 <div id="published-list"></div></section>
@@ -2558,4 +2562,5 @@ document.addEventListener('click',function(e){if(!note.hidden&&!note.contains(e.
 #ald-folder-title{font-weight:900;font-size:19px}
 .admin-tabs .admin-tab{border-radius:18px 18px 22px 22px}
 </style>
+<script src="/preview/assets/ald-hold.js?v=43" defer></script>
 </body></html>

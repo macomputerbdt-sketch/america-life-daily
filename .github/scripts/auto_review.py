@@ -1467,6 +1467,14 @@ def run_once(learning, learned_approved, held_ids):
             seen.append(sub)
             if verdict == "hold" and sub.get("id"):
                 held_ids.add(sub["id"])  # do not re-judge every minute
+        if LIVE and verdict == "hold" and isinstance(sub, dict) and sub.get("id"):
+            try:
+                # Hold goes to the Admin Hold folder with its reason,
+                # out of Waiting (Version 43).
+                rpc("ald_robot_hold", {"p_token": TOKEN, "p_id": sub["id"],
+                                       "p_note": redact_secrets(reason)})
+            except Exception:
+                print(f"{ROBOT_NAME}: BUG hold record failed, item left pending")
         if LIVE and verdict in ("approve", "reject"):
             try:
                 # ald_robot_decide records decided_by='ALD Robot' in Admin
