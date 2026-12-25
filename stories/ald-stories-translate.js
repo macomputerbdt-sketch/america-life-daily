@@ -7,34 +7,222 @@
    files may only include this module and emit the render hook.
    Language changes happen INSIDE /stories/ — never navigate to the
    newspaper or its language pages. Newspaper Translate files untouched.
-   Stories Version 6 (Tanvir's specific language order): country
-   auto-language from the browser locale when no manual choice exists;
-   manual choice always wins. Frozen again after Version 6. */
+   Stories Version 7 (Tanvir's specific language order): ALL Google
+   Translate languages, searchable panel, country auto-language from
+   the browser locale when no manual choice exists; manual choice
+   always wins. Frozen again after Version 7. */
 (function(){
 "use strict";
 var LANGS=[
-  {code:'en',label:'English'},
-  {code:'bn',label:'বাংলা'},
-  {code:'ar',label:'العربية'},
-  {code:'hi',label:'हिन्दी'},
-  {code:'ur',label:'اردو'},
-  {code:'es',label:'Español'},
-  {code:'fr',label:'Français'},
-  {code:'de',label:'Deutsch'},
-  {code:'pt',label:'Português'},
-  {code:'ru',label:'Русский'},
-  {code:'ja',label:'日本語'},
-  {code:'ko',label:'한국어'},
-  {code:'tr',label:'Türkçe'},
-  {code:'id',label:'Bahasa Indonesia'},
-  {code:'zh-CN',label:'中文'}
+  ['en','English'],
+  ['bn','Bengali'],
+  ['ar','Arabic'],
+  ['hi','Hindi'],
+  ['ur','Urdu'],
+  ['es','Spanish'],
+  ['fr','French'],
+  ['de','German'],
+  ['ru','Russian'],
+  ['ja','Japanese'],
+  ['ko','Korean'],
+  ['tr','Turkish'],
+  ['id','Indonesian'],
+  ['zh-CN','Chinese (Simplified)'],
+  ['zh-TW','Chinese (Traditional)'],
+  ['ab','Abkhaz'],
+  ['ace','Acehnese'],
+  ['ach','Acholi'],
+  ['af','Afrikaans'],
+  ['sq','Albanian'],
+  ['alz','Alur'],
+  ['am','Amharic'],
+  ['hy','Armenian'],
+  ['as','Assamese'],
+  ['awa','Awadhi'],
+  ['ay','Aymara'],
+  ['az','Azerbaijani'],
+  ['ban','Balinese'],
+  ['bm','Bambara'],
+  ['ba','Bashkir'],
+  ['eu','Basque'],
+  ['btx','Batak Karo'],
+  ['bts','Batak Simalungun'],
+  ['bbc','Batak Toba'],
+  ['be','Belarusian'],
+  ['bem','Bemba'],
+  ['bew','Betawi'],
+  ['bho','Bhojpuri'],
+  ['bik','Bikol'],
+  ['bs','Bosnian'],
+  ['br','Breton'],
+  ['bg','Bulgarian'],
+  ['bua','Buryat'],
+  ['yue','Cantonese'],
+  ['ca','Catalan'],
+  ['ceb','Cebuano'],
+  ['ny','Chichewa'],
+  ['cv','Chuvash'],
+  ['co','Corsican'],
+  ['crh','Crimean Tatar'],
+  ['hr','Croatian'],
+  ['cs','Czech'],
+  ['da','Danish'],
+  ['din','Dinka'],
+  ['dv','Divehi'],
+  ['doi','Dogri'],
+  ['dov','Dombe'],
+  ['nl','Dutch'],
+  ['dz','Dzongkha'],
+  ['eo','Esperanto'],
+  ['et','Estonian'],
+  ['ee','Ewe'],
+  ['fj','Fijian'],
+  ['tl','Filipino'],
+  ['fi','Finnish'],
+  ['fy','Frisian'],
+  ['ff','Fulfulde'],
+  ['gaa','Ga'],
+  ['gl','Galician'],
+  ['ka','Georgian'],
+  ['el','Greek'],
+  ['gn','Guarani'],
+  ['gu','Gujarati'],
+  ['ht','Haitian Creole'],
+  ['cnh','Hakha Chin'],
+  ['ha','Hausa'],
+  ['haw','Hawaiian'],
+  ['iw','Hebrew'],
+  ['hil','Hiligaynon'],
+  ['hmn','Hmong'],
+  ['hu','Hungarian'],
+  ['hrx','Hunsrik'],
+  ['is','Icelandic'],
+  ['ig','Igbo'],
+  ['ilo','Iloko'],
+  ['ga','Irish'],
+  ['it','Italian'],
+  ['jw','Javanese'],
+  ['kn','Kannada'],
+  ['pam','Kapampangan'],
+  ['kk','Kazakh'],
+  ['km','Khmer'],
+  ['cgg','Kiga'],
+  ['rw','Kinyarwanda'],
+  ['ktu','Kituba'],
+  ['gom','Konkani'],
+  ['kri','Krio'],
+  ['ku','Kurdish (Kurmanji)'],
+  ['ckb','Kurdish (Sorani)'],
+  ['ky','Kyrgyz'],
+  ['lo','Lao'],
+  ['ltg','Latgalian'],
+  ['la','Latin'],
+  ['lv','Latvian'],
+  ['lij','Ligurian'],
+  ['li','Limburgan'],
+  ['ln','Lingala'],
+  ['lt','Lithuanian'],
+  ['lmo','Lombard'],
+  ['luo','Luo'],
+  ['lb','Luxembourgish'],
+  ['mk','Macedonian'],
+  ['mai','Maithili'],
+  ['mak','Makassar'],
+  ['mg','Malagasy'],
+  ['ms','Malay'],
+  ['ml','Malayalam'],
+  ['mt','Maltese'],
+  ['mi','Maori'],
+  ['mr','Marathi'],
+  ['chm','Meadow Mari'],
+  ['mni-Mtei','Meiteilon (Manipuri)'],
+  ['min','Minang'],
+  ['lus','Mizo'],
+  ['mn','Mongolian'],
+  ['my','Myanmar (Burmese)'],
+  ['nr','Ndebele (South)'],
+  ['new','Nepalbhasa (Newari)'],
+  ['ne','Nepali'],
+  ['nso','Northern Sotho (Sepedi)'],
+  ['no','Norwegian'],
+  ['nus','Nuer'],
+  ['oc','Occitan'],
+  ['or','Odia (Oriya)'],
+  ['om','Oromo'],
+  ['pag','Pangasinan'],
+  ['pap','Papiamento'],
+  ['ps','Pashto'],
+  ['fa','Persian'],
+  ['pl','Polish'],
+  ['pt','Portuguese'],
+  ['pa','Punjabi'],
+  ['qu','Quechua'],
+  ['rom','Romani'],
+  ['ro','Romanian'],
+  ['rn','Rundi'],
+  ['sm','Samoan'],
+  ['sg','Sango'],
+  ['sa','Sanskrit'],
+  ['gd','Scots Gaelic'],
+  ['sr','Serbian'],
+  ['st','Sesotho'],
+  ['crs','Seychellois Creole'],
+  ['shn','Shan'],
+  ['sn','Shona'],
+  ['scn','Sicilian'],
+  ['szl','Silesian'],
+  ['sd','Sindhi'],
+  ['si','Sinhala'],
+  ['sk','Slovak'],
+  ['sl','Slovenian'],
+  ['so','Somali'],
+  ['su','Sundanese'],
+  ['sw','Swahili'],
+  ['ss','Swati'],
+  ['sv','Swedish'],
+  ['tg','Tajik'],
+  ['ta','Tamil'],
+  ['tt','Tatar'],
+  ['te','Telugu'],
+  ['tet','Tetum'],
+  ['th','Thai'],
+  ['ti','Tigrinya'],
+  ['ts','Tsonga'],
+  ['tn','Tswana'],
+  ['tk','Turkmen'],
+  ['ak','Twi (Akan)'],
+  ['uk','Ukrainian'],
+  ['ug','Uyghur'],
+  ['uz','Uzbek'],
+  ['vi','Vietnamese'],
+  ['cy','Welsh'],
+  ['xh','Xhosa'],
+  ['yi','Yiddish'],
+  ['yo','Yoruba'],
+  ['yua','Yucatec Maya'],
+  ['zu','Zulu']
 ];
+var POPULAR=15; /* first entries: popular languages */
 var KEY='ald-stories-lang';        /* manual / URL-preset choice only */
 var AUTO_KEY='ald-stories-auto-lang'; /* auto result, kept separate */
-var RTL={ar:1,ur:1};
+var RTL={ar:1,ur:1,fa:1,ps:1,sd:1,ug:1,iw:1,yi:1,dv:1,ckb:1};
 function validCode(v){
-  for(var i=0;i<LANGS.length;i++)if(LANGS[i].code===v)return v;
+  if(!v)return null;
+  var low=String(v).toLowerCase();
+  for(var i=0;i<LANGS.length;i++)if(LANGS[i][0].toLowerCase()===low)return LANGS[i][0];
   return null;
+}
+function langName(code){
+  for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===code)return LANGS[i][1];
+  return code;
+}
+function nativeName(code){
+  try{
+    var dn=new Intl.DisplayNames([code],{type:'language'});
+    var n=dn.of(code);
+    if(n&&n.toLowerCase()!==code.toLowerCase())return n;
+  }catch(e){}
+  return langName(code);
 }
 /* Country auto-language (Version 6): the browser locale carries the
    country (ar-SA Saudi, bn-BD Bangladesh, hi-IN India, ur-PK Pakistan,
@@ -42,9 +230,19 @@ function validCode(v){
    browser language wins; unsupported falls back to English. */
 function mapLocale(loc){
   if(!loc)return null;
-  var p=String(loc).replace(/_/g,'-').toLowerCase().split('-')[0];
-  if(p==='zh')return 'zh-CN';
-  if(p==='in')return 'id'; /* old ISO code for Indonesian */
+  var parts=String(loc).replace(/_/g,'-').split('-');
+  var p=parts[0].toLowerCase();
+  var rest=parts.slice(1).join('-').toLowerCase();
+  if(p==='zh'){
+    return /(^|-)tw($|-)|(^|-)hk($|-)|(^|-)mo($|-)|hant/.test(rest)?'zh-TW':'zh-CN';
+  }
+  if(p==='he')return 'iw';        /* Google Translate code for Hebrew */
+  if(p==='in')return 'id';        /* old ISO code for Indonesian */
+  if(p==='fil')return 'tl';       /* Google Translate code for Filipino */
+  if(p==='jv')return 'jw';        /* Google Translate code for Javanese */
+  if(p==='nb'||p==='nn')return 'no';
+  if(p==='mni')return 'mni-Mtei';
+  if(p==='sh')return 'sr';
   return validCode(p);
 }
 function detectAuto(locales){
@@ -68,7 +266,7 @@ function resolveLang(manual,locales,autoStored,now){
 }
 if(typeof document==='undefined'){ /* node unit-test export */
   if(typeof module!=='undefined'&&module.exports){
-    module.exports={mapLocale:mapLocale,detectAuto:detectAuto,resolveLang:resolveLang};
+    module.exports={mapLocale:mapLocale,detectAuto:detectAuto,resolveLang:resolveLang,LANGS:LANGS,RTL:RTL,validCode:validCode};
   }
   return;
 }
@@ -156,35 +354,64 @@ panel.appendChild(autoNote);
 var status=document.createElement('div');
 status.className='ald-lang-status';status.hidden=true;
 panel.appendChild(status);
+var search=document.createElement('input');
+search.type='search';search.className='ald-lang-search';search.id='ald-lang-search';
+search.placeholder='🔍 Search language…';
+search.setAttribute('aria-label','Search language');
+panel.appendChild(search);
+var list=document.createElement('div');
+list.className='ald-lang-list';list.id='ald-lang-list';
+panel.appendChild(list);
 var itemBtns={};
-LANGS.forEach(function(l){
+var headPopular=document.createElement('div');
+headPopular.className='ald-lang-group';headPopular.textContent='Popular';
+list.appendChild(headPopular);
+var headAll=document.createElement('div');
+headAll.className='ald-lang-group';headAll.textContent='All languages';
+LANGS.forEach(function(l,idx){
+  if(idx===POPULAR)list.appendChild(headAll);
+  var code=l[0],english=l[1],native=nativeName(code);
   var b=document.createElement('button');
   b.type='button';b.className='ald-lang-item';b.setAttribute('role','menuitemradio');
-  b.setAttribute('lang',l.code);b.dataset.code=l.code;
-  var name=document.createElement('span');name.textContent=l.label;
+  b.setAttribute('lang',code);b.dataset.code=code;
+  b.title=english;b.setAttribute('aria-label',english);
+  b.dataset.search=(native+' '+english+' '+code).toLowerCase();
+  var name=document.createElement('span');
+  name.textContent=native===english?english:native+' · '+english;
   var tick=document.createElement('span');tick.className='ald-lang-tick';tick.setAttribute('aria-hidden','true');
   b.append(name,tick);
-  b.addEventListener('click',function(){selectLang(l.code);});
-  itemBtns[l.code]=b;
-  panel.appendChild(b);
+  b.addEventListener('click',function(){selectLang(code);});
+  itemBtns[code]=b;
+  list.appendChild(b);
+});
+search.addEventListener('input',function(){
+  var q=search.value.trim().toLowerCase();
+  var shownPopular=0,shownAll=0;
+  LANGS.forEach(function(l,idx){
+    var b=itemBtns[l[0]];
+    var show=!q||b.dataset.search.indexOf(q)>-1;
+    b.hidden=!show;
+    if(show){if(idx<POPULAR)shownPopular++;else shownAll++;}
+  });
+  headPopular.hidden=!shownPopular;
+  headAll.hidden=!shownAll;
 });
 wrap.insertBefore(btn,wrap.firstChild);
 wrap.insertBefore(panel,btn.nextSibling);
 
 function markActive(){
   if(source==='auto'){
-    var label=current;
-    LANGS.forEach(function(l){if(l.code===current)label=l.label;});
+    var label=nativeName(current);
     autoNote.textContent='🌍 Auto: '+label+' — tap a language to change';
     autoNote.hidden=false;
   }else{
     autoNote.hidden=true;
   }
   LANGS.forEach(function(l){
-    var on=l.code===current;
-    itemBtns[l.code].classList.toggle('on',on);
-    itemBtns[l.code].setAttribute('aria-checked',on?'true':'false');
-    itemBtns[l.code].querySelector('.ald-lang-tick').textContent=on?'✓':'';
+    var on=l[0]===current;
+    itemBtns[l[0]].classList.toggle('on',on);
+    itemBtns[l[0]].setAttribute('aria-checked',on?'true':'false');
+    itemBtns[l[0]].querySelector('.ald-lang-tick').textContent=on?'✓':'';
   });
 }
 function setStatus(text){
@@ -244,7 +471,7 @@ window.aldStoriesTranslateInit=function(){
   try{
     new google.translate.TranslateElement({
       pageLanguage:'en',
-      includedLanguages:LANGS.map(function(l){return l.code;}).join(','),
+      includedLanguages:LANGS.map(function(l){return l[0];}).join(','),
       autoDisplay:false
     },'ald-stories-gt');
   }catch(e){gtFailed();return;}
@@ -295,6 +522,9 @@ function preload(){
 function applyToGT(code){
   var sel=gtSelect();
   if(!sel)return false;
+  var has=false;
+  for(var i=0;i<sel.options.length;i++)if(sel.options[i].value===code)has=true;
+  if(!has)return false;
   sel.value=code;
   sel.dispatchEvent(new Event('change',{bubbles:true}));
   return true;
