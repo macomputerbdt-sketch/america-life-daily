@@ -1,6 +1,33 @@
 {
- "count": 220,
+ "count": 223,
  "posts": [
+  {
+   "id": "acb4551a-8cb9-431c-93cb-939ff600c5b1",
+   "title": "Japan Ends Week-Long Advisory for Possible Large Earthquake",
+   "category": "world",
+   "date": "2026-12-25",
+   "author": "md",
+   "url": "community.html?id=acb4551a-8cb9-431c-93cb-939ff600c5b1",
+   "archive_url": "archive/acb4551a-8cb9-431c-93cb-939ff600c5b1.html"
+  },
+  {
+   "id": "9e5c6279-81ed-4020-9e12-f61c914a831a",
+   "title": "Finland Says Object Shot Down in Its Airspace Was Russian Cruise Missile",
+   "category": "world",
+   "date": "2026-12-25",
+   "author": "Rabbe",
+   "url": "community.html?id=9e5c6279-81ed-4020-9e12-f61c914a831a",
+   "archive_url": "archive/9e5c6279-81ed-4020-9e12-f61c914a831a.html"
+  },
+  {
+   "id": "c6d400ff-9e15-4a5f-9f4f-76658394255b",
+   "title": "UK Creates 'Anti-Drone Zones' Over 155 More Defence Sites",
+   "category": "world",
+   "date": "2026-12-25",
+   "author": "Rabbe",
+   "url": "community.html?id=c6d400ff-9e15-4a5f-9f4f-76658394255b",
+   "archive_url": "archive/c6d400ff-9e15-4a5f-9f4f-76658394255b.html"
+  },
   {
    "id": "baba316f-cd46-4c42-b5f8-ce616110a834",
    "title": "Fuel Ship Hit at Yemen's Ras Isa Port Amid Saudi-Houthi Fighting",

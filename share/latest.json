@@ -2,6 +2,39 @@
  "count": 200,
  "posts": [
   {
+   "id": "acb4551a-8cb9-431c-93cb-939ff600c5b1",
+   "title": "Japan Ends Week-Long Advisory for Possible Large Earthquake",
+   "category": "world",
+   "story": "Japan has ended a week-long advisory warning of a possible large earthquake in the north and east of the country, but officials are asking people to remain prepared. The advisory followed a magnitude 7.4 earthquake off e",
+   "name": "md",
+   "source_url": "https://www3.nhk.or.jp/nhkworld/news/20261225de97870/",
+   "photo": "assets/share/acb4551a-8cb9-431c-93cb-939ff600c5b1.svg",
+   "created_at": "2026-12-25T19:34:24.821163+00:00",
+   "approved_at": "2026-12-25T20:29:49.067259+00:00"
+  },
+  {
+   "id": "9e5c6279-81ed-4020-9e12-f61c914a831a",
+   "title": "Finland Says Object Shot Down in Its Airspace Was Russian Cruise Missile",
+   "category": "world",
+   "story": "An unmanned flying object shot down in Finnish airspace on Wednesday is believed to have been a Russian cruise missile launched from an aircraft, Finland's President Alexander Stubb said on Friday, Reuters reported. Stub",
+   "name": "Rabbe",
+   "source_url": "https://www.reuters.com/business/aerospace-defense/finlands-president-says-object-shot-down-finland-was-russian-cruise-missile-2026-12-25/",
+   "photo": "assets/share/9e5c6279-81ed-4020-9e12-f61c914a831a.svg",
+   "created_at": "2026-12-25T12:24:27.7224+00:00",
+   "approved_at": "2026-12-25T20:29:26.993337+00:00"
+  },
+  {
+   "id": "c6d400ff-9e15-4a5f-9f4f-76658394255b",
+   "title": "UK Creates 'Anti-Drone Zones' Over 155 More Defence Sites",
+   "category": "world",
+   "story": "Britain has introduced restricted airspace over 155 more defence sites, creating new anti-drone zones to better protect military bases, the Ministry of Defence announced. The rules took effect on Christmas Eve, and any d",
+   "name": "Rabbe",
+   "source_url": "https://www.gov.uk/government/news/over-150-defence-sites-become-anti-drone-zones-as-part-of-enhanced-base-security-measures",
+   "photo": "assets/share/c6d400ff-9e15-4a5f-9f4f-76658394255b.svg",
+   "created_at": "2026-12-25T12:22:43.142132+00:00",
+   "approved_at": "2026-12-25T20:29:22.421768+00:00"
+  },
+  {
    "id": "baba316f-cd46-4c42-b5f8-ce616110a834",
    "title": "Fuel Ship Hit at Yemen's Ras Isa Port Amid Saudi-Houthi Fighting",
    "category": "world",
@@ -2167,39 +2200,6 @@
    "photo": "assets/share/e350e002-bce6-4134-8d74-f62df973f426.svg",
    "created_at": "2026-12-20T19:48:49.399403+00:00",
    "approved_at": "2026-12-20T21:51:40.771598+00:00"
-  },
-  {
-   "id": "928ccf1a-1b8c-4f45-9352-6e189b500d5d",
-   "title": "Saudi Shares Rise 1.3% as Gulf Markets Close Higher",
-   "category": "money-benefits",
-   "story": "Saudi Arabia's main stock index rose 1.3% on Sunday to 9,968 points, extending its rebound even as regional tensions stayed high, Reuters reported. Al Rajhi Bank gained 1.5%, Saudi National Bank closed 1.2% higher, and o",
-   "name": "Md Najmul Hosayn",
-   "source_url": "https://www.reuters.com/world/middle-east/most-gulf-stocks-close-higher-saudi-shares-extend-rebound-2026-12-20/",
-   "photo": "assets/share/928ccf1a-1b8c-4f45-9352-6e189b500d5d.svg",
-   "created_at": "2026-12-20T19:47:50.869082+00:00",
-   "approved_at": "2026-12-20T21:51:40.302521+00:00"
-  },
-  {
-   "id": "3a7cfe44-40ed-476e-a4a3-8e9b82c00ea3",
-   "title": "India and Pakistan Summon Diplomats Over Border Shooting",
-   "category": "world",
-   "story": "India and Pakistan both summoned each other's diplomats on Sunday, December 20, after a shooting at their border that each side blames on the other, Reuters reported. India's foreign ministry said it called in a senior d",
-   "name": "Md kader Gazi",
-   "source_url": "https://www.reuters.com/world/india/india-summons-pakistan-diplomat-over-border-incident-2026-12-20/",
-   "photo": "assets/share/3a7cfe44-40ed-476e-a4a3-8e9b82c00ea3.svg",
-   "created_at": "2026-12-20T17:01:47.17584+00:00",
-   "approved_at": "2026-12-20T17:09:09.52348+00:00"
-  },
-  {
-   "id": "12889c2d-2515-410d-baa0-d3d7d083ca60",
-   "title": "Army Divers Join Final Search at India Coal Mine After Blast Kills 50",
-   "category": "world",
-   "story": "Indian army divers joined the search at a coal mine in Asansol, West Bengal, on Sunday, one week after an explosion killed 50 people, Reuters reported. Officials said there was little hope of finding survivors. The Decem",
-   "name": "Hannan",
-   "source_url": "https://www.reuters.com/world/india/army-divers-join-india-coal-mine-rescue-scant-hope-survivors-week-2026-12-20/",
-   "photo": "assets/share/12889c2d-2515-410d-baa0-d3d7d083ca60.svg",
-   "created_at": "2026-12-20T16:32:47.766836+00:00",
-   "approved_at": "2026-12-20T16:33:51.501621+00:00"
   }
  ]
 }
