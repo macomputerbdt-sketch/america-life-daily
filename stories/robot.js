@@ -49,7 +49,8 @@ function rules(){
    "• Approve only complete, original, family-safe stories with matching photo + source.\n"+
    "• Reject always with a clear, kind reason.\n"+
    "• Doubtful/sensitive/untrusted: leave waiting for the owner — never guess.\n"+
-   "• Never share contributor email or any secret. I have no passwords and cannot publish, delete or change the site.";}
+   "• Never share contributor email or any secret. I have no passwords and cannot publish, delete or change the site.\n"+
+   "💰 Monetization rules: original own-wording stories only; no copy/duplicate/fake/clickbait/spam/personal-contact/family-unsafe content; credited photos; few labelled family-safe ads; never click our own ads or use fake visitors. Ad approval and income are never guaranteed.";}
 function answer(q){
   q=(q||"").toLowerCase();
   if(/pending|waiting|check|review|অপেক্ষা|চেক/.test(q))return checkPending();
