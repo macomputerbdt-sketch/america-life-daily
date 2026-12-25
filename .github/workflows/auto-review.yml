@@ -1,0 +1,31 @@
+name: ALD Robot review
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+    - cron: "25 8,20 * * *"
+    - cron: "25 3,15 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: auto-review-robot
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Review pending submissions (approve clear, reject clear, hold unsure)
+        env:
+          ALD_REVIEW_TOKEN: ${{ secrets.ALD_REVIEW_TOKEN }}
+          ALD_ROBOT_LIVE: "1"
+          ALD_ROBOT_LOOP_MINUTES: "4"
+          ALD_ROBOT_INTERVAL_SECONDS: "60"
+          ALD_ROBOT_SHARE: ${{ github.event.schedule == '25 8,20 * * *' && '1' || '0' }}
+          ALD_ROBOT_SHARE_LIVE: "1"
+          ALD_ROBOT_FINDER: ${{ github.event.schedule == '25 3,15 * * *' && '1' || '0' }}
+          ALD_ROBOT_FINDER_LIVE: "1"
+        run: python3 .github/scripts/auto_review.py
