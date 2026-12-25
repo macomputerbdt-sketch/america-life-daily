@@ -2,6 +2,39 @@
  "count": 200,
  "posts": [
   {
+   "id": "d7684856-bb2c-48e7-8419-69854d372fd5",
+   "title": "India Summons Samsung Executives in TV Tax Investigation",
+   "category": "money-benefits",
+   "story": "Indian authorities have summoned senior Samsung executives, including Southwest Asia chief executive J.B. Park, in an investigation into alleged tax evasion involving parts for high-end televisions, Reuters reported, cit",
+   "name": "Md",
+   "source_url": "https://www.reuters.com/business/retail-consumer/indian-tax-agency-summonses-samsungs-southwest-asia-ceo-others-sources-say-2026-12-24/",
+   "photo": "assets/share/d7684856-bb2c-48e7-8419-69854d372fd5.svg",
+   "created_at": "2026-12-25T07:21:39.622201+00:00",
+   "approved_at": "2026-12-25T07:28:15.70682+00:00"
+  },
+  {
+   "id": "27860b18-9acc-4b24-8827-b4d3d816222b",
+   "title": "Tokyo Inflation Rises to 3.1%, Keeping BOJ Rate Hike in View",
+   "category": "money-benefits",
+   "story": "Core inflation in Tokyo rose 3.1 percent in December from a year earlier, faster than November's 2.9 percent increase and above the Bank of Japan's 2 percent target for a fourth straight month, Reuters reported. The figu",
+   "name": "Md",
+   "source_url": "https://www.reuters.com/markets/asia/core-inflation-japans-capital-accelerates-cements-case-more-boj-hikes-2026-12-24/",
+   "photo": "assets/share/27860b18-9acc-4b24-8827-b4d3d816222b.svg",
+   "created_at": "2026-12-25T07:20:20.367775+00:00",
+   "approved_at": "2026-12-25T07:28:14.86635+00:00"
+  },
+  {
+   "id": "20bc18f7-b760-4301-8290-19b1ec99ec9b",
+   "title": "Trump Says He Will Sign Tighter AI Chip Export Controls",
+   "category": "world",
+   "story": "US President Donald Trump said on Thursday he plans to sign legislation tightening controls on China's access to sensitive American artificial intelligence chip technology, Reuters reported, citing NBC News. The measure ",
+   "name": "Md",
+   "source_url": "https://www.reuters.com/world/trump-sign-chip-export-controls-into-law-soon-nbc-news-reports-2026-12-24/",
+   "photo": "assets/share/20bc18f7-b760-4301-8290-19b1ec99ec9b.svg",
+   "created_at": "2026-12-25T07:19:44.5234+00:00",
+   "approved_at": "2026-12-25T07:28:14.442378+00:00"
+  },
+  {
    "id": "18ee2b75-bac2-4986-b165-6a53455e464c",
    "title": "England Flu Hospital Cases Ease but Stay High Before Christmas",
    "category": "weather-health",
@@ -2167,39 +2200,6 @@
    "photo": "assets/share/650ccf54-7f39-44c1-a12a-59824a694196.svg",
    "created_at": "2026-12-19T23:12:52.80182+00:00",
    "approved_at": "2026-12-19T23:14:21.676645+00:00"
-  },
-  {
-   "id": "24263f18-2b00-445a-9ddd-8cae0ab59a39",
-   "title": "India Coal Mine Death Toll Rises to 50, Eight Still Missing",
-   "category": "world",
-   "story": "The death toll from an explosion at a coal mine in eastern India has risen to 50, after rescuers located eight more bodies underwater, officials said on Saturday. The blast happened on December 13 at the Chinakuri No. 3 ",
-   "name": "Ea Munna",
-   "source_url": "https://www.reuters.com/world/india/india-coal-mine-death-toll-rises-50-eight-still-missing-2026-12-19/",
-   "photo": "assets/share/24263f18-2b00-445a-9ddd-8cae0ab59a39.svg",
-   "created_at": "2026-12-19T23:03:22.343412+00:00",
-   "approved_at": "2026-12-19T23:06:14.042757+00:00"
-  },
-  {
-   "id": "ff41158f-1b91-4b20-adba-aa009d0f39a6",
-   "title": "Romania Says Russian Drones Hit Three Ships in Black Sea",
-   "category": "world",
-   "story": "Romania's president says Russian drones struck three merchant ships in or near the country's Black Sea waters on Friday, raising fresh concern for shipping near NATO's eastern edge. President Nicusor Dan told reporters o",
-   "name": "Ea Munna",
-   "source_url": "https://www.reuters.com/world/romanian-president-blames-russia-drone-strikes-ships-black-sea-2026-12-19/",
-   "photo": "assets/share/ff41158f-1b91-4b20-adba-aa009d0f39a6.svg",
-   "created_at": "2026-12-19T23:01:23.242467+00:00",
-   "approved_at": "2026-12-19T23:03:10.547865+00:00"
-  },
-  {
-   "id": "8b313644-2daa-4747-be34-97695e0660ee",
-   "title": "US Moves to Deport More Than 4,440 Somali Refugees Without Green Cards",
-   "category": "jobs-immigration",
-   "story": "More than 4,440 Somali nationals who came to the United States as refugees but have not become lawful permanent residents could now face removal proceedings. Secretary of State Marco Rubio made the determination on 18 De",
-   "name": "Mojib",
-   "source_url": "https://www.state.gov/releases/office-of-the-spokesman/2026/12/statement-from-assistant-secretary-dylan-johnson-on-the-trump-administrations-actions-to-protect-public-safety-and-the-national-interests-of-the-united-states",
-   "photo": "assets/share/8b313644-2daa-4747-be34-97695e0660ee.svg",
-   "created_at": "2026-12-19T22:49:05.987083+00:00",
-   "approved_at": "2026-12-19T22:50:45.849637+00:00"
   }
  ]
 }
