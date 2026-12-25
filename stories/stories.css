@@ -141,3 +141,38 @@ footer{text-align:center;color:var(--muted);padding:24px 16px 90px;max-width:820
 .storypage p{line-height:1.75}
 .storypage .appread{text-align:center;margin:26px 0 6px}
 .storypage .appread a{font-weight:700}
+
+/* Stories Version 8: photos everywhere, uniform 16:9 like the newspaper.
+   Tap enlarges in the reader, scrolling shrinks back, no cross button.
+   Share bar mirrors the newspaper: small round logo-only buttons. */
+.ph{margin:0 0 14px}
+.ph img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:#e8dcc0}
+.ph figcaption{font-size:.85em;color:var(--muted);line-height:1.5;margin-top:7px}
+.ph figcaption small{display:block;font-size:.88em;opacity:.8}
+.card .ph,.feature .ph{margin:-22px -22px 16px;cursor:pointer}
+.card .ph img,.feature .ph img{border-radius:14px 14px 0 0}
+.card .ph figcaption,.feature .ph figcaption{display:none}
+#r-body .ph{margin:16px 0;cursor:zoom-in}
+#r-body .ph.big{margin-left:-28px;margin-right:-28px;cursor:zoom-out}
+#r-body .ph.big img{aspect-ratio:auto;height:auto;max-height:85svh;object-fit:contain;border-radius:0;background:#111}
+#r-body .ph.big figcaption{padding:0 28px}
+@media(max-width:640px){#r-body .ph.big{margin-left:-18px;margin-right:-18px}#r-body .ph.big figcaption{padding:0 18px}}
+.related .ph-thumb{margin:0 0 10px}
+.related .ph-thumb img{border-radius:10px}
+.related .ph-thumb figcaption{display:none}
+.storypage .ph{margin:18px 0;cursor:zoom-in}
+.storypage .ph.big img{aspect-ratio:auto;height:auto;max-height:85svh;object-fit:contain;background:#111}
+.ald-share{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:nowrap;margin-top:12px}
+.ald-share.ald-share-end{padding:10px 8px;border:1.5px solid rgba(0,102,255,.45);border-radius:16px;background:rgba(0,102,255,.07);margin:22px 0;box-shadow:0 4px 18px rgba(20,33,61,.12)}
+.ald-share button,.ald-share a{width:34px;height:34px;flex:0 0 34px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border:0;color:#fff;cursor:pointer;text-decoration:none;box-shadow:0 2px 6px rgba(20,33,61,.16)}
+.ald-share.ald-share-end button,.ald-share.ald-share-end a{width:36px;height:36px;flex-basis:36px}
+.ald-share svg{width:18px;height:18px;display:block;flex:none}
+.ald-share.ald-share-end svg{width:19px;height:19px}
+.ald-share .ald-share-main{background:linear-gradient(135deg,#0066ff,#003d99)}
+.ald-share .ald-share-wa{background:linear-gradient(135deg,#25d366,#128c7e)}
+.ald-share .ald-share-fb{background:linear-gradient(135deg,#1877f2,#0d5bd6)}
+.ald-share .ald-share-x{background:linear-gradient(135deg,#333,#000)}
+.ald-share .ald-share-tg{background:linear-gradient(135deg,#37aee2,#1e96c8)}
+.ald-share .ald-share-copy{background:linear-gradient(135deg,#263f6e,#14213d)}
+.ald-share .ald-save-btn{background:linear-gradient(135deg,#f6c945,#e8a90c);color:#14213d}
+.ald-share .ald-save-btn.saved{background:linear-gradient(135deg,#e8a90c,#c47f02)}

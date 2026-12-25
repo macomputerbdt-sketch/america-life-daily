@@ -1,4 +1,4 @@
-/* Stories Version 4: logic only. Content lives in data.js.
+/* Stories Version 8: logic only (photos + newspaper-style share). Content lives in data.js.
    Stories data stays separate: ald-stories-* keys only, except the shared
    theme key, entry choice, and the existing notification system. */
 (function(){
@@ -14,7 +14,7 @@ function $(id){return document.getElementById(id);}
 function minutes(it){var w=(it.body+' '+it.summary).split(/\s+/).length;return Math.max(1,Math.round(w/180));}
 function savedSet(){try{return new Set(JSON.parse(localStorage.getItem('ald-stories-saved')||'[]'));}catch(e){return new Set();}}
 function setSaved(s){try{localStorage.setItem('ald-stories-saved',JSON.stringify(Array.from(s)));}catch(e){}}
-function shareUrl(it){return 'https://americalifedaily.online/stories/?story='+encodeURIComponent(it.slug);}
+function shareUrl(it){return 'https://americalifedaily.online/stories/'+encodeURIComponent(it.slug)+'.html';}
 function share(it){
   var data={title:it.title+' — America Life Daily Stories',text:it.summary,url:shareUrl(it)};
   if(navigator.share){navigator.share(data).catch(function(){});}
@@ -33,6 +33,73 @@ function toast(msg){
 /* Render hook for the separate Stories language module
    (ald-stories-translate.js). No language logic/data lives here. */
 function notifyRendered(){try{document.dispatchEvent(new CustomEvent('ald-stories-rendered'));}catch(e){}}
+/* ---------- Photos (Version 8, like the newspaper) ----------
+   Every story photo: same uniform 16:9 box, object-fit cover.
+   Reader: tap photo enlarges, scrolling shrinks it back, no cross. */
+function photoFigure(src,alt,caption,credit,reader){
+  var fig=document.createElement('figure');fig.className='ph';
+  var img=document.createElement('img');
+  img.src='/stories/'+src;img.alt=alt||'';img.width=800;img.height=450;
+  img.loading='lazy';img.decoding='async';
+  fig.appendChild(img);
+  if(caption||credit){
+    var cap=document.createElement('figcaption');
+    if(caption){var c=document.createElement('span');c.textContent=caption;cap.appendChild(c);}
+    if(credit){var cr=document.createElement('small');cr.className='notranslate';cr.setAttribute('translate','no');
+      cr.textContent='📷 '+credit;cap.appendChild(cr);}
+    fig.appendChild(cap);
+  }
+  if(reader){
+    img.title='Tap to enlarge';
+    fig.addEventListener('click',function(){fig.classList.toggle('big');});
+  }
+  return fig;
+}
+function mainPhoto(it,reader){return it.image?photoFigure(it.image,it.imageAlt,it.imageCaption,it.imageCredit,reader):null;}
+
+/* ---------- Share bar: exactly as the newspaper ----------
+   Small round logo-only buttons: Share, WhatsApp, Facebook, X,
+   Telegram, Save, Copy. Shares the per-story page so the photo
+   shows in the shared post (og:image). */
+var SHARE_ICONS={
+ main:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.6 6.8-4.2M8.6 13.4l6.8 4.2"/></svg>',
+ wa:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.47-1.76-1.64-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12.04 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 1 1 8.38 4.63m0-21.79C5.5.0.16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.48-8.41A11.82 11.82 0 0 0 12.04 0"/></svg>',
+ fb:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.09 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.09 24 18.1 24 12.07"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.58-6.64 7.58H.47l8.6-9.83L0 1.15h7.59l5.24 6.93zm-1.29 19.5h2.04L6.49 3.24H4.3z"/></svg>',
+ tg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.94 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m4.9 6.93-1.64 7.72c-.12.55-.46.68-.93.42l-2.57-1.89-1.24 1.19c-.14.14-.25.25-.52.25l.19-2.66 4.84-4.37c.21-.19-.05-.29-.33-.1l-5.98 3.76-2.58-.8c-.56-.18-.57-.56.12-.83l10.07-3.88c.47-.17.87.1.72.83"/></svg>',
+ save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>',
+ copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'};
+function shareBar(it,end){
+  var url=shareUrl(it),text=it.title+' — America Life Daily Stories';
+  var eu=encodeURIComponent(url),et=encodeURIComponent(text);
+  var bar=document.createElement('div');
+  bar.className='ald-share notranslate'+(end?' ald-share-end':'');
+  bar.setAttribute('translate','no');bar.setAttribute('aria-label','Share this story');
+  function btn(cls,icon,label,fn){var b=document.createElement('button');b.type='button';b.className=cls;
+    b.title=label;b.setAttribute('aria-label',label);b.innerHTML=icon;
+    b.addEventListener('click',fn);bar.appendChild(b);return b;}
+  function link(cls,icon,label,href){var a=document.createElement('a');a.className=cls;
+    a.title=label;a.setAttribute('aria-label',label);a.innerHTML=icon;a.href=href;
+    a.target='_blank';a.rel='noopener';bar.appendChild(a);return a;}
+  function copyLink(b){function done(){var old=b.innerHTML;b.textContent='✓';
+      setTimeout(function(){b.innerHTML=old;},2000);toast('Link copied — share it anywhere.');}
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(url).then(done).catch(function(){});
+    else done();}
+  btn('ald-share-main',SHARE_ICONS.main,'Share',function(){
+    if(navigator.share)navigator.share({title:it.title,text:it.summary,url:url}).catch(function(){});
+    else copyLink(this);});
+  link('ald-share-wa',SHARE_ICONS.wa,'WhatsApp','https://wa.me/?text='+encodeURIComponent(text+' '+url));
+  link('ald-share-fb',SHARE_ICONS.fb,'Facebook','https://www.facebook.com/sharer/sharer.php?u='+eu);
+  link('ald-share-x',SHARE_ICONS.x,'X','https://twitter.com/intent/tweet?text='+et+'&url='+eu);
+  link('ald-share-tg',SHARE_ICONS.tg,'Telegram','https://t.me/share/url?url='+eu+'&text='+et);
+  var sv=btn('ald-save-btn'+(savedSet().has(it.slug)?' saved':''),SHARE_ICONS.save,
+    savedSet().has(it.slug)?'Saved':'Save',function(){toggleSave(it.slug);});
+  sv.dataset.saveSlug=it.slug;
+  btn('ald-share-copy',SHARE_ICONS.copy,'Copy link',function(){copyLink(this);});
+  return bar;
+}
+
 
 /* ---------- Featured: Story of the Day + On This Day ---------- */
 function dayIndex(){var n=new Date();return Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/86400000);}
@@ -43,7 +110,9 @@ function featureCard(el,label,it,note){
   var p=document.createElement('p');p.textContent=(note?note+' · ':'')+it.when+' · '+minutes(it)+' min read — '+it.summary;
   var b=document.createElement('button');b.type='button';b.className='more';b.textContent='Read story →';
   b.addEventListener('click',function(){openStory(it.slug);});
-  el.append(l,h,p,b);
+  var ph=mainPhoto(it,false);
+  if(ph){ph.addEventListener('click',function(){openStory(it.slug);});el.append(ph,l,h,p,b);}
+  else el.append(l,h,p,b);
 }
 function renderFeatured(){
   if(!items.length)return;
@@ -104,11 +173,10 @@ function card(it){
   sv.textContent=saved?'🔖 Saved':'🔖 Save';sv.setAttribute('aria-pressed',saved?'true':'false');
   sv.setAttribute('aria-label',(saved?'Remove from saved: ':'Save story: ')+it.title);
   sv.addEventListener('click',function(){toggleSave(it.slug);});
-  var sh=document.createElement('button');sh.type='button';sh.className='iconbtn';sh.textContent='↗ Share';
-  sh.setAttribute('aria-label','Share story: '+it.title);
-  sh.addEventListener('click',function(){share(it);});
-  act.append(read,sv,sh);
-  c.append(tag,when,h,p,meta,act);
+  act.append(read,sv);
+  var ph=mainPhoto(it,false);
+  if(ph)ph.addEventListener('click',function(){openStory(it.slug);});
+  c.append(ph||document.createTextNode(''),tag,when,h,p,meta,act,shareBar(it,false));
   return c;
 }
 function render(){
@@ -163,6 +231,9 @@ catPanel.querySelectorAll('[data-cat]').forEach(function(b){
 
 /* ---------- Reader ---------- */
 var dlg=$('reader'),fontSize=17;
+dlg.addEventListener('scroll',function(){
+  dlg.querySelectorAll('.ph.big').forEach(function(f){f.classList.remove('big');});
+},{passive:true});
 try{fontSize=Math.min(24,Math.max(14,parseInt(localStorage.getItem('ald-stories-font')||'17',10)||17));}catch(e){}
 function applyFont(){dlg.style.setProperty('--rfs',fontSize+'px');try{localStorage.setItem('ald-stories-font',String(fontSize));}catch(e){}}
 function stopSpeech(){try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}$('r-listen').textContent='🔊 Listen';}
@@ -177,7 +248,16 @@ function openStory(slug,push){
   $('r-title').textContent=it.title;
   $('r-meta').textContent='⏱ '+minutes(it)+' min read';
   var body=$('r-body');body.textContent='';
-  it.body.split(/\n\n+/).forEach(function(par){var p=document.createElement('p');p.textContent=par;body.appendChild(p);});
+  var mph=mainPhoto(it,true);if(mph)body.appendChild(mph);
+  var extras=it.extraImages||[];
+  it.body.split(/\n\n+/).forEach(function(par,i){
+    var p=document.createElement('p');p.textContent=par;body.appendChild(p);
+    extras.filter(function(e){return (e.after||1)===i+1;}).forEach(function(e){
+      body.appendChild(photoFigure(e.image,e.alt,e.caption,e.credit,true));});
+  });
+  extras.filter(function(e){return (e.after||1)>it.body.split(/\n\n+/).length;}).forEach(function(e){
+    body.appendChild(photoFigure(e.image,e.alt,e.caption,e.credit,true));});
+  body.appendChild(shareBar(it,true));
   applyFont();syncReaderSave();
   $('r-prev').disabled=currentIdx<=0;
   $('r-next').disabled=currentIdx>=currentList.length-1;
@@ -187,7 +267,8 @@ function openStory(slug,push){
       var b=document.createElement('button');b.type='button';
       var bb=document.createElement('b');bb.textContent=x.title;
       var sm=document.createElement('small');sm.textContent=x.when+' · '+x.category+' · '+minutes(x)+' min';
-      b.append(bb,sm);
+      var th=mainPhoto(x,false);if(th)th.className='ph ph-thumb';
+      b.append(th||document.createTextNode(''),bb,sm);
       b.addEventListener('click',function(){openStory(x.slug);dlg.scrollTop=0;});
       rel.appendChild(b);
     });
