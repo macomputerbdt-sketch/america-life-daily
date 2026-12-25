@@ -167,6 +167,7 @@ MAX_PER_RUN = 10
 ROBOT_NAME = "ALD Robot"  # shown in Admin as who reviewed/decided
 FINDER_NAME = "ALD STAFF"  # byline name on news the finder uploads (45.1)
 
+
 # Secret guard (41.15, Tanvir): the robot works inside Admin and secrets
 # stay only in Admin/owner settings (GitHub/Supabase). The robot never
 # reveals, logs, shares or repeats site secret/private information to
@@ -954,8 +955,11 @@ UPDATE_MARKERS = ["update", "updated", "latest", "now confirmed", "confirmed",
                   "revised", "new figures", "rose to", "fell to", "increased to",
                   "decreased to", "announced", "officials now say"]
 def auto_merge_candidate(title, story, other_title, other_story):
-    """Same core event + genuine new fact => merge candidate, not duplicate.
-    Returns a short reason string or ''. Exact repeats return '' (reject)."""
+    """Same core event + genuine new fact => update candidate, not duplicate.
+    Returns a short reason string or ''. Exact repeats return '' (reject).
+    Version 54 (Tanvir): such an update is approved, not held, but only
+    after every other check passes (trusted source, source match, own
+    words, photo-safe, non-sensitive). Doubtful/sensitive still holds."""
     mine_t, other_t = set(words(title)), set(words(other_title))
     if not mine_t or not other_t:
         return ""
@@ -982,7 +986,7 @@ def auto_merge_candidate(title, story, other_title, other_story):
     if not signals:
         return ""
     return "Auto-merge candidate (same core event, " + ", ".join(signals) + \
-        ") - merge new fact into existing story, human check"
+        ") - genuine update with new fact"
 
 # Anti-hacker protection (41.16, Tanvir): hack/script/injection material
 # in a submission is rejected, never executed, never repeated in logs.
@@ -1110,6 +1114,7 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
 
     # Duplicate training: canonical source, headline, story phrases,
     # same core event (entities+numbers), reused photo fingerprint.
+    _update_candidate = ""
     _dup_threshold = learn.get("dup_threshold", 0.82)
     _my_title_words = set(words(title))
     _my_entities = entities(title + " " + story)
@@ -1124,7 +1129,23 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
         _other_story = a.get("story") or a.get("excerpt") or ""
         _merge = auto_merge_candidate(title, story, _other_title, _other_story)
         if _merge:
-            return "hold", _merge
+            # Version 54: genuine update (new number / update marker / new
+            # named detail) is approved instead of held -- but never as a
+            # shortcut. Exact copy of the existing story still rejects,
+            # a reused photo still holds, and all later checks (trusted
+            # source, source match, copied text, photo, sensitive) must
+            # still pass before the final approve below.
+            _mine_w, _theirs_w = set(words(story)), set(words(_other_story))
+            if _mine_w and _theirs_w and len(_theirs_w) >= 15 and \
+                    len(_mine_w & _theirs_w) / min(len(_mine_w), len(_theirs_w)) >= 0.65:
+                return "reject", "Duplicate of already-published story"
+            _my_sh2 = shingles(words(story), 5)
+            if _my_sh2 and len(_my_sh2 & shingles(words(_other_story), 5)) / len(_my_sh2) >= 0.35:
+                return "reject", "Duplicate of already-published story"
+            if _my_photo and _my_photo == photo_fingerprint(a):
+                return "hold", "Same photo used in another story - needs human check"
+            _update_candidate = _merge
+            continue
         if SequenceMatcher(None, title.lower(), _other_title.lower()).ratio() >= _dup_threshold:
             return "reject", "Duplicate of already-published story"
         _other_title_words = set(words(_other_title))
@@ -1246,6 +1267,10 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
     _editorial = editorial_hold_reason(title, story, sub.get("category") or "")
     if _editorial:
         return "hold", _editorial
+    if _update_candidate:
+        return "approve", ("Update approved: " + _update_candidate +
+                           "; trusted source, matches source, own words, "
+                           "photo-safe, neutral and attributed")
     return "approve", "Trusted source, matches source, own words, not a duplicate, neutral and attributed"
 
 # --- news finder merged into ALD Robot (41.3) ---
