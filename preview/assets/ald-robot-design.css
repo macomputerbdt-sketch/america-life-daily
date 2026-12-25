@@ -76,3 +76,30 @@
    Compact robot folder: only chat (first card) shows; extra detail
    cards hide until "Show extra". Status card stays visible. */
 #admin-robot.ald-robot-compact>div>div:not(:first-child):not(:last-child){display:none!important}
+
+/* Mobile chat cut-off fix — Version 41.19 preview.
+   Phone screenshot showed bubble/input/select cut at right edge and a
+   tall empty log. Cause: grid/flex children kept their content width.
+   Design file only; live site and translate files untouched. */
+#admin-robot,#admin-robot *,#admin-robot *::before,#admin-robot *::after{box-sizing:border-box}
+#admin-robot{max-width:100%;overflow:hidden}
+#admin-robot>div{grid-template-columns:minmax(0,1fr)!important;min-width:0;max-width:100%}
+#admin-robot>div>div{min-width:0;max-width:100%}
+#ald-talk-log{width:100%;max-width:100%;min-width:0;overflow-x:hidden!important;align-content:start;height:min(44dvh,430px)}
+#ald-talk-log>div{min-width:0;max-width:100%}
+#ald-talk-log>div>div:last-child{min-width:0;max-width:calc(100% - 42px)!important;overflow-wrap:anywhere;word-break:break-word}
+#admin-robot div:has(>.ald-talk-chip){max-width:100%;min-width:0}
+#admin-robot div:has(>#ald-talk-input){max-width:100%;min-width:0}
+#ald-talk-input{width:auto;max-width:100%}
+#ald-voice-select{min-width:0!important;max-width:100%}
+@media (max-width:560px){
+  #admin-robot.ald-robot-beautiful{padding:14px 8px 16px!important}
+  #admin-robot>div>div{padding:11px!important}
+  #ald-talk-log{height:min(42dvh,400px);padding:10px!important}
+  #admin-robot div:has(>#ald-talk-input){flex-wrap:wrap!important;border-radius:24px;padding:8px}
+  #ald-talk-input{flex:1 1 100%!important;width:100%}
+  #ald-talk-ai{flex:1 1 auto}
+  #ald-talk-send{flex:1 1 auto}
+  #ald-voice-select{flex:1 1 100%!important;width:100%}
+  #ald-voice-test,#ald-voice-reset{flex:1 1 auto}
+}
