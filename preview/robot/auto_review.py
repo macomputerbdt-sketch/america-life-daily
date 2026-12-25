@@ -165,6 +165,7 @@ TOKEN = os.environ.get("ALD_REVIEW_TOKEN", "")
 LIVE = os.environ.get("ALD_ROBOT_LIVE") == "1"
 MAX_PER_RUN = 10
 ROBOT_NAME = "ALD Robot"  # shown in Admin as who reviewed/decided
+FINDER_NAME = "ALD STAFF"  # byline name on news the finder uploads (45.1)
 
 # Secret guard (41.15, Tanvir): the robot works inside Admin and secrets
 # stay only in Admin/owner settings (GitHub/Supabase). The robot never
@@ -1034,7 +1035,7 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
     if not source:
         return "reject", "No trusted source link"
     # Robot-found news must never self-approve on one source (41.3).
-    if str(sub.get("name") or "").strip() == ROBOT_NAME and \
+    if str(sub.get("name") or "").strip() in (ROBOT_NAME, FINDER_NAME) and \
             "checked this against reporting from" not in low:
         return "hold", "Robot-found news without two-source check"
     if len(title) < 15 or len(story) < 250:
@@ -1342,7 +1343,7 @@ def compose_candidate(item, others):
     pick = int(hashlib.sha256(item["link"].encode()).hexdigest(), 16) % 3
     story = (
         _LEADS[pick].format(who=who, topic=topic_text) + " "
-        f"ALD Robot checked this against reporting from {' and '.join(names)}, "
+        f"ALD STAFF checked this against reporting from {' and '.join(names)}, "
         f"and the same core event appears in more than one trusted source, "
         f"which is why the sources were auto-merged into one brief. {figures}"
         f"{_CAUTIONS[pick]} What is not confirmed yet is any detail beyond "
@@ -1359,7 +1360,7 @@ def compose_candidate(item, others):
         return None
     return {"title": headline, "category": cat, "story": story,
             "source_url": item["link"], "photo_data": None,
-            "name": ROBOT_NAME, "sources": names}
+            "name": FINDER_NAME, "sources": names}
 
 def _is_duplicate(candidate, known):
     for a in known:
@@ -1425,7 +1426,7 @@ def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
             try:
                 (submit or (lambda c: rpc("ald_submit_news", {
                     "p_title": c["title"], "p_category": c["category"],
-                    "p_story": c["story"], "p_name": ROBOT_NAME,
+                    "p_story": c["story"], "p_name": FINDER_NAME,
                     "p_email": FINDER_EMAIL, "p_source_url": c["source_url"],
                     "p_website": "", "p_photo_data": None})))(cand)
             except Exception:

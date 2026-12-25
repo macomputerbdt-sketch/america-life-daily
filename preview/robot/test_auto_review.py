@@ -265,8 +265,8 @@ _other = {"title": "Valencia storm brings flood warning and heavy rain",
           "summary": "A storm brought flooding to Valencia roads, with warnings for towns.",
           "source_name": "DW"}
 _cand = R.compose_candidate(_items[0], [_other])
-assert _cand and _cand["name"] == "ALD Robot" and _cand["photo_data"] is None
-assert "checked this against reporting from BBC and DW" in _cand["story"]
+assert _cand and _cand["name"] == "ALD STAFF" and _cand["photo_data"] is None
+assert "ALD STAFF checked this against reporting from BBC and DW" in _cand["story"]
 assert _cand["title"].lower() != _items[0]["title"].lower()
 assert 80 <= len(_cand["story"].split()) <= 180
 _src_sh = R.shingles(R.words(_items[0]["title"] + " " + _items[0]["summary"]), 5)
@@ -282,6 +282,12 @@ check2("robot-found without two-source check held",
 check2("robot-found with two-source check can approve",
        {**GOOD, "name": "ALD Robot",
         "story": GOOD["story"] + " ALD Robot checked this against reporting from BBC and DW."},
+       APPROVED, SRC, "approve")
+check2("ALD STAFF found without two-source check held",
+       {**GOOD, "name": "ALD STAFF"}, APPROVED, SRC, "hold")
+check2("ALD STAFF found with two-source check can approve",
+       {**GOOD, "name": "ALD STAFF",
+        "story": GOOD["story"] + " ALD STAFF checked this against reporting from BBC and DW."},
        APPROVED, SRC, "approve")
 assert R._is_duplicate(_cand, [{"title": "Other", "source_url": _cand["source_url"]}])
 assert not R._is_duplicate(_cand, APPROVED)
@@ -414,4 +420,6 @@ _n3 = R.find_news(feeds=_feeds, live=False,
                   opener=lambda req: _rss if "bbci" in req.full_url else _dw)
 assert _n3 == 0
 print("PASS finder never re-uploads a held story")
+assert R.FINDER_NAME == "ALD STAFF" and R.ROBOT_NAME == "ALD Robot"
+print("PASS finder uploads under name ALD STAFF, reviewer stays ALD Robot")
 print("ALL PASS")
