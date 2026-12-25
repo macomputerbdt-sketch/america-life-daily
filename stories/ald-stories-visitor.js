@@ -5,8 +5,8 @@
    country code only. No name/email/IP/city. */
 (function(){"use strict";
 try{
- var KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo";
- var URL="https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_stories_ping";
+ var KEY="sb_publishable_fEwdcLPdWTKhmoMWJ2HU5Q_s-UIvcWJ";
+ var URL="https://fvwruafwbvocowxyyjqw.supabase.co/rest/v1/rpc/ald_stories_ping";
  var vid=null;
  try{vid=localStorage.getItem("ald-stories-visitor-id");
   if(!vid){vid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now()+"-"+Math.random());

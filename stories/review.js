@@ -160,7 +160,14 @@ function loadVisitors(){
     var rows=r.countries_total||[];
     if(!rows.length)box.appendChild(el('p','No visitor countries yet.'));
     rows.forEach(function(c){
-      box.appendChild(el('span','🌍 '+(c.country==='??'?'Unknown':c.country)+' — '+c.count,'country-chip'));});
+      var label='🌍 Unknown';
+      if(c.country&&c.country!=='??'){
+        var flag=c.country.replace(/./g,function(ch){return String.fromCodePoint(127397+ch.charCodeAt(0));});
+        var name=c.country;
+        try{name=new Intl.DisplayNames(['en'],{type:'region'}).of(c.country)||c.country;}catch(e){}
+        label=flag+' '+name+' ('+c.country+')';
+      }
+      box.appendChild(el('span',label+' — '+c.count,'country-chip'));});
   }).catch(function(e){$('vis-msg').textContent=(e&&e.message)||'Could not connect.';});
 }
 function openFolder(name){
