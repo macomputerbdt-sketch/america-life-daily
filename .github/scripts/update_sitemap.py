@@ -261,7 +261,10 @@ def pretty_url(entry):
 
 
 def lang_sitemap_name(lang):
-    return "sitemap-" + lang.lower() + ".xml"
+    # Inside share/ because the existing auto-update workflow commit
+    # paths include share/ (workflow file itself cannot be edited by
+    # the GitHub App integration: 403). Index stays at /sitemap.xml.
+    return "share/sitemap-" + lang.lower() + ".xml"
 
 
 def entry_for_lang(entry, lang):
