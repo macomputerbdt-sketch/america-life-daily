@@ -50,3 +50,24 @@
 @media (prefers-reduced-motion:reduce){
   .ald-robot-mascot,.ald-robot-eye,.ald-robot-arm,.ald-robot-heart{animation:none}
 }
+
+/* Mobile chat interface — Version 41.17 (Tanvir).
+   Phone-first robot chat: tall message area, one-row swipe chips,
+   sticky writing bar above the keyboard/safe-area, big tap buttons,
+   16px input so the phone does not zoom. Design file only. */
+#ald-talk-log{height:min(52dvh,460px);max-height:none!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+#ald-talk-log>div>div:last-child{max-width:88%!important;overflow-wrap:anywhere}
+#admin-robot div:has(>.ald-talk-chip){display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#admin-robot div:has(>.ald-talk-chip)::-webkit-scrollbar{display:none}
+.ald-talk-chip{flex:0 0 auto;min-height:44px!important;white-space:nowrap}
+#admin-robot div:has(>#ald-talk-input){position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:5;display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:7px;padding:8px;border-radius:999px;background:rgba(7,22,51,.92);backdrop-filter:blur(10px);box-shadow:0 12px 30px rgba(0,0,0,.35)}
+#ald-talk-input{flex:1 1 auto!important;min-width:0!important;font-size:16px!important;min-height:48px}
+#ald-talk-send,#ald-talk-ai{min-height:48px!important;flex:0 0 auto}
+#ald-talk-mic,#ald-talk-voice{width:48px!important;height:48px!important;flex:0 0 48px}
+@media (max-width:480px){
+  #ald-talk-log{height:min(56dvh,520px);padding:11px!important;border-radius:20px!important}
+  #ald-talk-ai{padding:12px 10px!important;font-size:13px!important}
+  #ald-talk-send{padding:12px 14px!important}
+  #ald-talk-mic,#ald-talk-voice{width:44px!important;height:44px!important;flex-basis:44px}
+}
+@media (prefers-reduced-motion:reduce){#ald-talk-log{scroll-behavior:auto}}
