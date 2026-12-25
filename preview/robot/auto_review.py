@@ -167,6 +167,22 @@ MAX_PER_RUN = 10
 ROBOT_NAME = "ALD Robot"  # shown in Admin as who reviewed/decided
 FINDER_NAME = "ALD STAFF"  # byline name on news the finder uploads (45.1)
 
+# Helper robots merged into ONE ALD Robot (Version 56, Tanvir): these are
+# duties inside the same robot, not separate robots/accounts. They share
+# one Stop/Start power check and one secret guard.
+HELPER_ROBOTS = (
+    "Finder Helper",
+    "Review Helper",
+    "Duplicate & Copy Guard",
+    "SEO & Sitemap Helper",
+    "Visitor Helper",
+    "Security & Watch Helper",
+    "Monetization Guard",
+)
+def helper_robot_names():
+    """Names of helpers merged inside ALD Robot (Version 56)."""
+    return HELPER_ROBOTS
+
 # Secret guard (41.15, Tanvir): the robot works inside Admin and secrets
 # stay only in Admin/owner settings (GitHub/Supabase). The robot never
 # reveals, logs, shares or repeats site secret/private information to

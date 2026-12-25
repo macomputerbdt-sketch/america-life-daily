@@ -452,6 +452,14 @@ check("real phone rejected", {**GOOD, "story": GOOD["story"] +
       " Call me on +880 1712 345 678 today."}, SRC, "reject")
 check("us phone rejected", {**GOOD, "story": GOOD["story"] +
       " Reach us at 555-123-4567 for details."}, SRC, "reject")
+
+# --- helper robots merged into one ALD Robot (Version 56) ---
+assert R.helper_robot_names() == (
+    "Finder Helper", "Review Helper", "Duplicate & Copy Guard",
+    "SEO & Sitemap Helper", "Visitor Helper",
+    "Security & Watch Helper", "Monetization Guard")
+assert R.ROBOT_NAME == "ALD Robot"
+print("PASS helper robots merged into one ALD Robot")
 print("ALL PASS")
 
 
