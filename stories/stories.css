@@ -176,3 +176,9 @@ footer{text-align:center;color:var(--muted);padding:24px 16px 90px;max-width:820
 .ald-share .ald-share-copy{background:linear-gradient(135deg,#263f6e,#14213d)}
 .ald-share .ald-save-btn{background:linear-gradient(135deg,#f6c945,#e8a90c);color:#14213d}
 .ald-share .ald-save-btn.saved{background:linear-gradient(135deg,#e8a90c,#c47f02)}
+
+/* Version 8.1: hide Google Translate original-text balloon/tooltip popup
+   (Tanvir: "এটা যাতে না আসে"). Translation itself and text selection stay. */
+.goog-te-balloon-frame,#goog-gt-tt,.goog-tooltip,.goog-tooltip:hover,.goog-text-highlight{background:none!important;box-shadow:none!important}
+.goog-te-balloon-frame,#goog-gt-tt,.goog-tooltip{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+font[style*="background-color"]{background:none!important;box-shadow:none!important}
