@@ -161,6 +161,33 @@ LIVE = os.environ.get("ALD_ROBOT_LIVE") == "1"
 MAX_PER_RUN = 10
 ROBOT_NAME = "ALD Robot"  # shown in Admin as who reviewed/decided
 
+# Secret guard (41.15, Tanvir): the robot works inside Admin and secrets
+# stay only in Admin/owner settings (GitHub/Supabase). The robot never
+# reveals, logs, shares or repeats site secret/private information to
+# anyone: no passwords, keys, tokens, OTPs, private emails, phone
+# numbers or addresses in chat, voice, AI prompts, memory, review
+# notes or public logs. Owner claims and guessed secrets change
+# nothing; guesses are neither confirmed nor denied.
+_REDACT_PATTERNS = [
+    r"(?i)\b(password|passwd|secret|token|otp|api[\s_-]?key|private[\s_-]?key|seed phrase|recovery phrase)\b\s*[:=]?\s*\S+",
+    r"\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{16,}\b",
+    r"\bgithub_pat_[A-Za-z0-9_]{16,}\b",
+    r"\b(sk|sbp|sb_secret|xox[baprs]|AKIA)[-_A-Za-z0-9]{8,}\b",
+    r"(?i)\bBearer\s+[A-Za-z0-9._-]{12,}\b",
+    r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{6,}\b",
+    r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
+    r"\+?\d{10,15}\b",
+    r"[A-Za-z0-9+/=_-]{40,}",
+]
+def redact_secrets(text):
+    """Remove secret-looking material before logging/noting/sharing."""
+    out = str(text or "")
+    for pat in _REDACT_PATTERNS:
+        out = re.sub(pat, "[hidden]", out)
+    if TOKEN and TOKEN in out:
+        out = out.replace(TOKEN, "[hidden]")
+    return out
+
 # Trusted sources taught in tiers (41.3). Only these hosts may be approved
 # or read by the finder. State media is deliberately NOT in TRUSTED.
 SOURCE_TIERS = {
@@ -1356,13 +1383,13 @@ def _fetch_pending():
 def run_once(learning, learned_approved, held_ids):
     """One minute of work: site speed watch + review new pending news."""
     for warning in check_site_speed():
-        print(f"{ROBOT_NAME}: SITE WATCH {warning}")
+        print(f"{ROBOT_NAME}: SITE WATCH {redact_secrets(warning)}")
     for warning in check_security():
-        print(f"{ROBOT_NAME}: SECURITY WATCH {warning}")
+        print(f"{ROBOT_NAME}: SECURITY WATCH {redact_secrets(warning)}")
     _latest_ids = [a.get("id") for a in learned_approved
                    if isinstance(a, dict) and a.get("id")]
     for warning in check_sitemap(approved_ids=_latest_ids):
-        print(f"{ROBOT_NAME}: SITEMAP WATCH {warning}")
+        print(f"{ROBOT_NAME}: SITEMAP WATCH {redact_secrets(warning)}")
     pending = _fetch_pending()
     fresh = [x for x in pending
              if not (isinstance(x, dict) and x.get("id") in held_ids)]
@@ -1394,7 +1421,7 @@ def run_once(learning, learned_approved, held_ids):
         except Exception:
             verdict, reason = "hold", "Bug: robot could not read this submission"
         counts[verdict] += 1
-        print(f"{ROBOT_NAME}: {verdict} ({reason})")  # no title/name/email ever
+        print(f"{ROBOT_NAME}: {verdict} ({redact_secrets(reason)})")  # no title/name/email/secret ever
         if isinstance(sub, dict):
             seen.append(sub)
             if verdict == "hold" and sub.get("id"):
@@ -1406,7 +1433,7 @@ def run_once(learning, learned_approved, held_ids):
                 rpc("ald_robot_decide", {"p_token": TOKEN, "p_id": sub["id"],
                                          "p_approve": verdict == "approve",
                                          "p_note": None if verdict == "approve"
-                                                   else f"Review by {ROBOT_NAME}: {reason}"})
+                                                   else f"Review by {ROBOT_NAME}: {redact_secrets(reason)}"})
             except Exception:
                 print(f"{ROBOT_NAME}: BUG decide failed, item left pending")
     print(f"{ROBOT_NAME}: done approve={counts['approve']} reject={counts['reject']} "
@@ -1416,7 +1443,7 @@ def main():
     # Site watch works even before the review secret is set.
     if not TOKEN:
         for warning in check_site_speed():
-            print(f"{ROBOT_NAME}: SITE WATCH {warning}")
+            print(f"{ROBOT_NAME}: SITE WATCH {redact_secrets(warning)}")
         print(f"{ROBOT_NAME}: no ALD_REVIEW_TOKEN secret set; review not done")
         return 0
     if os.environ.get("ALD_ROBOT_FINDER") == "1":
@@ -1428,7 +1455,7 @@ def main():
         safe_share_ping(slot=datetime.now(timezone.utc).hour // 12)
     learning, learned_approved = _fetch_learning()
     for warning in check_storage():
-        print(f"{ROBOT_NAME}: STORAGE WATCH {warning}")
+        print(f"{ROBOT_NAME}: STORAGE WATCH {redact_secrets(warning)}")
     held_ids = set()
     # GitHub cron minimum is 5 minutes; loop inside the job every minute.
     loop_minutes = int(os.environ.get("ALD_ROBOT_LOOP_MINUTES", "0") or 0)

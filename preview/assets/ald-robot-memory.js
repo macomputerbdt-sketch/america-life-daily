@@ -14,6 +14,8 @@
  var MAX_MEM=50, MAX_REM=50, MAX_LEN=300;
 
  function looksSecret(text){
+  /* 41.15 secret guard: same never-reveal/never-save rule everywhere. */
+  if(typeof window!=="undefined"&&window.aldRobotSecrets&&window.aldRobotSecrets.isSecretRequest(text))return true;
   var t=String(text||"").toLowerCase();
   if(/(password|passwd|secret|token|otp|api[\s_-]?key|private[\s_-]?key|seed phrase|recovery phrase|পাসওয়ার্ড|গোপন|টোকেন)/.test(t))return true;
   if(/\b(ghp|github_pat|sk|sbp|xox[baprs])[-_][a-z0-9_-]{8,}/.test(t))return true;
