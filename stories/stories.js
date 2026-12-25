@@ -1,4 +1,4 @@
-/* Stories Version 8: logic only (photos + newspaper-style share). Content lives in data.js.
+/* Stories Version 9: logic only (photos + newspaper-style share). Content lives in data.js.
    Stories data stays separate: ald-stories-* keys only, except the shared
    theme key, entry choice, and the existing notification system. */
 (function(){
@@ -14,7 +14,7 @@ function $(id){return document.getElementById(id);}
 function minutes(it){var w=(it.body+' '+it.summary).split(/\s+/).length;return Math.max(1,Math.round(w/180));}
 function savedSet(){try{return new Set(JSON.parse(localStorage.getItem('ald-stories-saved')||'[]'));}catch(e){return new Set();}}
 function setSaved(s){try{localStorage.setItem('ald-stories-saved',JSON.stringify(Array.from(s)));}catch(e){}}
-function shareUrl(it){return 'https://americalifedaily.online/stories/'+encodeURIComponent(it.slug)+'.html';}
+function shareUrl(it){return it.community?'https://americalifedaily.online/stories/?story='+encodeURIComponent(it.slug):'https://americalifedaily.online/stories/'+encodeURIComponent(it.slug)+'.html';}
 function share(it){
   var data={title:it.title+' — America Life Daily Stories',text:it.summary,url:shareUrl(it)};
   if(navigator.share){navigator.share(data).catch(function(){});}
@@ -39,7 +39,7 @@ function notifyRendered(){try{document.dispatchEvent(new CustomEvent('ald-storie
 function photoFigure(src,alt,caption,credit,reader){
   var fig=document.createElement('figure');fig.className='ph';
   var img=document.createElement('img');
-  img.src='/stories/'+src;img.alt=alt||'';img.width=800;img.height=450;
+  img.src=/^(data:|https?:)/.test(src)?src:'/stories/'+src;img.alt=alt||'';img.width=800;img.height=450;
   img.loading='lazy';img.decoding='async';
   fig.appendChild(img);
   if(caption||credit){
@@ -246,7 +246,7 @@ function openStory(slug,push){
   stopSpeech();
   $('r-when').textContent=(it.type==='history'?'🏛️ World History · ':'📖 Story · ')+it.category+' · '+it.when;
   $('r-title').textContent=it.title;
-  $('r-meta').textContent='⏱ '+minutes(it)+' min read';
+  $('r-meta').textContent='⏱ '+minutes(it)+' min read'+(it.author?' · by '+it.author:'');
   var body=$('r-body');body.textContent='';
   var mph=mainPhoto(it,true);if(mph)body.appendChild(mph);
   var extras=it.extraImages||[];
@@ -438,6 +438,17 @@ window.addEventListener('popstate',function(){
     deferred.userChoice.then(function(){deferred=null;b.classList.add('ald-install-hide');}).catch(function(){});
   });
 })();
+
+/* Version 9: approved reader stories from the SEPARATE Stories
+   Supabase (submit.js fetches; no newspaper data involved). */
+document.addEventListener('ald-stories-approved',function(e){
+  var fresh=(e.detail||[]).filter(function(it){return !bySlug(it.slug);});
+  if(!fresh.length)return;
+  items=fresh.concat(items);
+  renderFeatured();render();
+  var slug=new URLSearchParams(location.search).get('story');
+  if(slug&&bySlug(slug)&&!dlg.open)openStory(slug,false);
+});
 
 renderFeatured();
 render();

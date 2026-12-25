@@ -1,0 +1,36 @@
+/* Stories Version 9: Submit Story button + form (historical design).
+   Separate file so other features cannot break. */
+.submit-story-btn{display:inline-flex;align-items:center;gap:6px;margin:14px auto 4px;
+  padding:11px 22px;border:1.5px solid #f2c14e;border-radius:999px;cursor:pointer;
+  background:linear-gradient(135deg,#14213d,#1d3260);color:#fff;
+  font:700 15px/1.2 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.submit-story-btn:active{transform:scale(.98)}
+.submit-wrap{text-align:center}
+#submit-dlg{border:none;border-radius:20px;padding:0;width:min(560px,94vw);
+  max-height:92dvh;background:var(--card,#fffdf6);color:var(--ink,#2b2118)}
+#submit-dlg::backdrop{background:rgba(20,14,6,.55)}
+.submit-inner{padding:22px 20px 26px;overflow:auto;max-height:92dvh}
+.submit-inner h2{margin:0 36px 6px 0;font-size:24px}
+.submit-inner .ss-intro{margin:0 0 14px;opacity:.85;font-size:14.5px;line-height:1.5}
+#submit-close{position:absolute;top:12px;inset-inline-end:12px;width:36px;height:36px;
+  border:none;border-radius:50%;cursor:pointer;font-size:16px;
+  background:rgba(127,127,127,.18);color:inherit}
+.ss-field{display:block;margin:0 0 13px;font:600 14px system-ui,sans-serif}
+.ss-field small{display:block;font-weight:400;opacity:.75;margin-top:3px}
+.ss-field input[type=text],.ss-field input[type=email],.ss-field input[type=url],
+.ss-field select,.ss-field textarea{display:block;width:100%;box-sizing:border-box;
+  margin-top:6px;padding:11px 12px;border:1.5px solid rgba(127,127,127,.45);
+  border-radius:12px;font:400 15px/1.5 system-ui,sans-serif;
+  background:transparent;color:inherit}
+.ss-field textarea{min-height:170px;resize:vertical}
+.ss-photo-box{border:1.5px dashed rgba(127,127,127,.55);border-radius:12px;
+  padding:14px;text-align:center;margin-top:6px}
+#ss-preview{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin-top:10px}
+.ss-rules{font-size:13.5px;line-height:1.55;opacity:.85;margin:4px 0 14px}
+#ss-send{width:100%;padding:13px;border:none;border-radius:999px;cursor:pointer;
+  background:linear-gradient(135deg,#8b1a1a,#b32424);color:#fff;
+  font:700 16px system-ui,sans-serif}
+#ss-send:disabled{opacity:.55}
+.ss-msg{margin:12px 0 0;font:600 14.5px/1.5 system-ui,sans-serif;text-align:center}
+.ss-msg.err{color:#b32424}.ss-msg.ok{color:#1c7a34}
+.ss-honey{position:absolute;left:-9999px;opacity:0;height:0;overflow:hidden}
