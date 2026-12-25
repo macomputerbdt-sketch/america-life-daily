@@ -106,8 +106,8 @@ copies: no source sentence, headline or photo is reused - it writes a short
 original fact brief from extracted facts only (names, numbers, topic words),
 with attribution, a copied-phrase check against the source text, no photo,
 and the source link kept separate. Upload goes to the Waiting review queue
-(max 2 per 5-minute run so one burst cannot flood the site; the next run
-continues, there is no daily cap and no time-of-day limit), and the review
+(max 1 per minute check so one burst cannot flood the site; the next
+minute continues, there is no daily cap and no time-of-day limit), and the review
 side judges it in the same run like any submission: clear stories are
 approved and published, unsure/sensitive stories go to the Hold folder for
 the owner, duplicates are rejected. A robot-found item without the
@@ -1195,7 +1195,7 @@ FINDER_FEEDS = [
     ("NPR", "https://feeds.npr.org/1001/rss.xml"),
     ("The Guardian", "https://www.theguardian.com/world/rss"),
 ]
-FINDER_MAX_PER_RUN = 2  # per 5-minute run only; all day, no daily/time cap
+FINDER_MAX_PER_RUN = 1  # per minute check only; all day, no daily/time cap
 FINDER_EMAIL = "americalifedaily@gmail.com"  # site inbox, never published/logged
 _CATEGORY_WORDS = [
     ("Weather & Health", "storm flood hurricane earthquake wildfire heat cold snow rain virus disease health hospital vaccine outbreak weather climate"),
@@ -1445,7 +1445,7 @@ def _fetch_learning():
     try:
         rows = rpc("ald_robot_learning_data", {"p_token": TOKEN}) or []
     except Exception:
-        return train_learning([]), []
+        return train_learning([]), [], []
     profile = train_learning(rows)
     print(f"{ROBOT_NAME}: learning human_examples={profile['examples']} "
           f"trusted_hosts={len(profile['trusted_hosts'])} "
@@ -1454,7 +1454,7 @@ def _fetch_learning():
           f"dup_threshold={profile['dup_threshold']:.2f}")
     approved_learned = [r for r in rows if isinstance(r, dict)
                         and str(r.get("status") or "").lower() == "approved"]
-    return profile, approved_learned
+    return profile, approved_learned, rows
 
 def _fetch_pending():
     for name in ("ald_robot_pending_detail", "ald_token_pending_detail"):
@@ -1543,16 +1543,10 @@ def main():
             print(f"{ROBOT_NAME}: SITE WATCH {redact_secrets(warning)}")
         print(f"{ROBOT_NAME}: no ALD_REVIEW_TOKEN secret set; review not done")
         return 0
-    if os.environ.get("ALD_ROBOT_FINDER") == "1":
-        # All day, no time limit (Version 45): every run first finds and
-        # uploads new corroborated news into the Waiting queue, then the
-        # normal review loop below judges it like any submission (clear
-        # publishes, unsure goes to Hold for the owner).
-        find_news()
     if os.environ.get("ALD_ROBOT_SHARE") == "1":
         # Twice-daily schedule only; slot rotates the safe target.
         safe_share_ping(slot=datetime.now(timezone.utc).hour // 12)
-    learning, learned_approved = _fetch_learning()
+    learning, learned_approved, known_rows = _fetch_learning()
     for warning in check_storage():
         print(f"{ROBOT_NAME}: STORAGE WATCH {redact_secrets(warning)}")
     held_ids = set()
@@ -1560,9 +1554,19 @@ def main():
     loop_minutes = int(os.environ.get("ALD_ROBOT_LOOP_MINUTES", "0") or 0)
     interval = int(os.environ.get("ALD_ROBOT_INTERVAL_SECONDS", "60") or 60)
     deadline = time.monotonic() + max(0, loop_minutes) * 60
+    def minute():
+        # Immediate action on news (46.1): every minute, all day, first
+        # find + upload new corroborated news as ALD STAFF, then review
+        # in the same minute (clear publishes at once, unsure to Hold).
+        if os.environ.get("ALD_ROBOT_FINDER") == "1":
+            try:
+                find_news(known=list(known_rows) + _fetch_pending())
+            except Exception:
+                print(f"{ROBOT_NAME}: BUG finder check failed, retry next minute")
+        run_once(learning, learned_approved, held_ids)
     while True:
         started = time.monotonic()
-        run_once(learning, learned_approved, held_ids)
+        minute()
         if time.monotonic() >= deadline:
             break
         wait = interval - (time.monotonic() - started)
@@ -1570,7 +1574,7 @@ def main():
             time.sleep(min(wait, max(0.0, deadline - time.monotonic())))
         if time.monotonic() >= deadline:
             # One last check at the deadline minute, then stop for next job.
-            run_once(learning, learned_approved, held_ids)
+            minute()
             break
     return 0
 
