@@ -3,52 +3,127 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="index,follow">
 <title>Stories — America Life Daily</title>
-<link rel="stylesheet" href="/stories/stories.css?v=1">
+<meta name="description" content="Heart-touching stories and great events from world history, in one calm place — separate from the news. Read, search, listen and save your favourites.">
+<link rel="canonical" href="https://americalifedaily.online/stories/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Stories — America Life Daily">
+<meta property="og:description" content="Heart-touching stories and great events from world history, in one calm place.">
+<meta property="og:url" content="https://americalifedaily.online/stories/">
+<link rel="manifest" href="/manifest.webmanifest">
+<script>(function(){try{var pref=localStorage.getItem('ald-theme-pref-v2');if(pref!=='dark'&&pref!=='light')pref='system';var mq=window.matchMedia('(prefers-color-scheme: dark)');function apply(){var dark=pref==='dark'||(pref==='system'&&mq.matches);var el=document.documentElement;el.setAttribute('data-theme',dark?'dark':'light');el.setAttribute('data-theme-pref',pref);el.style.colorScheme=dark?'dark':'light';}apply();if(mq.addEventListener)mq.addEventListener('change',apply);window.__aldSetTheme=function(p){pref=(p==='dark'||p==='light')?p:'system';try{if(pref==='system')localStorage.removeItem('ald-theme-pref-v2');else localStorage.setItem('ald-theme-pref-v2',pref);}catch(e){}apply();};}catch(e){}})();</script>
+<link rel="stylesheet" href="/stories/stories.css?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Stories — America Life Daily","url":"https://americalifedaily.online/stories/","description":"Heart-touching stories and great events from world history.","isPartOf":{"@type":"WebSite","name":"America Life Daily","url":"https://americalifedaily.online/"}}</script>
 </head><body>
-<header class="top"><nav class="bar" aria-label="Sections">
-<span class="logo" aria-hidden="true"><span>A</span><span class="l">L</span><span>D</span></span>
-<a href="/" data-ald-news="1">📰 News</a>
-<a href="/search.html">🔍 Search News</a>
-<a class="active" aria-current="page" href="/stories/">📖 Stories</a>
-<a href="/all-news.html">📰 All News</a>
-<a href="/saved.html">🔖 Saved</a>
-<span class="spacer"></span>
-<span class="catwrap"><button type="button" id="cat-btn" aria-haspopup="true" aria-expanded="false">☰ Categories ▾</button>
-<span class="catpanel" id="cat-panel" hidden>
-<a href="/categories/money-benefits.html">Money &amp; Benefits</a>
-<a href="/categories/jobs-immigration.html">Jobs &amp; Immigration</a>
-<a href="/categories/weather-health.html">Weather &amp; Health</a>
-<a href="/categories/consumer-alerts.html">Consumer Alerts</a>
-<a href="/categories/top-headlines.html">Top U.S. Headlines</a>
-<a href="/categories/world.html">World</a>
-</span></span>
-</nav></header>
+<header class="top">
+  <button type="button" class="ald-theme-btn" id="ald-theme-btn" aria-label="Theme: system. Tap to change"></button>
+  <div class="ald-lang notranslate" translate="no">
+    <button type="button" class="ald-lang-btn" id="ald-lang-btn" aria-label="Choose your language" aria-haspopup="true" aria-expanded="false">🌐</button>
+    <div class="ald-lang-panel" id="ald-lang-panel" role="menu" aria-label="Choose your language" hidden>
+      <div class="ald-lang-head"><span aria-hidden="true">🌐</span><button type="button" class="ald-lang-close" id="ald-lang-close" aria-label="Close">✕</button></div>
+      <a class="ald-lang-item" role="menuitem" href="/" lang="en">English</a>
+      <a class="ald-lang-item" role="menuitem" href="/bn/" lang="bn">বাংলা</a>
+      <a class="ald-lang-item" role="menuitem" href="/ar/" lang="ar">العربية</a>
+      <a class="ald-lang-item" role="menuitem" href="/hi/" lang="hi">हिन्दी</a>
+      <a class="ald-lang-item" role="menuitem" href="/ur/" lang="ur">اردو</a>
+      <a class="ald-lang-item" role="menuitem" href="/es/" lang="es">Español</a>
+      <a class="ald-lang-item" role="menuitem" href="/fr/" lang="fr">Français</a>
+      <a class="ald-lang-item" role="menuitem" href="/de/" lang="de">Deutsch</a>
+      <a class="ald-lang-item" role="menuitem" href="/zh-cn/" lang="zh-CN">简体中文</a>
+      <a class="ald-lang-item" role="menuitem" href="/pt/" lang="pt">Português</a>
+      <a class="ald-lang-item" role="menuitem" href="/ja/" lang="ja">日本語</a>
+      <a class="ald-lang-item" role="menuitem" href="/ko/" lang="ko">한국어</a>
+      <a class="ald-lang-item" role="menuitem" href="/tr/" lang="tr">Türkçe</a>
+      <a class="ald-lang-item" role="menuitem" href="/id/" lang="id">Bahasa Indonesia</a>
+    </div>
+    <button type="button" id="ald-bell" class="ald-lang-btn notranslate" translate="no" aria-label="Get news notifications" title="Get news notifications">🔔</button>
+  </div>
+  <nav class="bar" aria-label="Sections">
+    <span class="logo" aria-hidden="true"><span>A</span><span class="l">L</span><span>D</span></span>
+    <a href="/" data-ald-news="1">📰 News</a>
+    <a class="active" aria-current="page" href="/stories/">📖 Stories</a>
+    <button type="button" id="top-search" aria-label="Search stories">🔍</button>
+    <button type="button" id="top-saved" aria-label="Saved stories">🔖 Saved</button>
+    <span class="spacer"></span>
+    <span class="catwrap"><button type="button" id="cat-btn" aria-haspopup="true" aria-expanded="false">☰ Categories ▾</button>
+    <span class="catpanel" id="cat-panel" hidden>
+      <button type="button" data-cat="Kindness">❤️ Kindness</button>
+      <button type="button" data-cat="Courage &amp; Heroes">🦸 Courage &amp; Heroes</button>
+      <button type="button" data-cat="Inventions &amp; Discovery">💡 Inventions &amp; Discovery</button>
+      <button type="button" data-cat="Great Lives">🌟 Great Lives</button>
+      <button type="button" data-cat="World Events">🌍 World Events</button>
+    </span></span>
+  </nav>
+</header>
 <main>
-<section class="hero">
-<span class="badge">STORIES — VERSION 2</span>
-<p class="kicker">Stories &amp; World History</p>
-<h1>Stories that stay with you</h1>
-<p>Heart-touching stories and great events from world history — in one calm place, separate from the news. Read, search and enjoy.</p>
-<div class="ornament" aria-hidden="true"><span></span>❦<span></span></div>
-<div class="timeline" aria-label="History timeline">
-<div><b>c. 1440</b><small>Printing press</small></div>
-<div><b>1928</b><small>Penicillin</small></div>
-<div><b>1955</b><small>Rosa Parks</small></div>
-<div><b>1969</b><small>Moon landing</small></div>
-<div><b>1989</b><small>World Wide Web</small></div>
-</div>
-</section>
-<div class="tools">
-<input id="q" type="search" placeholder="🔍 Search stories and history…" aria-label="Search stories and history">
-<button class="chip on" data-f="all" type="button">All</button>
-<button class="chip" data-f="story" type="button">📖 Stories</button>
-<button class="chip" data-f="history" type="button">🏛️ World History</button>
-</div>
-<section class="grid" id="grid" aria-live="polite"></section>
+  <section class="hero">
+    <span class="badge">STORIES — VERSION 3</span>
+    <p class="kicker">Stories &amp; World History</p>
+    <h1>Stories that stay with you</h1>
+    <p>Heart-touching stories and great events from world history — in one calm place, separate from the news. Read, search and enjoy.</p>
+    <div class="ornament" aria-hidden="true"><span></span>❦<span></span></div>
+    <div class="timeline" aria-label="Browse by era">
+      <button type="button" class="era" data-era="ancient"><b>Ancient</b><small>before 500</small></button>
+      <button type="button" class="era" data-era="middle"><b>500–1499</b><small>middle ages</small></button>
+      <button type="button" class="era" data-era="early"><b>1500–1799</b><small>new ideas</small></button>
+      <button type="button" class="era" data-era="1800s"><b>1800s</b><small>invention age</small></button>
+      <button type="button" class="era" data-era="1900s"><b>1900s+</b><small>modern world</small></button>
+      <button type="button" class="era" data-era="tales"><b>📖 Tales</b><small>timeless stories</small></button>
+    </div>
+  </section>
+  <section class="featured" aria-label="Featured today">
+    <article class="feature" id="story-of-day"></article>
+    <article class="feature" id="on-this-day"></article>
+  </section>
+  <div class="tools">
+    <input id="q" type="search" placeholder="🔍 Search stories and history…" aria-label="Search stories and history">
+    <label class="sortwrap">Sort
+      <select id="sort" aria-label="Sort stories">
+        <option value="featured">Featured</option>
+        <option value="oldest">Oldest first</option>
+        <option value="newest">Newest first</option>
+        <option value="az">A–Z</option>
+      </select>
+    </label>
+  </div>
+  <div class="chips" role="group" aria-label="Filter stories">
+    <button class="chip on" data-f="all" type="button">All</button>
+    <button class="chip" data-f="story" type="button">📖 Stories</button>
+    <button class="chip" data-f="history" type="button">🏛️ World History</button>
+    <button class="chip" data-f="Kindness" type="button">❤️ Kindness</button>
+    <button class="chip" data-f="Courage &amp; Heroes" type="button">🦸 Courage &amp; Heroes</button>
+    <button class="chip" data-f="Inventions &amp; Discovery" type="button">💡 Inventions &amp; Discovery</button>
+    <button class="chip" data-f="saved" type="button">🔖 Saved</button>
+  </div>
+  <p class="count" id="count" aria-live="polite"></p>
+  <section class="grid" id="grid" aria-live="polite"></section>
+  <div class="morewrap"><button type="button" id="load-more" class="loadmore" hidden>Load More Stories</button></div>
 </main>
-<dialog id="reader"><button class="close" id="r-close" aria-label="Close">✕</button>
-<div class="when" id="r-when"></div><h2 id="r-title"></h2><p id="r-body"></p></dialog>
-<footer>America Life Daily — Stories · Version 2</footer>
-<script src="/stories/stories.js?v=1" defer></script>
+<footer>
+  <p>About this page: a calm corner of America Life Daily for heart-touching tales and true moments from world history, written in our own words.</p>
+  <p><a class="backnews" href="/" data-ald-news="1">📰 Back to News</a></p>
+  <p>America Life Daily — Stories · Version 3</p>
+</footer>
+<dialog id="reader" aria-labelledby="r-title">
+  <button class="close" id="r-close" aria-label="Close story">✕</button>
+  <div class="when" id="r-when"></div>
+  <h2 id="r-title"></h2>
+  <p class="r-meta" id="r-meta"></p>
+  <div class="r-tools">
+    <button type="button" id="r-listen">🔊 Listen</button>
+    <button type="button" id="r-font-down" aria-label="Smaller text">A−</button>
+    <button type="button" id="r-font-up" aria-label="Bigger text">A+</button>
+    <button type="button" id="r-save">🔖 Save</button>
+    <button type="button" id="r-share">↗ Share</button>
+  </div>
+  <div id="r-body"></div>
+  <div class="r-nav">
+    <button type="button" id="r-prev">⬅ Previous</button>
+    <button type="button" id="r-next">Next ➡</button>
+  </div>
+  <h3 class="related-head">More like this</h3>
+  <div class="related" id="r-related"></div>
+</dialog>
+<script src="/stories/data.js?v=3" defer></script>
+<script src="/stories/stories.js?v=3" defer></script>
 <script src="/stories/entry.js?v=2" defer></script>
 </body></html>

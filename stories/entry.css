@@ -1,6 +1,6 @@
 /* Stories Version 2: entry choice overlay (News / Stories), first visit only.
    Separate Stories file; news content stays in the homepage DOM underneath. */
-#ald-entry{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px 16px;overflow-y:auto;background:radial-gradient(900px 420px at 50% -80px,rgba(212,175,55,.35),transparent 65%),linear-gradient(180deg,#f3ead3,#f8f3e4 45%,#efe4c8);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+#ald-entry{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:28px 16px;overflow-y:auto;background:radial-gradient(900px 420px at 50% -80px,rgba(212,175,55,.35),transparent 65%),linear-gradient(180deg,#f3ead3,#f8f3e4 45%,#efe4c8);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 #ald-entry .ald-entry-wrap{width:min(760px,100%);text-align:center;padding:38px 22px 30px;border:2px solid #c9a227;border-radius:26px;background:linear-gradient(180deg,rgba(255,252,240,.96),rgba(246,232,196,.92));box-shadow:inset 0 0 0 6px rgba(201,162,39,.14),0 18px 44px rgba(90,64,10,.18)}
 #ald-entry .ald-entry-logo{display:flex;gap:3px;justify-content:center;margin-bottom:14px}
 #ald-entry .ald-entry-logo span{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;font-weight:900;font-size:19px;color:#fff;background:#003d99}
