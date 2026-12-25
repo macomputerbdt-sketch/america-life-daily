@@ -1,4 +1,4 @@
-/* Version 60 preview (Tanvir): after Admin password login, two buttons —
+/* Version 61 preview (Tanvir): after Admin password login, two buttons —
    📰 Newspaper and 📖 Stories. Newspaper shows only Newspaper data;
    Stories shows only Stories data. Existing loaders unchanged. */
 (function(){"use strict";
@@ -43,5 +43,5 @@ document.getElementById("ald-choose-stories").addEventListener("click",function(
 document.getElementById("ald-site-back").addEventListener("click",function(){location.hash="/site-choice";});
 window.addEventListener("hashchange",function(){setTimeout(apply,40);});
 new MutationObserver(function(){apply();}).observe(panel,{attributes:true,attributeFilter:["style"]});
-apply();setTimeout(apply,700);setTimeout(apply,1800);
+if(!/^#\/?site-/.test(location.hash||"")){try{history.replaceState(null,"","#site-choice");}catch(e){location.hash="/site-choice";}}apply();setTimeout(apply,700);setTimeout(apply,1800);
 })();
