@@ -1,7 +1,16 @@
 /* 🤖 Stories Robot — COMPLETELY separate from the News robot.
    Browser-only helper for the Stories owner: no server AI, no secrets,
    cannot approve/publish/delete or change the site. It only reads the
-   pending list already loaded in this Admin page and gives guidance. */
+   pending list already loaded in this Admin page and gives guidance.
+   Version 9.16 (2026-12-26): Tanvir — "teach the robot everything about
+   writing stories for this site". Knowledge below: original own-words
+   tales + world history, accuracy/sources, categories, structure,
+   length, title, photo+credit+<=100KB, family-safe, no copy/clickbait/
+   duplicate, reader-first monetization, submit/review flow (robot
+   drafts/checks, owner/admin approves, robot never publishes),
+   language/translation notes. Honest limit: browser-only templates and
+   checks — it cannot browse, verify facts live, or write a finished
+   story by itself; a human writes and approves. */
 (function(){
 "use strict";
 function $(id){return document.getElementById(id);}
@@ -51,8 +60,78 @@ function rules(){
    "• Doubtful/sensitive/untrusted: leave waiting for the owner — never guess.\n"+
    "• Never share contributor email or any secret. I have no passwords and cannot publish, delete or change the site.\n"+
    "💰 Monetization rules: original own-wording stories only; no copy/duplicate/fake/clickbait/spam/personal-contact/family-unsafe content; credited photos; READERS FIRST, income second: very few, small, labelled family-safe ads below content only — never popup/interstitial/autoplay/covering content or repeated between paragraphs, so readers never leave because of ads; never click our own ads or use fake visitors. Ad approval and income are never guaranteed.";}
+
+var historyIdeas=[
+ "The printing press (c.1440, Mainz) — how books reached everyone. Inventions & Discovery.",
+ "Ibn al-Haytham and the science of light — Great Lives / Inventions & Discovery.",
+ "The first flight, Wright brothers 1903 — Courage & Heroes.",
+ "Penicillin: Fleming's accidental discovery — Inventions & Discovery.",
+ "The ancient Olympic Games — World Events.",
+ "Amelia Earhart's courage in the sky — Courage & Heroes.",
+ "The first telephone call — Inventions & Discovery.",
+ "How lighthouses saved ships before GPS — World Events.",
+ "A cup of water: small kindness, big change — Kindness.",
+ "The teacher under the tree — Great Lives."];
+var histIdx=0;
+function writingGuide(){
+  return "✍️ How to write a story for THIS site (what I was taught):\n"+
+   "1) ORIGINAL, own words always. Never copy text/photos from any site, book or video. Retell facts in your own sentences; a copied story is rejected.\n"+
+   "2) Two kinds: heart-touching tales, and true world-history events. History must be ACCURATE: check names, dates and places in a trusted source (museum, university, encyclopaedia, reputable news) and keep the source link with the story. If unsure, do not guess — leave it waiting for the owner.\n"+
+   "3) Categories (pick ONE): ❤️ Kindness · 🦸 Courage & Heroes · 💡 Inventions & Discovery · 🌟 Great Lives · 🏛️ World Events · Other.\n"+
+   "4) Structure: Hook in the first 2 lines (a question or a surprising moment) → Scene by scene (who, where, what happened, in order) → Turning point → Ending with a gentle lesson/heart-touching line. Short paragraphs, simple clear English (readers translate it into 187 languages).\n"+
+   "5) Length: full story, at least 200 characters to submit; good reading length about 600–1,500 words (3–7 minutes). Too long loses readers; too short feels empty.\n"+
+   "6) Title: clear and honest, 3–10 words, no clickbait (never “You won't believe…”). The title must match the story.\n"+
+   "7) Photo: every story its own DIFFERENT photo matching the story; extra in-body photos only where they explain a scene. Public-domain / CC-licensed only, with credit (photographer · licence · source). Each photo ≤100 KB, uniform 16:9, tap enlarges, scroll shrinks. No photo you have no right to use.\n"+
+   "8) Family-safe always: no violence detail, no adult/political/controversial content, no personal contact info, no spam or advertising.\n"+
+   "9) No duplicates: check the story is not already on the site; same event only if it adds genuinely new information.\n"+
+   "10) Flow: writer submits via ✍️ Submit Your Story (no password) → story waits in ⏳ Waiting for Review → owner/appointed admin Approves (publishes) or Rejects WITH a kind reason. I only draft, outline and check — I never publish, approve or delete.\n"+
+   "11) Language: write simple English; the site auto-translates by reader country and the 🌐 button. Avoid idioms/slang that translate badly; keep names/dates in plain form.\n"+
+   "12) Monetization, readers first: original stories + credited photos keep AdSense/donations safe; very few small labelled ads below content, never popup/covering; never click our own ads, no fake visitors. Income is never guaranteed — readers leaving hurts more than any ad earns.";}
+function outline(topic){
+  topic=(topic||"").replace(/^(write|draft|outline|story about|about)\s+/i,"").trim();
+  var t=topic||"your topic (type: outline <topic>)";
+  return "✍️ Draft outline for: "+t+"\n"+
+   "• Title (honest, 3–10 words): “The Story of "+t+"” — improve it, no clickbait.\n"+
+   "• Category: choose one — Kindness / Courage & Heroes / Inventions & Discovery / Great Lives / World Events.\n"+
+   "• Hook (first 2 lines): a question or surprising moment about "+t+".\n"+
+   "• Scene 1: Who? Where? When? (check date/place in a trusted source)\n"+
+   "• Scene 2: The problem or challenge.\n"+
+   "• Scene 3: What they did — step by step, your own words.\n"+
+   "• Turning point: the moment everything changed.\n"+
+   "• Ending: result + one gentle lesson line.\n"+
+   "• Length: 600–1,500 words, short paragraphs, simple English.\n"+
+   "• Photo: matching PD/CC photo ≤100 KB + credit; extra photo only if it explains a scene.\n"+
+   "• Source link: trusted page proving names/dates.\n"+
+   "Then submit via ✍️ Submit Your Story — owner/admin approves; I cannot publish it myself.";}
+function checkDraft(q){
+  var body=(q||"").replace(/^check( my)? draft[:\s]*/i,"").trim();
+  if(body.length<80)
+    return "🔍 Check my draft: paste your draft after “check draft:” (title + story) and I will check length, hook, paragraphs and missing parts. Full checklist:\n"+
+     "• Title honest, no clickbait? • Category chosen? • Hook in first 2 lines?\n"+
+     "• Own words, not copied? • Dates/names checked + source link?\n"+
+     "• 600–1,500 words, short paragraphs, simple English?\n"+
+     "• Matching credited photo ≤100 KB? • Family-safe, no contact info?\n"+
+     "• Ending with a lesson? If all yes → Submit; owner/admin decides.";
+  var words=body.split(/\s+/).filter(Boolean).length;
+  var paras=body.split(/\n+/).filter(function(x){return x.trim();}).length;
+  var notes=[];
+  notes.push(words<150?"⚠️ short ("+words+" words) — aim 600–1,500":words>1800?"⚠️ long ("+words+" words) — readers may leave; trim to ~1,500":"✅ length "+words+" words");
+  notes.push(paras<3?"⚠️ few paragraphs — break into short scenes":"✅ "+paras+" paragraphs");
+  if(!/[?]/.test(body.slice(0,300)))notes.push("💡 hook: try opening with a question/surprising moment");
+  if(/you won'?t believe|shocking|miracle cure|guaranteed/i.test(body))notes.push("⚠️ clickbait words found — remove");
+  if(/@|https?:\/\//.test(body))notes.push("⚠️ email/link inside story — remove personal contact; keep source link in its own field");
+  return "🔍 Draft check (guidance only):\n• "+notes.join("\n• ")+
+   "\n• Still verify yourself: own words, accurate dates/names + trusted source, category, matching credited photo ≤100 KB, family-safe ending lesson.\nI cannot publish — submit it and the owner/admin approves.";}
+function historyIdea(){
+  var t=historyIdeas[histIdx%historyIdeas.length];histIdx++;
+  return "🏛️ History story idea: "+t+"\nCheck names/dates in a trusted source, write in your own words, add a credited PD/CC photo (≤100 KB) + source link, then submit for review.";}
+
 function answer(q){
-  q=(q||"").toLowerCase();
+  var raw=q||""; q=raw.toLowerCase();
+  if(/check( my)? draft|draft check|খসড়া/.test(q))return checkDraft(raw);
+  if(/outline|write.*(story|draft)|draft outline|গল্প লেখ|লিখ/.test(q))return outline(raw.replace(/.*?(outline|write( a)?( story| draft)?( about)?)[:\s]*/i,""));
+  if(/writing guide|how to write|teach|শিখ/.test(q))return writingGuide();
+  if(/history idea|history stor|ইতিহাস/.test(q))return historyIdea();
   if(/pending|waiting|check|review|অপেক্ষা|চেক/.test(q))return checkPending();
   if(/reject|reason|বাদ/.test(q))return rejectDrafts();
   if(/idea|topic|history|গল্প|আইডিয়া/.test(q)){var t=ideas[ideaIdx%ideas.length];ideaIdx++;
@@ -60,11 +139,11 @@ function answer(q){
   if(/rule|নিয়ম/.test(q))return rules();
   if(/approve|publish/.test(q))return "I cannot approve or publish anything myself. Use ⏳ Waiting for Review — the decision is always yours (or your appointed admin's).";
   if(/password|secret|email/.test(q))return "🔐 I never see or share passwords, secrets or contributor emails.";
-  return "🤖 I am the Stories Robot — a browser-only helper in this Admin (no server AI). Ask me: “check pending”, “rejection reasons”, “story idea”, or “rules”.";}
+  return "🤖 I am the Stories Robot — a browser-only helper in this Admin (no server AI; I cannot browse or verify facts live). Ask me: “how to write”, “outline <topic>”, “check draft: …”, “history idea”, “check pending”, “rejection reasons”, or “rules”.";}
 function bind(){
   if(!$('robot-chat')||$('robot-chat').dataset.ready)return;
   $('robot-chat').dataset.ready="1";
-  say("🤖 Assalamu alaikum! I am the Stories Robot, separate from the News robot. I help check waiting stories, draft rejection reasons and give story ideas. I cannot approve, publish or change the site.");
+  say("🤖 Assalamu alaikum! I am the Stories Robot, separate from the News robot. I was taught how stories are written for this site: outlines, draft checks, history ideas, review checks and rules. I cannot approve, publish or change the site.");
   document.querySelectorAll('[data-robot]').forEach(function(b){
     b.addEventListener('click',function(){say(b.textContent,true);say(answer(b.getAttribute('data-robot')));});});
   var form=$('robot-form');

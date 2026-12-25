@@ -1,4 +1,4 @@
-/* Stories gentle auto-update (Version 9.15) — mirrored from the
+/* Stories gentle auto-update (Version 9.16) — mirrored from the
    newspaper method (assets/lang.js Version 20), separate file/data.
    Registers the Stories-only worker (/stories/sw.js, scope /stories/),
    checks for updates in the background, and NEVER force-reloads:
