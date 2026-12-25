@@ -1,4 +1,4 @@
-/* Stories Version 9.8 admin (folder buttons like News Admin, needed only): separate Stories Supabase only.
+/* Stories Version 9.10 admin (folder buttons like News Admin, needed only): separate Stories Supabase only.
    Password checked server-side (bcrypt hash), memory-only here.
    First-run claim: if no password is set yet, show the set-password
    form (ald_stories_set_admin); Tanvir claims immediately after setup. */
@@ -108,9 +108,46 @@ function load(){
       $('tab-admins').hidden=role!=='owner';
       $('tab-visitors').hidden=role!=='owner';
       $('tab-robot').hidden=role!=='owner';
-      window.__aldStoriesPending=r.items||[];render(r);loadAdmins();loadVisitors();if(window.__aldStoriesRobotBind)window.__aldStoriesRobotBind();}
+      $('tab-messages').hidden=role!=='owner';
+      window.__aldStoriesPending=r.items||[];render(r);loadAdmins();loadVisitors();loadMessages();if(window.__aldStoriesRobotBind)window.__aldStoriesRobotBind();}
     else $('review-msg').textContent=errText(r,'Wrong name or password.');
   }).catch(function(e){$('review-msg').textContent=(e&&e.message)||'Could not connect.';});
+}
+function loadMessages(){
+  if(role!=='owner')return;
+  rpc('ald_stories_contact_list',{p_password:pw}).then(function(r){
+    var box=$('messages-list');box.textContent='';
+    if(!r||!r.ok){$('messages-msg').textContent=errText(r,'Messages could not load.');
+      $('count-messages').textContent='!';return;}
+    $('messages-msg').textContent='';
+    $('count-messages').textContent=r.messages.length;
+    if(!r.messages.length)box.appendChild(el('p','🎉 No messages yet.'));
+    r.messages.forEach(function(m){
+      var c=el('article',null,'review-card');
+      c.appendChild(el('h3',m.subject));
+      c.appendChild(el('p',m.name+' · '+m.email+' · '+new Date(m.created_at).toLocaleString()));
+      c.appendChild(el('div',m.message,'body'));
+      var act=el('div',null,'review-actions');
+      var subj='Re: '+m.subject;
+      var body='\n\n---\nYour message:\n'+m.message;
+      var gmail='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(m.email)
+        +'&su='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+      var rep=el('a','✉️ Reply in Gmail','btn-approve');
+      rep.href=gmail;rep.target='_blank';rep.rel='noopener';
+      rep.style.cssText='text-decoration:none;display:inline-block;padding:9px 16px;border-radius:999px;font-weight:800';
+      var mailto=el('a','Reply by email app','btn-approve');
+      mailto.href='mailto:'+encodeURIComponent(m.email)+'?subject='+encodeURIComponent(subj)
+        +'&body='+encodeURIComponent(body);
+      mailto.style.cssText='text-decoration:none;display:inline-block;padding:9px 16px;border-radius:999px;font-weight:800';
+      var del=el('button','🗑 Delete','btn-delete');
+      del.addEventListener('click',function(){
+        if(confirm('Delete this message permanently?'))
+          rpc('ald_stories_contact_delete',{p_password:pw,p_id:m.id})
+            .then(loadMessages).catch(function(e){alert(e.message||'Failed');});});
+      act.append(rep,mailto,del);c.appendChild(act);box.appendChild(c);});
+  }).catch(function(e){
+    $('count-messages').textContent='!';
+    $('messages-msg').textContent='Messages setup pending: run stories-contact-setup.sql in the separate Stories Supabase. ('+((e&&e.message)||'error')+')';});
 }
 function loadVisitors(){
   if(role!=='owner')return;

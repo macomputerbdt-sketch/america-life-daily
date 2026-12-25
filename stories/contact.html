@@ -2,21 +2,49 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Contact — America Life Daily Stories</title>
-<meta name="description" content="Contact America Life Daily Stories.">
+<meta name="description" content="Contact America Life Daily Stories. Send a message; we reply to your email.">
 <link rel="canonical" href="https://americalifedaily.online/stories/contact.html">
-<link rel="stylesheet" href="/stories/stories.css?v=9.8">
-<style>.page{max-width:760px;margin:0 auto;padding:24px 16px 60px;line-height:1.7}</style>
-</head><body><main class="page">
-<h1>Contact</h1>
-
-<p>Questions, corrections, or a copyright concern about a story or photo?</p>
-<p>Please use the contact form on our main site so your message reaches us safely
-(no public email address is shown, to protect readers from spam):</p>
-<p><a href="/contact.html">✉️ Open the contact form</a></p>
-<p>For a copyright concern, tell us the story title/link and what is yours — we review
-every report and remove or credit material when needed.</p>
-<p>Want to share a story? Use <a href="/stories/">✍️ Submit Your Story</a> on the Stories page.</p>
-<p><a href="/stories/">← Back to Stories</a> · <a href="/stories/privacy.html">Privacy</a> ·
-<a href="/stories/contact.html">Contact</a> · <a href="/stories/support.html">Support</a></p>
-<p>America Life Daily — Stories · Version 9.8</p>
-</main></body></html>
+<link rel="stylesheet" href="/stories/stories.css?v=9.10">
+<style>
+.page{max-width:680px;margin:0 auto;padding:28px 16px 70px;line-height:1.65}
+.contact-card{border:2px solid var(--gold);border-radius:24px;padding:26px 22px;background:linear-gradient(180deg,var(--card),var(--card2));box-shadow:0 18px 44px rgba(90,64,10,.16)}
+.contact-card h1{font-family:Georgia,serif;color:var(--title);margin:4px 0 8px}
+.badge2{display:inline-block;background:#e8112d;color:#fff;border-radius:999px;padding:5px 13px;font-weight:900;font-size:12px}
+.cf-field{display:block;font-weight:800;margin:16px 0 6px}
+.cf-field input,.cf-field textarea{width:100%;margin-top:6px;padding:13px 15px;border:2px solid var(--line);border-radius:14px;font:inherit;background:var(--card);color:var(--ink)}
+.cf-field textarea{min-height:150px;resize:vertical}
+.cf-send{width:100%;margin-top:18px;background:#e8112d;color:#fff;font-weight:900;font-size:17px;padding:15px;border:0;border-radius:999px;cursor:pointer}
+.cf-msg{font-weight:800;text-align:center;min-height:1.5em}
+.cf-honey{position:absolute;left:-9999px;opacity:0}
+small.note{color:var(--muted)}
+</style></head><body><main class="page">
+<div class="contact-card">
+<span class="badge2">✉️ CONTACT STORIES</span>
+<h1>Contact us</h1>
+<p>Questions, corrections, or a copyright concern about a story or photo?
+Send a message below — <b>we reply to your Gmail/email</b>. Your email is
+private, never published, and no public email address is shown (to protect
+readers from spam).</p>
+<form id="contact-form">
+<label class="cf-field">Your name
+<input type="text" id="cf-name" maxlength="80" required autocomplete="name"></label>
+<label class="cf-field">Your Gmail / email (for our reply)
+<input type="email" id="cf-email" maxlength="160" required autocomplete="email" placeholder="you@gmail.com"></label>
+<label class="cf-field">Subject
+<input type="text" id="cf-subject" maxlength="160" required placeholder="e.g. Correction in a story"></label>
+<label class="cf-field">Message
+<textarea id="cf-message" maxlength="5000" required placeholder="Write your message… For a copyright concern, tell us the story title/link and what is yours."></textarea></label>
+<label class="cf-honey" aria-hidden="true">Website<input type="text" id="cf-website" tabindex="-1" autocomplete="off"></label>
+<button type="submit" class="cf-send" id="cf-send">✉️ Send message</button>
+<p class="cf-msg" id="cf-msg" aria-live="polite"></p>
+</form>
+<p><small class="note">Want to share a story instead? Use
+<a href="/stories/">✍️ Submit Your Story</a> on the Stories page.</small></p>
+</div>
+<p style="text-align:center"><a href="/stories/">← Back to Stories</a> ·
+<a href="/stories/privacy.html">Privacy</a> · <a href="/stories/support.html">Support</a></p>
+<p style="text-align:center">America Life Daily — Stories · Version 9.10</p>
+</main>
+<script src="/stories/submit-config.js?v=9.10" defer></script>
+<script src="/stories/contact.js?v=9.10" defer></script>
+</body></html>

@@ -1,4 +1,4 @@
-/* Stories Version 9: logic only (photos + newspaper-style share). Content lives in data.js.
+/* Stories Version 9.9 reader-first stay-longer; Version 9: logic only (photos + newspaper-style share). Content lives in data.js.
    Stories data stays separate: ald-stories-* keys only, except the shared
    theme key, entry choice, and the existing notification system. */
 (function(){
@@ -14,6 +14,16 @@ function $(id){return document.getElementById(id);}
 function minutes(it){var w=(it.body+' '+it.summary).split(/\s+/).length;return Math.max(1,Math.round(w/180));}
 function savedSet(){try{return new Set(JSON.parse(localStorage.getItem('ald-stories-saved')||'[]'));}catch(e){return new Set();}}
 function setSaved(s){try{localStorage.setItem('ald-stories-saved',JSON.stringify(Array.from(s)));}catch(e){}}
+/* 9.9: local-only reading memory (no tracking, no fake counts) */
+function readJSON(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d));}catch(e){return d;}}
+function writeJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function historyList(){return readJSON('ald-stories-history',[]);}
+function recordHistory(it){var h=historyList().filter(function(x){return x.slug!==it.slug;});
+  h.unshift({slug:it.slug,cat:it.category,ts:Date.now()});writeJSON('ald-stories-history',h.slice(0,30));}
+function progressMap(){return readJSON('ald-stories-progress',{});}
+function saveProgress(ratio){if(!currentSlug)return;var m=progressMap();
+  if(ratio>0.92)delete m[currentSlug];else if(ratio>0.03)m[currentSlug]={ratio:ratio,ts:Date.now()};
+  writeJSON('ald-stories-progress',m);}
 function shareUrl(it){return it.community?'https://americalifedaily.online/stories/?story='+encodeURIComponent(it.slug):'https://americalifedaily.online/stories/'+encodeURIComponent(it.slug)+'.html';}
 function share(it){
   var data={title:it.title+' — America Life Daily Stories',text:it.summary,url:shareUrl(it)};
@@ -128,6 +138,64 @@ function renderFeatured(){
   notifyRendered();
 }
 
+/* ---------- 9.9 Continue / Recommended / Collections ---------- */
+function miniCard(it,note){
+  var c=document.createElement('article');c.className='mini-card';
+  var ph=mainPhoto(it,false);if(ph){ph.addEventListener('click',function(){openStory(it.slug);});c.appendChild(ph);}
+  var h=document.createElement('h3');h.textContent=it.title;c.appendChild(h);
+  var p=document.createElement('p');p.textContent=(note?note+' · ':'')+it.category+' · ⏱ '+minutes(it)+' min';c.appendChild(p);
+  var b=document.createElement('button');b.type='button';b.className='more';b.textContent='Read →';
+  b.addEventListener('click',function(){openStory(it.slug);});c.appendChild(b);return c;
+}
+function staySection(id,title,sub){
+  var el=$(id);if(!el)return null;el.textContent='';
+  var h=document.createElement('h2');h.className='stay-title';h.textContent=title;el.appendChild(h);
+  if(sub){var s=document.createElement('p');s.className='stay-sub';s.textContent=sub;el.appendChild(s);}
+  var row=document.createElement('div');row.className='mini-row';el.appendChild(row);return row;
+}
+function renderStay(){
+  /* Continue reading */
+  var cont=$('continue-reading'),m=progressMap();
+  var cand=Object.keys(m).map(function(s){return{slug:s,ratio:m[s].ratio,ts:m[s].ts,it:bySlug(s)};})
+    .filter(function(x){return x.it&&x.ratio>0.03&&x.ratio<=0.92;}).sort(function(a,b){return b.ts-a.ts;})[0];
+  if(cont&&cand){
+    cont.hidden=false;
+    var row=staySection('continue-reading','▶ Continue reading','Pick up where you left off — saved only on this device.');
+    var pct=Math.round(cand.ratio*100);
+    var card=miniCard(cand.it,pct+'% read');
+    card.querySelector('.more').textContent='Continue →';
+    card.querySelector('.more').onclick=function(){openStory(cand.slug,true,cand.ratio);};
+    var bar=document.createElement('div');bar.className='cont-bar';
+    bar.innerHTML='<span style="width:'+pct+'%"></span>';card.appendChild(bar);
+    row.appendChild(card);
+  }else if(cont){cont.hidden=true;cont.textContent='';}
+  /* Recommended: categories opened/saved on this device, else featured */
+  var scores={},read={};
+  historyList().forEach(function(x){scores[x.cat]=(scores[x.cat]||0)+2;read[x.slug]=1;});
+  savedSet().forEach(function(s){var it=bySlug(s);if(it)scores[it.category]=(scores[it.category]||0)+3;});
+  var hasTaste=Object.keys(scores).length>0;
+  var rec=items.slice().sort(function(a,b){
+    var sa=(scores[a.category]||0)+(read[a.slug]?-5:0),sb=(scores[b.category]||0)+(read[b.slug]?-5:0);
+    return sb-sa;}).filter(function(it){return !read[it.slug];}).slice(0,4);
+  if(rec.length<4)rec=rec.concat(items.filter(function(it){return rec.indexOf(it)<0;}).slice(0,4-rec.length));
+  var rrow=staySection('recommended','✨ Recommended for you',
+    hasTaste?'Based on stories you opened or saved on this device.':'Start with these reader favourites.');
+  if(rrow)rec.forEach(function(it){rrow.appendChild(miniCard(it));});
+  /* Collections = categories with real counts */
+  var crow=staySection('collections','📚 Collections','Browse a whole collection, one story after another.');
+  if(crow){
+    var cats={};items.forEach(function(it){cats[it.category]=(cats[it.category]||0)+1;});
+    Object.keys(cats).forEach(function(cat){
+      var b=document.createElement('button');b.type='button';b.className='collection-btn';
+      b.innerHTML='';var bb=document.createElement('b');bb.textContent=cat;
+      var sm=document.createElement('small');sm.textContent=cats[cat]+' stories';
+      b.append(bb,sm);
+      b.addEventListener('click',function(){setFilter(cat);grid.scrollIntoView({behavior:'smooth'});});
+      crow.appendChild(b);
+    });
+  }
+  notifyRendered();
+}
 /* ---------- Filtering / sorting / cards ---------- */
 function eraMatch(it){
   if(!state.era)return true;
@@ -231,19 +299,31 @@ catPanel.querySelectorAll('[data-cat]').forEach(function(b){
 
 /* ---------- Reader ---------- */
 var dlg=$('reader'),fontSize=17;
+var progT=null;
+function updateProgress(){
+  var max=Math.max(1,dlg.scrollHeight-dlg.clientHeight);
+  var ratio=Math.min(1,Math.max(0,dlg.scrollTop/max));
+  var bar=$('r-progress-bar');if(bar)bar.style.width=Math.round(ratio*100)+'%';
+  var it=bySlug(currentSlug);
+  if(it){var left=Math.max(0,Math.ceil(minutes(it)*(1-ratio)));
+    $('r-meta').textContent='⏱ '+minutes(it)+' min read'+(ratio>0.03&&ratio<0.95?' · about '+left+' min left':'')+(it.author?' · by '+it.author:'');}
+  return ratio;
+}
 dlg.addEventListener('scroll',function(){
   dlg.querySelectorAll('.ph.big').forEach(function(f){f.classList.remove('big');});
+  var ratio=updateProgress();
+  clearTimeout(progT);progT=setTimeout(function(){saveProgress(ratio);},250);
 },{passive:true});
 try{fontSize=Math.min(24,Math.max(14,parseInt(localStorage.getItem('ald-stories-font')||'17',10)||17));}catch(e){}
 function applyFont(){dlg.style.setProperty('--rfs',fontSize+'px');try{localStorage.setItem('ald-stories-font',String(fontSize));}catch(e){}}
 function stopSpeech(){try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}$('r-listen').textContent='🔊 Listen';}
 function bySlug(slug){return items.filter(function(it){return it.slug===slug;})[0];}
-function openStory(slug,push){
+function openStory(slug,push,resumeRatio){
   var it=bySlug(slug);if(!it)return;
   currentSlug=slug;
   currentIdx=currentList.findIndex(function(x){return x.slug===slug;});
   if(currentIdx<0){currentList=items.slice();currentIdx=currentList.findIndex(function(x){return x.slug===slug;});}
-  stopSpeech();
+  stopSpeech();recordHistory(it);
   $('r-when').textContent=(it.type==='history'?'🏛️ World History · ':'📖 Story · ')+it.category+' · '+it.when;
   $('r-title').textContent=it.title;
   $('r-meta').textContent='⏱ '+minutes(it)+' min read'+(it.author?' · by '+it.author:'');
@@ -261,6 +341,18 @@ function openStory(slug,push){
   applyFont();syncReaderSave();
   $('r-prev').disabled=currentIdx<=0;
   $('r-next').disabled=currentIdx>=currentList.length-1;
+  var end=$('r-end');end.textContent='';
+  var nextIt=(currentIdx>=0&&currentIdx<currentList.length-1)?currentList[currentIdx+1]:
+    items.filter(function(x){return x.slug!==slug&&x.category===it.category;})[0];
+  if(nextIt){
+    var eh=document.createElement('h3');eh.className='related-head';eh.textContent='▶ Next story';
+    var nb=document.createElement('button');nb.type='button';nb.className='next-big';
+    var nph=mainPhoto(nextIt,false);if(nph){nph.className='ph ph-thumb';nb.appendChild(nph);}
+    var nt=document.createElement('b');nt.textContent=nextIt.title;
+    var nm=document.createElement('small');nm.textContent=nextIt.category+' · ⏱ '+minutes(nextIt)+' min read — tap to keep reading';
+    nb.append(nt,nm);nb.addEventListener('click',function(){openStory(nextIt.slug);});
+    end.append(eh,nb);
+  }
   var rel=$('r-related');rel.textContent='';
   items.filter(function(x){return x.slug!==slug&&(x.category===it.category||x.type===it.type);})
     .slice(0,3).forEach(function(x){
@@ -274,7 +366,9 @@ function openStory(slug,push){
     });
   if(push!==false){try{history.pushState({story:slug},'','/stories/?story='+encodeURIComponent(slug));}catch(e){}}
   if(!dlg.open&&dlg.showModal)dlg.showModal();
-  dlg.scrollTop=0;
+  dlg.scrollTop=0;updateProgress();
+  if(resumeRatio){setTimeout(function(){dlg.scrollTop=resumeRatio*(dlg.scrollHeight-dlg.clientHeight);},60);}
+  renderStay();
   notifyRendered();
 }
 function syncReaderSave(){
@@ -283,6 +377,7 @@ function syncReaderSave(){
   $('r-save').textContent=saved?'🔖 Saved':'🔖 Save';
 }
 function closeReader(){
+  saveProgress(updateProgress());renderStay();
   stopSpeech();
   if(dlg.open)dlg.close();
   currentSlug=null;
@@ -445,13 +540,14 @@ document.addEventListener('ald-stories-approved',function(e){
   var fresh=(e.detail||[]).filter(function(it){return !bySlug(it.slug);});
   if(!fresh.length)return;
   items=fresh.concat(items);
-  renderFeatured();render();
+  renderFeatured();render();renderStay();
   var slug=new URLSearchParams(location.search).get('story');
   if(slug&&bySlug(slug)&&!dlg.open)openStory(slug,false);
 });
 
 renderFeatured();
 render();
+renderStay();
 var startSlug=new URLSearchParams(location.search).get('story');
 if(startSlug&&bySlug(startSlug))openStory(startSlug,false);
 })();
