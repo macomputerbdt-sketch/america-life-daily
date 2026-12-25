@@ -32,6 +32,7 @@ button{font:inherit}
 .ald-theme-btn.ald-theme-dim{opacity:.35}
 #ald-bell{position:absolute;right:0;left:auto;top:calc(100% + 8px);z-index:999;display:flex;align-items:center;justify-content:center;font-size:15px}
 #ald-bell.ald-bell-hide{display:none!important}
+html.ald-notif-on #ald-bell{display:none!important}
 .ald-scroll-fab{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:59;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(20,33,61,.88);color:#fff;border:2px solid #fff;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(20,33,61,.35);cursor:pointer;transition:opacity .18s ease,transform .18s ease;opacity:.45}
 .ald-scroll-fab.ald-scroll-active{opacity:.15}
 .ald-scroll-fab.ald-scroll-bright{opacity:.95}

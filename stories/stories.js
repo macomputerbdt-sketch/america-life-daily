@@ -472,11 +472,11 @@ window.addEventListener('popstate',function(){
     ur:{off:'اطلاعات بند ہو گئیں۔',on:'اطلاعات آن ہیں — دن میں زیادہ سے زیادہ 1۔',allow:'اطلاعات آن کرنے کے لیے Allow دبائیں۔',fail:'اطلاعات آن نہیں ہوئیں۔',unsupported:'اس براؤزر میں اطلاعات سپورٹ نہیں ہیں۔'}
   };
   function msg(k){var l=pageLang();var d=MSG[l]||MSG[l.split('-')[0]]||MSG.en;return d[k]||MSG.en[k];}
-  /* Version 9.2: once notifications are on / reader allowed, bell AND any
+  /* Version 9.14: once notifications are on / reader allowed, bell AND any
      check indicator are removed permanently — no check status is ever shown.
      Not subscribed, permission default/denied: bell stays visible to enable. */
-  function markOn(){btn.classList.add('ald-bell-hide');btn.style.display='none';btn.setAttribute('aria-hidden','true');if(btn.parentNode)btn.parentNode.removeChild(btn);}
-  function markOff(){btn.textContent='🔔';btn.title='Get news notifications';btn.classList.remove('ald-bell-hide');btn.style.display='';btn.removeAttribute('aria-hidden');}
+  function markOn(){try{localStorage.setItem('ald-stories-notif-on','1');}catch(e){}btn.classList.add('ald-bell-hide');btn.style.display='none';btn.setAttribute('aria-hidden','true');if(btn.parentNode)btn.parentNode.removeChild(btn);}
+  function markOff(){try{localStorage.removeItem('ald-stories-notif-on');}catch(e){}btn.textContent='🔔';btn.title='Get news notifications';btn.classList.remove('ald-bell-hide');btn.style.display='';btn.removeAttribute('aria-hidden');}
   function regSW(){return navigator.serviceWorker.register('/sw.js').then(function(){return navigator.serviceWorker.ready;});}
   function save(sub){
     var j=sub.toJSON();
@@ -506,7 +506,9 @@ window.addEventListener('popstate',function(){
       });
     }).catch(function(){toast(msg('fail'));});
   });
-  if('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&Notification.permission==='granted'){
+  var wasOn=false;try{wasOn=localStorage.getItem('ald-stories-notif-on')==='1';}catch(e){}
+  if(wasOn){markOn();}
+  else if('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&Notification.permission==='granted'){
     /* Hide immediately while checking, so no bell/check flashes on reload;
        show again only if there is no active subscription. */
     btn.classList.add('ald-bell-hide');btn.style.display='none';
