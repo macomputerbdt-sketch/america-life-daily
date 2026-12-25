@@ -1554,7 +1554,19 @@ def main():
     loop_minutes = int(os.environ.get("ALD_ROBOT_LOOP_MINUTES", "0") or 0)
     interval = int(os.environ.get("ALD_ROBOT_INTERVAL_SECONDS", "60") or 60)
     deadline = time.monotonic() + max(0, loop_minutes) * 60
+    def robot_enabled():
+        # Admin one-click stop/start (46.2): checked every minute.
+        # Before the power SQL is run the RPC is missing -> robot stays
+        # on (previous behaviour); once installed, OFF stops everything.
+        try:
+            d = rpc("ald_robot_power_check", {"p_token": TOKEN}) or {}
+            return d.get("enabled") is not False
+        except Exception:
+            return True
     def minute():
+        if not robot_enabled():
+            print(f"{ROBOT_NAME}: OFF - stopped by Admin, no finder/review")
+            return
         # Immediate action on news (46.1): every minute, all day, first
         # find + upload new corroborated news as ALD STAFF, then review
         # in the same minute (clear publishes at once, unsure to Hold).

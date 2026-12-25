@@ -426,4 +426,6 @@ _src = open("auto_review.py").read()
 assert "def minute():" in _src and "find_news(known=list(known_rows)" in _src
 assert _src.index("def minute():") < _src.index("minute()", _src.index("while True:"))
 print("PASS immediate action: finder + review every minute, same minute")
+assert "ald_robot_power_check" in _src and "stopped by Admin" in _src
+print("PASS Admin one-click stop/start checked every minute")
 print("ALL PASS")
