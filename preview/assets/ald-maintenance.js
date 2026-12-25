@@ -1,7 +1,11 @@
-/* Version 49 preview: Admin site maintenance on/off.
+/* Version 51 preview: maintenance screen Admin link.
    Separate file. Admin one-click toggle; public pages show a beautiful
-   maintenance screen while ON. Admin + preview always stay open so the
-   owner can turn it off again. Fail-open: any error = site stays open. */
+   maintenance screen while ON, with an Admin Login button at the bottom
+   of that screen (the footer Admin link is hidden behind it), so the
+   owner can always enter Admin and turn maintenance off. Admin pages
+   never show the screen. Fail-open: any error = site stays open.
+   Preview-only demo: /preview/...?maintenance-demo=1 forces the screen
+   so the owner can check it while maintenance is OFF. */
 (function(){
 "use strict";
 var KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo";
@@ -22,7 +26,7 @@ function showScreen(){
  var s=document.createElement("div");
  s.id="ald-maintenance-screen";
  s.setAttribute("role","alert");
- s.style.cssText="position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:20px;background:radial-gradient(900px 500px at 50% -10%,#1d4ed8 0%,transparent 60%),linear-gradient(160deg,#071633,#0b1e3a 55%,#0a2a5e);color:#fff;font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;text-align:center";
+ s.style.cssText="position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:20px 20px 96px;background:radial-gradient(900px 500px at 50% -10%,#1d4ed8 0%,transparent 60%),linear-gradient(160deg,#071633,#0b1e3a 55%,#0a2a5e);color:#fff;font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;text-align:center";
  s.innerHTML='<div style="max-width:520px">'
   +'<div style="display:flex;justify-content:center;gap:6px;margin-bottom:18px" aria-hidden="true">'
   +'<span style="display:grid;place-items:center;width:46px;height:46px;border-radius:10px;font-size:26px;font-weight:900;background:#003d99">A</span>'
@@ -32,12 +36,14 @@ function showScreen(){
   +'<h1 style="font-size:27px;margin:10px 0 6px">We will be back soon</h1>'
   +'<div style="width:72px;height:4px;border-radius:99px;background:linear-gradient(90deg,#ffd700,#e8112d);margin:14px auto"></div>'
   +'<p style="line-height:1.75;color:#dbeafe;font-size:16px;margin:0">America Life Daily is under maintenance right now. Please come back a little later. Thank you for your patience.</p>'
-  +'</div>';
+  +'</div>'
+  +'<a href="/admin.html" style="position:absolute;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 26px;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;text-decoration:none;font-weight:800;font-size:16px;box-shadow:0 10px 26px rgba(0,102,255,.45);white-space:nowrap">🔐 Admin Login</a>';
  document.body.appendChild(s);
  document.documentElement.style.overflow="hidden";
 }
 function checkPublic(){
  if(isAdmin)return;
+ if(location.pathname.indexOf("/preview/")===0&&/[?&]maintenance-demo=1(&|$)/.test(location.search)){showScreen();return;}
  rpc("ald_maintenance_status",{}).then(function(d){
   if(d&&d.enabled===true)showScreen();
  }).catch(function(){/* fail-open: never lock readers out on an error */});
