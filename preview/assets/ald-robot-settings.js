@@ -17,7 +17,7 @@
   "Watch site speed, bugs, security, storage and sitemap, and report problems",
   "Safe share ping twice a day with only the public site link/feed",
   "Chat, voice answers, memory and reminders in Admin (this browser only)",
-  "Safe preset customize demo and labelled illustration maker in Admin preview"
+  "Safe preset customize demo, labelled illustration maker and safe coding help (examples, explain, danger check — never runs code) in Admin preview"
  ];
  var NEVER_DO=[
   "Shopping, buying, ordering or paying for anything",
