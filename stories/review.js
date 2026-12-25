@@ -1,4 +1,4 @@
-/* Stories Version 9.7 admin (folder buttons like News Admin, needed only): separate Stories Supabase only.
+/* Stories Version 9.8 admin (folder buttons like News Admin, needed only): separate Stories Supabase only.
    Password checked server-side (bcrypt hash), memory-only here.
    First-run claim: if no password is set yet, show the set-password
    form (ald_stories_set_admin); Tanvir claims immediately after setup. */
