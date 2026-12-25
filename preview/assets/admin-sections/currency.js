@@ -1,0 +1,2 @@
+/* Version 57: Currency Admin folder only. Separate file so fixing Currency cannot break another tab. */
+window.ALD_SECTION_ADMIN=window.ALD_SECTION_ADMIN||[];window.ALD_SECTION_ADMIN.push({"slug": "currency", "icon": "💱", "name": "Currency", "description": "Currency rates only. Live rates will be connected after approval.", "folders": ["💱 Rates", "🔄 Converter", "🤖 Robot Currency", "⚙️ Settings"]});

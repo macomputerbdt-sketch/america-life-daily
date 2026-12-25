@@ -1,0 +1,18 @@
+/* Version 57: separate Admin folder for every bottom tab */
+#ald-section-admin{margin:4px 0 18px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+#ald-section-admin .asa-head{padding:18px;border-radius:20px;background:linear-gradient(135deg,#071a33,#0a2a5e);color:#fff;box-shadow:0 10px 26px rgba(0,0,0,.22)}
+#ald-section-admin .asa-head h2{margin:0;font-size:22px}
+#ald-section-admin .asa-head p{margin:6px 0 0;color:#bfdbfe;line-height:1.55}
+#ald-section-admin .asa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-top:14px}
+#ald-section-admin button{cursor:pointer;font:inherit}
+#ald-section-admin .asa-folder{min-height:104px;padding:16px 12px;border:1px solid #dbeafe;border-radius:20px;background:linear-gradient(180deg,#fff,#eff6ff);color:#14213d;font-weight:900;font-size:17px;box-shadow:0 8px 20px rgba(7,26,51,.12)}
+#ald-section-admin .asa-folder span{display:block;font-size:30px;margin-bottom:7px}
+#ald-section-admin .asa-folder small{display:block;margin-top:5px;color:#64748b;font-weight:700;font-size:12.5px}
+#ald-section-admin .asa-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+#ald-section-admin .asa-back{padding:12px 20px;border:0;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;font-weight:900;box-shadow:0 8px 20px rgba(0,102,255,.3)}
+#ald-section-admin .asa-title{font-size:21px;font-weight:900}
+#ald-section-admin .asa-card{padding:18px;border:1px solid #dbeafe;border-radius:20px;background:#fff;color:#14213d;box-shadow:0 8px 22px rgba(7,26,51,.1)}
+#ald-section-admin .asa-card p{line-height:1.65;color:#475569}
+#ald-section-admin .asa-sub{min-height:82px}
+#ald-section-admin .asa-note{margin-top:14px;padding:13px 15px;border-radius:16px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;line-height:1.6;font-weight:700}
+@media(prefers-color-scheme:dark){#ald-section-admin .asa-folder,#ald-section-admin .asa-card{background:#111c31;color:#fff;border-color:#24365c}#ald-section-admin .asa-card p{color:#cbd5e1}#ald-section-admin .asa-folder small{color:#a8bdd8}}

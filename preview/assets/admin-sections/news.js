@@ -1,0 +1,2 @@
+/* Version 57: News Admin folder only. Separate file so fixing News cannot break another tab. */
+window.ALD_SECTION_ADMIN=window.ALD_SECTION_ADMIN||[];window.ALD_SECTION_ADMIN.push({"slug": "news", "icon": "📰", "name": "News", "description": "Waiting, Hold, Published, Rejected, visitors, robot and all existing news admin tools.", "folders": ["⏳ Waiting", "✋ Hold", "📰 Published", "✕ Rejected", "🤖 ALD Robot"]});
