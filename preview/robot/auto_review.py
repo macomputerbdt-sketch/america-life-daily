@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ALD Robot - America Life Daily review + news finder robot (Version 41.3 preview).
+"""ALD Robot - America Life Daily review + news finder robot (Version 41.5 preview).
 
 Name: ALD Robot. Every decision it makes is recorded in Admin as
 decided_by = "ALD Robot" (Review by ALD Robot), never as Muse review.
@@ -110,6 +110,23 @@ review side then judges it like any submission, and a robot-found item
 without the two-source check line is held, never self-approved. Duplicate
 checks run against published + pending news before submitting.
 
+Mohammad-style judgement (41.5): the robot is taught the owner's editorial
+habits as rules, not as a person. USA/everyday-life relevance comes first in
+finder priority, then world stories with a clear everyday link (prices,
+energy, food, travel, immigration, safety, disasters); categories are rotated
+rather than one topic dominating. Neutral factual tone only: loaded/partisan
+words, absolute certainty, predictions stated as fact, direct medical or
+money advice, and sensational headlines hold for a human. Sensitive claims
+(deaths/injuries, arrests/charges, election results/fraud, health cures,
+war/attacks, self-harm, named minors or victims, communal blame) always hold
+for a human check, even from a trusted source. Claims need attribution,
+relative dates (today/yesterday) need a real date, the category must fit the
+story, sentences must stay readable, and a story with no everyday-life
+context holds instead of filling space. Finder briefs carry the preparation
+date, attribution, what is not confirmed yet, the everyday-life angle, and an
+update/correction line. This still cannot read meaning like Mohammad: when
+the rules cannot tell, it holds and says why.
+
 Limits (honest): rules cannot prove a story is true, cannot judge photo
 ownership, and cannot read meaning like a person. That is why uncertain
 items are held, never approved.
@@ -216,6 +233,46 @@ ANTONYMS = [("dead", "alive"), ("dies", "alive"), ("killed", "survived"),
             ("wins", "loses"), ("won", "lost"), ("raises", "cuts"),
             ("increases", "decreases"), ("banned", "allowed"),
             ("arrested", "released"), ("guilty", "innocent")]
+# Mohammad-style editorial judgement (41.5): neutral, attributed, careful.
+SENSITIVE_PATTERNS = [
+    (r"\b(killed|dead|death toll|died|injured|casualties|missing after)\b",
+     "Sensitive claim (deaths/injuries) - needs human check"),
+    (r"\b(arrested|charged with|accused of|found guilty|convicted of)\b",
+     "Sensitive claim (arrest/charge) - needs human check"),
+    (r"\b(election fraud|stolen election|won the election|votes counted|ballot fraud)\b",
+     "Sensitive claim (election) - needs human check"),
+    (r"\b(cures|cure for|vaccine causes|treatment works|dosage|stop taking)\b",
+     "Sensitive claim (health) - needs human check"),
+    (r"\b(missile strike|airstrike|air strike|invasion|terrorist attack|bombing|bombed)\b",
+     "Sensitive claim (war/attack) - needs human check"),
+    (r"\b(suicide|killed himself|killed herself|self-harm|self harm)\b",
+     "Sensitive claim (self-harm) - needs human check"),
+    (r"\b(muslims|hindus|christians|jews|sikhs) (did|caused|attacked|are responsible)\b",
+     "Sensitive claim (communal blame) - needs human check"),
+]
+LOADED_WORDS = ["corrupt regime", "stupid", "idiotic", "evil", "traitor",
+                "shameful", "disgraceful", "rigged", "propaganda",
+                "fake president", "inhuman", "barbaric", "cowardly"]
+CERTAINTY_WORDS = ["definitely will", "guaranteed to", "proven fact",
+                   "no doubt", "everyone knows", "always causes",
+                   "never fails", "will certainly", "100% certain"]
+DIRECT_ADVICE = ["you should invest", "invest now", "buy this stock",
+                 "you should take", "stop taking your", "readers should take",
+                 "you must buy", "sell your shares"]
+SENSATIONAL = ["bombshell", "explosive claim", "jaw-dropping", "insane",
+               "unbelievable", "mind-blowing", "terrifying truth"]
+ATTRIBUTION = ["said", "according to", "reported", "officials", "police",
+               "court", "data show", "data shows", "study", "announced",
+               "confirmed", "statement", "spokesperson", "authorities"]
+EVERYDAY_CONTEXT = set(
+    "families family residents workers prices price bills wages household "
+    "budgets safety travel school schools homes home jobs health cost costs "
+    "rent fuel food energy immigration visa warning guidance official "
+    "consumers recall benefit benefits pension tax weather storm flood".split())
+US_EVERYDAY = set(
+    "united states america american washington congress senate social security "
+    "irs medicare medicaid benefits immigration visa jobs wages prices rent "
+    "fuel weather storm recall consumer health".split())
 STOP = set("the a an and or of to in on for with as at by from is are was were "
            "be been it its this that after before over under new says said".split())
 
@@ -719,6 +776,61 @@ def red_flags(title, story):
         flags.append("all-caps headline")
     return flags
 
+def editorial_hold_reason(title, story, category=""):
+    """Mohammad-style judgement: return a hold reason or '' if it may pass.
+    Neutral tone, attribution, sensitive-claim care, readable writing,
+    category fit and an everyday-life link. Never approves by itself."""
+    low = (title + " " + story).lower()
+    story_low = story.lower()
+    for pattern, reason in SENSITIVE_PATTERNS:
+        if re.search(pattern, low):
+            return reason
+    if re.search(r"\b\d{1,2}[- ]year[- ]old (boy|girl|child)\b[^.]{0,60}\bnamed\b", low) or \
+            re.search(r"\b(rape|sexual assault) victim\b[^.]{0,60}\bnamed\b", low):
+        return "Privacy: named minor/victim - needs human check"
+    if any(w in low for w in LOADED_WORDS):
+        return "Loaded/partisan wording - needs neutral human check"
+    if any(w in low for w in CERTAINTY_WORDS):
+        return "Absolute certainty/prediction stated as fact - needs human check"
+    if any(w in low for w in DIRECT_ADVICE):
+        return "Direct medical/money advice - needs human check"
+    if any(w in title.lower() for w in SENSATIONAL):
+        return "Sensational headline - needs human check"
+    if re.search(r"\b(today|yesterday|tomorrow)\b", story_low) and not re.search(
+            r"\b\d{1,2} (january|february|march|april|may|june|july|august|"
+            r"september|october|november|december) \d{4}\b", story_low):
+        return "Relative date without a real date - needs human check"
+    if re.search(r"\b(statistics show|study found|survey found|report found)\b",
+                 story_low) and not any(a in story_low for a in ATTRIBUTION):
+        return "Claim without attribution - needs human check"
+    if len(words(title)) > 18:
+        return "Headline too long to read clearly - needs human check"
+    sentences = [x for x in re.split(r"[.!?]+", story) if len(words(x)) >= 4]
+    if len(sentences) >= 3 and sum(len(words(x)) for x in sentences) / len(sentences) > 40:
+        return "Sentences too long to read clearly - needs human check"
+    cat = (category or "").strip().lower()
+    text_words = set(words(title + " " + story))
+    _cat_scores = {name.lower(): len(text_words & set(keys.split()))
+                   for name, keys in _CATEGORY_WORDS}
+    if cat in _cat_scores and _cat_scores[cat] == 0 and \
+            max(_cat_scores.values(), default=0) >= 3:
+        return "Category does not fit the story - needs human check"
+    if cat in ("world", "others") and not (text_words & EVERYDAY_CONTEXT):
+        return "No everyday-life context - needs human check"
+    return ""
+
+def finder_priority(item):
+    """Mohammad-style finder order: USA/everyday-life first, then world
+    stories with a clear everyday link; sensitive claims go last."""
+    text = (item.get("title", "") + " " + item.get("summary", "")).lower()
+    tw = set(words(text))
+    score = 3 * len(tw & US_EVERYDAY) + 2 * len(tw & EVERYDAY_CONTEXT)
+    if finder_category(item) != "World":
+        score += 4
+    if any(re.search(pat, text) for pat, _ in SENSITIVE_PATTERNS):
+        score -= 10  # brought only to Waiting, judged last, held for human
+    return score
+
 def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=None):
     """Return (verdict, reason). verdict: approve / reject / hold."""
     if not isinstance(sub, dict) or not all(
@@ -913,7 +1025,10 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
     _photo_problem = photo_problems(sub, title, story, learn)
     if _photo_problem:
         return "hold", _photo_problem
-    return "approve", "Trusted source, matches source, own words, not a duplicate"
+    _editorial = editorial_hold_reason(title, story, sub.get("category") or "")
+    if _editorial:
+        return "hold", _editorial
+    return "approve", "Trusted source, matches source, own words, not a duplicate, neutral and attributed"
 
 # --- news finder merged into ALD Robot (41.3) ---
 # One robot, two jobs: find (twice a day) + review (every minute).
@@ -1072,7 +1187,9 @@ def compose_candidate(item, others):
         f"ALD Robot checked this against reporting from {' and '.join(names)}, "
         f"and the same core event appears in more than one trusted source, "
         f"which is why this brief was prepared. {figures}"
-        f"{_CAUTIONS[pick]} {_CATEGORY_ANGLE[cat]} "
+        f"{_CAUTIONS[pick]} What is not confirmed yet is any detail beyond "
+        f"the two-source core event above. {_CATEGORY_ANGLE[cat]} "
+        f"Prepared on {date.today().strftime('%d %B %Y')} Asia/Riyadh time. "
         f"America Life Daily will update this story when confirmed new "
         f"information becomes available. Readers who want the full original "
         f"reporting can open the source link shown with this brief.")
@@ -1120,6 +1237,7 @@ def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
         except Exception:
             pass
         known += _fetch_pending() if TOKEN else []
+    all_items = sorted(all_items, key=finder_priority, reverse=True)
     submitted = skipped = 0
     seen_links = set()
     chosen = []  # core events already brought this run

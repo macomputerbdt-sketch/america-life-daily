@@ -2388,19 +2388,26 @@ document.addEventListener('click',function(e){if(!note.hidden&&!note.contains(e.
 <h2 style="font-size:26px;margin:0 0 6px;color:#14213d">🤖 ALD Robot</h2>
 <p style="color:#334155;line-height:1.65">Review by <b>ALD Robot</b> — separate robot folder. Only robot information is shown here.</p>
 <div style="display:grid;gap:12px;margin-top:16px">
-<div style="border:1px solid #c4b5fd;border-radius:16px;padding:14px;background:linear-gradient(180deg,#f5f3ff,#fff)"><b>💬 Talk with ALD Robot — 41.4</b>
-<p style="margin:4px 0 10px;color:#334155;line-height:1.6">Simple talk robot inside Admin. Ask about review, news finder, trusted sources, own words, share, bugs or going live. It answers by itself in this page — no Muse, no credit, nothing you type leaves this page. It cannot change the site or approve news by chat.</p>
-<div id="ald-talk-log" aria-live="polite" style="display:grid;gap:8px;max-height:300px;overflow:auto;padding:12px;border-radius:14px;background:#071a33;color:#fff"></div>
+<div style="border:1px solid #c4b5fd;border-radius:20px;padding:14px;background:linear-gradient(180deg,#f5f3ff,#fff);box-shadow:0 10px 28px rgba(124,58,237,.14)">
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+<div aria-hidden="true" style="width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#071a33,#0066ff);font-size:28px;box-shadow:0 8px 20px rgba(0,102,255,.35)">🤖</div>
+<div style="min-width:0"><b style="font-size:19px;color:#14213d">ALD Robot</b>
+<div style="color:#16a34a;font-size:13.5px;font-weight:800">● বন্ধুর মতো chat · 41.5 preview</div>
+<div style="color:#64748b;font-size:13px;line-height:1.45">Bangla, Roman Bangla বা English-এ লিখো। উত্তর এই page-এর ভিতরেই, বাইরে যাবে না।</div></div></div>
+<div id="ald-talk-log" aria-live="polite" style="display:grid;gap:9px;max-height:360px;overflow:auto;padding:14px;border-radius:18px;background:radial-gradient(600px 300px at 50% -10%,#1d4ed8 0%,transparent 60%),linear-gradient(160deg,#071633,#0b1e3a);color:#fff"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
-<button type="button" class="ald-talk-chip" data-q="What do you do?" style="border:0;border-radius:999px;padding:9px 14px;background:#dbeafe;color:#14213d;font-weight:800;cursor:pointer">What do you do?</button>
-<button type="button" class="ald-talk-chip" data-q="How do you find news?" style="border:0;border-radius:999px;padding:9px 14px;background:#dcfce7;color:#14213d;font-weight:800;cursor:pointer">How do you find news?</button>
-<button type="button" class="ald-talk-chip" data-q="Which sources do you trust?" style="border:0;border-radius:999px;padding:9px 14px;background:#fef3c7;color:#14213d;font-weight:800;cursor:pointer">Trusted sources?</button>
-<button type="button" class="ald-talk-chip" data-q="Are you live yet?" style="border:0;border-radius:999px;padding:9px 14px;background:#ffe4e6;color:#14213d;font-weight:800;cursor:pointer">Are you live yet?</button>
+<button type="button" class="ald-talk-chip" data-q="বন্ধু, তুমি কি করো?" style="border:0;border-radius:999px;padding:9px 14px;background:#dbeafe;color:#14213d;font-weight:800;cursor:pointer">তুমি কি করো?</button>
+<button type="button" class="ald-talk-chip" data-q="খবর কিভাবে আনো?" style="border:0;border-radius:999px;padding:9px 14px;background:#dcfce7;color:#14213d;font-weight:800;cursor:pointer">খবর কিভাবে আনো?</button>
+<button type="button" class="ald-talk-chip" data-q="আমার মতো বিচার শিখেছো?" style="border:0;border-radius:999px;padding:9px 14px;background:#fef3c7;color:#14213d;font-weight:800;cursor:pointer">আমার মতো বিচার?</button>
+<button type="button" class="ald-talk-chip" data-q="Live কবে হবে?" style="border:0;border-radius:999px;padding:9px 14px;background:#ffe4e6;color:#14213d;font-weight:800;cursor:pointer">Live কবে?</button>
 </div>
-<div style="display:flex;gap:8px;flex-wrap:wrap">
-<input id="ald-talk-input" type="text" maxlength="300" placeholder="Type a question for ALD Robot..." aria-label="Type a question for ALD Robot" style="flex:1;min-width:200px;padding:13px 16px;border:1px solid #c4b5fd;border-radius:999px;font-size:16px;color:#14213d;background:#fff">
-<button type="button" id="ald-talk-send" style="border:0;border-radius:999px;padding:13px 24px;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;font-weight:900;font-size:16px;cursor:pointer">Send</button>
-</div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<input id="ald-talk-input" type="text" maxlength="300" placeholder="বন্ধু, এখানে লিখো…" aria-label="Message ALD Robot" style="flex:1;min-width:200px;padding:14px 17px;border:1px solid #c4b5fd;border-radius:999px;font-size:16px;color:#14213d;background:#fff;outline:none">
+<button type="button" id="ald-talk-mic" aria-label="Voice input" title="Voice input" style="border:0;border-radius:999px;width:50px;height:50px;background:#dcfce7;color:#14213d;font-size:22px;cursor:pointer;box-shadow:0 8px 20px rgba(22,163,74,.25)">🎤</button>
+<button type="button" id="ald-talk-voice" aria-label="Voice output on or off" title="Voice output" style="border:0;border-radius:999px;width:50px;height:50px;background:#fef3c7;color:#14213d;font-size:22px;cursor:pointer;box-shadow:0 8px 20px rgba(245,158,11,.25)">🔇</button>
+<button type="button" id="ald-talk-send" aria-label="Send message" style="border:0;border-radius:999px;padding:14px 22px;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 8px 20px rgba(124,58,237,.35)">Send ➤</button>
+</div>
+<p style="margin:9px 0 0;color:#64748b;font-size:13px;line-height:1.55">🎤 চাপলে browser voice শুনবে, 🔊 চালু করলে robot উত্তর পড়ে শোনাবে। Voice শুধু তুমি চাপলেই চলবে, recording save হবে না; browser-এর speech service audio process করতে পারে। সত্যি কথা: আমি simple robot, Mohammad বা মানুষ নই। Chat দিয়ে site বদলানো বা news approve করা যাবে না।</p></div>
 <div style="border:1px solid #bfdbfe;border-radius:16px;padding:14px;background:#fff"><b>⏱️ Every minute</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">GitHub starts a job every 5 minutes (its minimum, sometimes delayed); inside it ALD Robot reviews and speed-watches every 60 seconds for 4 minutes. No Muse, no credit cost.</p></div>
 <div style="border:1px solid #bbf7d0;border-radius:16px;padding:14px;background:#fff"><b>✅ Trained checks</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Fake news, copyright, bug detection, duplicate (same source/headline/core event/reused photo), spam scoring, and photo licence/fingerprint/EXIF checks. Clear good approved, clear bad rejected with reason, unsure held in Waiting.</p></div>
 <div style="border:1px solid #fde68a;border-radius:16px;padding:14px;background:#fff"><b>🧠 Self-learning</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Learns from past human decisions only — never from its own decisions. One example teaches nothing; learning never approves by itself.</p></div>
@@ -2408,50 +2415,110 @@ document.addEventListener('click',function(e){if(!note.hidden&&!note.contains(e.
 <div style="border:1px solid #a5f3fc;border-radius:16px;padding:14px;background:#fff"><b>🔐 Security · 💾 Storage · 🗺️ Sitemap</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Watches exposed secrets, mixed http and admin noindex; warns at 75/90/95% Supabase/GitHub storage without deleting news; checks the auto sitemap/feed is valid and includes the latest approved story.</p></div>
 <div style="border:1px solid #bbf7d0;border-radius:16px;padding:14px;background:#fff"><b>📣 Safe share ping</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Twice a day only, one ping with public site name/link/feed, rotating safe places. No personal data, account or group spam.</p></div>
 <div style="border:1px solid #bbf7d0;border-radius:16px;padding:14px;background:#fff"><b>🔎 News finder merged in — 41.3</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">One ALD Robot finds + reviews: twice a day it reads trusted feeds (BBC, DW, Al Jazeera, UN News, NPR, The Guardian), brings only stories confirmed by two trusted sources, writes them in its own words (no copied text/headline/photo, copied-phrase check before submitting), and submits to Waiting — never publishes directly. Trusted sources are taught in tiers (wire/official/public/major); state media is held without non-state corroboration.</p></div>
-<div style="border:1px solid #ddd6fe;border-radius:16px;padding:14px;background:#fff"><b>📌 Status: Preview Version 41.4 — not live yet</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Goes live only after your approval, plus one secret key in GitHub and one small SQL run in Supabase. Decisions will show <b>Review by ALD Robot</b> in Admin.</p>
-<p style="margin:12px 0 0"><a href="/preview/robot.html?v=41.4" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;text-decoration:none;font-weight:800;padding:12px 22px;border-radius:999px">🤖 Open Robot Preview</a></p></div>
+<div style="border:1px solid #fde68a;border-radius:16px;padding:14px;background:#fff"><b>🧭 Mohammad-style judgement — 41.5</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">USA/everyday-life news first, world news with a clear everyday link, neutral tone, attribution, real dates, category fit, readable writing, why-it-matters angle. Sensitive claims (deaths, arrests, elections, health cures, war, self-harm, named minors/victims, communal blame), loaded words, certainty, direct advice and sensational headlines always hold for a human. Rules like Mohammad's judgement — still not a person.</p></div>
+<div style="border:1px solid #ddd6fe;border-radius:16px;padding:14px;background:#fff"><b>📌 Status: Preview Version 41.5 — not live yet</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Goes live only after your approval, plus one secret key in GitHub and one small SQL run in Supabase. Decisions will show <b>Review by ALD Robot</b> in Admin.</p>
+<p style="margin:12px 0 0"><a href="/preview/robot.html?v=41.5" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;text-decoration:none;font-weight:800;padding:12px 22px;border-radius:999px">🤖 Open Robot Preview</a></p></div>
 </div></section>
 <script>
-/* Version 41.4 preview: simple talk robot in Admin robot folder.
-   Rule-based answers only, runs in this page, sends nothing anywhere,
-   cannot change the site or decide news by chat. Not Muse. */
+/* Version 41.5 preview: Mohammad-like chat interface for ALD Robot.
+   Warm friend style, mirrors Bangla/Roman/English, short answers,
+   remembers the last topic in this page only. Rule-based, sends
+   nothing anywhere, cannot change the site or decide news by chat.
+   Honest limit: simple robot, not Mohammad and not a person. */
 (function(){
- function reply(q){
-  q=" "+String(q||"").toLowerCase()+" ";
+ var lastTopic="";
+ function reply(raw){
+  var text=String(raw||"").trim(), q=" "+text.toLowerCase()+" ";
+  var bn=/[\u0980-\u09FF]/.test(text);
+  var roman=/\b(bondhu|tumi|tomar|kemon|khobor|kivabe|ki koro|kaj|shikho|shikhecho|chalu|dhonnobad|valo|bhalo|keno|ar ki|live kobe|dao|mon kharap|klanto)\b/.test(q);
   function has(){for(var i=0;i<arguments.length;i++)if(q.indexOf(arguments[i])>-1)return true;return false;}
-  if(has("hello","hi ","hey","salam","assalamu","kemon"))return "Hello! I am ALD Robot. I review news, find news from trusted sources, watch the site, and share safely. Ask me what I do.";
-  if(has("who are you","your name","tumi ke"))return "I am ALD Robot, the America Life Daily robot. In Admin my decisions show as Review by ALD Robot. I am a simple robot, not Muse and not a person.";
-  if(has("what do you do","your work","ki koro","kaj ki","help"))return "I do five jobs: 1) review submitted news every minute, 2) find news twice a day from trusted feeds, 3) watch site speed, security, storage and sitemap, 4) safe share ping twice a day, 5) learn from human decisions only.";
-  if(has("find news","finder","bring news","khobor ano","news ano"))return "Twice a day I read trusted feeds: BBC, DW, Al Jazeera, UN News, NPR and The Guardian. I only bring a story when the same event appears in at least two trusted sources. I submit it to Waiting for Review, at most 4 a day. I never publish directly.";
-  if(has("own words","copy","copyright","nijer vasay","likho"))return "I never copy a sentence, headline or photo. I take facts only - names, numbers and topic - and write a fresh short brief in my own words. Before submitting I check copied phrases; any copied 4-word run and I drop the story.";
-  if(has("trusted","source","reuters","bbc","state media"))return "Trusted sources are taught in tiers: wire services like Reuters, AP and AFP; official bodies like government, UN and WHO; public broadcasters like BBC, DW, CBC, NHK, PBS and NPR; and major outlets. State-media sources are not trusted alone - I hold them without non-state corroboration. Unknown sources hold, fake lookalike domains are rejected.";
-  if(has("approve","reject","hold","review","fake","spam","duplicate"))return "Clear good news I approve: trusted source, story matches the source, own words, not a duplicate, photo credited. Clear bad news I reject with a reason: spam, personal data, duplicate, copied text or no source. Unsure news I hold in Waiting - I never guess.";
-  if(has("photo","image","chobi"))return "I check photo fingerprint, reused photos, fake files, private EXIF/GPS data and credit wording. A photo needs a licence, own-photo or permission statement. I cannot see what a photo shows or prove who owns it, so unsure photos are held.";
-  if(has("bug","broken","speed","fast","slow","hang"))return "Every minute I check home, community, submit, sitemap, feed and the translate script, and report slow or broken pages in my run log. I report bugs - I do not edit site code or translate files by myself.";
-  if(has("share","visitor","facebook","group"))return "I share safely at most twice a day: one ping with only the public site name, homepage link and RSS feed, rotating safe places. No personal data, no account, no group spam. Visitors or income are not guaranteed.";
-  if(has("learn","shikho","training"))return "I learn from past human decisions only, never from my own decisions, so my mistakes cannot teach me. One example teaches nothing, and learning never approves a story by itself.";
-  if(has("live","active","start","chalu","when"))return "I am in Preview Version 41.4 and not live yet. I go live only after the owner approves, plus one secret key saved in GitHub and one small SQL run in Supabase. Then I work by myself without Muse credit.";
-  if(has("every minute","how often","schedule","time"))return "GitHub starts my job every 5 minutes, its minimum, and inside it I loop every 60 seconds for 4 minutes. News finding and safe sharing run twice a day on their own schedules.";
-  if(has("password","secret","token","email","personal"))return "I never show or ask for passwords, secret keys or personal email in chat. Secrets stay in GitHub/Supabase settings, never in code or logs.";
-  if(has("thank","good","nice","dhonnobad"))return "You are welcome! I will keep checking news and the site carefully.";
-  if(has("bye","allah hafez"))return "Allah Hafez! I will keep working in the background when I am live.";
-  return "I am a simple robot, so I only understand questions about my work: review, news finder, trusted sources, own words, photo, bugs, speed, share, learning or going live. Please ask one of those.";
+  function say(topic,bangla,english,romanText){lastTopic=topic;return bn?bangla:(roman&&romanText?romanText:english);}
+  if(has("password","secret","token","otp","পাসওয়ার্ড","গোপন"))return say("secret","বন্ধু, password/secret chat-এ দিও না। ওগুলো GitHub/Supabase settings-এই থাকবে, আমি দেখবোও না, চাইবোও না।","Friend, never put a password or secret in chat. Secrets stay in GitHub/Supabase settings; I will not show or ask for them.","Bondhu, password/secret chat-e dio na. Ogulo GitHub/Supabase settings-ei thakbe.");
+  if(has("sad","tired","mon kharap","klanto","মন খারাপ","ক্লান্ত","কষ্ট"))return say("care","বন্ধু, একটু বিশ্রাম নাও। আমি robot, তবু তোমার কাজের খবর আর site-এর দিকে খেয়াল রাখবো, ইনশাআল্লাহ।","Friend, please take a little rest. I am a robot, but I will keep watching the news and the site for you, inshallah.");
+  if(has("salam","assalamu","আসসালামু","সালাম"))return say("greet","ওয়ালাইকুম আসসালাম বন্ধু। কেমন আছো? খবর, review, নাকি live নিয়ে জানতে চাও?","Wa alaikum assalam, friend. How are you? Ask me about news, review, or going live.");
+  if(has("hello","hi ","hey","kemon","কেমন"))return say("greet","আলহামদুলিল্লাহ বন্ধু, আমি ঠিক আছি। তুমি কেমন আছো?","Alhamdulillah, friend, I am well. How are you?");
+  if(has("who are you","your name","tumi ke","তুমি কে","তোমার নাম"))return say("name","বন্ধু, আমি ALD Robot। Admin-এ আমার সিদ্ধান্তে লেখা থাকবে Review by ALD Robot। আমি Mohammad নই, মানুষও নই — simple robot।","Friend, I am ALD Robot. My Admin decisions will show Review by ALD Robot. I am not Mohammad and not a person — just a simple robot.");
+  if(has("mohammad","judgement","judgment","sensitive","neutral","everyday","usa first","tomar moto","আমার মতো","বিচার","শিখেছো"))return say("judgement","হ্যাঁ বন্ধু, Mohammad-এর মতো বিচার নিয়ম হিসেবে শিখেছি: USA ও everyday-life খবর আগে, নিরপেক্ষ ভাষা, source-এর নাম, আসল date, category ঠিক আছে কিনা। মৃত্যু, arrest, election, health cure, যুদ্ধের মতো sensitive খবর নিজে approve না করে Waiting-এ রাখবো।","Yes, friend — I learned Mohammad-style judgement as rules: USA/everyday news first, neutral tone, attribution, real dates and category fit. Sensitive news always waits for a human instead of my approval.","Ha bondhu, Mohammad-er moto bichar niyom hishebe shikhechi: USA/everyday khobor age, neutral vasha, source-er naam, asol date. Sensitive khobor Waiting-e rakhbo.");
+  if(has("find news","finder","bring news","khobor ano","news ano","খবর আনো","খবর কিভাবে"))return say("finder","বন্ধু, দিনে ২ বার trusted feed দেখবো — BBC, DW, Al Jazeera, UN News, NPR, The Guardian। একই খবর অন্তত ২টা trusted source-এ থাকলেই আনবো, নিজের ভাষায় লিখে Waiting-এ দিবো। সরাসরি publish করবো না।","Friend, twice a day I check trusted feeds — BBC, DW, Al Jazeera, UN News, NPR and The Guardian. I bring a story only when two trusted sources carry it, write it in my own words, and put it in Waiting. I never publish directly.");
+  if(has("own words","copy","copyright","nijer vasay","likho","নিজের ভাষা","কপি"))return say("copy","না বন্ধু, copy করবো না। শুধু fact নিয়ে নিজের ভাষায় ছোট করে লিখবো, headline/photo-ও copy নয়। Copied 4-word মিললেই খবর বাদ।","No, friend, I will not copy. I take facts only and write a fresh short brief; headline and photo are not copied either. Any copied 4-word run and I drop it.");
+  if(has("trusted","source","reuters","bbc","state media","বিশ্বাস","সোর্স"))return say("source","বন্ধু, Reuters/AP/AFP, সরকার/UN/WHO, BBC/DW/CBC/NPR-এর মতো trusted source মানবো। State-media একা হলে hold, অচেনা source hold, fake lookalike domain reject।","Friend, I trust wire, official and public sources such as Reuters, AP, AFP, UN, WHO, BBC, DW, CBC and NPR. State media alone holds, unknown sources hold, fake lookalike domains are rejected.");
+  if(has("approve","reject","hold","review","fake","spam","duplicate","রিভিউ","ভুয়া"))return say("review","বন্ধু, নিশ্চিত ভালো খবর approve, নিশ্চিত খারাপ reject কারণসহ, আর সন্দেহ হলে Waiting-এ hold। অনুমান করে approve করবো না।","Friend, clear good news is approved, clear bad news is rejected with a reason, and anything unsure is held in Waiting. I never guess.");
+  if(has("photo","image","chobi","ছবি"))return say("photo","বন্ধু, ছবির licence/permission, reused photo আর private EXIF/GPS দেখবো। ছবিতে কি আছে আমি দেখতে পারি না, তাই সন্দেহ হলে hold।","Friend, I check photo licence/permission, reused photos and private EXIF/GPS. I cannot see what a photo shows, so unsure photos are held.");
+  if(has("bug","broken","speed","fast","slow","hang","সমস্যা","ধীর"))return say("bug","বন্ধু, প্রতি মিনিটে home, community, submit, sitemap, feed আর translate script check করে slow/broken হলে report করবো। নিজে code বা translate file বদলাবো না।","Friend, every minute I check home, community, submit, sitemap, feed and the translate script, and report slow or broken pages. I do not edit code or translate files myself.");
+  if(has("share","visitor","facebook","group","শেয়ার"))return say("share","বন্ধু, দিনে মাত্র ২ বার নিরাপদ জায়গায় share ping দিবো — শুধু public site link/feed। Personal data, account বা group spam নয়।","Friend, at most twice a day I send a safe share ping with only the public site link/feed. No personal data, account or group spam.");
+  if(has("learn","shikho","training","শিখো","শেখো"))return say("learn","বন্ধু, মানুষের আগের সিদ্ধান্ত থেকে শিখবো, নিজের সিদ্ধান্ত থেকে নয়। তাই নিজের ভুল নিজে বাড়াতে পারবো না।","Friend, I learn from past human decisions only, never my own, so my mistakes cannot teach me.");
+  if(has("every minute","how often","schedule","প্রতি মিনিট","কখন কাজ"))return say("schedule","বন্ধু, GitHub job ৫ মিনিটে শুরু হয়, ভিতরে আমি প্রতি ৬০ সেকেন্ডে review আর site check করি। খবর আনা আর share দিনে ২ বার।","Friend, the GitHub job starts every 5 minutes and inside it I review and check the site every 60 seconds. News finding and sharing run twice a day.");
+  if(has("live","active","start","chalu","when","live kobe","লাইভ","কবে"))return say("live","বন্ধু, এখন Version 41.5 preview, live নয়। তুমি live বললে, GitHub-এ একটা secret key আর Supabase-এ ছোট্ট SQL বসিয়ে চালু করা হবে।","Friend, this is Version 41.5 preview, not live yet. When you say live, it starts after one GitHub secret key and one small Supabase SQL run.","Bondhu, ekhon Version 41.5 preview, live noy. Tumi live bolle GitHub secret key ar Supabase SQL diye chalu hobe.");
+  if(has("voice","mic","microphone","speak","listen","ভয়েস","কথা বলো","শোনাও"))return say("voice","বন্ধু, 🎤 চাপলে তুমি বলে প্রশ্ন করতে পারবে, 🔊 চালু করলে আমি উত্তর পড়ে শোনাবো। Voice শুধু তুমি চাপলেই চলবে, recording save হবে না।","Friend, tap 🎤 to ask by voice and turn on 🔊 to hear my answer read aloud. Voice runs only when you tap it and no recording is saved.","Bondhu, mic chaple bole proshno korte parbe, speaker chalu korle ami uttor pore shonabo.");
+  if(has("what do you do","your work","ki koro","kaj ki","help","কি করো","কাজ কি","কী করো"))return say("work","বন্ধু, আমার কাজ: প্রতি মিনিটে খবর review, দিনে ২ বার trusted খবর আনা, site fast/security/storage/sitemap দেখা, নিরাপদ share, আর মানুষের সিদ্ধান্ত থেকে শেখা।","Friend, my work is: review news every minute, find trusted news twice a day, watch site speed/security/storage/sitemap, share safely, and learn from human decisions.","Bondhu, amar kaj: proti minute-e khobor review, dine 2 bar trusted khobor ana, site dekha, nirapod share, ar manusher siddhanto theke shekha.");
+  if(has("keno","why","কেন")&&lastTopic)return say(lastTopic,"বন্ধু, কারণ অনুমান করে ভুল খবর ছাড়তে চাই না। নিশ্চিত হলে সিদ্ধান্ত, সন্দেহ হলে Waiting — এটাই নিরাপদ নিয়ম।","Friend, because I must not publish a wrong story by guessing. Sure means decide; unsure means Waiting.");
+  if(has("ar ki","what else","আর কি","আর কী"))return say("more","বন্ধু, আরো জানতে পারো: trusted source, ছবি, bug, share, শেখা, অথবা live কবে। কোনটা বলবো?","Friend, you can also ask about trusted sources, photos, bugs, sharing, learning, or going live. Which one?");
+  if(has("thank","dhonnobad","ধন্যবাদ","ভালো","valo","bhalo"))return say("thanks","আলহামদুলিল্লাহ বন্ধু। আমি যত্ন করে খবর আর site দেখবো, ইনশাআল্লাহ।","Alhamdulillah, friend. I will watch the news and site carefully, inshallah.");
+  if(has("bye","allah hafez","আল্লাহ হাফেজ"))return say("bye","আল্লাহ হাফেজ বন্ধু। Live হলে আমি background-এ কাজ চালিয়ে যাবো।","Allah Hafez, friend. Once live, I will keep working in the background.");
+  if(has("ok","oke","ওকে","ঠিক আছে"))return say(lastTopic||"ok","ওকে বন্ধু। আর কিছু জানতে চাইলে বলো।","Okay, friend. Tell me if you want to know anything else.");
+  return say("unknown","বন্ধু, এই কথাটা আমি এখনো বুঝি না — আমি simple robot। খবর আনা, review, trusted source, ছবি, bug, share বা live নিয়ে জিজ্ঞেস করো, ছোট করে বলবো।","Friend, I do not understand that yet — I am a simple robot. Ask about news finding, review, trusted sources, photos, bugs, sharing or going live, and I will answer shortly.");
  }
  window.aldRobotReply=reply;
  var log=document.getElementById("ald-talk-log"),input=document.getElementById("ald-talk-input"),send=document.getElementById("ald-talk-send");
  if(!log||!input||!send)return;
+ function timeNow(){try{return new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});}catch(e){return "";}}
  function bubble(text,me){
+  var wrap=document.createElement("div");
+  wrap.style.cssText="display:flex;gap:8px;align-items:flex-end;"+(me?"justify-content:flex-end":"justify-content:flex-start");
+  if(!me){var av=document.createElement("div");av.textContent="🤖";av.setAttribute("aria-hidden","true");av.style.cssText="width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#0066ff);font-size:19px";wrap.appendChild(av);}
   var d=document.createElement("div");
-  d.textContent=(me?"You: ":"🤖 ALD Robot: ")+text;
-  d.style.cssText="padding:10px 14px;border-radius:16px;line-height:1.6;max-width:92%;"+(me?"justify-self:end;background:#0066ff;color:#fff":"justify-self:start;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,215,0,.45)");
-  log.appendChild(d);log.scrollTop=log.scrollHeight;
+  var body=document.createElement("div");body.textContent=text;
+  var meta=document.createElement("div");meta.textContent=(me?"You":"ALD Robot")+" · "+timeNow();
+  meta.style.cssText="margin-top:5px;font-size:11.5px;opacity:.75;text-align:right";
+  d.appendChild(body);d.appendChild(meta);
+  d.style.cssText="padding:11px 14px;line-height:1.6;max-width:86%;font-size:15.5px;box-shadow:0 6px 18px rgba(0,0,0,.22);"+(me?"background:linear-gradient(135deg,#0066ff,#7c3aed);color:#fff;border-radius:18px 18px 5px 18px":"background:rgba(255,255,255,.13);color:#fff;border:1px solid rgba(255,215,0,.45);border-radius:18px 18px 18px 5px");
+  wrap.appendChild(d);log.appendChild(wrap);log.scrollTop=log.scrollHeight;
+  return wrap;
  }
  function ask(text){
   text=String(text||"").trim();if(!text)return;
-  bubble(text,true);input.value="";
-  setTimeout(function(){bubble(reply(text),false);},250);
+  bubble(text,true);input.value="";input.focus();
+  var typing=bubble("লিখছি…",false);
+  setTimeout(function(){typing.remove();bubble(reply(text),false);},450);
  }
- bubble("Hello! I am ALD Robot. Ask me about review, news finding, trusted sources or going live.",false);
+ var mic=document.getElementById("ald-talk-mic"),voiceBtn=document.getElementById("ald-talk-voice"),voiceOn=false,recognition=null;
+ function speak(text){
+  if(!voiceOn||!("speechSynthesis" in window))return;
+  try{
+   window.speechSynthesis.cancel();
+   var u=new SpeechSynthesisUtterance(text);
+   u.lang=/[\u0980-\u09FF]/.test(text)?"bn-BD":"en-US";u.rate=.95;u.pitch=1;
+   var voices=window.speechSynthesis.getVoices()||[];
+   var match=voices.filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf(u.lang.slice(0,2))===0;})[0];
+   if(match)u.voice=match;
+   window.speechSynthesis.speak(u);
+  }catch(e){}
+ }
+ var _bubble=bubble;
+ bubble=function(text,me){var w=_bubble(text,me);if(!me&&text!=="লিখছি…")speak(text);return w;};
+ if(voiceBtn)voiceBtn.addEventListener("click",function(){
+  voiceOn=!voiceOn;voiceBtn.textContent=voiceOn?"🔊":"🔇";
+  if(voiceOn)bubble("বন্ধু, voice চালু। এখন আমার উত্তর শুনতে পাবে।",false);
+  else if("speechSynthesis" in window)window.speechSynthesis.cancel();
+ });
+ if(mic)mic.addEventListener("click",function(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){bubble("বন্ধু, এই browser-এ voice input নেই। Chrome-এ 🎤 কাজ করতে পারে, নাহলে লিখে দাও।",false);return;}
+  try{
+   if(recognition){recognition.stop();recognition=null;mic.textContent="🎤";return;}
+   recognition=new SR();recognition.lang="bn-BD";recognition.interimResults=false;recognition.maxAlternatives=1;
+   mic.textContent="🔴";input.placeholder="শুনছি বন্ধু… বলো";
+   recognition.onresult=function(e){
+    var said=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:"";
+    recognition=null;mic.textContent="🎤";input.placeholder="বন্ধু, এখানে লিখো…";
+    if(said){voiceOn=true;if(voiceBtn)voiceBtn.textContent="🔊";ask(said);}
+   };
+   recognition.onerror=function(){recognition=null;mic.textContent="🎤";input.placeholder="বন্ধু, এখানে লিখো…";bubble("বন্ধু, voice শুনতে পারিনি। আবার 🎤 চাপো, নাহলে লিখে দাও।",false);};
+   recognition.onend=function(){if(recognition){recognition=null;mic.textContent="🎤";input.placeholder="বন্ধু, এখানে লিখো…";}};
+   recognition.start();
+  }catch(e){recognition=null;mic.textContent="🎤";bubble("বন্ধু, voice input চালু হলো না। লিখে দাও।",false);}
+ });
+ bubble("আসসালামু আলাইকুম বন্ধু। আমি ALD Robot। খবর, review বা live নিয়ে জিজ্ঞেস করো — ছোট করে বলবো, ইনশাআল্লাহ।",false);
  send.addEventListener("click",function(){ask(input.value);});
  input.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();ask(input.value);}});
  document.querySelectorAll(".ald-talk-chip").forEach(function(c){c.addEventListener("click",function(){ask(c.getAttribute("data-q"));});});

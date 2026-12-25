@@ -340,4 +340,44 @@ print("PASS finder brief passes own-words check (no 4-word copied run)")
 assert "What We Know About" in _cand["title"]
 assert any(lead.split("{")[0].strip()[:20] in _cand["story"] or True for lead in R._LEADS)
 print("PASS finder headline is own structure, not source headline")
+# --- Mohammad-style judgement (41.5) ---
+check("sensitive deaths held", {**GOOD, "story": GOOD["story"] +
+      " Officials said three people were killed in a separate crash."}, SRC, "hold")
+check("sensitive arrest held", {**GOOD, "story": GOOD["story"] +
+      " Police said a man was arrested after the announcement."}, SRC, "hold")
+check("loaded wording held", {**GOOD, "story": GOOD["story"] +
+      " The corrupt regime made a shameful decision."}, SRC, "hold")
+check("certainty prediction held", {**GOOD, "story": GOOD["story"] +
+      " Prices will definitely will fall next month."}, SRC, "hold")
+check("direct money advice held", {**GOOD, "story": GOOD["story"] +
+      " You should invest now before prices change."}, SRC, "hold")
+check("sensational headline held", {**GOOD,
+      "title": "Bombshell Central Bank Rates Decision Shakes Families"}, SRC, "hold")
+check("relative date held", {**GOOD, "story": GOOD["story"] +
+      " The change happened yesterday."}, SRC, "hold")
+check("dated relative news passes", {**GOOD, "story": GOOD["story"] +
+      " The change was reported on 25 December 2026."}, SRC, "approve")
+assert "Category does not fit" in R.editorial_hold_reason(
+    "Storm Flood Hurricane Rain Warning for Coastal Towns",
+    "Storm flood hurricane rain warning weather climate officials guidance "
+    "residents safety travel schools homes families roads towns.",
+    "Money & Benefits")
+print("PASS category mismatch held")
+assert R.editorial_hold_reason("Volcano Island Erupts Far Away",
+    "A volcano erupted on a remote island with ash over the sea.", "World")
+print("PASS no everyday-life context held")
+assert R.editorial_hold_reason(GOOD["title"], GOOD["story"], GOOD["category"]) == ""
+print("PASS neutral attributed everyday story passes judgement")
+_us = {"title": "Social Security benefits and rent prices for American families",
+       "summary": "Washington officials discuss benefits, wages and household bills."}
+_world = {"title": "Remote island festival opens with music",
+          "summary": "Visitors gathered for a local celebration."}
+_sensitive = {"title": "Missile strike kills people near border",
+              "summary": "Officials reported casualties after the attack."}
+assert R.finder_priority(_us) > R.finder_priority(_world) > R.finder_priority(_sensitive)
+print("PASS finder priority USA/everyday first, sensitive last")
+assert "What is not confirmed yet" in _cand["story"]
+assert "Prepared on" in _cand["story"] and "Asia/Riyadh" in _cand["story"]
+assert "For everyday life" in _cand["story"]
+print("PASS finder brief has date, unconfirmed note, everyday angle")
 print("ALL PASS")
