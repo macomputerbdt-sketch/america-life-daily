@@ -127,6 +127,17 @@ date, attribution, what is not confirmed yet, the everyday-life angle, and an
 update/correction line. This still cannot read meaning like Mohammad: when
 the rules cannot tell, it holds and says why.
 
+Auto-merge rule (41.5): one ALD Robot, all rules merged in one place.
+Same core event is not automatically thrown away: exact duplicate (same
+source, same headline/story, no new fact) rejects; same event WITH a genuine
+new fact (new number, update/latest/confirmed marker, new named place/person
+in the headline) is held as an AUTO-MERGE candidate so a human can merge the
+new fact into the existing story instead of publishing a second copy. The
+robot never merges into a published story by itself and never approves a
+merge candidate alone. Finder corroboration is the same rule: two trusted
+sources about one event are merged into ONE brief, conflicting figures are
+flagged as not confirmed, never averaged or guessed.
+
 Limits (honest): rules cannot prove a story is true, cannot judge photo
 ownership, and cannot read meaning like a person. That is why uncertain
 items are held, never approved.
@@ -831,6 +842,40 @@ def finder_priority(item):
         score -= 10  # brought only to Waiting, judged last, held for human
     return score
 
+UPDATE_MARKERS = ["update", "updated", "latest", "now confirmed", "confirmed",
+                  "revised", "new figures", "rose to", "fell to", "increased to",
+                  "decreased to", "announced", "officials now say"]
+def auto_merge_candidate(title, story, other_title, other_story):
+    """Same core event + genuine new fact => merge candidate, not duplicate.
+    Returns a short reason string or ''. Exact repeats return '' (reject)."""
+    mine_t, other_t = set(words(title)), set(words(other_title))
+    if not mine_t or not other_t:
+        return ""
+    title_overlap = len(mine_t & other_t) / max(1, min(len(mine_t), len(other_t)))
+    my_ent = entities(title + " " + story)
+    other_ent = entities(other_title + " " + other_story)
+    shared_ent = my_ent & other_ent
+    entity_overlap = len(shared_ent) / max(1, min(len(my_ent), len(other_ent)))
+    same_event = (title_overlap >= 0.5 and (shared_ent or title_overlap >= 0.75)) or \
+        (len(shared_ent) >= 2 and entity_overlap >= 0.5 and title_overlap >= 0.35)
+    if not same_event:
+        return ""
+    new_numbers = numbers_in(title + " " + story) - numbers_in(other_title + " " + other_story)
+    new_title_entities = entities(title) - other_ent
+    low = (title + " " + story).lower()
+    has_update = any(m in low for m in UPDATE_MARKERS)
+    signals = []
+    if new_numbers:
+        signals.append("new number")
+    if has_update:
+        signals.append("update marker")
+    if new_title_entities and (new_numbers or has_update):
+        signals.append("new named detail")
+    if not signals:
+        return ""
+    return "Auto-merge candidate (same core event, " + ", ".join(signals) + \
+        ") - merge new fact into existing story, human check"
+
 def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=None):
     """Return (verdict, reason). verdict: approve / reject / hold."""
     if not isinstance(sub, dict) or not all(
@@ -907,6 +952,10 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
         if norm_url(source) and norm_url(source) == norm_url(a.get("source_url")):
             return "reject", "Duplicate of already-published story"
         _other_title = a.get("title") or ""
+        _other_story = a.get("story") or a.get("excerpt") or ""
+        _merge = auto_merge_candidate(title, story, _other_title, _other_story)
+        if _merge:
+            return "hold", _merge
         if SequenceMatcher(None, title.lower(), _other_title.lower()).ratio() >= _dup_threshold:
             return "reject", "Duplicate of already-published story"
         _other_title_words = set(words(_other_title))
@@ -1176,7 +1225,13 @@ def compose_candidate(item, others):
     if headline.lower() == item["title"].strip().lower():
         return None
     who = ", ".join(ents) if ents else "officials and local authorities"
-    figures = ("Numbers appearing in the reporting include " + ", ".join(nums)
+    _all_nums = [numbers_in(item["title"] + " " + item.get("summary", ""))]
+    _all_nums += [numbers_in(o["title"] + " " + o.get("summary", "")) for o in others]
+    _conflict = len({tuple(sorted(x)) for x in _all_nums if x}) > 1
+    figures = ("Figures differ between sources and are not confirmed yet, "
+               "so this brief does not choose one number over another. "
+               if _conflict else
+               "Numbers appearing in the reporting include " + ", ".join(nums)
                + ", though each figure still needs official confirmation. "
                if nums else
                "The short reports checked gave no confirmed figure, so this "
@@ -1186,7 +1241,7 @@ def compose_candidate(item, others):
         _LEADS[pick].format(who=who, topic=topic_text) + " "
         f"ALD Robot checked this against reporting from {' and '.join(names)}, "
         f"and the same core event appears in more than one trusted source, "
-        f"which is why this brief was prepared. {figures}"
+        f"which is why the sources were auto-merged into one brief. {figures}"
         f"{_CAUTIONS[pick]} What is not confirmed yet is any detail beyond "
         f"the two-source core event above. {_CATEGORY_ANGLE[cat]} "
         f"Prepared on {date.today().strftime('%d %B %Y')} Asia/Riyadh time. "

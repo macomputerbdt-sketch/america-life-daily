@@ -380,4 +380,27 @@ assert "What is not confirmed yet" in _cand["story"]
 assert "Prepared on" in _cand["story"] and "Asia/Riyadh" in _cand["story"]
 assert "For everyday life" in _cand["story"]
 print("PASS finder brief has date, unconfirmed note, everyday angle")
+# --- auto-merge rule (41.5) ---
+assert R.auto_merge_candidate(
+    "Washington Officials Update Rates to 6 Percent for Families",
+    "Latest update: Washington officials now confirmed rates rose to 6 percent.",
+    "Washington Officials Hold Rates at 5 Percent",
+    "Washington officials held rates at 5 percent for families.")
+print("PASS auto-merge same event with new number/update")
+assert not R.auto_merge_candidate(
+    "Washington Officials Hold Rates at 5 Percent",
+    "Washington officials held rates at 5 percent for families.",
+    "Washington Officials Hold Rates at 5 Percent",
+    "Washington officials held rates at 5 percent for families.")
+print("PASS exact repeat is not auto-merge")
+check2("auto-merge candidate held not rejected",
+       {**GOOD, "title": "Washington Officials Update Borrowing Costs to 6 Percent",
+        "story": GOOD["story"] + " Latest update: Washington officials now confirmed the rate rose to 6 percent."},
+       _core, SRC, "hold")
+assert "auto-merged into one brief" in _cand["story"]
+print("PASS finder sources auto-merged into one brief")
+_conflict_cand = R.compose_candidate(_items[0], [{**_other,
+    "summary": "A storm brought flooding to Valencia roads, with warnings for 90 towns."}])
+assert _conflict_cand and "Figures differ between sources" in _conflict_cand["story"]
+print("PASS conflicting figures flagged, not guessed")
 print("ALL PASS")
