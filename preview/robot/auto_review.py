@@ -210,9 +210,39 @@ TRUSTED = set().union(*SOURCE_TIERS.values())
 STATE_MEDIA = {"xinhuanet.com", "news.cn", "cgtn.com", "tass.com",
                "rt.com", "sputniknews.com", "presstv.ir", "spa.gov.sa",
                "globaltimes.cn", "chinadaily.com.cn"}
-CATEGORIES = {"money", "jobs", "weather", "health", "consumer", "world",
-              "others", "money & benefits", "jobs & immigration",
-              "weather & health", "consumer alerts", "top headlines"}
+# Site stores category slugs (money-benefits); contributors/finder may
+# send labels (Money & Benefits) or plain words (economy). Map every
+# known form to the site slug so a good story is never held only for
+# "Unknown category" (Version 44).
+CATEGORY_ALIASES = {
+    "money-benefits": "money-benefits", "money & benefits": "money-benefits",
+    "money and benefits": "money-benefits", "money": "money-benefits",
+    "benefits": "money-benefits", "economy": "money-benefits",
+    "economic": "money-benefits", "business": "money-benefits",
+    "finance": "money-benefits", "financial": "money-benefits",
+    "jobs-immigration": "jobs-immigration",
+    "jobs & immigration": "jobs-immigration",
+    "jobs and immigration": "jobs-immigration", "jobs": "jobs-immigration",
+    "job": "jobs-immigration", "immigration": "jobs-immigration",
+    "weather-health": "weather-health", "weather & health": "weather-health",
+    "weather and health": "weather-health", "weather": "weather-health",
+    "health": "weather-health",
+    "consumer-alerts": "consumer-alerts", "consumer alerts": "consumer-alerts",
+    "consumer": "consumer-alerts", "consumer alert": "consumer-alerts",
+    "top-headlines": "top-headlines", "top headlines": "top-headlines",
+    "headlines": "top-headlines", "top stories": "top-headlines",
+    "world": "world", "international": "world", "global": "world",
+    "others": "others", "other": "others", "general": "others",
+    "news": "others", "community": "others",
+}
+CATEGORIES = set(CATEGORY_ALIASES)
+
+def normalize_category(value):
+    """Site slug for a category in any known form, else ''."""
+    key = re.sub(r"[\s_]+", " ", str(value or "").strip().lower())
+    key = key.replace(" - ", "-").strip(" .")
+    return CATEGORY_ALIASES.get(key, "") or \
+        CATEGORY_ALIASES.get(key.replace(" ", "-"), "")
 SPAM = ["casino", "betting", "viagra", "crypto giveaway", "earn money fast",
         "work from home and earn", "click here to buy", "limited offer buy",
         "free iphone", "lottery winner", "send bitcoin", "investment guaranteed",
@@ -1004,7 +1034,7 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
         return "hold", "Robot-found news without two-source check"
     if len(title) < 15 or len(story) < 250:
         return "hold", "Too short to verify safely"
-    if (sub.get("category") or "").strip().lower() not in CATEGORIES:
+    if not normalize_category(sub.get("category")):
         return "hold", "Unknown category"
 
     # Duplicate training: canonical source, headline, story phrases,
@@ -1467,6 +1497,14 @@ def run_once(learning, learned_approved, held_ids):
             seen.append(sub)
             if verdict == "hold" and sub.get("id"):
                 held_ids.add(sub["id"])  # do not re-judge every minute
+        if LIVE and verdict == "hold" and isinstance(sub, dict) and sub.get("id"):
+            try:
+                # Hold goes to the Admin Hold folder with its reason,
+                # out of Waiting (Version 43).
+                rpc("ald_robot_hold", {"p_token": TOKEN, "p_id": sub["id"],
+                                       "p_note": redact_secrets(reason)})
+            except Exception:
+                print(f"{ROBOT_NAME}: BUG hold record failed, item left pending")
         if LIVE and verdict in ("approve", "reject"):
             try:
                 # ald_robot_decide records decided_by='ALD Robot' in Admin
