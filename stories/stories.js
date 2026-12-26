@@ -901,3 +901,28 @@ if(startSlug&&bySlug(startSlug))openStory(startSlug,false);
 
 /* 9.47 copyright year auto-updates every year */
 document.querySelectorAll('.copyright').forEach(function(e){e.textContent='© '+new Date().getFullYear()+' America Life Daily — Stories. All rights reserved.';});
+
+/* 9.89 small Submit icon like News, hides on scroll down */
+(function(){
+  if(document.querySelector('.ald-stories-submit-fab'))return;
+  var fab=document.createElement('button');fab.type='button';
+  fab.className='ald-stories-submit-fab notranslate';fab.id='ald-stories-submit-fab';
+  fab.setAttribute('aria-label','Submit Your Story');fab.title='Submit Your Story';
+  fab.innerHTML='<span aria-hidden="true">\u270e</span>';
+  document.body.appendChild(fab);
+  fab.addEventListener('click',function(){
+    if(window.aldOpenSubmit)window.aldOpenSubmit();
+    else{var d=document.getElementById('submit-dlg');if(d&&d.showModal)d.showModal();}
+  });
+  var timer=null,lastY=window.scrollY||0;
+  function schedule(){clearTimeout(timer);timer=setTimeout(function(){fab.classList.add('ald-submit-mini');},6000);}
+  function show(){fab.classList.remove('ald-submit-hidden');fab.classList.remove('ald-submit-mini');schedule();}
+  schedule();
+  fab.addEventListener('mouseenter',show);fab.addEventListener('focus',show);
+  window.addEventListener('scroll',function(){
+    var y=window.scrollY||0;
+    if(y>lastY+8&&y>80){fab.classList.add('ald-submit-hidden');clearTimeout(timer);}
+    else if(y<lastY-8){show();}
+    lastY=y;
+  },{passive:true});
+})();
