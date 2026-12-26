@@ -573,13 +573,33 @@ def photo_problems(sub, title, story, learning=None):
     return "Photo licence/credit not stated"
 
 def rpc(name, payload):
-    req = urllib.request.Request(
-        f"{SUPABASE_URL}/rest/v1/rpc/{name}",
-        data=json.dumps(payload).encode(),
-        headers={"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}",
-                 "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read() or b"null")
+    # Version 9.9.2: large RPC replies (pending/approved with photos)
+    # were dying with IncompleteRead, so the robot saw no pending
+    # news and never reviewed/published. Ask for identity encoding,
+    # decompress gzip if sent anyway, and retry once on a dropped
+    # connection.
+    last = None
+    for _attempt in range(2):
+        req = urllib.request.Request(
+            f"{SUPABASE_URL}/rest/v1/rpc/{name}",
+            data=json.dumps(payload).encode(),
+            headers={"apikey": SUPABASE_KEY,
+                     "Authorization": f"Bearer {SUPABASE_KEY}",
+                     "Content-Type": "application/json",
+                     "Accept-Encoding": "identity"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                raw = r.read()
+            if raw[:2] == b"\x1f\x8b":
+                raw = gzip.decompress(raw)
+            return json.loads(raw or b"null")
+        except Exception as exc:
+            last = exc
+            if type(exc).__name__ not in ("IncompleteRead",
+                                          "RemoteDisconnected",
+                                          "ConnectionResetError"):
+                raise
+    raise last
 
 def _source_variants(url):
     """Alternate trusted URLs to try when a source blocks the robot (66)."""
@@ -1846,8 +1866,7 @@ def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
             # uploaded again by the all-day finder (Version 45 SQL adds
             # status='hold' rows to this token-gated list).
             try:
-                known += rpc("ald_robot_learning_data",
-                             {"p_token": TOKEN}) or []
+                known += _learning_rows()
             except Exception:
                 pass
     all_items = sorted(all_items, key=finder_priority, reverse=True)
@@ -1916,10 +1935,21 @@ def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
     return submitted
 
 
+def _learning_rows():
+    """Learning rows; live function may take p_key instead of p_token."""
+    for payload in ({"p_token": TOKEN}, {"p_key": TOKEN}):
+        try:
+            rows = rpc("ald_robot_learning_data", payload)
+            if isinstance(rows, list):
+                return rows
+        except Exception:
+            continue
+    return []
+
 def _fetch_learning():
     """Human-decision history for self-learning; empty if SQL not run yet."""
     try:
-        rows = rpc("ald_robot_learning_data", {"p_token": TOKEN}) or []
+        rows = _learning_rows()
     except Exception:
         return train_learning([]), [], []
     profile = train_learning(rows)
