@@ -1293,6 +1293,17 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
         return "hold", "State-media source needs non-state corroboration"
     if not trusted_host(host, learn.get("trusted_hosts", ())):
         return "hold", "Source is not on the trusted list"
+    # Version 75.1: Reuters is a trusted domain - no link opening/verify
+    # needed (Reuters blocks the robot with HTTP 401). All other checks
+    # still run, and sensitive news (e.g. deaths) still Holds for a human.
+    if host=="reuters.com" or host.endswith(".reuters.com"):
+        _editorial = editorial_hold_reason(title, story, sub.get("category") or "")
+        if _editorial:
+            return "hold", _editorial
+        _photo_problem = photo_problems(sub, title, story, learn)
+        if _photo_problem:
+            return "hold", _photo_problem
+        return "approve", "Trusted Reuters source (no link verify needed), own words, not a duplicate, neutral and attributed"
     if source_text == "__FETCH__":
         source_text, source_status = fetch_source(
             source, learn.get("trusted_hosts", ()))

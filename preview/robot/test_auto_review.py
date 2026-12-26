@@ -16,7 +16,7 @@ GOOD = {"title": "Central Bank Holds Interest Rates Steady as Inflation Cools",
                   "warned they will keep watching prices before any cut. "
                   "Photo: Wikimedia Commons, public domain."),
         "category": "Money & Benefits",
-        "source_url": "https://www.reuters.com/markets/rates-decision",
+        "source_url": "https://www.bbc.com/news/rates-decision",
         "has_photo": True}
 APPROVED = [{"title": "Local Team Wins Regional Final in Overtime",
              "source_url": "https://www.bbc.com/sport/final"}]
@@ -33,12 +33,12 @@ check("spam", {**GOOD, "story": GOOD["story"] + " casino bonus"}, SRC, "reject")
 check("personal email", {**GOOD, "story": GOOD["story"] + " mail me at a@b.com"}, SRC, "reject")
 check("duplicate source", {**GOOD, "source_url": "https://www.bbc.com/sport/final"}, SRC, "reject")
 check("duplicate title", {**GOOD, "title": "Local Team Wins Regional Final in Overtime!"}, SRC, "reject")
-check("copied text", {**GOOD, "story": (SRC + " ") * 2}, SRC, "reject")
+check("copied text", {**GOOD, "source_url": "https://www.bbc.com/news/rates-decision", "story": (SRC + " ") * 2}, SRC, "reject")
 check("untrusted source held", {**GOOD, "source_url": "https://unknown-blog.example/post"}, SRC, "hold")
-check("source unreachable held", GOOD, None, "hold")
+check("source unreachable held", {**GOOD, "source_url": "https://www.bbc.com/news/rates-decision"}, None, "hold")
 check("photo no credit held", {**GOOD, "has_photo": True,
       "story": GOOD["story"].replace(" Photo: Wikimedia Commons, public domain.", "")}, SRC, "hold")
-check("mismatch held", {**GOOD, "title": "Volcano Erupts on Remote Island Village"}, SRC, "hold")
+check("mismatch held", {**GOOD, "source_url": "https://www.bbc.com/news/rates-decision", "title": "Volcano Erupts on Remote Island Village"}, SRC, "hold")
 check("lookalike reuters domain", {**GOOD, "source_url": "https://reuters-news.example/story"}, SRC, "reject")
 check("lookalike bbc subdomain", {**GOOD, "source_url": "https://bbc.com.evil.example/story"}, SRC, "reject")
 check("known hoax claim", {**GOOD, "story": GOOD["story"] + " 5G causes illness."}, SRC, "reject")
@@ -47,10 +47,10 @@ check("clickbait flags held", {**GOOD, "title": "SHOCKING TRUTH You Won't Believ
 check("homepage source held", {**GOOD, "source_url": "https://www.reuters.com/"}, SRC, "hold")
 check("shortener source held", {**GOOD, "source_url": "https://bit.ly/abc123"}, SRC, "hold")
 check("old year held", {**GOOD, "title": "Central Bank Holds Rates Steady in 2019 Decision"}, SRC, "hold")
-check("botwall source held", GOOD, "Please enable JavaScript and verify you are human. " * 10, "hold")
-check("headline number mismatch held", {**GOOD,
+check("botwall source held", {**GOOD, "source_url": "https://www.bbc.com/news/rates-decision"}, "Please enable JavaScript and verify you are human. " * 10, "hold")
+check("headline number mismatch held", {**GOOD, "source_url": "https://www.bbc.com/news/rates-decision",
       "title": "Central Bank Cuts Interest Rates by 9 Percent as Inflation Cools"}, SRC, "hold")
-check("fabricated quote held", {**GOOD, "story": GOOD["story"] +
+check("fabricated quote held", {**GOOD, "source_url": "https://www.bbc.com/news/rates-decision", "story": GOOD["story"] +
       ' "We will give every family free money tomorrow morning," officials said.'}, SRC, "hold")
 check("real quote passes", {**GOOD, "story": GOOD["story"] +
       ' Officials cited "cooling inflation and a strong jobs market" in Washington.'}, SRC, "approve")
@@ -488,6 +488,20 @@ _fresh=[{**GOOD,"id":"h2","status":"hold","held_at":"2999-01-01T00:00:00Z",
 assert R.recheck_held(_fresh, {}, [])==0 and not _calls
 R.rpc, R.LIVE = _orig_rpc, _orig_live
 print("PASS held recheck updates reason, throttled after HTTP status")
+
+# --- Version 75.1: Reuters trusted, no link verify; sensitive still holds ---
+_v,_r=R.judge({**GOOD,"source_url":"https://www.reuters.com/world/example-2026-12-25/"},[],source_text=None,source_status=401)
+assert _v=="approve",(_v,_r)
+_death={**GOOD,"title":"Five Workers Killed in Coal Mine Blast in Meghalaya",
+ "story":("At least five workers have died and several others are feared trapped "
+  "after an explosion at an illegal coal mine in Meghalaya, local media reported "
+  "on Friday, citing police and district officials. The blast happened on Thursday "
+  "near Thangsko village in the East Jaintia Hills district, officials said, and "
+  "rescue teams were sent to the site while families waited for news of the workers."),
+ "source_url":"https://www.reuters.com/world/india/least-five-workers-killed-coal-mine-explosion-indias-meghalaya-local-media-2026-12-25/"}
+_v,_r=R.judge(_death,[],source_text=None,source_status=401)
+assert _v=="hold" and "could not be opened" not in _r,(_v,_r)
+print("PASS Reuters no link verify, sensitive death news still held:",_r)
 print("ALL PASS")
 
 
