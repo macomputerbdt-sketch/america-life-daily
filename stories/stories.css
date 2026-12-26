@@ -391,3 +391,14 @@ body.islamic-view .allstories,body.islamic-view .browse-box,body.islamic-view .a
 .filter-heading p{margin:0 0 13px;color:#e8f3e4}
 .filter-heading .back-all{background:#c9a227;color:#17301f;border:0;border-radius:999px;
  padding:10px 20px;font-weight:900;cursor:pointer;font-size:14.5px}
+
+/* 9.61 Story of the Day big featured (full width, big photo + title) */
+.featured{grid-template-columns:1fr}
+#story-of-day{padding:26px}
+#story-of-day .ph{margin:-26px -26px 18px}
+#story-of-day .ph img{height:340px;max-height:340px}
+#story-of-day h2{font-size:38px;line-height:1.15}
+#story-of-day p{font-size:17px}
+#story-of-day .flabel{font-size:14px}
+@media(max-width:640px){#story-of-day{padding:20px}#story-of-day .ph{margin:-20px -20px 14px}
+ #story-of-day .ph img{height:230px;max-height:230px}#story-of-day h2{font-size:29px}}
