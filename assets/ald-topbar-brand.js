@@ -188,7 +188,7 @@
     var f=document.querySelector('footer'); if(!f)return false;
     var d=document.createElement('div');
     d.id='ald-version-bottom'; d.className='notranslate'; d.setAttribute('translate','no');
-    d.textContent='Version 96';
+    d.textContent='Version 97';
     d.style.cssText='text-align:center;font:10px Arial,sans-serif;opacity:.55;padding:6px 0 10px';
     f.appendChild(d); return true;
   }
@@ -315,7 +315,7 @@
           e.textContent=line+' ';
           var v=document.createElement('span');
           v.className='ald-version-beside notranslate';v.setAttribute('translate','no');
-          v.textContent='· Version 96';
+          v.textContent='· Version 97';
           v.style.cssText='font-size:10px;opacity:.55;white-space:nowrap';
           e.appendChild(v);
         }
@@ -379,4 +379,50 @@
     {childList:true,subtree:true,characterData:true,
      attributes:true,attributeFilter:['title']});}catch(e){}
   setInterval(apply,1000);
+}catch(e){}})();
+
+
+/* Version 97 live: needed Stories updates brought to News.
+   (1) Stories button guaranteed in the News top bar: Tanvir's
+   screenshot showed ALD + Search + Categories with no Stories.
+   If the link is missing it is recreated beside ALD; it is pinned,
+   always visible (never hidden/dimmed), dark/light safe, and the
+   mobile nav starts from the left so centred overflow cannot clip
+   ALD/Stories off-screen. (2) Bell rule from 96 stays: once
+   notifications are on, the white bell button is removed totally.
+   Translate files and Stories site untouched. */
+(function(){try{
+  var st=document.createElement('style');
+  st.textContent=
+    '#ald-topbar-stories{display:inline-flex!important;visibility:visible!important;opacity:1!important;position:sticky!important;z-index:5!important;flex:none!important;align-items:center;white-space:nowrap}' +
+    '@media(max-width:900px){nav.cats .wrap{justify-content:flex-start!important}}';
+  document.head.appendChild(st);
+  function place(){
+    var wrap=document.querySelector('nav.cats .wrap'); if(!wrap)return false;
+    var brand=document.getElementById('ald-topbar-brand');
+    var s=document.getElementById('ald-topbar-stories');
+    if(!s){
+      var links=wrap.querySelectorAll('a');
+      for(var i=0;i<links.length;i++){
+        var href=links[i].getAttribute('href')||'';
+        if(href==='/stories/'||href==='stories/'||/\/stories\/?$/.test(href)){s=links[i];break;}
+      }
+    }
+    if(!s){
+      s=document.createElement('a');
+      s.href='/stories/'; s.textContent='\uD83D\uDCD6 Stories';
+    }
+    s.id='ald-topbar-stories';
+    s.removeAttribute('hidden'); s.style.display='inline-flex';
+    if(brand){
+      if(brand.nextSibling!==s)wrap.insertBefore(s,brand.nextSibling);
+      s.style.left=(brand.offsetWidth+10)+'px';
+    }else if(s.parentNode!==wrap){
+      wrap.insertBefore(s,wrap.firstChild);
+    }
+    return true;
+  }
+  place();
+  var n=0,t=setInterval(function(){n++;place();if(n>40)clearInterval(t);},250);
+  try{new MutationObserver(function(){place();}).observe(document.body,{childList:true,subtree:true});}catch(e){}
 }catch(e){}})();
