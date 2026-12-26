@@ -820,3 +820,15 @@ html[data-theme="light"] .storypage p,html[data-theme="light"] .storypage li,htm
 .mini-actions .iconbtn{padding:7px 11px;font-size:13px}
 #reader .r-tools #r-save.saved,#reader .r-tools #r-share{background:linear-gradient(135deg,#f6c945,#e8a90c)!important;color:#14213d!important;border-color:#c47f02!important}
 #reader .r-tools button{display:inline-flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+
+/* 9.91.14 TOP BAR LOCK (Tanvir): home AND every story page show ALL
+   top buttons in ONE row that scrolls sideways as a whole.
+   LOCKED RULE — never wrap the row, never hide Saved/logo/Categories
+   on small screens, never remove a button from story pages. */
+.top .bar{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.top .bar::-webkit-scrollbar{display:none}
+.top .bar>*{flex:0 0 auto!important}
+.top .bar .spacer{flex:1 0 4px!important}
+.top .bar .logo{display:flex!important}
+.top .bar #top-saved{display:inline-block!important}
+.top .catpanel{position:fixed!important;top:52px;right:12px;left:auto;z-index:70;max-height:calc(100svh - 64px);overflow:auto}
