@@ -1,4 +1,4 @@
-/* ALD Robot secret guard — SEPARATE FILE (Version 41.16 live (secret guard 41.15, anti-hacker 41.16)).
+/* ALD STAFF secret guard — SEPARATE FILE (Version 41.16 live (secret guard 41.15, anti-hacker 41.16)).
    Tanvir's rule: the robot must NEVER reveal the site's secret/private
    information to anyone — not in chat, not by voice, not through the
    free AI, not in memory/reminders, not in review notes or logs.

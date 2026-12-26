@@ -1,7 +1,7 @@
-/* ALD Robot settings — SEPARATE FILE (Version 41.12 preview).
+/* ALD STAFF settings — SEPARATE FILE (Version 41.12 preview).
    Robot name change: owner may rename the robot in Admin. The name is
    saved ONLY in this browser on this device (localStorage), never sent
-   anywhere. Default name is "ALD Robot"; reset brings it back. A name
+   anywhere. Default name is "ALD STAFF"; reset brings it back. A name
    is display only — it gives the robot no new power, and review
    decisions will show "Review by <name>" when live.
    Safe-subset rule also lives here as data: the robot may only do the
@@ -10,7 +10,7 @@
    filling forms) for anyone. */
 (function(){
  "use strict";
- var NAME_KEY="ald-robot-name-v1", DEFAULT_NAME="ALD Robot";
+ var NAME_KEY="ald-robot-name-v1", DEFAULT_NAME="ALD STAFF";
  var SAFE_SUBSET=[
   "Review submitted news: approve clear good, reject clear bad with reason, hold unsure",
   "Find trusted news twice a day and submit to Waiting (never publish directly)",
@@ -46,7 +46,7 @@
 
  function currentName(){
   try{
-   var v=window.localStorage.getItem(NAME_KEY)||"";
+   var v=window.localStorage.getItem(NAME_KEY)||""; if(v==="ALD Robot")v=""; /* Version 77: all robot name is ALD STAFF */
    var check=validateName(v);
    return check.ok?check.name:DEFAULT_NAME;
   }catch(e){return DEFAULT_NAME;}

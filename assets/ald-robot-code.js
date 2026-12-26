@@ -1,4 +1,4 @@
-/* ALD Robot safe coding help — SEPARATE FILE (Version 41.13 preview).
+/* ALD STAFF safe coding help — SEPARATE FILE (Version 41.13 preview).
    Teaches the robot coding help only: explain code in simple words,
    give small allowlisted examples, and check pasted code for danger.
    It NEVER runs/evals code, never inserts pasted code into the page,

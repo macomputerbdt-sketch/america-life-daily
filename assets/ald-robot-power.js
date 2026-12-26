@@ -1,4 +1,4 @@
-/* Version 46.2 preview: Admin one-click ALD Robot stop/start.
+/* Version 46.2 preview: Admin one-click ALD STAFF stop/start.
    Separate file: other Admin/robot/translate work must not touch this.
    One click only - no confirm box. Stop takes effect within a minute;
    the robot checks this switch every minute before finder + review. */
@@ -70,7 +70,7 @@ function init(){
  note=document.createElement("p");
  note.setAttribute("aria-live","polite");
  note.style.cssText="margin:0;color:#64748b;font-size:13.5px;line-height:1.55";
- note.textContent="One click stops or starts ALD Robot (finder + review). Takes effect within a minute. Waiting/Hold news stays safe.";
+ note.textContent="One click stops or starts ALD STAFF (finder + review). Takes effect within a minute. Waiting/Hold news stays safe.";
  card.appendChild(title);card.appendChild(statusEl);
  card.appendChild(btn);card.appendChild(note);
  var grid=sec.querySelector("div");

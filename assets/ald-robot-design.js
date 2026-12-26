@@ -1,4 +1,4 @@
-/* ALD Robot beautiful design — Version 41.10 preview.
+/* ALD STAFF beautiful design — Version 41.10 preview.
    Separate robot design file. Own graphics only (inline SVG mascot,
    ALD blue/red/gold). No logic change: chat/review/finder untouched,
    translate files untouched. Also places the robot folder section
@@ -7,7 +7,7 @@
 (function(){
   "use strict";
   var MASCOT =
-  '<svg class="ald-robot-mascot" viewBox="0 0 240 240" role="img" aria-label="ALD Robot">' +
+  '<svg class="ald-robot-mascot" viewBox="0 0 240 240" role="img" aria-label="ALD STAFF">' +
   '<defs><linearGradient id="aldBotBody" x1="0" y1="0" x2="0" y2="1">' +
   '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dbeafe"/></linearGradient>' +
   '<linearGradient id="aldBotFace" x1="0" y1="0" x2="0" y2="1">' +
@@ -36,7 +36,7 @@
     var d=document.createElement("div");
     d.className="ald-robot-hero";
     d.innerHTML=MASCOT+
-      '<div class="ald-robot-name">🤖 ALD Robot</div>'+
+      '<div class="ald-robot-name">🤖 ALD STAFF</div>'+
       '<p class="ald-robot-tag">বন্ধুর মতো কথা বলবে, খবর যাচাই করবে, সাইটের যত্ন নিবে — ইনশাআল্লাহ।</p>'+
       '<div class="ald-robot-pills">'+
       '<span class="green">● বন্ধুর মতো chat</span>'+
