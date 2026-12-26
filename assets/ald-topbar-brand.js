@@ -64,7 +64,7 @@
   var st=document.createElement('style');
   st.textContent=
     '.ald-lang{opacity:1!important;visibility:visible!important}'+
-    '.ald-lang-btn{position:relative;width:44px!important;height:44px!important;min-height:44px!important;background:#fff!important;border:none!important;opacity:1!important;transform:none!important;box-shadow:0 3px 12px rgba(20,33,61,.35)!important;display:grid!important;place-items:center}'+
+    '.ald-lang-btn{position:relative;width:28px!important;height:28px!important;min-height:28px!important;background:#fff!important;border:none!important;opacity:1!important;transform:none!important;box-shadow:0 3px 12px rgba(20,33,61,.35)!important;display:grid!important;place-items:center}'+
     '.ald-lang-btn.ald-lang-dim{opacity:1!important;transform:none!important}'+
     '.ald-lang-btn .ald-gmark{display:inline-flex;align-items:flex-start;line-height:1;pointer-events:none}'+
     '.ald-lang-btn .ald-gmark b{font:900 24px Arial,sans-serif;color:#4285f4}'+
@@ -146,4 +146,36 @@
     '@media(prefers-color-scheme:dark){html:not([data-theme="light"]) #ald-topbar-brand,html:not([data-theme="light"]) #ald-topbar-stories{box-shadow:none!important}}'+
     'nav.cats .wrap{align-items:center}';
   document.head.appendChild(st);
+}catch(e){}})();
+
+
+/* Version 87 live: translate + brightness small inside the top
+   date layout (Tanvir). Both options sit in the date bar itself,
+   small, no shadow under globe/bell/brightness. */
+(function(){try{
+  var st=document.createElement('style');
+  st.textContent=
+    '.topbar .wrap{align-items:center;flex-wrap:nowrap!important;gap:8px}' +
+    '.topbar #ald-today{white-space:nowrap}' +
+    '.topbar .ald-topbar-tools{margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex:none}' +
+    '.topbar .ald-theme-btn{position:static!important;width:28px!important;height:28px!important;min-height:28px!important;font-size:13px!important;box-shadow:none!important;opacity:1!important;transform:none!important}' +
+    '.topbar .ald-lang{position:relative!important;right:auto!important;left:auto!important;top:auto!important;display:inline-flex!important;align-items:center;gap:6px}' +
+    '.topbar .ald-lang-btn{width:28px!important;height:28px!important;min-height:28px!important;font-size:15px!important;box-shadow:none!important}' +
+    '.topbar #ald-bell{position:static!important;width:28px!important;height:28px!important;min-height:28px!important;font-size:14px!important;box-shadow:none!important;margin:0!important}' +
+    '.topbar .ald-lang-panel{top:34px!important}' +
+    '@media(max-width:640px){.topbar .wrap{justify-content:flex-start!important}.topbar .wrap>span:nth-child(2){display:none}}';
+  document.head.appendChild(st);
+  function place(){
+    var bar=document.querySelector('.topbar .wrap');
+    if(!bar)return false;
+    var tools=bar.querySelector('.ald-topbar-tools');
+    if(!tools){tools=document.createElement('span');tools.className='ald-topbar-tools notranslate';tools.setAttribute('translate','no');bar.appendChild(tools);}
+    var theme=document.querySelector('.ald-theme-btn');
+    var lang=document.querySelector('.ald-lang');
+    if(theme&&theme.parentNode!==tools)tools.appendChild(theme);
+    if(lang&&lang.parentNode!==tools)tools.appendChild(lang);
+    return !!(theme&&lang);
+  }
+  place();
+  var n=0,t=setInterval(function(){n++;if(place()&&n>10)clearInterval(t);if(n>40)clearInterval(t);},250);
 }catch(e){}})();
