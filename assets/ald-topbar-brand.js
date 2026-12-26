@@ -189,7 +189,7 @@
     var d=document.createElement('div');
     d.id='ald-version-bottom'; d.className='notranslate'; d.setAttribute('translate','no');
     d.textContent='Version 92';
-    d.style.cssText='text-align:center;font:12px Arial,sans-serif;opacity:.65;padding:10px 0 14px';
+    d.style.cssText='text-align:center;font:10px Arial,sans-serif;opacity:.55;padding:6px 0 10px';
     f.appendChild(d); return true;
   }
   place(); var n=0,t=setInterval(function(){n++;if(place()||n>20)clearInterval(t);},250);
