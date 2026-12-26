@@ -101,8 +101,54 @@ window.addEventListener('storage',function(e){
      localStorage keys + shared cookie (Path=/, both sites) + a marker
      in a dedicated Cache Storage bucket that is NOT versioned and is
      explicitly preserved by sw.js activate + ald-stories-update.js
-     purge. If any one survives, the others are restored from it. */
+     purge. If any one survives, the others are restored from it.
+     9.91.8 STRONGER (still asked each update): (1) cookie also set with
+     Domain=.americalifedaily.online — www and non-www are different
+     origins with separate localStorage, so a host-only cookie did not
+     carry sign-in between them; the domain cookie is read first on
+     either host and restores the rest. (2) FOURTH store: IndexedDB
+     marker (survives Cache Storage clears and SW updates). (3) Card
+     checks cache+IndexedDB fully before Google loads (no 1.2s race).
+     (4) Closing the card rests it 30 days and letting it time out
+     rests it 7 days, persisted in localStorage+cookie — a reader who
+     has not signed in is no longer asked again at every update. */
   var FLAG_CACHE='ald-signed-in-v1',FLAG_URL='/ald-signed-in';
+  var REST_KEY='ald-gonetap-rest-until';
+  function cookieDomain(){try{
+    return /(^|\.)americalifedaily\.online$/.test(location.hostname)
+      ? '; Domain=.americalifedaily.online' : '';}catch(e){return '';}}
+  function setCookie(name,val,maxAge){try{
+    var base=name+'='+val+'; Max-Age='+maxAge+'; Path=/; SameSite=Lax; Secure';
+    document.cookie=base;
+    var d=cookieDomain(); if(d)document.cookie=base+d;
+  }catch(e){}}
+  function idb(mode,fn){return new Promise(function(resolve){
+    try{
+      if(!window.indexedDB)return resolve(null);
+      var req=indexedDB.open('ald-signed-in-db',1);
+      req.onupgradeneeded=function(){try{req.result.createObjectStore('kv');}catch(e){}};
+      req.onerror=function(){resolve(null);};
+      req.onsuccess=function(){try{
+        var tx=req.result.transaction('kv',mode),st=tx.objectStore('kv');
+        var r=fn(st);
+        if(r){r.onsuccess=function(){resolve(r.result);};
+              r.onerror=function(){resolve(null);};}
+        tx.oncomplete=function(){try{req.result.close();}catch(e){}resolve(r?r.result:1);};
+        tx.onerror=function(){resolve(null);};
+      }catch(e){resolve(null);}};
+    }catch(e){resolve(null);}
+  });}
+  function restUntil(){try{
+    var a=+localStorage.getItem(REST_KEY)||0;
+    var m=document.cookie.match(/(?:^|; )ald_gonetap_rest=(\d+)/);
+    return Math.max(a,m?+m[1]:0);
+  }catch(e){return 0;}}
+  function setRest(days){try{
+    var until=Date.now()+days*86400000;
+    if(until<=restUntil())return;
+    try{localStorage.setItem(REST_KEY,String(until));}catch(e){}
+    setCookie('ald_gonetap_rest',String(until),days*86400);
+  }catch(e){}}
   function signed(){try{
     if(/(?:^|; )ald_google_signed=1(?:;|$)/.test(document.cookie))return true;
     return KEYS.some(function(k){return !!localStorage.getItem(k);})||
@@ -112,10 +158,11 @@ window.addEventListener('storage',function(e){
     KEYS.forEach(function(k){try{localStorage.setItem(k,'1');}catch(e){}});
     try{var r=JSON.parse(localStorage.getItem('ald-reader')||'null');
       if(r&&r.email)localStorage.setItem('ald-reader',JSON.stringify({name:r.name||''}));}catch(e){}
-    document.cookie='ald_google_signed=1; Max-Age=34560000; Path=/; SameSite=Lax; Secure';
+    setCookie('ald_google_signed','1',34560000);
     if(window.caches&&caches.open)caches.open(FLAG_CACHE).then(function(c){
       return c.put(FLAG_URL,new Response('1',{headers:{'Content-Type':'text/plain'}}));
     }).catch(function(){});
+    idb('readwrite',function(st){return st.put('1','signed');});
     if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
   }catch(e){}}
   window.__aldSigned=signed;
@@ -123,10 +170,15 @@ window.addEventListener('storage',function(e){
   /* Not in localStorage/cookie: check the persistent marker BEFORE
      ever showing the card (e.g. browser cleared one store, or an
      update purged caches). Card/GIS load below waits for this. */
-  var flagCheck=(window.caches&&caches.open)
+  if(restUntil()>Date.now())return; /* closed/timed out recently: rest */
+  var cacheCheck=(window.caches&&caches.open)
     ? caches.open(FLAG_CACHE).then(function(c){return c.match(FLAG_URL);})
         .then(function(hit){return !!hit;}).catch(function(){return false;})
     : Promise.resolve(false);
+  var idbCheck=idb('readonly',function(st){return st.get('signed');})
+    .then(function(v){return v==='1';}).catch(function(){return false;});
+  var flagCheck=Promise.all([cacheCheck,idbCheck])
+    .then(function(r){return r[0]||r[1];});
   /* Same session guard as News: closed/15s shown once per session,
      shared keys so closing on one site also rests it on the other. */
   try{
@@ -153,7 +205,8 @@ window.addEventListener('storage',function(e){
   function msg(t){var m=document.getElementById('ald-gonetap-optmsg');if(m)m.textContent=t;}
   function hide(){closed=true;box.hidden=true;if(window.__aldFixWidth)window.__aldFixWidth();}
   document.getElementById('ald-gonetap-close').addEventListener('click',function(){
-    try{sessionStorage.setItem('ald-gonetap-session-done','1');}catch(e){}hide();});
+    try{sessionStorage.setItem('ald-gonetap-session-done','1');}catch(e){}
+    setRest(30);hide();});
   function show(){ /* same as News: after button renders +800ms, 15s rest */
     if(shown||closed||signed())return;shown=true;box.hidden=false;
     try{if(!sessionStorage.getItem('ald-gonetap-ts'))sessionStorage.setItem('ald-gonetap-ts',String(Date.now()));}catch(e){}
@@ -164,7 +217,8 @@ window.addEventListener('storage',function(e){
       if(box.style.display==='none')box.style.display='';},500);
     var rem=15000-(Date.now()-(+sessionStorage.getItem('ald-gonetap-ts')||Date.now()));
     autoT=setTimeout(function(){if(closed)return;
-      try{sessionStorage.setItem('ald-gonetap-session-done','1');}catch(e){}hide();},Math.max(0,rem));
+      try{sessionStorage.setItem('ald-gonetap-session-done','1');}catch(e){}
+      setRest(7);hide();},Math.max(0,rem));
   }
   function cb(r){try{
     if(!r||!r.credential)throw 0;
@@ -212,14 +266,16 @@ window.addEventListener('storage',function(e){
     sc.onload=init;sc.onerror=retry;document.head.appendChild(sc);}
   window.addEventListener('storage',function(e){
     if(KEYS.indexOf(e.key)>=0||e.key==='ald-reader'){if(signed()){markSigned();hide();}}});
-  /* Wait for the persistent-marker check (max ~1.2s) before loading
-     Google/showing anything: remembered reader is never asked again. */
+  /* Wait for BOTH persistent-marker checks before loading Google or
+     showing anything (9.91.8: no short race that could flash/ask a
+     remembered reader on a slow phone; 2.5s cap only if a store hangs,
+     and show() re-checks signed() before the card appears). */
   var started=false;
   function start(){if(started)return;started=true;
-    if(signed()){markSigned();hide();return;}load();}
+    if(signed()||restUntil()>Date.now()){if(signed())markSigned();hide();return;}load();}
   flagCheck.then(function(hit){
     if(hit){markSigned();hide();started=true;return;}
     start();
   });
-  setTimeout(start,1200);
+  setTimeout(start,2500);
 }catch(e){}})();
