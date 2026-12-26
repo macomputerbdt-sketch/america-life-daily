@@ -376,6 +376,33 @@ catPanel.querySelectorAll('[data-cat]').forEach(function(b){
   b.addEventListener('click',function(){catPanel.hidden=true;setFilter(b.dataset.cat);grid.scrollIntoView({behavior:'smooth'});});
 });
 
+/* ---------- Footer links (9.40) ---------- */
+(function(){
+  var footer=document.querySelector('footer');if(!footer)return;
+  if(!footer.querySelector('.footlinks')){
+    var nav=document.createElement('nav');nav.className='footlinks';nav.setAttribute('aria-label','Stories links');
+    nav.innerHTML='<button type="button" data-foot="categories">☰ Categories</button>'
+      +'<button type="button" data-foot="islamic">🕌 Islamic Corner</button>'
+      +'<button type="button" data-foot="submit">✍️ Submit Story</button>'
+      +'<button type="button" data-foot="saved">🔖 Saved</button>'
+      +'<button type="button" data-foot="search">🔍 Search</button>'
+      +'<a href="#about">ℹ️ About</a>';
+    var vp=[].slice.call(footer.querySelectorAll('p')).filter(function(x){return /Version [\d.]+/.test(x.textContent);})[0];
+    if(vp)footer.insertBefore(nav,vp);else footer.appendChild(nav);
+    var ap=footer.querySelector('p');if(ap&&!ap.id)ap.id='about';
+  }
+  footer.querySelectorAll('[data-foot]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var a=b.dataset.foot;
+      if(a==='categories'){window.scrollTo({top:0,behavior:'smooth'});setTimeout(function(){catPanel.hidden=false;catBtn.setAttribute('aria-expanded','true');},450);}
+      else if(a==='islamic'){setFilter('Islamic Corner');grid.scrollIntoView({behavior:'smooth'});}
+      else if(a==='submit'){var sb=$('submit-story-btn');if(sb)sb.click();}
+      else if(a==='saved'){setFilter('saved');grid.scrollIntoView({behavior:'smooth'});}
+      else if(a==='search'){q.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){q.focus();},350);}
+    });
+  });
+})();
+
 /* ---------- Reader ---------- */
 var dlg=$('reader'),fontSize=17;
 var progT=null;
