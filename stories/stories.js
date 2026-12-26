@@ -502,6 +502,20 @@ catPanel.querySelectorAll('[data-cat]').forEach(function(b){
   });
 })();
 
+/* 9.80 desktop thin sidebar (Islamic Corner / Saved / Categories) */
+document.querySelectorAll('[data-side]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var a=b.dataset.side;
+    if(a==='islamic'){setFilter('Islamic Corner');grid.scrollIntoView({behavior:'smooth'});}
+    else if(a==='saved'){setFilter('saved');grid.scrollIntoView({behavior:'smooth'});}
+    else if(a==='search'){openSearchPop();}
+    else if(a==='submit'){var sb=$('submit-story-btn');if(sb)sb.click();}
+  });
+});
+document.querySelectorAll('[data-side-cat]').forEach(function(b){
+  b.addEventListener('click',function(){setFilter(b.dataset.sideCat);grid.scrollIntoView({behavior:'smooth'});});
+});
+
 /* ---------- Reader ---------- */
 var dlg=$('reader'),fontSize=17;
 var progT=null;

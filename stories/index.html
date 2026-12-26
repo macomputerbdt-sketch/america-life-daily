@@ -16,8 +16,8 @@
 <link rel="manifest" href="/stories/manifest.webmanifest">
 <script>(function(){try{var pref=localStorage.getItem('ald-theme-pref-v2');if(pref!=='dark'&&pref!=='light')pref='system';var mq=window.matchMedia('(prefers-color-scheme: dark)');function apply(){var dark=pref==='dark'||(pref==='system'&&mq.matches);var el=document.documentElement;el.setAttribute('data-theme',dark?'dark':'light');el.setAttribute('data-theme-pref',pref);el.style.colorScheme=dark?'dark':'light';}apply();if(mq.addEventListener)mq.addEventListener('change',apply);window.__aldSetTheme=function(p){pref=(p==='dark'||p==='light')?p:'system';try{if(pref==='system')localStorage.removeItem('ald-theme-pref-v2');else localStorage.setItem('ald-theme-pref-v2',pref);}catch(e){}apply();};}catch(e){}})();</script>
 <script>(function(){try{if(localStorage.getItem('ald-stories-notif-on')==='1'||(window.Notification&&Notification.permission==='granted'))document.documentElement.classList.add('ald-notif-on');}catch(e){}})();</script>
-<link rel="stylesheet" href="/stories/stories.css?v=9.79">
-<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.79">
+<link rel="stylesheet" href="/stories/stories.css?v=9.80">
+<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.80">
 <link rel="stylesheet" href="/stories/submit.css?v=9.19">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"America Life Daily — Stories","url":"https://americalifedaily.online/stories/","description":"Heart-touching stories and great events from world history.","isPartOf":{"@type":"WebSite","name":"America Life Daily","url":"https://americalifedaily.online/"}}</script>
 <link rel="alternate" hreflang="en" href="https://americalifedaily.online/stories/">
@@ -250,6 +250,7 @@
     </div>
   </section>
   <div class="submit-wrap"><button type="button" class="submit-story-btn" id="submit-story-btn">✍️ Submit Your Story</button></div>
+  <div class="layout"><div class="layout-main">
   <section class="featured" aria-label="Featured today">
     <article class="feature" id="story-of-day"></article>
     <article class="feature" id="on-this-day"></article>
@@ -346,6 +347,30 @@
     <small style="letter-spacing:.12em;text-transform:uppercase;font-size:11px">Advertisement</small>
     <div style="min-height:40px;display:flex;align-items:center;justify-content:center;font-size:13px">Small family-safe ad space — reading always comes first</div>
   </aside>
+</div>
+  <aside class="sidebar" aria-label="Stories options">
+    <section class="side-box side-islamic">
+      <h2>🕌 Islamic Corner</h2>
+      <p>Only Islamic stories, Part by Part.</p>
+      <button type="button" class="side-main-btn" data-side="islamic">Open Islamic Corner</button>
+    </section>
+    <section class="side-box">
+      <h2>☰ Categories</h2>
+      <button type="button" data-side-cat="Kindness">❤️ Kindness</button>
+      <button type="button" data-side-cat="Courage &amp; Heroes">🦸 Courage &amp; Heroes</button>
+      <button type="button" data-side-cat="Inventions &amp; Discovery">💡 Inventions &amp; Discovery</button>
+      <button type="button" data-side-cat="Great Lives">🌟 Great Lives</button>
+      <button type="button" data-side-cat="World Events">🌍 World Events</button>
+      <button type="button" data-side-cat="Islamic Corner">🕌 Islamic Corner</button>
+    </section>
+    <section class="side-box">
+      <h2>📖 Your Stories</h2>
+      <button type="button" data-side="saved">🔖 Saved</button>
+      <button type="button" data-side="search">🔍 Search</button>
+      <button type="button" data-side="submit">✍️ Submit Your Story</button>
+    </section>
+  </aside>
+  </div>
 </main>
 <footer>
   <p id="about">About this page: a calm corner of America Life Daily for heart-touching tales and true moments from world history, written in our own words.</p>
@@ -353,7 +378,7 @@
   <nav class="footlegal" aria-label="Legal and support"><a href="/stories/privacy.html">Privacy</a><a href="/stories/contact.html">Contact</a><a class="foot-donate" href="/stories/support.html">❤️ Donate</a><a href="/stories/support.html">Support</a></nav>
     <nav class="footlinks" aria-label="Stories links"><button type="button" data-foot="categories">☰ Categories</button><button type="button" data-foot="islamic">🕌 Islamic Corner</button><button type="button" data-foot="submit">✍️ Submit Story</button><button type="button" data-foot="saved">🔖 Saved</button><button type="button" data-foot="search">🔍 Search</button><a href="#about">ℹ️ About</a></nav>
   <p class="langlinks">🌐 <a href="/stories/bn/" hreflang="bn">বাংলা</a> · <a href="/stories/ar/" hreflang="ar">العربية</a> · <a href="/stories/hi/" hreflang="hi">हिन्दी</a> · <a href="/stories/ur/" hreflang="ur">اردو</a> · <a href="/stories/es/" hreflang="es">Español</a> · <a href="/stories/fr/" hreflang="fr">Français</a> · <a href="/stories/de/" hreflang="de">Deutsch</a> · <a href="/stories/ru/" hreflang="ru">Русский</a> · <a href="/stories/ja/" hreflang="ja">日本語</a> · <a href="/stories/ko/" hreflang="ko">한국어</a> · <a href="/stories/tr/" hreflang="tr">Türkçe</a> · <a href="/stories/id/" hreflang="id">Bahasa Indonesia</a> · <a href="/stories/zh-cn/" hreflang="zh-CN">中文</a></p>
-  <div class="footer-bottom"><p class="copyright">© 2026 America Life Daily — Stories. All rights reserved.</p><p class="foot-version"><small>Version 9.79</small></p></div>
+  <div class="footer-bottom"><p class="copyright">© 2026 America Life Daily — Stories. All rights reserved.</p><p class="foot-version"><small>Version 9.80</small></p></div>
 </footer>
 <dialog id="reader" aria-labelledby="r-title">
   <div class="r-progress" aria-hidden="true"><span id="r-progress-bar"></span></div>
@@ -419,11 +444,11 @@
   </div>
 </dialog>
 <script src="/stories/ald-stories-update.js?v=9.19" defer></script>
-<script src="/stories/data.js?v=9.79" defer></script>
+<script src="/stories/data.js?v=9.80" defer></script>
 <script src="/stories/ald-stories-bell-autohide.js?v=9.19" defer></script>
-<script src="/stories/stories.js?v=9.79" defer></script>
-<script src="/stories/ald-stories-lang-sync.js?v=9.79" defer></script>
-<script src="/stories/ald-stories-translate.js?v=9.79" defer></script>
+<script src="/stories/stories.js?v=9.80" defer></script>
+<script src="/stories/ald-stories-lang-sync.js?v=9.80" defer></script>
+<script src="/stories/ald-stories-translate.js?v=9.80" defer></script>
 <script src="/stories/submit-config.js?v=9.19" defer></script>
 <script src="/stories/submit.js?v=9.19" defer></script>
 <script src="/stories/entry.js?v=2" defer></script>
