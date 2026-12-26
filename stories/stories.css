@@ -216,3 +216,22 @@ font[style*="background-color"]{background:none!important;box-shadow:none!import
 .ald-stories-lightbox.open{display:flex}
 .ald-stories-lightbox img{max-width:100%;max-height:85svh;width:auto;height:auto;object-fit:contain;border-radius:12px;box-shadow:0 18px 60px rgba(0,0,0,.55);cursor:zoom-out}
 .ald-stories-lightbox figcaption{position:absolute;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));color:#fff;font:600 14px/1.45 system-ui,Arial,sans-serif;text-shadow:0 2px 8px #000;text-align:center}
+
+/* Version 9.20: clear Search button, never under the 🌐 globe.
+   Globe/bell live top-right (language module, untouched); the bar
+   reserves that space and Search is a labelled gold pill like news. */
+.bar{padding-right:58px}
+#top-search{flex:none;background:rgba(242,193,78,.18);border:2px solid #f2c14e;color:#fff;font-weight:800;padding:8px 14px}
+#top-search:hover{background:rgba(242,193,78,.34)}
+@media(max-width:640px){
+  .bar{overflow:visible;padding:10px 54px 10px 52px;gap:5px}
+  .logo{display:none}
+  .bar a{padding:8px 8px;font-size:13px}
+  #top-search{padding:7px 10px;font-size:13px}
+  #top-saved,.catwrap{display:none}
+}
+@media(max-width:380px){
+  .bar{gap:4px;padding-left:50px;padding-right:52px}
+  .bar a{padding:7px 6px;font-size:12.5px}
+  #top-search{padding:6px 8px;font-size:12.5px}
+}

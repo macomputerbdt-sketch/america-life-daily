@@ -231,17 +231,39 @@ function eraMatch(it){
   return true;
 }
 function filtered(){
+  /* Instant search (9.20): from the FIRST letter, related stories
+     appear as you type — title, category, summary, author and body.
+     Every typed word must match somewhere; title matches rank first.
+     Clearing the box restores all stories. */
   var term=(q.value||'').trim().toLowerCase(),saved=savedSet();
-  var list=items.filter(function(it){
-    if(state.f==='story'&&it.type!=='story')return false;
-    if(state.f==='history'&&it.type!=='history')return false;
-    if(state.f==='saved'&&!saved.has(it.slug))return false;
-    if(['Kindness','Courage & Heroes','Inventions & Discovery','Great Lives','World Events'].indexOf(state.f)>=0&&it.category!==state.f)return false;
-    if(!eraMatch(it))return false;
-    if(term&&(it.title+' '+it.summary+' '+it.when+' '+it.category).toLowerCase().indexOf(term)<0)return false;
-    return true;
+  var words=term?term.split(/\s+/):[];
+  var scored=[];
+  items.forEach(function(it){
+    if(state.f==='story'&&it.type!=='story')return;
+    if(state.f==='history'&&it.type!=='history')return;
+    if(state.f==='saved'&&!saved.has(it.slug))return;
+    if(['Kindness','Courage & Heroes','Inventions & Discovery','Great Lives','World Events'].indexOf(state.f)>=0&&it.category!==state.f)return;
+    if(!eraMatch(it))return;
+    if(!words.length){scored.push({it:it,score:0});return;}
+    var title=(it.title||'').toLowerCase(),cat=(it.category||'').toLowerCase(),
+        sum=(it.summary||'').toLowerCase(),
+        rest=((it.when||'')+' '+(it.author||'')+' '+(it.body||'')).toLowerCase();
+    var score=0;
+    for(var i=0;i<words.length;i++){var w=words[i];
+      if(title.indexOf(w)>=0)score+=title.indexOf(w)===0?100:60;
+      else if(cat.indexOf(w)>=0)score+=40;
+      else if(sum.indexOf(w)>=0)score+=25;
+      else if(rest.indexOf(w)>=0)score+=10;
+      else return;
+    }
+    scored.push({it:it,score:score});
   });
-  if(state.sort==='oldest')list.sort(function(a,b){return a.year-b.year;});
+  var list=scored.map(function(x){return x.it;});
+  if(words.length)list.sort(function(a,b){
+    var sa=scored.filter(function(x){return x.it===a;})[0].score,
+        sb=scored.filter(function(x){return x.it===b;})[0].score;
+    return sb-sa||a.title.localeCompare(b.title);});
+  else if(state.sort==='oldest')list.sort(function(a,b){return a.year-b.year;});
   else if(state.sort==='newest')list.sort(function(a,b){return b.year-a.year;});
   else if(state.sort==='az')list.sort(function(a,b){return a.title.localeCompare(b.title);});
   return list;
@@ -278,7 +300,7 @@ function render(){
     e.textContent=state.f==='saved'?'No saved stories yet. Tap 🔖 Save on any story and it will wait for you here.':'No stories found. Try another word.';
     grid.appendChild(e);
   }
-  countEl.textContent=currentList.length?('Showing '+slice.length+' of '+currentList.length+' '+(currentList.length===1?'story':'stories')):'';
+  var _term=(q.value||'').trim();countEl.textContent=currentList.length?(_term?('🔍 '+currentList.length+' related '+(currentList.length===1?'story':'stories')+' for \u201c'+_term+'\u201d'):('Showing '+slice.length+' of '+currentList.length+' '+(currentList.length===1?'story':'stories'))):(_term?('🔍 No related stories for \u201c'+_term+'\u201d — clear search to see all.'):'');
   loadBtn.hidden=currentList.length<=state.shown;
   notifyRendered();
 }
