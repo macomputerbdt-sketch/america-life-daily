@@ -160,10 +160,13 @@
       <p>Where the Stories Robot shared the site each hour — and hours it
       skipped because no safe new place was found (never spam). Private — admin only.</p>
       <div class="visitor-tiles">
+        <div class="visitor-tile today"><span class="vnum" id="share-today">…</span><span class="vlabel">📣 Shared today</span></div>
+        <div class="visitor-tile yesterday"><span class="vnum" id="share-month">…</span><span class="vlabel">📅 Shared this month</span></div>
+        <div class="visitor-tile total"><span class="vnum" id="share-lifetime">…</span><span class="vlabel">✅ Shared lifetime (all time)</span></div>
         <div class="visitor-tile total"><span class="vnum" id="share-total">…</span><span class="vlabel">📣 Total entries</span></div>
-        <div class="visitor-tile today"><span class="vnum" id="share-shared">…</span><span class="vlabel">✅ Shared</span></div>
         <div class="visitor-tile yesterday"><span class="vnum" id="share-skipped">…</span><span class="vlabel">⏭️ Skipped (no safe place)</span></div>
       </div>
+      <p>Counters count ✅ Shared only (Saudi time). Skipped hours are not counted as shares.</p>
       <div class="review-actions">
         <button type="button" id="share-delete-all" class="btn-reject">🗑 Delete all share data</button>
       </div>
@@ -208,7 +211,7 @@
 </main>
 <script src="/stories/submit-config.js?v=9.16"></script>
 <script src="/stories/data.js?v=9.54"></script>
-<script src="/stories/review.js?v=9.91.18"></script>
+<script src="/stories/review.js?v=9.91.19"></script>
 <script src="/stories/robot.js?v=9.91.18"></script>
 <script>
 (function(){var V=[["9.26","One-click batch push + Versions list"],["9.25","Reading-time (min read) removed"],["9.24","Hero box compact"],["9.23","Photos small first, tap enlarge"],["9.22","Latest stories first"],["9.21","Islamic Corner + instant search"],["9.19","Byline Staff"],["9.18","Robot first 5 scientist stories"]];

@@ -1,4 +1,4 @@
-/* Stories Version 9.91.18 admin Share Log (owner-only view + one-click delete all share data with confirm; review admins cannot see/delete); 9.31 admin delete+duplicates; 9.10 admin (folder buttons like News Admin, needed only): separate Stories Supabase only.
+/* Stories Version 9.91.19 admin Share Log counters (shared today/month/lifetime, Asia/Riyadh; server counts preferred, client fallback from rows); 9.91.18 admin Share Log (owner-only view + one-click delete all share data with confirm; review admins cannot see/delete); 9.31 admin delete+duplicates; 9.10 admin (folder buttons like News Admin, needed only): separate Stories Supabase only.
    Password checked server-side (bcrypt hash), memory-only here.
    First-run claim: if no password is set yet, show the set-password
    form (ald_stories_set_admin); Tanvir claims immediately after setup. */
@@ -244,11 +244,20 @@ function loadShareLog(){
       $('count-sharelog').textContent='!';return;}
     $('share-msg').textContent='';
     shareTotal=r.total||0;
+    var rows=r.items||[];
+    var today=riyadhDay(new Date()),month=today.slice(0,7);
+    function sharedCount(fn){return rows.filter(function(m){
+      return m.status==='shared'&&m.created_at&&fn(riyadhDay(new Date(m.created_at)));}).length;}
+    function pick(server,fallback){return typeof server==='number'?server:fallback;}
+    if($('share-today'))$('share-today').textContent=
+      pick(r.shared_today,sharedCount(function(d){return d===today;}));
+    if($('share-month'))$('share-month').textContent=
+      pick(r.shared_month,sharedCount(function(d){return d.slice(0,7)===month;}));
+    if($('share-lifetime'))$('share-lifetime').textContent=
+      pick(r.shared_lifetime,(typeof r.shared==='number'?r.shared:sharedCount(function(){return true;})));
     $('share-total').textContent=shareTotal;
-    $('share-shared').textContent=r.shared||0;
     $('share-skipped').textContent=r.skipped||0;
     $('count-sharelog').textContent=shareTotal;
-    var rows=r.items||[];
     if(!rows.length)box.appendChild(el('p','📣 No share entries yet. The robot checks every hour and logs here.'));
     rows.forEach(function(m){
       var c=el('article',null,'review-card');
