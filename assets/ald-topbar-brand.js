@@ -188,7 +188,7 @@
     var f=document.querySelector('footer'); if(!f)return false;
     var d=document.createElement('div');
     d.id='ald-version-bottom'; d.className='notranslate'; d.setAttribute('translate','no');
-    d.textContent='Version 9.9.2';
+    d.textContent='Version 9.9.3';
     d.style.cssText='text-align:center;font:10px Arial,sans-serif;opacity:.55;padding:6px 0 10px';
     f.appendChild(d); return true;
   }
@@ -315,7 +315,7 @@
           e.textContent=line+' ';
           var v=document.createElement('span');
           v.className='ald-version-beside notranslate';v.setAttribute('translate','no');
-          v.textContent='· Version 9.9.2';
+          v.textContent='· Version 9.9.3';
           v.style.cssText='font-size:10px;opacity:.55;white-space:nowrap';
           e.appendChild(v);
         }
@@ -445,4 +445,28 @@
   left();
   var n=0,t=setInterval(function(){n++;left();if(n>12)clearInterval(t);},250);
   window.addEventListener('load',left);
+}catch(e){}})();
+
+
+/* Version 9.9.3 live: whole top row is ONE layout that scrolls left.
+   Tanvir: logo + Stories + Search bar whole row together, scroll
+   to the left. Nothing is pinned now: ALD, Stories, Search,
+   Categories and the rest all move together in one row. */
+(function(){try{
+  var st=document.createElement('style');
+  st.textContent=
+    'nav.cats .wrap{display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:center;direction:ltr!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}' +
+    'nav.cats .wrap::-webkit-scrollbar{display:none}' +
+    'nav.cats .wrap>*{flex:none!important;position:static!important;left:auto!important}' +
+    '#ald-topbar-brand,#ald-topbar-stories{position:static!important;left:auto!important;flex:none!important}';
+  document.head.appendChild(st);
+  function fix(){
+    var w=document.querySelector('nav.cats .wrap'); if(!w)return;
+    ['ald-topbar-brand','ald-topbar-stories'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el){el.style.position='static';el.style.left='auto';}
+    });
+  }
+  fix();
+  var n=0,t=setInterval(function(){n++;fix();if(n>20)clearInterval(t);},250);
 }catch(e){}})();
