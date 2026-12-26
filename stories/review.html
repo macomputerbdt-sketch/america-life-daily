@@ -80,6 +80,7 @@
       <button type="button" class="admin-tab visitors" data-folder="visitors" id="tab-visitors">👁 Visitors<span class="count" id="count-visitors">Today …</span></button>
       <button type="button" class="admin-tab allstories" data-folder="allstories">📖 All Stories<span class="count" id="count-allstories">…</span></button>
       <button type="button" class="admin-tab" data-folder="messages" id="tab-messages" style="background:linear-gradient(135deg,#0f766e,#0066ff);color:#fff;border-color:#0f766e">💬 Messages<span class="count" id="count-messages">…</span></button>
+      <button type="button" class="admin-tab" data-folder="versions">🕘 Versions</button>
       <button type="button" class="admin-tab" data-folder="robot" id="tab-robot" style="background:linear-gradient(135deg,#071a33,#0066ff);color:#fff;border-color:#0066ff;box-shadow:0 6px 16px rgba(0,102,255,.35)">🤖 Stories Robot</button>
     </div>
     <section class="admin-section" data-section="pending" hidden>
@@ -131,6 +132,12 @@
       admin-only, never public.</p>
       <div id="messages-list"></div>
       <p class="ss-msg err" id="messages-msg"></p></section>
+    <section class="admin-section" data-section="versions" hidden>
+      <button type="button" class="back-folders">← All Admin Folders</button>
+      <h2>🕘 Stories Versions</h2>
+      <p>Separate version for each separate work. To go back, tap a version —
+      it copies the request; send it to Mohammad and that version is restored in one push.</p>
+      <div id="version-list"></div></section>
     <section class="admin-section" data-section="robot" hidden>
       <button type="button" class="back-folders">← All Admin Folders</button>
       <h2>🤖 Stories Robot (owner only)</h2>
@@ -160,4 +167,12 @@
 <script src="/stories/submit-config.js?v=9.16"></script>
 <script src="/stories/review.js?v=9.16"></script>
 <script src="/stories/robot.js?v=9.19"></script>
+<script>
+(function(){var V=[["9.26","One-click batch push + Versions list"],["9.25","Reading-time (min read) removed"],["9.24","Hero box compact"],["9.23","Photos small first, tap enlarge"],["9.22","Latest stories first"],["9.21","Islamic Corner + instant search"],["9.19","Byline Staff"],["9.18","Robot first 5 scientist stories"]];
+var el=document.getElementById('version-list');if(!el)return;
+V.forEach(function(v){var b=document.createElement('button');b.type='button';b.style.cssText='display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border-radius:12px;border:2px solid #c9a227;background:transparent;color:inherit;font-weight:700;cursor:pointer';
+b.textContent='Version '+v[0]+' — '+v[1]+'  ↩️';
+b.onclick=function(){var t='Stories Version '+v[0]+' এ ফিরিয়ে দাও';if(navigator.clipboard)navigator.clipboard.writeText(t);b.textContent='✓ Copied: '+t;};
+el.appendChild(b);});})();
+</script>
 </body></html>
