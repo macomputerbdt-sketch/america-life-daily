@@ -372,3 +372,11 @@ footer .copyright{font-size:12.5px;margin:2px auto 0}
 .ic-all{display:block;margin:13px auto 2px;background:#c9a227;color:#17301f;border:0;border-radius:999px;
  padding:10px 20px;font-weight:900;cursor:pointer;font-size:14.5px}
 @media(max-width:640px){.islamic-corner h2{font-size:27px}}
+
+/* 9.58 browse options in separate box at very bottom (Tanvir): Islamic Corner
+   goes straight to its stories, options no longer sit in the middle */
+.browse-box{margin:26px 0 6px;padding:18px 16px 16px;border:2px solid var(--line);border-radius:22px;background:var(--card)}
+.browse-title{font-family:Georgia,serif;color:var(--title);margin:0 0 4px;font-size:22px;text-align:center}
+.browse-box .stay{margin-top:8px}
+.browse-box .tools{margin-top:16px}
+.count{margin-top:16px}

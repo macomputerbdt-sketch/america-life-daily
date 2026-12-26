@@ -366,7 +366,8 @@ function toggleSave(slug){
 }
 loadBtn.addEventListener('click',function(){state.shown+=12;render();});
 q.addEventListener('input',resetShown);
-sortSel.addEventListener('change',function(){state.sort=sortSel.value;resetShown();});
+q.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();q.blur();grid.scrollIntoView({behavior:'smooth',block:'start'});}});
+sortSel.addEventListener('change',function(){state.sort=sortSel.value;resetShown();grid.scrollIntoView({behavior:'smooth',block:'start'});});
 document.querySelectorAll('.viewbtn').forEach(function(b){
   b.addEventListener('click',function(){
     state.view=b.dataset.view==='small'?'small':'grid';
@@ -385,7 +386,7 @@ document.querySelectorAll('.allstories li a').forEach(function(a){
 });
 syncViewToggle();
 document.querySelectorAll('.chip').forEach(function(ch){
-  ch.addEventListener('click',function(){setFilter(ch.dataset.f);});
+  ch.addEventListener('click',function(){setFilter(ch.dataset.f);grid.scrollIntoView({behavior:'smooth',block:'start'});});
 });
 function setFilter(f){
   state.f=f;

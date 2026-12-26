@@ -16,8 +16,8 @@
 <link rel="manifest" href="/stories/manifest.webmanifest">
 <script>(function(){try{var pref=localStorage.getItem('ald-theme-pref-v2');if(pref!=='dark'&&pref!=='light')pref='system';var mq=window.matchMedia('(prefers-color-scheme: dark)');function apply(){var dark=pref==='dark'||(pref==='system'&&mq.matches);var el=document.documentElement;el.setAttribute('data-theme',dark?'dark':'light');el.setAttribute('data-theme-pref',pref);el.style.colorScheme=dark?'dark':'light';}apply();if(mq.addEventListener)mq.addEventListener('change',apply);window.__aldSetTheme=function(p){pref=(p==='dark'||p==='light')?p:'system';try{if(pref==='system')localStorage.removeItem('ald-theme-pref-v2');else localStorage.setItem('ald-theme-pref-v2',pref);}catch(e){}apply();};}catch(e){}})();</script>
 <script>(function(){try{if(localStorage.getItem('ald-stories-notif-on')==='1'||(window.Notification&&Notification.permission==='granted'))document.documentElement.classList.add('ald-notif-on');}catch(e){}})();</script>
-<link rel="stylesheet" href="/stories/stories.css?v=9.57">
-<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.57">
+<link rel="stylesheet" href="/stories/stories.css?v=9.58">
+<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.58">
 <link rel="stylesheet" href="/stories/submit.css?v=9.19">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"America Life Daily — Stories","url":"https://americalifedaily.online/stories/","description":"Heart-touching stories and great events from world history.","isPartOf":{"@type":"WebSite","name":"America Life Daily","url":"https://americalifedaily.online/"}}</script>
 <link rel="alternate" hreflang="en" href="https://americalifedaily.online/stories/">
@@ -257,33 +257,6 @@
   <section class="stay" id="continue-reading" aria-label="Continue reading" hidden></section>
   <section class="stay" id="recommended" aria-label="Recommended for you"></section>
   <section class="islamic-corner" id="islamic-corner" aria-label="Islamic Corner"></section>
-  <section class="stay" id="collections" aria-label="Story collections"></section>
-  <div class="tools">
-    <input id="q" type="search" placeholder="🔍 Search stories and history…" aria-label="Search stories and history">
-    <label class="sortwrap">Sort
-      <select id="sort" aria-label="Sort stories">
-        <option value="latest" selected>Latest first</option>
-        <option value="featured">Featured</option>
-        <option value="oldest">Oldest first</option>
-        <option value="newest">Newest first</option>
-        <option value="az">A–Z</option>
-      </select>
-    </label>
-    <div class="viewtoggle" role="group" aria-label="Story view">
-      <button type="button" class="viewbtn on" data-view="grid" aria-pressed="true">▦ Grid</button>
-      <button type="button" class="viewbtn" data-view="small" aria-pressed="false">☰ Small</button>
-    </div>
-  </div>
-  <div class="chips" role="group" aria-label="Filter stories">
-    <button class="chip on" data-f="all" type="button">All</button>
-    <button class="chip" data-f="story" type="button">📖 Stories</button>
-    <button class="chip" data-f="history" type="button">🏛️ World History</button>
-    <button class="chip" data-f="Kindness" type="button">❤️ Kindness</button>
-    <button class="chip" data-f="Courage &amp; Heroes" type="button">🦸 Courage &amp; Heroes</button>
-    <button class="chip" data-f="Inventions &amp; Discovery" type="button">💡 Inventions &amp; Discovery</button>
-    <button class="chip" data-f="Islamic Corner" type="button">🕌 Islamic Corner</button>
-    <button class="chip" data-f="saved" type="button">🔖 Saved</button>
-  </div>
   <p class="count" id="count" aria-live="polite"></p>
   <section class="grid" id="grid" aria-live="polite"></section>
   <div class="morewrap"><button type="button" id="load-more" class="loadmore" hidden>Load More Stories</button></div>
@@ -332,6 +305,36 @@
     </ul>
   </section>
 <!--ALD-ALL-STORIES-END-->
+  <section class="browse-box" id="browse-box" aria-label="Browse stories">
+    <h2 class="browse-title">🔍 Browse Stories</h2>
+  <section class="stay" id="collections" aria-label="Story collections"></section>
+  <div class="tools">
+    <input id="q" type="search" placeholder="🔍 Search stories and history…" aria-label="Search stories and history">
+    <label class="sortwrap">Sort
+      <select id="sort" aria-label="Sort stories">
+        <option value="latest" selected>Latest first</option>
+        <option value="featured">Featured</option>
+        <option value="oldest">Oldest first</option>
+        <option value="newest">Newest first</option>
+        <option value="az">A–Z</option>
+      </select>
+    </label>
+    <div class="viewtoggle" role="group" aria-label="Story view">
+      <button type="button" class="viewbtn on" data-view="grid" aria-pressed="true">▦ Grid</button>
+      <button type="button" class="viewbtn" data-view="small" aria-pressed="false">☰ Small</button>
+    </div>
+  </div>
+  <div class="chips" role="group" aria-label="Filter stories">
+    <button class="chip on" data-f="all" type="button">All</button>
+    <button class="chip" data-f="story" type="button">📖 Stories</button>
+    <button class="chip" data-f="history" type="button">🏛️ World History</button>
+    <button class="chip" data-f="Kindness" type="button">❤️ Kindness</button>
+    <button class="chip" data-f="Courage &amp; Heroes" type="button">🦸 Courage &amp; Heroes</button>
+    <button class="chip" data-f="Inventions &amp; Discovery" type="button">💡 Inventions &amp; Discovery</button>
+    <button class="chip" data-f="Islamic Corner" type="button">🕌 Islamic Corner</button>
+    <button class="chip" data-f="saved" type="button">🔖 Saved</button>
+  </div>
+  </section>
   <!-- Reader-first ads: very few, small, labelled, below content only.
        Never popup/interstitial/autoplay/covering, never between paragraphs. -->
   <aside class="ald-ad-slot" aria-label="Advertisement" style="max-width:468px;margin:26px auto 6px;padding:10px;border:1.5px dashed rgba(127,127,127,.4);border-radius:14px;text-align:center;opacity:.7">
@@ -346,7 +349,7 @@
      <a href="/stories/support.html" style="display:inline-block;padding:8px 18px;border-radius:999px;background:#b3001b;color:#fff;font-weight:700;text-decoration:none">❤️ Donate</a> · <a href="/stories/support.html">Support</a></p>
     <nav class="footlinks" aria-label="Stories links"><button type="button" data-foot="categories">☰ Categories</button><button type="button" data-foot="islamic">🕌 Islamic Corner</button><button type="button" data-foot="submit">✍️ Submit Story</button><button type="button" data-foot="saved">🔖 Saved</button><button type="button" data-foot="search">🔍 Search</button><a href="#about">ℹ️ About</a></nav>
   <p class="langlinks">🌐 <a href="/stories/bn/" hreflang="bn">বাংলা</a> · <a href="/stories/ar/" hreflang="ar">العربية</a> · <a href="/stories/hi/" hreflang="hi">हिन्दी</a> · <a href="/stories/ur/" hreflang="ur">اردو</a> · <a href="/stories/es/" hreflang="es">Español</a> · <a href="/stories/fr/" hreflang="fr">Français</a> · <a href="/stories/de/" hreflang="de">Deutsch</a> · <a href="/stories/ru/" hreflang="ru">Русский</a> · <a href="/stories/ja/" hreflang="ja">日本語</a> · <a href="/stories/ko/" hreflang="ko">한국어</a> · <a href="/stories/tr/" hreflang="tr">Türkçe</a> · <a href="/stories/id/" hreflang="id">Bahasa Indonesia</a> · <a href="/stories/zh-cn/" hreflang="zh-CN">中文</a></p>
-  <p>America Life Daily — Stories · Version 9.57</p>
+  <p>America Life Daily — Stories · Version 9.58</p>
   <p class="copyright">© 2026 America Life Daily — Stories. All rights reserved.</p>
 </footer>
 <dialog id="reader" aria-labelledby="r-title">
@@ -413,11 +416,11 @@
   </div>
 </dialog>
 <script src="/stories/ald-stories-update.js?v=9.19" defer></script>
-<script src="/stories/data.js?v=9.57" defer></script>
+<script src="/stories/data.js?v=9.58" defer></script>
 <script src="/stories/ald-stories-bell-autohide.js?v=9.19" defer></script>
-<script src="/stories/stories.js?v=9.57" defer></script>
-<script src="/stories/ald-stories-lang-sync.js?v=9.57" defer></script>
-<script src="/stories/ald-stories-translate.js?v=9.57" defer></script>
+<script src="/stories/stories.js?v=9.58" defer></script>
+<script src="/stories/ald-stories-lang-sync.js?v=9.58" defer></script>
+<script src="/stories/ald-stories-translate.js?v=9.58" defer></script>
 <script src="/stories/submit-config.js?v=9.19" defer></script>
 <script src="/stories/submit.js?v=9.19" defer></script>
 <script src="/stories/entry.js?v=2" defer></script>
