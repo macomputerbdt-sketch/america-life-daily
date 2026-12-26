@@ -485,9 +485,9 @@ assert "HTTP" in _calls[0][1]["p_note"] or "human" in _calls[0][1]["p_note"]
 _calls.clear()
 _fresh=[{**GOOD,"id":"h2","status":"hold","held_at":"2999-01-01T00:00:00Z",
          "hold_reason":"Source page could not be opened to verify (HTTP 401, retried alternate ways)"}]
-assert R.recheck_held(_fresh, {}, [], corroboration=[])==0 and not _calls
+assert R.recheck_held(_fresh, {}, [], corroboration=[])==1 and _calls
 R.rpc, R.LIVE = _orig_rpc, _orig_live
-print("PASS held recheck updates reason, throttled after HTTP status")
+print("PASS held recheck updates reason, no 6-hour throttle (9.9.5)")
 
 # --- Version 75.1: Reuters trusted, no link verify; sensitive still holds ---
 _v,_r=R.judge({**GOOD,"source_url":"https://www.reuters.com/world/example-2026-12-25/"},[],source_text=None,source_status=401)
@@ -580,4 +580,29 @@ _n4=R.find_news(feeds=[("BBC","https://feeds.bbci.co.uk/news/world/rss.xml"),("D
   submit=lambda c:_sent2.append(c))
 assert _n4==0 and not _sent2
 print("PASS finder skips sensitive news instead of clogging Hold")
+# --- Version 9.9.5: backlog clears, blocked source corroborates fast ---
+assert R.MAX_PER_RUN >= 30
+# fetch_source makes at most 4 tries even when every try is blocked
+_tries=[]
+class _Blocked(Exception):
+    pass
+import urllib.error as _ue
+def _fake_urlopen(req, timeout=None):
+    _tries.append(req.full_url)
+    raise _ue.HTTPError(req.full_url, 403, "blocked", {}, None)
+_orig_urlopen = R.urllib.request.urlopen
+R.urllib.request.urlopen = _fake_urlopen
+try:
+    _txt,_st = R.fetch_source("https://www.bbc.com/news/example-story")
+finally:
+    R.urllib.request.urlopen = _orig_urlopen
+assert _txt is None and _st == 403 and len(_tries) <= 4, (_st, len(_tries))
+print("PASS blocked source fetch bounded to", len(_tries), "tries")
+# same publisher domains count once, not as two sources
+_hosts,_ = R.trusted_corroboration(
+  "Saudi Arabia Extends Tourist Visa Stay to 90 Days", "", [
+   {"title":"Saudi Arabia extends tourist visa stay to 90 days","summary":"Saudi Arabia tourist visa stay 90 days","host":"bbc.com","link":"https://www.bbc.com/a"},
+   {"title":"Saudi Arabia tourist visa stay extended to 90 days","summary":"Saudi Arabia tourist visa stay 90 days","host":"bbc.co.uk","link":"https://www.bbc.co.uk/b"}])
+assert not _hosts, _hosts
+print("PASS same publisher is one source, not corroboration")
 print("ALL PASS")

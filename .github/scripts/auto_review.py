@@ -178,6 +178,7 @@ Default is DRY-RUN: set ALD_ROBOT_LIVE=1 to actually decide.
 import base64, gzip, hashlib, json, os, re, sys, time
 import xml.etree.ElementTree as ET
 import urllib.request, urllib.parse, urllib.error
+from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
 from datetime import date, datetime, timezone
 from difflib import SequenceMatcher
@@ -186,7 +187,7 @@ SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://rvbtvnmmztkggtbamxsh.supa
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo")  # publishable, public by design
 TOKEN = os.environ.get("ALD_REVIEW_TOKEN", "")
 LIVE = os.environ.get("ALD_ROBOT_LIVE") == "1"
-MAX_PER_RUN = 10
+MAX_PER_RUN = 30  # 9.9.5: clear a 30-item backlog in one batch
 ROBOT_NAME = "ALD STAFF"  # Version 77: ALL robot work (post/review/hold) is ALD STAFF
 FINDER_NAME = "ALD STAFF"  # byline name on news the finder uploads (45.1)
 
@@ -630,45 +631,65 @@ def next_browser_user_agent():
 
 def fetch_source(url, extra_trusted=()):
     """Return (text, http_status). Only trusted https hosts (no SSRF).
-    Version 73: rotate several normal browser names (User-Agent) from the
-    first try - no robot name is sent to source sites - with normal Accept
-    headers, then clean/AMP variant of same trusted host. Many big sites
-    (Reuters/AP) block a robot name with 403; one failed try must not hold
-    good news. Still never guesses: if every try fails, Hold with the
-    HTTP status named. Sensitive news still Holds for a human."""
+    Version 9.9.5 (Tanvir: 30 stuck, source site will not open): at most
+    FOUR quick tries total (original / clean / AMP, one normal mobile
+    browser name each, one retry with another name only on 401/403/429),
+    8s timeout, full browser headers. The old 3 variants x 6 names x 20s
+    could stall one review for minutes, so the queue never cleared.
+    Page meta (og:title/description, JSON-LD headline) is read too, so a
+    light/blocked page that still names the story can verify it. If every
+    try fails the caller corroborates via trusted feeds instead of
+    holding true news for the link alone; sensitive news still Holds."""
     if not url.startswith("https://") or not trusted_host(host_of(url), extra_trusted):
         return None, None
-    _start=_browser_ua_index[0]; _browser_ua_index[0]+=1
-    uas=BROWSER_USER_AGENTS[_start%len(BROWSER_USER_AGENTS):]+BROWSER_USER_AGENTS[:_start%len(BROWSER_USER_AGENTS)]
+    variants=_source_variants(url)
+    attempts=[(variants[0],next_browser_user_agent())]
+    for v in variants[1:]:
+        attempts.append((v,next_browser_user_agent()))
+    attempts.append((variants[0],next_browser_user_agent()))
     last_status=None
-    for variant in _source_variants(url):
-        for ua in uas:
-            req=urllib.request.Request(variant,headers={
-                "User-Agent":ua,
-                "Accept":"text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5",
-                "Accept-Language":"en-US,en;q=0.9"})
-            try:
-                with urllib.request.urlopen(req,timeout=20) as r:
-                    last_status=r.status
-                    if r.status!=200 or not r.geturl().startswith("https://") \
-                            or not trusted_host(host_of(r.geturl()),extra_trusted):
-                        continue
-                    ctype=(r.headers.get("Content-Type") or "").lower()
-                    if ctype and "text/html" not in ctype and "text/plain" not in ctype:
-                        continue
-                    raw=r.read(600_000).decode("utf-8","ignore")
-            except urllib.error.HTTPError as e:
-                last_status=e.code
-                if e.code in (404,410):
-                    return None,e.code
-                continue
-            except Exception:
-                continue
-            raw=re.sub(r"(?is)<(script|style|noscript).*?</\1>"," ",raw)
-            text=re.sub(r"\s+"," ",re.sub(r"<[^>]+>"," ",raw))
-            if len(text)>=200:
-                return text,200
-            last_status=200
+    for i,(variant,ua) in enumerate(attempts):
+        if i==len(attempts)-1 and last_status not in (401,403,429,None):
+            break  # last retry only when a browser name might matter
+        req=urllib.request.Request(variant,headers={
+            "User-Agent":ua,
+            "Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language":"en-US,en;q=0.9",
+            "Accept-Encoding":"gzip",
+            "Upgrade-Insecure-Requests":"1",
+            "Sec-Fetch-Dest":"document","Sec-Fetch-Mode":"navigate",
+            "Sec-Fetch-Site":"none","Sec-Fetch-User":"?1"})
+        try:
+            with urllib.request.urlopen(req,timeout=8) as r:
+                last_status=r.status
+                if r.status!=200 or not r.geturl().startswith("https://") \
+                        or not trusted_host(host_of(r.geturl()),extra_trusted):
+                    continue
+                ctype=(r.headers.get("Content-Type") or "").lower()
+                if ctype and "text/html" not in ctype and "text/plain" not in ctype:
+                    continue
+                raw_bytes=r.read(600_000)
+                if raw_bytes[:2]==b"\x1f\x8b":
+                    try: raw_bytes=gzip.decompress(raw_bytes)
+                    except Exception: pass
+                raw=raw_bytes.decode("utf-8","ignore")
+        except urllib.error.HTTPError as e:
+            last_status=e.code
+            if e.code in (404,410):
+                return None,e.code
+            continue
+        except Exception:
+            continue
+        meta=" ".join(re.findall(
+            r'<meta[^>]+(?:property|name)=["\'](?:og:title|og:description|twitter:title|twitter:description|description)["\'][^>]+content=["\']([^"\']+)["\']',
+            raw, flags=re.I))
+        meta+=" "+" ".join(re.findall(r'"headline"\s*:\s*"([^"]+)"', raw))
+        body=re.sub(r"(?is)<(script|style|noscript).*?</\1>"," ",raw)
+        text=re.sub(r"\s+"," ",re.sub(r"<[^>]+>"," ",body))
+        text=(meta+" "+text).strip()
+        if len(text)>=200:
+            return text,200
+        last_status=200
     return None,last_status
 
 def fetch_source_text(url):
@@ -1627,12 +1648,45 @@ def fetch_corroboration_items(title, story, opener=None):
     hit = _CORRO_CACHE.get(query)
     if hit and now - hit[0] < 600:
         return hit[1]
-    items = []
+    # 9.9.5: finder feeds are cached 10 min and shared by every query
+    # (they were re-fetched for every held item, ~18s each), and all
+    # feeds load in parallel. Only the Google News search is per-title.
+    finder_items = _CORRO_CACHE.get("__finder_feeds__")
+    if not finder_items or now - finder_items[0] >= 600:
+        urls = [u for _n, u in FINDER_FEEDS]
+        if opener is not None:
+            raws = [fetch_feed(u, opener=opener) for u in urls]
+        else:
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                raws = list(pool.map(fetch_feed, urls))
+        got = []
+        for raw in raws:
+            try:
+                got += parse_corroboration_feed(raw)
+            except Exception:
+                continue
+        finder_items = (now, got)
+        _CORRO_CACHE["__finder_feeds__"] = finder_items
     gnews = ("https://news.google.com/rss/search?q=" +
              urllib.parse.quote(query) + "&hl=en-US&gl=US&ceid=US:en")
-    for url in [gnews] + [u for _n, u in FINDER_FEEDS]:
+    # Second search on the named entities + numbers, so a headline
+    # written in different words still finds the same event.
+    ent = " ".join(sorted(entities(title))[:3])
+    nums = " ".join(sorted(numbers_in(title))[:2])
+    urls = [gnews]
+    if ent:
+        urls.append("https://news.google.com/rss/search?q=" +
+                    urllib.parse.quote((ent + " " + nums).strip()) +
+                    "&hl=en-US&gl=US&ceid=US:en")
+    if opener is not None:
+        raws = [fetch_feed(u, opener=opener) for u in urls]
+    else:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            raws = list(pool.map(fetch_feed, urls))
+    items = list(finder_items[1])
+    for raw in raws:
         try:
-            items += parse_corroboration_feed(fetch_feed(url, opener=opener))
+            items += parse_corroboration_feed(raw)
         except Exception:
             continue
     _CORRO_CACHE[query] = (now, items)
@@ -1661,13 +1715,19 @@ def trusted_corroboration(title, story, items=None, opener=None):
         iw = set(words(itext))
         overlap = len(tw & iw) / len(tw)
         shared_ent = my_ent & entities(itext)
-        if overlap < 0.55 or not (shared_ent or overlap >= 0.75):
+        if overlap < 0.50 or not (shared_ent or overlap >= 0.70):
             continue
         if my_nums:
             inums = numbers_in(itext)
             if len(my_nums & inums) / len(my_nums) < 0.5:
                 continue
-        hosts.add(host)
+        # bbc.com + bbc.co.uk (etc.) are ONE publisher, not two sources.
+        root = host
+        for suf in (".co.uk", ".com.au", ".co.nz", ".com.sa"):
+            if root.endswith(suf):
+                root = root[: -len(suf)] + ".com"
+                break
+        hosts.add(root)
         texts.append(itext)
     wire_official = SOURCE_TIERS["wire"] | SOURCE_TIERS["official"]
     if len(hosts) >= 2 or any(
@@ -1972,18 +2032,21 @@ def _fetch_pending():
     print(f"{ROBOT_NAME}: BUG pending check failed, will retry next minute")
     return []
 
-def run_once(learning, learned_approved, held_ids):
-    """One minute of work: site speed watch + review new pending news."""
-    for warning in check_site_speed():
-        print(f"{ROBOT_NAME}: SITE WATCH {redact_secrets(warning)}")
-    for warning in check_security():
-        print(f"{ROBOT_NAME}: SECURITY WATCH {redact_secrets(warning)}")
-    _latest_ids = [a.get("id") for a in learned_approved
-                   if isinstance(a, dict) and a.get("id")]
-    for warning in check_sitemap(approved_ids=_latest_ids):
-        print(f"{ROBOT_NAME}: SITEMAP WATCH {redact_secrets(warning)}")
-    for warning in check_seo_languages():
-        print(f"{ROBOT_NAME}: SEO WATCH {redact_secrets(warning)}")
+def run_once(learning, learned_approved, held_ids, watches=True):
+    """One minute of work: review new pending news FIRST (9.9.5: the
+    site watches took minutes before any review, so 30 items stuck);
+    watches run only when asked (first minute of a job)."""
+    if watches:
+        for warning in check_site_speed():
+            print(f"{ROBOT_NAME}: SITE WATCH {redact_secrets(warning)}")
+        for warning in check_security():
+            print(f"{ROBOT_NAME}: SECURITY WATCH {redact_secrets(warning)}")
+        _latest_ids = [a.get("id") for a in learned_approved
+                       if isinstance(a, dict) and a.get("id")]
+        for warning in check_sitemap(approved_ids=_latest_ids):
+            print(f"{ROBOT_NAME}: SITEMAP WATCH {redact_secrets(warning)}")
+        for warning in check_seo_languages():
+            print(f"{ROBOT_NAME}: SEO WATCH {redact_secrets(warning)}")
     pending = _fetch_pending()
     fresh = [x for x in pending
              if not (isinstance(x, dict) and x.get("id") in held_ids)]
@@ -2007,13 +2070,27 @@ def run_once(learning, learned_approved, held_ids):
     seen = approved + [a for a in learned_approved
                        if str(a.get("id")) not in seen_ids]
     counts = {"approve": 0, "reject": 0, "hold": 0}
-    for sub in fresh[:MAX_PER_RUN]:
+    batch = fresh[:MAX_PER_RUN]
+    def _judge_one(sub):
         try:
             if not isinstance(sub, dict) or not sub.get("id"):
                 raise ValueError("missing id")
-            verdict, reason = judge(sub, seen, learning=learning)
+            return judge(sub, seen, learning=learning)
         except Exception:
-            verdict, reason = "hold", "Bug: robot could not read this submission"
+            return "hold", "Bug: robot could not read this submission"
+    # 9.9.5: judge the batch in parallel (source fetch + corroboration
+    # are network waits); decisions are still applied one by one below,
+    # and a same-batch duplicate of an approved item is held.
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        verdicts = list(pool.map(_judge_one, batch))
+    _batch_approved_sources = set()
+    for sub, (verdict, reason) in zip(batch, verdicts):
+        if verdict == "approve" and isinstance(sub, dict):
+            _src = norm_url(sub.get("source_url"))
+            if _src and _src in _batch_approved_sources:
+                verdict, reason = "hold", "Possible duplicate (same core event) - needs human check"
+            elif _src:
+                _batch_approved_sources.add(_src)
         counts[verdict] += 1
         print(f"{ROBOT_NAME}: {verdict} ({redact_secrets(reason)})")  # no title/name/email/secret ever
         if isinstance(sub, dict):
@@ -2050,7 +2127,7 @@ def recheck_held(known_rows, learning=None, approved=None,
     unconfirmed stays held for a human, reason updated."""
     done=0
     for sub in (known_rows or []):
-        if done>=5 or not isinstance(sub,dict):
+        if done>=30 or not isinstance(sub,dict):
             continue
         if str(sub.get("status") or "").lower()!="hold" or not sub.get("id"):
             continue
@@ -2060,16 +2137,8 @@ def recheck_held(known_rows, learning=None, approved=None,
                 "not on the trusted list", "not confirmed by other trusted",
                 "non-state corroboration", "broken source link")):
             continue
-        # Throttle: a fresh HTTP-status reason waits 6 hours; an old reason
-        # without a status (pre-Version-73) rechecks at once.
-        if "HTTP" in reason and "not confirmed" not in reason and sub.get("held_at"):
-            try:
-                when=datetime.fromisoformat(str(sub["held_at"]).replace("Z","+00:00"))
-                if when.tzinfo is None: when=when.replace(tzinfo=timezone.utc)
-                if (datetime.now(timezone.utc)-when).total_seconds()<6*3600:
-                    continue
-            except ValueError:
-                pass
+        # 9.9.5: no 6-hour throttle - corroboration is cached/parallel
+        # now, so held link-problem news rechecks every job.
         item=dict(sub); item.setdefault("category","world")
         try:
             verdict,new_reason=judge(item, approved or [], learning=learning, corroboration=corroboration)
@@ -2114,6 +2183,7 @@ def main():
         print(f"{ROBOT_NAME}: STORAGE WATCH {redact_secrets(warning)}")
     held_ids = set()
     hold_rechecked=[False]
+    watches_done=[False]
     # GitHub cron minimum is 5 minutes; loop inside the job every minute.
     loop_minutes = int(os.environ.get("ALD_ROBOT_LOOP_MINUTES", "0") or 0)
     interval = int(os.environ.get("ALD_ROBOT_INTERVAL_SECONDS", "60") or 60)
@@ -2145,7 +2215,9 @@ def main():
                 recheck_held(known_rows, learning, learned_approved)
             except Exception:
                 print(f"{ROBOT_NAME}: BUG hold recheck failed, retry next job")
-        run_once(learning, learned_approved, held_ids)
+        run_once(learning, learned_approved, held_ids,
+                 watches=not watches_done[0])
+        watches_done[0]=True
     while True:
         started = time.monotonic()
         minute()
