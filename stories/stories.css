@@ -485,3 +485,34 @@ footer .copyright{margin:0}
   footer .footlegal{grid-template-columns:repeat(2,1fr)}
   footer .footlinks{grid-template-columns:repeat(2,1fr)}
 }
+
+/* 9.74 light/brightness mode fully white clean everywhere (Tanvir):
+   no cream/gold tint on body, hero, cards, footer or panels.
+   Dark mode unchanged; brand buttons/top bar keep their colours. */
+html[data-theme="light"]{--ink:#17233b;--muted:#4b5563;--card:#ffffff;--card2:#ffffff;--line:#e5e7eb;--hero1:#ffffff;--hero2:#ffffff;--title:#111827;background:#ffffff}
+html[data-theme="light"] body{background:#ffffff}
+html[data-theme="light"] .hero{background:#ffffff;box-shadow:0 10px 30px rgba(17,24,39,.08)}
+html[data-theme="light"] .card,html[data-theme="light"] .feature,html[data-theme="light"] .mini-card,
+html[data-theme="light"] .small-row,html[data-theme="light"] .collection-btn,html[data-theme="light"] .next-big,
+html[data-theme="light"] .browse-box,html[data-theme="light"] dialog,html[data-theme="light"] .catpanel,
+html[data-theme="light"] .search-pop-box,html[data-theme="light"] .allstories li,
+html[data-theme="light"] footer,html[data-theme="light"] .storypage{background:#ffffff}
+html[data-theme="light"] .card,html[data-theme="light"] .feature,html[data-theme="light"] .mini-card,
+html[data-theme="light"] .small-row{box-shadow:0 6px 20px rgba(17,24,39,.07)}
+html[data-theme="light"] .tools input,html[data-theme="light"] .sortwrap select,
+html[data-theme="light"] .search-pop-row input,html[data-theme="light"] .chip,
+html[data-theme="light"] .viewbtn,html[data-theme="light"] .iconbtn,
+html[data-theme="light"] .r-tools button,html[data-theme="light"] .related button,
+html[data-theme="light"] footer .footlinks button,html[data-theme="light"] footer .footlinks a,
+html[data-theme="light"] footer .footlegal a{background:#ffffff}
+html[data-theme="light"] footer .footlegal a.foot-donate{background:#b3001b}
+html[data-theme="light"] .chip.on{background:#0b1e3a}
+html[data-theme="light"] .viewbtn.on{background:linear-gradient(135deg,#b3001b,#e8112d)}
+html[data-theme="light"] .ph img{background:#ffffff}
+html[data-theme="light"] .era:before{background:#ffffff}
+html[data-theme="light"] .islamic-corner,html[data-theme="light"] .filter-heading{background:#ffffff;color:#14532d;box-shadow:0 6px 20px rgba(17,24,39,.07)}
+html[data-theme="light"] .islamic-corner h2,html[data-theme="light"] .filter-heading h2{color:#14532d}
+html[data-theme="light"] .islamic-corner .ic-sub,html[data-theme="light"] .filter-heading p{color:#374151}
+html[data-theme="light"] .ic-row{background:#ffffff;color:#111827;border-color:#d1d5db}
+html[data-theme="light"] .ic-row small{color:#4b5563}
+html[data-theme="light"] .ald-share.ald-share-end{background:#ffffff}

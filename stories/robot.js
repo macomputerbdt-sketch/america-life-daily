@@ -31,6 +31,7 @@ var ideas=[
  "A nurse who walked miles every night to reach patients — Courage & Heroes."];
 var ideaIdx=0;
 function say(text,me){
+  if(text==null)return;
   var box=$('robot-chat');if(!box)return;
   var d=document.createElement('div');d.className='robot-msg '+(me?'me':'bot');
   d.textContent=text;box.appendChild(d);box.scrollTop=box.scrollHeight;}
@@ -148,12 +149,28 @@ function seoGuide(){
    "• Related links: link 2–3 related stories already on this site so readers and Google find more.\n"+
    "• Sitemap: auto-updates when a story publishes (generator rerun) with meta/OG/JSON-LD on the story page.\n"+
    "• Honest limit: Google ranking is Google's decision — position is NEVER guaranteed. No fake visitors, no bought clicks, no spam links.";}
+
+/* 9.75 robot health check: detect broken pages/buttons, report in Admin */
+function healthCheck(){
+  var pages=["/stories/","/stories/contact.html","/stories/privacy.html","/stories/support.html","/stories/review.html","/stories/sitemap.xml","/stories/stories.css","/stories/stories.js","/stories/data.js"];
+  say("🩺 Health check running — checking pages and buttons…");
+  var btns=document.querySelectorAll('button,a[href]');
+  var dead=0; btns.forEach(function(b){var h=b.getAttribute&&b.getAttribute('href'); if(h==='#'||h==='javascript:void(0)')dead++;});
+  Promise.all(pages.map(function(u){return fetch(u,{method:'GET',cache:'no-store'}).then(function(r){return (r.ok?"✅ ":"❌ ")+u+" ("+r.status+")";}).catch(function(){return "❌ "+u+" (no response)";});}))
+   .then(function(rows){
+     var bad=rows.filter(function(r){return r.indexOf("❌")===0;}).length;
+     say("🩺 Site health report:\n"+rows.join("\n")+"\nButtons/links on this Admin page: "+btns.length+" checked, "+dead+" dead (#) links."+
+       (bad||dead?"\n⚠️ "+(bad+dead)+" problem(s) found — please tell Mohammad to fix.":"\n✅ No problems found. Site looks healthy."));
+   });
+  return null;
+}
 function answer(q){
   var raw=q||""; q=raw.toLowerCase();
   if(/check( my)? draft|draft check|খসড়া/.test(q))return checkDraft(raw);
   if(/outline|write.*(story|draft)|draft outline|গল্প লেখ|লিখ/.test(q))return outline(raw.replace(/.*?(outline|write( a)?( story| draft)?( about)?)[:\s]*/i,""));
   if(/writing guide|how to write|teach|শিখ/.test(q))return writingGuide();
   if(/history idea|history stor|ইতিহাস/.test(q))return historyIdea();
+  if(/health|broken|problem|site check|সমস্যা|ভাঙা/.test(q))return healthCheck();
   if(/pending|waiting|check|review|অপেক্ষা|চেক/.test(q))return checkPending();
   if(/seo|google|search.*(rank|top|first)|rank|গুগল|সার্চ/.test(q))return seoGuide();
   if(/islamic|ইসলামিক|quran|hadith|prophet|নবী/.test(q))return "🕌 Islamic Corner rule: only Islamic posts/stories. Authentic Qur'an / sahih hadith sources, respectful (AS/SAW), no prophet images. Submissions verified carefully before approve; unsure = ✋ Hold for Tanvir/Admin; non-Islamic/wrong = reject with reason or move category.";
