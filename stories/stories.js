@@ -68,30 +68,44 @@ function photoFigure(src,alt,caption,credit,reader){
   }
   if(reader){
     img.title='Tap to enlarge';
-    fig.addEventListener('click',function(){openPhotoLightbox(img,caption);});
+    fig.addEventListener('click',function(e){e.stopPropagation();openPhotoLightbox(img,caption);});
   }
   return fig;
 }
 
-/* Version 9.13: newspaper-style photo lightbox (fits screen, tap or
-   scroll closes, no cross button). */
-var photoBox=null,photoBoxAt=0;
-function closePhotoLightbox(){if(photoBox)photoBox.classList.remove('open');}
+/* 9.91.3 photo enlarge fix: lightbox is its OWN modal <dialog> so it
+   stacks ABOVE the reader dialog (top layer) — a plain body div opened
+   behind the reader and looked like click did nothing. Tap closes;
+   scroll (wheel either way / touch drag / reader scroll) shrinks it
+   back closed, no cross button. Small grace+threshold so the opening
+   tap itself never instantly closes it. */
+var photoBox=null,photoBoxAt=0,photoTouchY=null;
+function photoOpen(){return photoBox&&photoBox.open;}
+function closePhotoLightbox(){if(photoOpen()){try{photoBox.close();}catch(e){photoBox.removeAttribute('open');}}}
 function openPhotoLightbox(img,caption){
   if(!photoBox){
-    photoBox=document.createElement('div');photoBox.className='ald-stories-lightbox';
-    photoBox.setAttribute('role','dialog');photoBox.setAttribute('aria-label','Enlarged photo. Tap or scroll to close.');
+    photoBox=document.createElement('dialog');photoBox.className='ald-stories-lightbox';
+    photoBox.setAttribute('aria-label','Enlarged photo. Tap or scroll to close.');
     photoBox.innerHTML='<img alt=""><figcaption></figcaption>';
-    photoBox.addEventListener('click',function(){if(Date.now()-photoBoxAt>250)closePhotoLightbox();});
+    photoBox.addEventListener('click',function(e){e.stopPropagation();if(Date.now()-photoBoxAt>300)closePhotoLightbox();});
+    photoBox.addEventListener('cancel',function(e){e.preventDefault();closePhotoLightbox();});
     document.body.appendChild(photoBox);
   }
   var big=photoBox.querySelector('img');
   big.src=img.currentSrc||img.src;big.alt=img.alt||'';
   photoBox.querySelector('figcaption').textContent=caption||img.alt||'';
-  photoBoxAt=Date.now();photoBox.classList.add('open');
+  photoBoxAt=Date.now();photoTouchY=null;
+  if(!photoBox.open){try{photoBox.showModal();}catch(e){photoBox.setAttribute('open','');}}
 }
-document.addEventListener('wheel',function(e){if(e.deltaY>0)closePhotoLightbox();},{passive:true,capture:true});
-document.addEventListener('touchmove',function(e){closePhotoLightbox();},{passive:true,capture:true});
+function photoScrollClose(){if(photoOpen()&&Date.now()-photoBoxAt>300)closePhotoLightbox();}
+document.addEventListener('wheel',function(e){if(e.deltaY||e.deltaX)photoScrollClose();},{passive:true,capture:true});
+document.addEventListener('scroll',photoScrollClose,{passive:true,capture:true});
+document.addEventListener('touchstart',function(e){if(photoOpen()&&e.touches[0])photoTouchY=e.touches[0].clientY;},{passive:true,capture:true});
+document.addEventListener('touchmove',function(e){
+  if(!photoOpen()||Date.now()-photoBoxAt<=300)return;
+  var y=e.touches[0]?e.touches[0].clientY:null;
+  if(photoTouchY===null||y===null||Math.abs(y-photoTouchY)>12)closePhotoLightbox();
+},{passive:true,capture:true});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closePhotoLightbox();});
 function mainPhoto(it,reader){return it.image?photoFigure(it.image,it.imageAlt,it.imageCaption,it.imageCredit,reader):null;}
 
