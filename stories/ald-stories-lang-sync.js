@@ -81,7 +81,7 @@ window.addEventListener('storage',function(e){
 });
 })();
 
-/* Sign-in sync both sites (Stories 9.64 / News Version 83): one Google
+/* Sign-in sync both sites (Stories 9.64, popup fix 9.66 / News Version 83): one Google
    sign-in for News + Stories. Same origin, so cookie (Path=/) +
    localStorage + IndexedDB are shared; signing in on either site marks
    both, signed readers never see the card again on either site.
@@ -105,24 +105,46 @@ window.addEventListener('storage',function(e){
   function show(){
     if(signed()||document.getElementById('ald-gonetap'))return;
     var box=document.createElement('div');box.id='ald-gonetap';
-    box.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:70;width:min(360px,94vw);box-sizing:border-box;background:#ffffff;color:#14213d;border:1px solid rgba(20,33,61,.15);border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.28);padding:16px;text-align:center;font-family:system-ui,sans-serif';
+    box.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483000;pointer-events:auto;width:min(360px,94vw);box-sizing:border-box;background:#ffffff;color:#14213d;border:1px solid rgba(20,33,61,.15);border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.28);padding:16px;text-align:center;font-family:system-ui,sans-serif';
     box.innerHTML='<button type="button" aria-label="Close" style="position:absolute;top:2px;right:4px;width:44px;height:44px;background:none;border:none;color:#5b6472;font-size:24px;cursor:pointer">&times;</button>'
       +'<div style="font-weight:800;font-size:17px">America Life Daily</div>'
       +'<div style="font-size:14px;color:#4b5563;margin:4px 0 12px">Sign in with your Gmail</div>'
-      +'<div id="ald-signin-sync-btn" style="display:flex;justify-content:center;min-height:44px"></div>';
+      +'<div id="ald-signin-sync-btn" style="display:flex;justify-content:center;min-height:44px"></div>'
+      +'<div id="ald-signin-sync-msg" role="status" style="font-size:13px;color:#4b5563;margin-top:8px"></div>';
     document.body.appendChild(box);
     box.querySelector('button').addEventListener('click',function(){
       try{sessionStorage.setItem('ald-signin-sync-closed','1');}catch(e){}box.remove();if(window.__aldFixWidth)window.__aldFixWidth();});
+    function msg(t){var m=document.getElementById('ald-signin-sync-msg');if(m)m.textContent=t;}
     function cb(r){try{
-      var j=JSON.parse(decodeURIComponent(escape(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));
-      localStorage.setItem('ald-reader',JSON.stringify({name:j.name||'',email:j.email||''}));
-      mark();box.remove();if(window.__aldFixWidth){window.__aldFixWidth();setTimeout(window.__aldFixWidth,400);}
+      if(!r||!r.credential)throw 0;
+      var part=r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+      while(part.length%4)part+='=';
+      var bin=atob(part),bytes=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      var j=JSON.parse(new TextDecoder('utf-8').decode(bytes));
+      /* Email is never shown publicly and is not kept in localStorage. */
+      try{localStorage.setItem('ald-reader',JSON.stringify({name:j.name||''}));}catch(e){}
+      mark();msg('\u2713 Signed in');
       fetch('https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_google_signin',{method:'POST',keepalive:true,headers:{'apikey':'sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Authorization':'Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Content-Type':'application/json'},body:JSON.stringify({p_credential:r.credential})}).catch(function(){});
-    }catch(e){box.remove();if(window.__aldFixWidth)window.__aldFixWidth();}}
-    function init(){if(!window.google||!google.accounts||!google.accounts.id)return;
-      google.accounts.id.initialize({client_id:'1021830713765-j9kvgcm9j4e5ctou567eh1h652ohnspe.apps.googleusercontent.com',callback:cb,auto_select:false,use_fedcm_for_button:true});
-      google.accounts.id.renderButton(document.getElementById('ald-signin-sync-btn'),{type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'pill',width:300,logo_alignment:'left'});}
-    var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.defer=true;sc.onload=init;document.head.appendChild(sc);
+      setTimeout(function(){box.remove();if(window.__aldFixWidth){window.__aldFixWidth();setTimeout(window.__aldFixWidth,400);}},900);
+    }catch(e){msg('Sign-in did not finish. Please tap the Google button again.');}}
+    var tries=0;
+    function init(){
+      if(!window.google||!google.accounts||!google.accounts.id){retry();return;}
+      /* Classic popup flow: FedCM button clicks silently fail in some
+         Android/in-app browsers, so do not use FedCM for the button. */
+      google.accounts.id.initialize({client_id:'1021830713765-j9kvgcm9j4e5ctou567eh1h652ohnspe.apps.googleusercontent.com',callback:cb,auto_select:false,ux_mode:'popup',use_fedcm_for_button:false,itp_support:true,
+        error_callback:function(){msg('Sign-in did not finish. Please tap the Google button again.');}});
+      var el=document.getElementById('ald-signin-sync-btn');el.innerHTML='';
+      google.accounts.id.renderButton(el,{type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'pill',width:300,logo_alignment:'left',
+        click_listener:function(){msg('Opening Google sign-in\u2026');}});
+    }
+    function retry(){if(++tries>3){msg('Google sign-in could not load. Check connection and refresh.');return;}
+      setTimeout(load,1200*tries);}
+    function load(){var sc=document.createElement('script');
+      sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.defer=true;
+      sc.onload=init;sc.onerror=retry;document.head.appendChild(sc);}
+    load();
   }
   window.addEventListener('storage',function(e){
     if(KEYS.indexOf(e.key)>=0||e.key==='ald-reader'){if(signed()){mark();
