@@ -12,7 +12,8 @@ var RULES=[
  ["🗓️","Daily duties (Stories 9.85)","ALD STAFF checks every minute whether news or a submission arrived and reviews it at once. It keeps browsing trusted websites/feeds for new verified news, brings it in its own words as ALD STAFF with a credited photo and source (at least 2 a day, AdSense-safe), without waiting for permission: clear good approves, clear bad rejects with a reason, doubtful or sensitive Holds."],
  ["🩺","Health check (Stories 9.85)","Every run it checks for broken buttons, links and pages and reports problems in Admin instead of silently ignoring them."],
  ["🧬","Duplicate auto-check (Stories 9.85)","Before publishing or approving, same or similar title, body or core event is checked automatically: a repeat is not published (reject with reason or Hold); a genuine new development may approve when every other check passes."],
- ["🪶","Storage light, keep old (Stories 9.86)","Photos stay small (about 60-100 KB), plain-text data stays light, and all old news is kept forever — old content is never deleted just to save space."]
+ ["🪶","Site-light duty (9.9.11)","Every day ALD STAFF checks site weight: homepage and latest-news data stay light, robot news is never photo-less and carries a credited light photo (about 60 KB) plus its source, no heavy duplicate or unused files, phone cache stays trimmed. Only a real problem is reported in Admin — no routine noise, and old news/history is never deleted to save space."],
+ ["🪶","Storage light, keep old (Stories 9.86)","Photos stay small (about 60 KB), plain-text data stays light, and all old news is kept forever — old content is never deleted just to save space; at 95% storage ALD STAFF reports the problem instead of deleting."]
 ];
 window.ALD_ROBOT_SHARED_LEARNING=RULES.map(function(r){return {icon:r[0],name:r[1],job:r[2]};});
 function render(){

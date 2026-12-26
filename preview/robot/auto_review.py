@@ -70,6 +70,15 @@ size, warning at 75/90/95%. It never deletes news itself - the existing
 one-time codes, API keys, seed phrases or executable download links are
 rejected/held.
 
+Site-light duty (Version 9.9.11, Tanvir 2026-12-27): ALD STAFF checks
+site weight/lightness every day (in the job watches, warnings only - no
+routine noise): homepage and latest-news data must stay light, robot news
+must never be photo-less and must carry a credited light photo (about
+60 KB target) plus its source, duplicate story/photo entries are flagged,
+and the phone cache must stay trimmed. It reports a real problem only; it
+never deletes old news or history to save space - at 95% storage it
+reports the problem for the owner instead of deleting anything.
+
 Safe share ping (41.2): at most TWICE a day (separate GitHub schedule,
 never in the every-minute loop) the robot sends ONE ping with only the
 public site name, homepage URL and RSS feed - no personal data, no email,
@@ -877,7 +886,7 @@ def storage_warnings(stats=None, github_size_kb=None):
     if isinstance(stats, dict) and stats.get("limit_bytes"):
         pct = 100.0 * float(stats.get("db_bytes") or 0) / float(stats["limit_bytes"])
         if pct >= 95:
-            warnings.append(f"Supabase storage {pct:.1f}% - 95% one-old-per-new rule active")
+            warnings.append(f"Supabase storage {pct:.1f}% - REPORT to owner, never delete old news/history to save space")
         elif pct >= 90:
             warnings.append(f"Supabase storage {pct:.1f}% - nearly full")
         elif pct >= 75:
@@ -904,6 +913,66 @@ def check_storage():
     except Exception:
         pass
     return storage_warnings(stats, github_kb)
+
+
+def check_site_light(fetch=None):
+    """Daily site-light duty (9.9.11): weight, robot photo/source/credit,
+    duplicates and phone-cache limits. Warnings only, never deletes."""
+    warnings = []
+    def get(url):
+        if fetch is not None:
+            return fetch(url)
+        req = urllib.request.Request(
+            url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.status, r.read(2_000_000).decode("utf-8", "ignore")
+    try:
+        status, home = get("https://americalifedaily.online/")
+        if status != 200:
+            warnings.append(f"site-light: homepage HTTP {status}")
+        elif len(home) > 400_000:
+            warnings.append(f"site-light: homepage heavy {len(home)//1024}KB")
+    except Exception:
+        warnings.append("site-light: homepage unreachable")
+    try:
+        status, body = get("https://americalifedaily.online/share/latest.json")
+        if status != 200:
+            warnings.append(f"site-light: latest.json HTTP {status}")
+        else:
+            if len(body) > 600_000:
+                warnings.append(f"site-light: latest.json heavy {len(body)//1024}KB")
+            posts = (json.loads(body) or {}).get("posts") or []
+            ids = [str(x.get("id")) for x in posts if isinstance(x, dict) and x.get("id")]
+            if len(ids) != len(set(ids)):
+                warnings.append("site-light: duplicate story entries in latest.json")
+            photos = [x.get("photo") for x in posts
+                      if isinstance(x, dict) and x.get("photo")]
+            if len(photos) != len(set(photos)):
+                warnings.append("site-light: duplicate photo files in latest.json")
+            today = datetime.now(timezone.utc).date().isoformat()
+            bad = [x for x in posts if isinstance(x, dict)
+                   and x.get("name") == "ALD STAFF"
+                   and str(x.get("approved_at") or "").startswith(today)
+                   and (not x.get("photo") or not x.get("source_url")
+                        or "Photo:" not in str(x.get("story") or ""))]
+            if bad:
+                warnings.append(
+                    f"site-light: {len(bad)} ALD STAFF news today missing "
+                    "photo, photo credit or source")
+    except Exception:
+        warnings.append("site-light: latest.json unreachable/invalid")
+    try:
+        status, sw = get("https://americalifedaily.online/sw.js")
+        if status == 200:
+            m = re.search(r"MAX_NEWS\s*=\s*(\d+)", sw)
+            if m and int(m.group(1)) > 20:
+                warnings.append("site-light: phone news cache too large")
+            trims = [int(x) for x in re.findall(r"trimCache\(\w+,\s*(\d+)\)", sw)]
+            if trims and max(trims) > 60:
+                warnings.append("site-light: phone cache trim limit too large")
+    except Exception:
+        pass  # speed watch already reports a broken site
+    return warnings
 
 
 SHARE_TARGETS = ("pingomatic", "wayback")
@@ -2047,6 +2116,8 @@ def run_once(learning, learned_approved, held_ids, watches=True):
             print(f"{ROBOT_NAME}: SITEMAP WATCH {redact_secrets(warning)}")
         for warning in check_seo_languages():
             print(f"{ROBOT_NAME}: SEO WATCH {redact_secrets(warning)}")
+        for warning in check_site_light():
+            print(f"{ROBOT_NAME}: SITE-LIGHT {redact_secrets(warning)}")
     pending = _fetch_pending()
     fresh = [x for x in pending
              if not (isinstance(x, dict) and x.get("id") in held_ids)]
