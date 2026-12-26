@@ -669,3 +669,68 @@ new MutationObserver(function(){paint();}).observe(list,{childList:true});
   window.addEventListener('storage',check);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
 }catch(e){}})();
+
+/* Version 9.9.4 live: half-page ROOT CAUSE lock.
+   Why it kept happening: Google sign-in (GSI/FedCM) and Translate
+   inject fixed iframes/containers wider than the phone screen
+   (#credential_picker_container, .skiptranslate frames). Android
+   Chrome then expands the layout viewport / zooms out to fit them,
+   so the whole page shrinks to the left half/quarter with black on
+   the right until refresh. Version 84 only capped the iframe and
+   reflowed - it never removed the wide container nor reset zoom.
+   Lock: (1) One Tap container is never used here (button only), so
+   remove it on sight; (2) every Google/Translate frame is hard
+   capped to the screen width in CSS; (3) any direct body child
+   wider than the screen is clamped; (4) if the browser still
+   zoomed out after a Google iframe event, reset scale once via
+   the viewport meta, then restore normal pinch zoom. */
+(function(){try{
+  var st=document.createElement('style');
+  st.textContent=
+    'html,body{width:100%!important;max-width:100%!important;overflow-x:clip!important}'+
+    '#credential_picker_container{display:none!important;max-width:100vw!important;overflow:hidden!important}'+
+    'body>.skiptranslate,body>iframe.skiptranslate,.goog-te-banner-frame,.goog-te-menu-frame{max-width:100vw!important;overflow:hidden!important}'+
+    'iframe[src*="accounts.google.com"],iframe[src*="translate.google"]{max-width:100vw!important}';
+  document.head.appendChild(st);
+  function lock(){
+    var c=document.getElementById('credential_picker_container');
+    if(c)c.remove();
+    var w=window.innerWidth||document.documentElement.clientWidth;
+    if(!w||!document.body)return;
+    Array.prototype.forEach.call(document.body.children,function(el){
+      if(el.id==='ald-gonetap')return;
+      var r=el.getBoundingClientRect();
+      if(r.width>w+2&&getComputedStyle(el).position!=='static'){
+        el.style.setProperty('max-width','100vw','important');
+        el.style.setProperty('overflow-x','hidden','important');
+      }
+    });
+  }
+  function resetZoom(){
+    var vv=window.visualViewport;
+    if(!vv||vv.scale>=0.95)return;
+    var m=document.querySelector('meta[name="viewport"]');
+    if(!m)return;
+    m.content='width=device-width,initial-scale=1,maximum-scale=1';
+    setTimeout(function(){m.content='width=device-width,initial-scale=1';},350);
+  }
+  var t;function later(){clearTimeout(t);t=setTimeout(function(){lock();resetZoom();},80);
+    setTimeout(function(){lock();resetZoom();},400);}
+  lock();
+  if(window.MutationObserver){
+    new MutationObserver(function(ms){
+      for(var i=0;i<ms.length;i++){
+        var nodes=[].slice.call(ms[i].addedNodes);
+        for(var j=0;j<nodes.length;j++){var el=nodes[j];
+          if(el&&el.id==='credential_picker_container'){el.remove();later();}
+          else if(el&&el.tagName==='IFRAME')later();
+          else if(el&&el.querySelector&&el.querySelector('iframe'))later();
+        }
+      }
+    }).observe(document.documentElement,{childList:true,subtree:true});
+  }
+  document.addEventListener('click',function(e){
+    if(e.target.closest&&e.target.closest('#ald-gonetap'))later();},true);
+  window.addEventListener('orientationchange',later);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)later();});
+}catch(e){}})();

@@ -188,7 +188,7 @@
     var f=document.querySelector('footer'); if(!f)return false;
     var d=document.createElement('div');
     d.id='ald-version-bottom'; d.className='notranslate'; d.setAttribute('translate','no');
-    d.textContent='Version 9.9.3';
+    d.textContent='Version 9.9.4';
     d.style.cssText='text-align:center;font:10px Arial,sans-serif;opacity:.55;padding:6px 0 10px';
     f.appendChild(d); return true;
   }
@@ -315,7 +315,7 @@
           e.textContent=line+' ';
           var v=document.createElement('span');
           v.className='ald-version-beside notranslate';v.setAttribute('translate','no');
-          v.textContent='· Version 9.9.3';
+          v.textContent='· Version 9.9.4';
           v.style.cssText='font-size:10px;opacity:.55;white-space:nowrap';
           e.appendChild(v);
         }
@@ -448,7 +448,7 @@
 }catch(e){}})();
 
 
-/* Version 9.9.3 live: whole top row is ONE layout that scrolls left.
+/* Version 9.9.4 live: whole top row is ONE layout that scrolls left.
    Tanvir: logo + Stories + Search bar whole row together, scroll
    to the left. Nothing is pinned now: ALD, Stories, Search,
    Categories and the rest all move together in one row. */
