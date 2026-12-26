@@ -861,3 +861,10 @@ html[data-theme="light"] .storypage p,html[data-theme="light"] .storypage li,htm
 .ald-share>*{flex:0 0 auto!important}
 .ald-share>:first-child{margin-left:auto}
 .ald-share>:last-child{margin-right:auto}
+
+/* 9.91.21 FULL PHOTO LOCK (Tanvir Al-Khwarizmi screenshot): stored
+   image is the WHOLE uncropped original; card/reader neat 16:9 is
+   CSS object-fit:cover DISPLAY crop only. Lightbox always shows the
+   whole photo, contain, as large as the screen allows, never cropped.
+   LOCKED — never store 800x450-cropped photos again. */
+dialog.ald-stories-lightbox img{width:100vw!important;height:100dvh!important;max-width:100vw!important;max-height:100dvh!important;object-fit:contain!important;object-position:center!important;aspect-ratio:auto!important}

@@ -34,3 +34,20 @@
 .ss-msg{margin:12px 0 0;font:600 14.5px/1.5 system-ui,sans-serif;text-align:center}
 .ss-msg.err{color:#b32424}.ss-msg.ok{color:#1c7a34}
 .ss-honey{position:absolute;left:-9999px;opacity:0;height:0;overflow:hidden}
+
+/* 9.91.22 LOCKED (Tanvir screenshot): Submit photo field stacked, no overlap.
+   Label on own line, full-width dashed box, helper BELOW box. Never inline span. */
+.ss-field .ss-photo-box{display:block!important;width:100%!important;box-sizing:border-box!important;
+  border:1.5px dashed rgba(127,127,127,.65)!important;border-radius:12px!important;
+  padding:16px 14px!important;margin-top:8px!important;text-align:center!important;
+  color:inherit!important;background:transparent!important;overflow:hidden!important}
+.ss-photo-box input[type=file]{display:block!important;width:100%!important;max-width:100%!important;
+  box-sizing:border-box!important;margin:0 auto!important;padding:6px 2px!important;
+  font:400 14px/1.5 system-ui,sans-serif!important;color:inherit!important}
+.ss-photo-box input[type=file]::file-selector-button{padding:9px 16px;margin-inline-end:10px;
+  border:1.5px solid rgba(127,127,127,.55);border-radius:999px;cursor:pointer;
+  background:rgba(127,127,127,.16);color:inherit;font:700 14px system-ui,sans-serif}
+.ss-field #ss-photo-note{display:block!important;margin-top:8px!important;
+  font:400 13px/1.5 system-ui,sans-serif!important;opacity:.8!important;color:inherit!important}
+.ss-photo-box #ss-preview{display:block;width:100%;margin-top:12px}
+.ss-photo-box #ss-preview[hidden]{display:none!important}

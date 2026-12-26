@@ -1,7 +1,7 @@
 # Stories photo credits
 
 Every photo: public domain / CC-licensed, via Wikimedia Commons,
-resized to 800x450, EXIF stripped, each file <=100 KB.
+resized keeping WHOLE original aspect (never cropped; 9.91.21), EXIF stripped, each file <=100 KB. Card 16:9 is CSS display crop only; lightbox shows whole photo.
 
 | File | Source file | Licence | Credit |
 |---|---|---|---|

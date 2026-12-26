@@ -2,7 +2,7 @@
    To add a story later: copy one item, change slug/title/text, save.
    PUBLISHED DATE (robot/Staff stories): add published:"YYYY-MM-DD" (Asia/Riyadh day added) so Admin robot daily count works.
    PHOTO (every story, like the newspaper): add image:"images/<slug>.svg"
-   (800x450 photo, file <=100 KB, in stories/images/), imageAlt,
+   (WHOLE uncropped original aspect, NEVER crop to 800x450 — card 16:9 is CSS display only, lightbox shows whole photo; file <=100 KB, in stories/images/), imageAlt,
    imageCaption, imageCredit (photographer · licence · source) and
    ogImage (absolute photo URL for share previews). Optional extra
    in-body photos: extraImages:[{image,alt,caption,credit,after:1}]
