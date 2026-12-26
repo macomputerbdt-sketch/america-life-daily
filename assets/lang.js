@@ -581,3 +581,46 @@ new MutationObserver(function(){paint();}).observe(list,{childList:true});
     if((KEYS.indexOf(e.key)>=0||e.key==='ald-reader')&&signed()){mark();
       var b=document.getElementById('ald-gonetap');if(b)b.hidden=true;}});
 }catch(e){}})();
+
+/* Version 84: half-page fix. After Google sign-in (FedCM/One Tap
+   iframe) or Translate iframe closes, some phones keep the page at
+   half width (one side black) until refresh. Force full-width reflow
+   on resize/visualViewport/iframe changes/sign-in close. */
+(function(){try{
+  function fix(){
+    var de=document.documentElement,b=document.body;if(!b)return;
+    [de,b].forEach(function(el){
+      el.style.removeProperty('transform');el.style.removeProperty('zoom');
+      el.style.removeProperty('margin-left');el.style.removeProperty('margin-right');
+    });
+    de.style.setProperty('width','100%','important');
+    b.style.setProperty('width','100%','important');
+    b.style.setProperty('max-width','100%','important');
+    b.style.setProperty('overflow-x','clip','important');
+    var m=document.querySelector('meta[name="viewport"]');
+    if(m&&!/width=device-width/.test(m.content||''))m.content='width=device-width,initial-scale=1';
+    document.querySelectorAll('#credential_picker_container,iframe[src*="accounts.google.com"],iframe[src*="translate.google"],.skiptranslate iframe').forEach(function(f){f.style.maxWidth='100vw';});
+    void b.offsetWidth;
+  }
+  window.__aldFixWidth=fix;
+  var t;function later(){clearTimeout(t);t=setTimeout(fix,60);setTimeout(fix,350);setTimeout(fix,900);}
+  window.addEventListener('resize',later);
+  window.addEventListener('orientationchange',later);
+  if(window.visualViewport)visualViewport.addEventListener('resize',later);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)later();});
+  document.addEventListener('click',function(e){
+    if(e.target.closest&&e.target.closest('#ald-gonetap'))later();},true);
+  if(window.MutationObserver){
+    var mo=new MutationObserver(function(ms){
+      for(var i=0;i<ms.length;i++){
+        var nodes=[].slice.call(ms[i].addedNodes).concat([].slice.call(ms[i].removedNodes));
+        for(var j=0;j<nodes.length;j++){var el=nodes[j];
+          if(el&&el.tagName==='IFRAME')later();
+          else if(el&&el.querySelector&&el.querySelector('iframe'))later();
+        }
+      }
+    });
+    mo.observe(document.documentElement,{childList:true,subtree:true});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
+}catch(e){}})();
