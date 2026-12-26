@@ -1,4 +1,7 @@
-/* Version 61 preview (Tanvir): after Admin password login, two buttons —
+/* Version 65 preview (Tanvir): Choose Admin shows compact Today + Total
+   views beside Newspaper and Stories. News counts come only from the
+   Newspaper database; Stories counts only from the Stories database.
+   Version 61: after Admin password login, two buttons —
    📰 Newspaper and 📖 Stories. Newspaper shows only Newspaper data;
    Stories shows only Stories data. Existing loaders unchanged. */
 (function(){"use strict";
@@ -6,13 +9,44 @@ var panel=document.getElementById("admin-panel");if(!panel)return;
 var gate=document.createElement("div");gate.id="ald-site-gate";
 gate.innerHTML="<h2>Choose Admin</h2><p>Tap one — only that site's data will open.</p>"+
  '<div class="ald-site-buttons">'+
- '<button type="button" class="ald-site-btn" id="ald-choose-newspaper">📰 Newspaper<small>All news data</small></button>'+
- '<button type="button" class="ald-site-btn" id="ald-choose-stories">📖 Stories<small>All Stories data</small></button></div>';
+ '<button type="button" class="ald-site-btn" id="ald-choose-newspaper"><span>📰 Newspaper</span><span class="ald-site-views" id="ald-views-newspaper" aria-label="Newspaper views today and total">👁 Today … · Total …</span><small>All news data</small></button>'+
+ '<button type="button" class="ald-site-btn" id="ald-choose-stories"><span>📖 Stories</span><span class="ald-site-views" id="ald-views-stories" aria-label="Stories views today and total">👁 Today … · Total …</span><small>All Stories data</small></button></div>';
 var sw=document.createElement("div");sw.id="ald-site-switch";
 sw.innerHTML='<button type="button" id="ald-site-back">← Newspaper / Stories</button><span id="ald-site-current"></span>';
 panel.insertBefore(sw,panel.firstChild);
 panel.insertBefore(gate,panel.firstChild);
 var NEWS_FOLDERS=["pending","hold","published","rejected","contacts","visitors","notification","robot","copyright","storage","security","copycheck","duplicates","warnings","messages","recover","admins","password"];
+
+var capturedPw="",countsAt=0,countsBusy=false;
+function capPw(){var i=document.getElementById("a-pw");if(i&&i.value)capturedPw=i.value;}
+var loginBtn=document.getElementById("login-btn");if(loginBtn)loginBtn.addEventListener("click",capPw,true);
+var loginForm=document.getElementById("admin-login");if(loginForm)loginForm.addEventListener("submit",capPw,true);
+function adminPw(){capPw();if(capturedPw)return capturedPw;try{return sessionStorage.getItem("ald-admin-session-pw")||"";}catch(e){return "";}}
+function paintViews(id,j){
+ var e=document.getElementById(id);if(!e)return;
+ var today=j&&j.today!=null?j.today:"—",total=j&&j.total!=null?j.total:"—";
+ e.textContent="👁 Today "+today+" · Total "+total;
+}
+function rpcViews(url,key,fn,pw){
+ return fetch(url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":key,"Authorization":"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({p_password:pw})})
+ .then(function(r){if(!r.ok)throw 0;return r.json();});
+}
+function refreshViews(){
+ if(countsBusy||document.hidden||panel.style.display==="none"||mode()!=="choice")return;
+ var pw=adminPw();if(!pw)return;
+ if(Date.now()-countsAt<15000)return;
+ countsAt=Date.now();countsBusy=true;
+ var news=rpcViews("https://rvbtvnmmztkggtbamxsh.supabase.co","sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","ald_admin_live_counts",pw)
+  .then(function(j){paintViews("ald-views-newspaper",j);})
+  .catch(function(){paintViews("ald-views-newspaper",null);});
+ var cfg=window.ALD_STORIES_SUPABASE||{},stories;
+ if(cfg.url&&cfg.publishableKey){
+  stories=rpcViews(cfg.url,cfg.publishableKey,"ald_admin_stories_counts",pw)
+   .then(function(j){paintViews("ald-views-stories",j);})
+   .catch(function(){paintViews("ald-views-stories",null);});
+ }else{paintViews("ald-views-stories",null);stories=Promise.resolve();}
+ Promise.all([news,stories]).then(function(){countsBusy=false;});
+}
 function hashKey(){return (location.hash||"").replace(/^#\/?/,"").split(/[?\/]/)[0];}
 function mode(){
  var h=hashKey();
@@ -26,6 +60,7 @@ function apply(){
  panel.classList.add("ald-mode-"+m);
  var cur=document.getElementById("ald-site-current");
  if(cur)cur.textContent=m==="stories"?"📖 Stories Admin":(m==="newspaper"?"📰 Newspaper Admin":"");
+ if(m==="choice")refreshViews();
  if(m==="stories"){
   var sec=document.getElementById("admin-stories");
   if(sec&&panel.style.display!=="none"&&!sec.dataset.aldSiteLoaded){
@@ -43,5 +78,5 @@ document.getElementById("ald-choose-stories").addEventListener("click",function(
 document.getElementById("ald-site-back").addEventListener("click",function(){location.hash="/site-choice";});
 window.addEventListener("hashchange",function(){setTimeout(apply,40);});
 new MutationObserver(function(){apply();}).observe(panel,{attributes:true,attributeFilter:["style"]});
-if(!/^#\/?site-/.test(location.hash||"")){try{history.replaceState(null,"","#site-choice");}catch(e){location.hash="/site-choice";}}apply();setTimeout(apply,700);setTimeout(apply,1800);
+if(!/^#\/?site-/.test(location.hash||"")){try{history.replaceState(null,"","#site-choice");}catch(e){location.hash="/site-choice";}}apply();setTimeout(apply,700);setTimeout(apply,1800);setInterval(refreshViews,15000);
 })();
