@@ -2470,28 +2470,32 @@ def main():
         if not robot_enabled():
             print(f"{ROBOT_NAME}: OFF - stopped by Admin, no finder/review")
             return
-        # Immediate action on news (46.1): every minute, all day, first
-        # find + upload new corroborated news as ALD STAFF, then review
-        # in the same minute (clear publishes at once, unsure to Hold).
-        # 9.9.6: finder runs every minute check, all day (Tanvir:
-        # new world news posted at once, minimum 2 a day) - it is no
-        # longer bound to the twice-a-day schedule. Feeds are cached
-        # 10 minutes inside find_news, duplicates never re-upload.
-        if os.environ.get("ALD_ROBOT_FINDER") != "0" or \
-                os.environ.get("ALD_ROBOT_FINDER_LIVE") == "1":
-            try:
-                find_news(known=list(known_rows) + _fetch_pending())
-            except Exception:
-                print(f"{ROBOT_NAME}: BUG finder check failed, retry next minute")
+        # 9.9.8 (Tanvir): the website Staff itself checks EVERY
+        # MINUTE whether news/submission arrived and reviews it at
+        # once - Mohammad/Tanvir never check manually. Order each
+        # minute: (1) review waiting submissions immediately,
+        # (2) finder brings new corroborated news as ALD STAFF
+        # (daily minimum 2, credited photo), (3) review again in
+        # the same minute so clear finder news publishes at once.
+        run_once(learning, learned_approved, held_ids,
+                 watches=not watches_done[0])
+        watches_done[0]=True
         if not hold_rechecked[0]:
             hold_rechecked[0]=True
             try:
                 recheck_held(known_rows, learning, learned_approved)
             except Exception:
                 print(f"{ROBOT_NAME}: BUG hold recheck failed, retry next job")
-        run_once(learning, learned_approved, held_ids,
-                 watches=not watches_done[0])
-        watches_done[0]=True
+        submitted = 0
+        if os.environ.get("ALD_ROBOT_FINDER") != "0" or \
+                os.environ.get("ALD_ROBOT_FINDER_LIVE") == "1":
+            try:
+                submitted = find_news(
+                    known=list(known_rows) + _fetch_pending()) or 0
+            except Exception:
+                print(f"{ROBOT_NAME}: BUG finder check failed, retry next minute")
+        if submitted:
+            run_once(learning, learned_approved, held_ids, watches=False)
     while True:
         started = time.monotonic()
         minute()
