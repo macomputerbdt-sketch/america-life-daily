@@ -800,4 +800,4 @@ if(startSlug&&bySlug(startSlug))openStory(startSlug,false);
 })();
 
 /* 9.47 copyright year auto-updates every year */
-document.querySelectorAll('.copyright').forEach(function(e){e.textContent='© '+new Date().getFullYear()+' America Life Daily — Stories. All rights reserved.';});
+document.querySelectorAll('.copyright').forEach(function(e){e.textContent='© '+new Date().getFullYear()+' America Life Daily. All rights reserved.';});

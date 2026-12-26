@@ -188,7 +188,7 @@
     var f=document.querySelector('footer'); if(!f)return false;
     var d=document.createElement('div');
     d.id='ald-version-bottom'; d.className='notranslate'; d.setAttribute('translate','no');
-    d.textContent='Version 91';
+    d.textContent='Version 92';
     d.style.cssText='text-align:center;font:12px Arial,sans-serif;opacity:.65;padding:10px 0 14px';
     f.appendChild(d); return true;
   }
@@ -281,4 +281,19 @@
     '.topbar .ald-lang-panel{position:absolute!important;top:34px!important;right:0!important;left:auto!important;max-width:calc(100vw - 16px)!important;box-sizing:border-box;z-index:9999!important}' +
     'iframe.goog-te-banner-frame,.goog-te-banner-frame{left:0!important;right:0!important;width:100vw!important;max-width:100vw!important}';
   document.head.appendChild(st);
+}catch(e){}})();
+
+
+/* Version 92 live: same copyright line on News and Stories,
+   year auto-updates every year. */
+(function(){try{
+  var line='© '+new Date().getFullYear()+' America Life Daily. All rights reserved.';
+  function place(){
+    var done=false;
+    document.querySelectorAll('.footer-bottom p,.copyright').forEach(function(e){
+      if(/America Life Daily/.test(e.textContent)&&/rights reserved/i.test(e.textContent)){e.textContent=line;done=true;}
+    });
+    return done;
+  }
+  place();var n=0,t=setInterval(function(){n++;if(place()||n>20)clearInterval(t);},250);
 }catch(e){}})();
