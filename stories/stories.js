@@ -224,7 +224,7 @@ function renderStay(){
     if(!sec){var col=document.getElementById('collections');if(!col)return;
       sec=document.createElement('section');sec.className='islamic-corner';sec.id='islamic-corner';
       col.parentNode.insertBefore(sec,col);}
-    var list=items.filter(function(x){return x.category==='Islamic Corner';}).slice().reverse();
+    var list=items.filter(function(x){return x.category==='Islamic Corner';}).slice().sort(islamicOrder);
     sec.textContent='';
     var h=document.createElement('h2');h.textContent='🕌 Islamic Corner';sec.appendChild(h);
     var sub=document.createElement('p');sub.className='ic-sub';
@@ -259,6 +259,11 @@ function eraMatch(it){
   if(state.era==='1900s')return y>=1900;
   return true;
 }
+function partNum(it){var m=/^Part\s+(\d+)\s*:/i.exec(it.title||'');return m?parseInt(m[1],10):null;}
+function islamicOrder(a,b){var pa=partNum(a),pb=partNum(b);
+  if(pa!==null&&pb!==null)return pa-pb;
+  if(pa!==null)return -1; if(pb!==null)return 1;
+  return (a._seq||0)-(b._seq||0);}
 function filtered(){
   /* Instant search (9.20): from the FIRST letter, related stories
      appear as you type — title, category, summary, author and body.
@@ -292,6 +297,7 @@ function filtered(){
     var sa=scored.filter(function(x){return x.it===a;})[0].score,
         sb=scored.filter(function(x){return x.it===b;})[0].score;
     return sb-sa||(b._seq||0)-(a._seq||0);});
+  else if(state.f==='Islamic Corner')list.sort(islamicOrder);
   else if(state.sort==='latest')list.sort(function(a,b){return (b._seq||0)-(a._seq||0);});
   else if(state.sort==='oldest')list.sort(function(a,b){return a.year-b.year;});
   else if(state.sort==='newest')list.sort(function(a,b){return b.year-a.year;});
