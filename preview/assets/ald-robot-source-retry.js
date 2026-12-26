@@ -1,7 +1,7 @@
 /* Version 73 preview: rotating normal browser names + source verify retry. Separate removable file. */
 (function(){"use strict";
 var RULES=[
- ["🌐","Normal browser names rotate — 73","The robot sends several normal browser names in turn (Android Chrome, iPhone Safari, Windows Chrome, Mac Safari, Firefox, Linux Chrome) — no robot name goes to source sites."],
+ ["🌐","Normal browser names rotate — 73","The robot sends several normal browser names in turn (normal mobile browsers — Android Chrome, iPhone Safari, Samsung Internet, Firefox Mobile and Edge Mobile) — no robot name goes to source sites."],
  ["🔁","Retry alternate ways","If a source page will not open once, the robot retries with the next browser name, a clean link without tracking, and the AMP version of the same trusted site."],
  ["✋","Still safe","If every try fails, news goes to Hold with the HTTP status named. The robot never approves without reading the source."]];
 window.ALD_ROBOT_SOURCE_RETRY=RULES;
