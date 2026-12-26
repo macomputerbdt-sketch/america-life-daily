@@ -758,3 +758,41 @@ html[data-theme="light"] footer .foot-catpanel button{background:#fff;color:#1c1
 
 footer .foot-panel .foot-panel-row{grid-column:1/-1;text-align:left;border-radius:14px}
 footer .foot-panel-empty{grid-column:1/-1;margin:0;padding:10px 12px;color:var(--ink);font-size:14px;line-height:1.6}
+
+/* 9.91.9 CONTRAST LOCK + FULL PHOTO (Tanvir screenshot Ibn Sina):
+   LOCKED RULE — reader/story text must NEVER be black-on-dark or
+   white-on-light in ANY mode (dark/light/sepia/night). These final
+   !important rules win over every earlier rule; do not remove.
+   Cause of screenshot: enlarged-photo lightbox background was
+   translucent rgba(3,8,20,.94), so light-theme reader text showed
+   through black-on-dark behind the photo. Lightbox is now FULLY
+   OPAQUE and the enlarged photo is contain-fit whole on screen,
+   never cropped. */
+dialog.ald-stories-lightbox{background:#030814!important;color:#fff!important}
+dialog.ald-stories-lightbox::backdrop{background:#030814!important}
+dialog.ald-stories-lightbox img{width:auto!important;height:auto!important;max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 120px)!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important}
+#r-body .ph.big img,.storypage .ph.big img{width:auto!important;height:auto!important;max-width:100%!important;max-height:85svh!important;aspect-ratio:auto!important;object-fit:contain!important}
+/* Normal mode follows page theme, explicitly paired bg+text */
+html[data-theme="dark"] #reader{background:#171208!important;color:#e5e7eb!important}
+html[data-theme="dark"] #reader h2,html[data-theme="dark"] #reader .related-head,html[data-theme="dark"] #reader .related b,html[data-theme="dark"] #reader .next-big b{color:#f3e2ac!important}
+html[data-theme="dark"] #reader #r-body p,html[data-theme="dark"] #reader #r-body li,html[data-theme="dark"] #reader .r-meta,html[data-theme="dark"] #reader figcaption,html[data-theme="dark"] #reader .related small,html[data-theme="dark"] #reader .next-big small{color:#e5e7eb!important}
+html[data-theme="dark"] #reader .r-tools button,html[data-theme="dark"] #reader .close,html[data-theme="dark"] #reader .related button,html[data-theme="dark"] #reader .next-big{background:#241b0d!important;color:#f3e2ac!important;border-color:#4a3a16!important}
+html[data-theme="light"] #reader{background:#ffffff!important;color:#17233b!important}
+html[data-theme="light"] #reader h2,html[data-theme="light"] #reader .related-head,html[data-theme="light"] #reader .related b,html[data-theme="light"] #reader .next-big b{color:#111827!important}
+html[data-theme="light"] #reader #r-body p,html[data-theme="light"] #reader #r-body li,html[data-theme="light"] #reader .r-meta,html[data-theme="light"] #reader figcaption,html[data-theme="light"] #reader .related small,html[data-theme="light"] #reader .next-big small{color:#17233b!important}
+html[data-theme="light"] #reader .r-tools button,html[data-theme="light"] #reader .close,html[data-theme="light"] #reader .related button,html[data-theme="light"] #reader .next-big{background:#ffffff!important;color:#17233b!important;border-color:#d1d5db!important}
+/* Comfort modes override theme, always paired */
+#reader.comfort-sepia{background:#f4ecd8!important;color:#2f2413!important}
+#reader.comfort-sepia h2,#reader.comfort-sepia #r-body p,#reader.comfort-sepia #r-body li,#reader.comfort-sepia .r-meta,#reader.comfort-sepia figcaption,#reader.comfort-sepia .related b,#reader.comfort-sepia .related small,#reader.comfort-sepia .next-big b,#reader.comfort-sepia .next-big small{color:#2f2413!important}
+#reader.comfort-sepia .r-tools button,#reader.comfort-sepia .close,#reader.comfort-sepia .related button,#reader.comfort-sepia .next-big{background:#fff8e6!important;color:#2f2413!important}
+#reader.comfort-night{background:#0b1020!important;color:#e8ecf5!important}
+#reader.comfort-night h2,#reader.comfort-night .related b,#reader.comfort-night .next-big b{color:#f7ead0!important}
+#reader.comfort-night #r-body p,#reader.comfort-night #r-body li,#reader.comfort-night .r-meta,#reader.comfort-night figcaption,#reader.comfort-night .related small,#reader.comfort-night .next-big small{color:#e8ecf5!important}
+#reader.comfort-night .r-tools button,#reader.comfort-night .close,#reader.comfort-night .related button,#reader.comfort-night .next-big{background:#182238!important;color:#f2f5fb!important}
+/* Story pages same pairing */
+html[data-theme="dark"] .storypage{color:#e5e7eb!important}
+html[data-theme="dark"] .storypage h1,html[data-theme="dark"] .storypage h2{color:#f3e2ac!important}
+html[data-theme="dark"] .storypage p,html[data-theme="dark"] .storypage li,html[data-theme="dark"] .storypage figcaption{color:#e5e7eb!important}
+html[data-theme="light"] .storypage{color:#17233b!important}
+html[data-theme="light"] .storypage h1,html[data-theme="light"] .storypage h2{color:#111827!important}
+html[data-theme="light"] .storypage p,html[data-theme="light"] .storypage li,html[data-theme="light"] .storypage figcaption{color:#17233b!important}
