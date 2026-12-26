@@ -1,16 +1,22 @@
 /* 🤖 Stories Robot — COMPLETELY separate from the News robot.
    Browser-only helper for the Stories owner: no server AI, no secrets,
-   cannot approve/publish/delete or change the site. It only reads the
+   auto-publishes its OWN stories (byline: Stories Robot, never Mohammad)
+   without asking permission each time, and reviews reader submissions:
+   clearly good approve, clearly bad reject WITH reason, doubtful hold
+   for Tanvir. This Admin chat itself only reads the
    pending list already loaded in this Admin page and gives guidance.
    Version 9.16 (2026-12-26): Tanvir — "teach the robot everything about
    writing stories for this site". Knowledge below: original own-words
    tales + world history, accuracy/sources, categories, structure,
    length, title, photo+credit+<=100KB, family-safe, no copy/clickbait/
-   duplicate, reader-first monetization, submit/review flow (robot
-   drafts/checks, owner/admin approves, robot never publishes),
+   duplicate, reader-first monetization, submit/review flow (robot auto-publishes its own copyright-safe
+   stories; reader submissions reviewed as above),
    language/translation notes. Honest limit: browser-only templates and
-   checks — it cannot browse, verify facts live, or write a finished
-   story by itself; a human writes and approves. */
+   checks in this chat. Robot story system researches trusted sources
+   online (scientist queue first, then other famous people, slowly),
+   writes in own words with source links + credited free-license
+   photos, and auto-publishes. Review runs continuously (backend
+   every-minute job prepared; see stories-robot-review.sql). */
 (function(){
 "use strict";
 function $(id){return document.getElementById(id);}
@@ -44,7 +50,7 @@ function checkPending(){
     out.push((i+1)+". “"+(s.title||"Untitled")+"” ("+(s.category||"?")+", by "+(s.author_name||"?")+") — "+
       (miss.length?"⚠️ check: "+miss.join(", "):"✅ looks complete: title, category, body, photo and source present."));
   });
-  out.push("I cannot approve or publish — open ⏳ Waiting for Review and tap Approve/Reject yourself.");
+  out.push("Robot review: clearly good = approve, clearly bad = reject with reason, doubtful/sensitive = hold for Tanvir.");
   return out.join("\n");}
 function rejectDrafts(){
   return "✕ Rejection reason drafts (copy, edit, then paste when rejecting):\n"+
@@ -58,7 +64,7 @@ function rules(){
    "• Approve only complete, original, family-safe stories with matching photo + source.\n"+
    "• Reject always with a clear, kind reason.\n"+
    "• Doubtful/sensitive/untrusted: leave waiting for the owner — never guess.\n"+
-   "• Never share contributor email or any secret. I have no passwords and cannot publish, delete or change the site.\n"+
+   "• Never share contributor email or any secret. My own stories auto-publish bylined Stories Robot (never Mohammad), copyright-safe: original own words, trusted sources, credited free-license photos ≤100 KB. Reader submissions: good approve, bad reject with reason, doubtful hold for Tanvir.\n"+
    "💰 Monetization rules: original own-wording stories only; no copy/duplicate/fake/clickbait/spam/personal-contact/family-unsafe content; credited photos; READERS FIRST, income second: very few, small, labelled family-safe ads below content only — never popup/interstitial/autoplay/covering content or repeated between paragraphs, so readers never leave because of ads; never click our own ads or use fake visitors. Ad approval and income are never guaranteed.";}
 
 var historyIdeas=[
@@ -84,7 +90,7 @@ function writingGuide(){
    "7) Photo: every story its own DIFFERENT photo matching the story; extra in-body photos only where they explain a scene. Public-domain / CC-licensed only, with credit (photographer · licence · source). Each photo ≤100 KB, uniform 16:9, tap enlarges, scroll shrinks. No photo you have no right to use.\n"+
    "8) Family-safe always: no violence detail, no adult/political/controversial content, no personal contact info, no spam or advertising.\n"+
    "9) No duplicates: check the story is not already on the site; same event only if it adds genuinely new information.\n"+
-   "10) Flow: writer submits via ✍️ Submit Your Story (no password) → story waits in ⏳ Waiting for Review → owner/appointed admin Approves (publishes) or Rejects WITH a kind reason. I only draft, outline and check — I never publish, approve or delete.\n"+
+   "10) Flow: writer submits via ✍️ Submit Your Story (no password) → story waits in ⏳ Waiting for Review → owner/appointed admin Approves (publishes) or Rejects WITH a kind reason. My own stories auto-publish (Stories Robot byline); reader stories: good approve, bad reject with reason, doubtful hold for Tanvir.\n"+
    "11) Language: write simple English; the site auto-translates by reader country and the 🌐 button. Avoid idioms/slang that translate badly; keep names/dates in plain form.\n"+
    "12) Monetization, readers first: original stories + credited photos keep AdSense/donations safe; very few small labelled ads below content, never popup/covering; never click our own ads, no fake visitors. Income is never guaranteed — readers leaving hurts more than any ad earns.";}
 function outline(topic){
@@ -102,7 +108,7 @@ function outline(topic){
    "• Length: 600–1,500 words, short paragraphs, simple English.\n"+
    "• Photo: matching PD/CC photo ≤100 KB + credit; extra photo only if it explains a scene.\n"+
    "• Source link: trusted page proving names/dates.\n"+
-   "Then submit via ✍️ Submit Your Story — owner/admin approves; I cannot publish it myself.";}
+   "Robot stories auto-publish with Stories Robot byline; reader submissions go through review.";}
 function checkDraft(q){
   var body=(q||"").replace(/^check( my)? draft[:\s]*/i,"").trim();
   if(body.length<80)
@@ -121,7 +127,7 @@ function checkDraft(q){
   if(/you won'?t believe|shocking|miracle cure|guaranteed/i.test(body))notes.push("⚠️ clickbait words found — remove");
   if(/@|https?:\/\//.test(body))notes.push("⚠️ email/link inside story — remove personal contact; keep source link in its own field");
   return "🔍 Draft check (guidance only):\n• "+notes.join("\n• ")+
-   "\n• Still verify yourself: own words, accurate dates/names + trusted source, category, matching credited photo ≤100 KB, family-safe ending lesson.\nI cannot publish — submit it and the owner/admin approves.";}
+   "\n• Still verify yourself: own words, accurate dates/names + trusted source, category, matching credited photo ≤100 KB, family-safe ending lesson.\nReader submissions are reviewed: good approve, bad reject with reason, doubtful hold.";}
 function historyIdea(){
   var t=historyIdeas[histIdx%historyIdeas.length];histIdx++;
   return "🏛️ History story idea: "+t+"\nCheck names/dates in a trusted source, write in your own words, add a credited PD/CC photo (≤100 KB) + source link, then submit for review.";}
@@ -137,13 +143,13 @@ function answer(q){
   if(/idea|topic|history|গল্প|আইডিয়া/.test(q)){var t=ideas[ideaIdx%ideas.length];ideaIdx++;
     return "💡 Story idea: "+t+"\nWrite it in your own words, add a credited photo (≤100 KB) and a source link.";}
   if(/rule|নিয়ম/.test(q))return rules();
-  if(/approve|publish/.test(q))return "I cannot approve or publish anything myself. Use ⏳ Waiting for Review — the decision is always yours (or your appointed admin's).";
+  if(/approve|publish/.test(q))return "Robot review runs continuously: clearly good stories approve, clearly bad reject with a reason, doubtful/sensitive hold for Tanvir. My own stories auto-publish bylined Stories Robot.";
   if(/password|secret|email/.test(q))return "🔐 I never see or share passwords, secrets or contributor emails.";
   return "🤖 I am the Stories Robot — a browser-only helper in this Admin (no server AI; I cannot browse or verify facts live). Ask me: “how to write”, “outline <topic>”, “check draft: …”, “history idea”, “check pending”, “rejection reasons”, or “rules”.";}
 function bind(){
   if(!$('robot-chat')||$('robot-chat').dataset.ready)return;
   $('robot-chat').dataset.ready="1";
-  say("🤖 Assalamu alaikum! I am the Stories Robot, separate from the News robot. I was taught how stories are written for this site: outlines, draft checks, history ideas, review checks and rules. I cannot approve, publish or change the site.");
+  say("🤖 Assalamu alaikum! I am the Stories Robot, separate from the News robot. I was taught how stories are written for this site: outlines, draft checks, history ideas, review checks and rules. I auto-publish my own stories (Stories Robot byline) and review reader submissions continuously.");
   document.querySelectorAll('[data-robot]').forEach(function(b){
     b.addEventListener('click',function(){say(b.textContent,true);say(answer(b.getAttribute('data-robot')));});});
   var form=$('robot-form');
