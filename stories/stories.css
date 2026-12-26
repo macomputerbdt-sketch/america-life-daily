@@ -402,3 +402,9 @@ body.islamic-view .allstories,body.islamic-view .browse-box,body.islamic-view .a
 #story-of-day .flabel{font-size:14px}
 @media(max-width:640px){#story-of-day{padding:20px}#story-of-day .ph{margin:-20px -20px 14px}
  #story-of-day .ph img{height:230px;max-height:230px}#story-of-day h2{font-size:29px}}
+
+/* 9.62 read stories ✓ mark (device-local only) */
+.read-mark{display:inline-block;margin:6px 0 0;padding:3px 10px;border-radius:999px;
+ background:#0a5c43;color:#eafff3;font-weight:800;font-size:12px}
+.small-row .read-mark{margin:2px 0}
+.card.is-read,.small-row.is-read{opacity:.92}
