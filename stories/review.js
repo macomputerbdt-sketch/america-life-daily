@@ -37,7 +37,30 @@ function dupOf(s,pool){var best=null,score=0;pool.forEach(function(o){
   var sc=Math.max(norm(o.title)===norm(s.title)?1:0,sim(o.title,s.title)*0.9,sim(o.body,s.body));
   if(sc>score){score=sc;best=o;}});
   return score>=0.55?{of:best,score:Math.round(score*100)}:null;}
+
+function riyadhDay(d){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);}catch(e){return d.toISOString().slice(0,10);}}
+function robotCounts(data){
+  var staff=(window.ALD_STORIES||[]).filter(function(x){return x.author==='Staff';});
+  var today=riyadhDay(new Date()),yest=riyadhDay(new Date(Date.now()-864e5));
+  var weekAgo=riyadhDay(new Date(Date.now()-6*864e5));
+  function cnt(list,fn){return list.filter(fn).length;}
+  var t=cnt(staff,function(x){return x.published===today;});
+  if($('robot-today'))$('robot-today').textContent=t;
+  if($('robot-yesterday'))$('robot-yesterday').textContent=cnt(staff,function(x){return x.published===yest;});
+  if($('robot-week'))$('robot-week').textContent=cnt(staff,function(x){return x.published&&x.published>=weekAgo&&x.published<=today;});
+  if($('robot-total'))$('robot-total').textContent=staff.length;
+  var appr=data.approved||[];
+  var at=cnt(appr,function(x){var d=x.reviewed_at||x.created_at;return d&&riyadhDay(new Date(d))===today;});
+  if($('approved-today'))$('approved-today').textContent=at;
+  if($('approved-total'))$('approved-total').textContent=appr.length;
+  if($('robot-home-count'))$('robot-home-count').textContent='🤖 Robot today: '+t+' post · ✅ Approved today: '+at;
+  var box=$('robot-by-date');if(box){box.textContent='';
+    var by={};staff.forEach(function(x){if(x.published)by[x.published]=(by[x.published]||0)+1;});
+    Object.keys(by).sort().reverse().slice(0,14).forEach(function(d){
+      box.appendChild(el('p','📅 '+d+' — 🤖 '+by[d]+' post','review-card'));});}
+}
 function render(data){
+  robotCounts(data);
   $('count-pending').textContent=data.items.length;
   $('count-approved').textContent=(data.approved||[]).length;
   $('count-rejected').textContent=(data.rejected||[]).length;
