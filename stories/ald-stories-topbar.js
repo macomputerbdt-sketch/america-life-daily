@@ -80,7 +80,10 @@
   if(savedBtn)savedBtn.addEventListener('click',function(){
     openPop('Saved stories',function(v,res,row){
       res.innerHTML='';
-      var saved=[];try{saved=JSON.parse(localStorage.getItem('ald-stories-saved')||'[]');}catch(e){}
+      var saved=[];try{var raw=localStorage.getItem('ald-stories-saved');
+        if(raw!==null)saved=JSON.parse(raw)||[];
+        else{var m=document.cookie.match(/(?:^|; *)ald-stories-saved=([^;]*)/);
+          if(m&&m[1])saved=decodeURIComponent(m[1]).split(',');}}catch(e){}
       var list=items().filter(function(it){return saved.indexOf(it.slug)>=0&&
         (!v||it.title.toLowerCase().indexOf(v)>=0);});
       if(!list.length){res.innerHTML='<p class="search-pop-hint">No saved stories yet. Tap 🔖 Save on a story.</p>';return;}

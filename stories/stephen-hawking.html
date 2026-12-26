@@ -24,8 +24,8 @@
 <link rel="manifest" href="/stories/manifest.webmanifest">
 <script>(function(){try{var pref=localStorage.getItem('ald-theme-pref-v2');if(pref!=='dark'&&pref!=='light')pref='system';var mq=window.matchMedia('(prefers-color-scheme: dark)');function apply(){var dark=pref==='dark'||(pref==='system'&&mq.matches);var el=document.documentElement;el.setAttribute('data-theme',dark?'dark':'light');el.setAttribute('data-theme-pref',pref);el.style.colorScheme=dark?'dark':'light';}apply();if(mq.addEventListener)mq.addEventListener('change',apply);window.__aldSetTheme=function(p){pref=(p==='dark'||p==='light')?p:'system';try{if(pref==='system')localStorage.removeItem('ald-theme-pref-v2');else localStorage.setItem('ald-theme-pref-v2',pref);}catch(e){}apply();};}catch(e){}})();</script>
 <script>(function(){try{if(localStorage.getItem('ald-stories-notif-on')==='1'||(window.Notification&&Notification.permission==='granted'))document.documentElement.classList.add('ald-notif-on');}catch(e){}})();</script>
-<link rel="stylesheet" href="/stories/stories.css?v=9.91.14">
-<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.91.14">
+<link rel="stylesheet" href="/stories/stories.css?v=9.91.15">
+<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.91.15">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Stephen Hawking: A Brief History of Courage", "description": "Told he might not live to 25, Stephen Hawking spent a lifetime exploring black holes and the beginning of time — from a wheelchair.", "url": "https://americalifedaily.online/stories/stephen-hawking.html", "inLanguage": "en", "articleSection": "Great Lives", "isPartOf": {"@type": "CollectionPage", "name": "America Life Daily — Stories", "url": "https://americalifedaily.online/stories/"}, "author": {"@type": "Organization", "name": "Staff"}, "publisher": {"@type": "Organization", "name": "America Life Daily", "url": "https://americalifedaily.online/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Stories", "item": "https://americalifedaily.online/stories/"}, {"@type": "ListItem", "position": 2, "name": "Stephen Hawking: A Brief History of Courage", "item": "https://americalifedaily.online/stories/stephen-hawking.html"}]}</script>
 </head><body>
@@ -93,7 +93,7 @@
 </main>
 <footer>
   <p class="footback"><a class="backnews" href="/stories/">📖 All Stories</a><a class="backnews" href="/" data-ald-news="1">📰 Back to News</a></p>
-  <div class="footer-bottom"><p class="copyright">© 2026 America Life Daily — Stories. All rights reserved.</p><p class="foot-version"><small>Version 9.91.14</small></p></div>
+  <div class="footer-bottom"><p class="copyright">© 2026 America Life Daily — Stories. All rights reserved.</p><p class="foot-version"><small>Version 9.91.15</small></p></div>
 </footer>
 <script>
 (function(){var bar=document.querySelector('.ald-share-end');if(!bar)return;
@@ -104,11 +104,14 @@ function fallback(b){var t=document.createElement('textarea');t.value=url;t.styl
 var main=bar.querySelector('.ald-share-main');
 if(main)main.addEventListener('click',function(){if(navigator.share){navigator.share({title:title,text:summary,url:url}).catch(function(e){if(e&&e.name!=='AbortError')copy(main);});}else copy(main);});
 var cp=bar.querySelector('.ald-share-copy');if(cp)cp.addEventListener('click',function(){copy(cp);});
-var sv=bar.querySelector('.ald-save-btn'),slug=bar.dataset.slug;
-function saved(){try{return JSON.parse(localStorage.getItem('ald-stories-saved')||'[]');}catch(e){return [];}}
-function paint(){var on=saved().indexOf(slug)>=0;if(sv){sv.classList.toggle('saved',on);sv.title=on?'Saved':'Save';sv.setAttribute('aria-label',on?'Saved':'Save');sv.setAttribute('aria-pressed',on?'true':'false');}}
+var sv=bar.querySelector('.ald-save-btn'),slug=bar.dataset.slug,mem=null,lastTap=0;
+function cookieSaved(){var m=document.cookie.match(/(?:^|; *)ald-stories-saved=([^;]*)/);if(!m)return null;try{var v=decodeURIComponent(m[1]);return v?v.split(','):[];}catch(e){return null;}}
+function saved(){try{var raw=localStorage.getItem('ald-stories-saved');if(raw!==null)return JSON.parse(raw)||[];}catch(e){}if(mem)return mem.slice();return cookieSaved()||[];}
+function paint(){var on=saved().indexOf(slug)>=0;if(sv){sv.classList.toggle('saved',on);sv.title=on?'Saved':'Save';sv.setAttribute('aria-label',on?'Saved — tap to remove':'Save');sv.setAttribute('aria-pressed',on?'true':'false');}}
+function toast(msg){var old=document.getElementById('ald-stories-toast');if(old)old.remove();var t=document.createElement('div');t.id='ald-stories-toast';t.textContent=msg;t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));z-index:1002;background:linear-gradient(135deg,#14213d,#1d3260);color:#fff;padding:11px 16px;border:1.5px solid #f2c14e;border-radius:16px;font:600 13.5px/1.4 system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.4);max-width:min(340px,92vw);text-align:center';document.body.appendChild(t);setTimeout(function(){t.remove();},3200);}
 paint();
-if(sv)sv.addEventListener('click',function(){var a=saved(),i=a.indexOf(slug);if(i>=0)a.splice(i,1);else a.push(slug);try{localStorage.setItem('ald-stories-saved',JSON.stringify(a));}catch(e){}paint();});
+addEventListener('storage',function(e){if(e.key==='ald-stories-saved'){mem=null;paint();}});
+if(sv)sv.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var now=Date.now();if(now-lastTap<400)return;lastTap=now;var a=saved(),i=a.indexOf(slug),on=i<0;if(on)a.push(slug);else a.splice(i,1);mem=a.slice();var ok=false;try{localStorage.setItem('ald-stories-saved',JSON.stringify(a));ok=localStorage.getItem('ald-stories-saved')===JSON.stringify(a);}catch(err){}try{var v=encodeURIComponent(a.join(','));if(v.length<3500){document.cookie='ald-stories-saved='+v+'; Path=/stories/; Max-Age=31536000; SameSite=Lax';if(cookieSaved()!==null)ok=true;}}catch(err){}paint();try{if(navigator.vibrate)navigator.vibrate(12);}catch(err){}toast(!ok?'Could not save on this device — storage is blocked.':on?'✓ Saved — find it in Saved / My Bookshelf.':'Removed from Saved.');});
 })();
 </script>
 <script>
@@ -135,9 +138,9 @@ addEventListener('touchmove',function(e){if(!box.open||Date.now()-at<=300)return
 addEventListener('keydown',function(e){if(e.key==='Escape')close();});
 })();
 </script>
-<script src="/stories/data.js?v=9.91.14" defer></script>
-<script src="/stories/ald-stories-bell-autohide.js?v=9.91.14" defer></script>
-<script src="/stories/ald-stories-topbar.js?v=9.91.14" defer></script>
-<script src="/stories/ald-stories-lang-sync.js?v=9.91.14" defer></script>
-<script src="/stories/ald-stories-translate.js?v=9.91.14" defer></script>
+<script src="/stories/data.js?v=9.91.15" defer></script>
+<script src="/stories/ald-stories-bell-autohide.js?v=9.91.15" defer></script>
+<script src="/stories/ald-stories-topbar.js?v=9.91.15" defer></script>
+<script src="/stories/ald-stories-lang-sync.js?v=9.91.15" defer></script>
+<script src="/stories/ald-stories-translate.js?v=9.91.15" defer></script>
 </body></html>

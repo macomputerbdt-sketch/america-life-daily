@@ -832,3 +832,20 @@ html[data-theme="light"] .storypage p,html[data-theme="light"] .storypage li,htm
 .top .bar .logo{display:flex!important}
 .top .bar #top-saved{display:inline-block!important}
 .top .catpanel{position:fixed!important;top:52px;right:12px;left:auto;z-index:70;max-height:calc(100svh - 64px);overflow:auto}
+
+/* 9.91.15 SAVE RELIABLE LOCK (Tanvir): every Save beside share —
+   card/featured/mini/small/reader-top/reader-end/story page — big
+   40px tap target, icon never steals the tap, saved state unmistakable
+   (navy + gold filled bookmark + check ring) in every mode.
+   LOCKED — never make saved look like unsaved again. */
+.ald-share button,.ald-share a{flex:0 0 40px!important;width:40px!important;height:40px!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ald-share svg,.ald-share svg *{pointer-events:none!important}
+.ald-share .ald-save-btn{position:relative}
+.ald-share .ald-save-btn.saved{background:linear-gradient(135deg,#14213d,#1d3260)!important;color:#f6c945!important;box-shadow:0 0 0 2.5px #f6c945,0 2px 8px rgba(20,33,61,.35)!important}
+.ald-share .ald-save-btn.saved svg path{fill:currentColor}
+.ald-share .ald-save-btn.saved::after{content:"✓";position:absolute;top:-4px;right:-4px;width:15px;height:15px;border-radius:50%;background:#f6c945;color:#14213d;font:800 10px/15px system-ui,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.ald-save-btn:active,.iconbtn:active,#r-save:active{transform:scale(.92)}
+.iconbtn[data-save-slug],.mini-save{touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:36px}
+.iconbtn.saved[data-save-slug]{background:#14213d!important;color:#f6c945!important;border-color:#f6c945!important;box-shadow:0 0 0 1.5px #f6c945}
+#reader .r-tools #r-save{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#reader .r-tools #r-save.saved{background:linear-gradient(135deg,#14213d,#1d3260)!important;color:#f6c945!important;border-color:#f6c945!important;box-shadow:0 0 0 2px #f6c945}
