@@ -490,13 +490,14 @@ catPanel.querySelectorAll('[data-cat]').forEach(function(b){
     var ap=footer.querySelector('p');if(ap&&!ap.id)ap.id='about';
   }
   footer.querySelectorAll('[data-foot]').forEach(function(b){
-    b.addEventListener('click',function(){
+    b.addEventListener('click',function(e){
+      e.stopPropagation();
       var a=b.dataset.foot;
-      if(a==='categories'){window.scrollTo({top:0,behavior:'smooth'});setTimeout(function(){catPanel.hidden=false;catBtn.setAttribute('aria-expanded','true');},450);}
+      if(a==='categories'){catPanel.hidden=false;catBtn.setAttribute('aria-expanded','true');window.scrollTo({top:0,behavior:'smooth'});}
       else if(a==='islamic'){setFilter('Islamic Corner');grid.scrollIntoView({behavior:'smooth'});}
       else if(a==='submit'){var sb=$('submit-story-btn');if(sb)sb.click();}
       else if(a==='saved'){setFilter('saved');grid.scrollIntoView({behavior:'smooth'});}
-      else if(a==='search'){window.scrollTo({top:0,behavior:'smooth'});setTimeout(openSearchPop,300);}
+      else if(a==='search'){openSearchPop();}
     });
   });
 })();
