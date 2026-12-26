@@ -479,13 +479,13 @@ R.rpc=lambda name,payload: _calls.append((name,payload)) or {}
 R.LIVE=True
 _held=[{**GOOD,"id":"h1","status":"hold",
         "hold_reason":"Source page could not be opened to verify"}]
-assert R.recheck_held(_held, {}, [])==1
+assert R.recheck_held(_held, {}, [], corroboration=[])==1
 assert _calls and _calls[0][0]=="ald_robot_hold" and _calls[0][1]["p_id"]=="h1"
 assert "HTTP" in _calls[0][1]["p_note"] or "human" in _calls[0][1]["p_note"]
 _calls.clear()
 _fresh=[{**GOOD,"id":"h2","status":"hold","held_at":"2999-01-01T00:00:00Z",
          "hold_reason":"Source page could not be opened to verify (HTTP 401, retried alternate ways)"}]
-assert R.recheck_held(_fresh, {}, [])==0 and not _calls
+assert R.recheck_held(_fresh, {}, [], corroboration=[])==0 and not _calls
 R.rpc, R.LIVE = _orig_rpc, _orig_live
 print("PASS held recheck updates reason, throttled after HTTP status")
 
@@ -502,6 +502,52 @@ _death={**GOOD,"title":"Five Workers Killed in Coal Mine Blast in Meghalaya",
 _v,_r=R.judge(_death,[],source_text=None,source_status=401)
 assert _v=="hold" and "could not be opened" not in _r,(_v,_r)
 print("PASS Reuters no link verify, sensitive death news still held:",_r)
+
+# --- Version 76: true news, link problem does not hold (Tanvir) ---
+_visa={"title":"Saudi Arabia Extends Tourist Visa Stay to 90 Days",
+ "story":("Saudi Arabia has eased its tourist visa rules, allowing visitors "
+  "on a single-entry visa to stay for up to 90 days instead of 30. The "
+  "changes were published in the official gazette Umm Al Qura on December "
+  "25, officials said, and travellers should check the official visa "
+  "pages for documents before booking flights or hotels for a longer "
+  "family trip this year. Photo: Wikimedia Commons, public domain."),
+ "category":"Jobs & Immigration","has_photo":True,
+ "source_url":"https://unknown-blog.example/saudi-visa-90-days"}
+_corr=[{"title":"Saudi Arabia extends tourist visa stay to 90 days for visitors",
+        "summary":"Saudi Arabia tourist visa visitors stay 90 days single-entry",
+        "host":"bbc.com","link":"https://www.bbc.com/news/saudi-visa"},
+       {"title":"Tourist visa stay in Saudi Arabia raised to 90 days",
+        "summary":"Saudi Arabia extends tourist visa stay visitors 90 days",
+        "host":"aljazeera.com","link":"https://www.aljazeera.com/news/saudi-visa"}]
+_v,_r=R.judge(_visa,[],source_text=None,corroboration=_corr)
+assert _v=="approve" and "link problem does not hold" in _r,(_v,_r)
+print("PASS untrusted link but true corroborated news approved:",_r)
+_v,_r=R.judge(_visa,[],source_text=None,corroboration=[])
+assert _v=="hold" and "not confirmed" in _r,(_v,_r)
+print("PASS unconfirmed news still held, never guessed:",_r)
+_v,_r=R.judge({**GOOD,"source_url":"https://www.bbc.com/news/rates-decision"},
+  [],source_text=None,source_status=403,corroboration=[
+   {"title":"Central bank holds interest rates steady as inflation cools",
+    "summary":"Central bank interest rates steady inflation cools Washington",
+    "host":"reuters.com","link":"https://www.reuters.com/markets/rates"}])
+assert _v=="approve",(_v,_r)
+print("PASS blocked trusted link, wire-confirmed true news approved")
+_v,_r=R.judge(_death,[],source_text=None,source_status=401,corroboration=[
+  {"title":"Five workers killed in coal mine blast in Meghalaya",
+   "summary":"Five workers killed coal mine blast Meghalaya trapped",
+   "host":"bbc.com","link":"https://www.bbc.com/news/meghalaya"},
+  {"title":"Coal mine blast kills five workers in Meghalaya India",
+   "summary":"Coal mine blast five workers killed Meghalaya",
+   "host":"aljazeera.com","link":"https://www.aljazeera.com/news/meghalaya"}])
+assert _v=="hold" and "Sensitive" in _r,(_v,_r)
+print("PASS sensitive true news still held for human:",_r)
+# held link-problem news approves out of Hold once confirmed
+_calls.clear(); R.rpc=lambda name,payload: _calls.append((name,payload)) or {}; R.LIVE=True
+assert R.recheck_held([{**_visa,"id":"h9","status":"hold",
+  "hold_reason":"Source is not on the trusted list"}],{},[],corroboration=_corr)==1
+assert _calls and _calls[0][0]=="ald_robot_decide" and _calls[0][1]["p_approve"] is True,_calls
+R.rpc,R.LIVE=_orig_rpc,_orig_live
+print("PASS held true news approved out of Hold when confirmed")
 print("ALL PASS")
 
 

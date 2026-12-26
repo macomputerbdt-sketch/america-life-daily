@@ -153,6 +153,19 @@ News Robot writes ONLY news on the news site, never stories; the Stories
 Robot writes only stories. Shared learning alone never approves anything,
 and self-learning still comes from human decisions only.
 
+True news, link problem (Version 76, Tanvir: "খবর সত্যি হলে লিংক এর
+সমস্যা নেই"): a blocked/unreadable source page or a source not on the
+trusted list no longer holds a story by itself IF the same core event
+is confirmed by other trusted sources (two different trusted hosts, or
+one wire/official host, matching headline words/entities/numbers via
+trusted feeds / Google News RSS filtered to trusted hosts only). Then
+it approves when every other check passes (own words vs the confirming
+text, photo-safe, neutral/attributed). Sensitive news still Holds for a
+human, fake lookalike/hoax/spam/duplicate still reject/hold as before,
+and if no trusted source confirms it, it still Holds - the robot never
+guesses that unconfirmed news is true. Held link-problem news is
+rechecked and approved once trusted confirmation appears.
+
 Limits (honest): rules cannot prove a story is true, cannot judge photo
 ownership, and cannot read meaning like a person. That is why uncertain
 items are held, never approved.
@@ -249,7 +262,19 @@ SOURCE_TIERS = {
                "pbs.org", "npr.org"},
     "major": {"aljazeera.com", "euronews.com", "yna.co.kr",
               "theguardian.com", "usatoday.com", "abcnews.go.com",
-              "cbsnews.com", "nbcnews.com"},
+              "cbsnews.com", "nbcnews.com",
+              # Version 76: reputable regional majors, so true regional
+              # news (e.g. Saudi/Gulf) can be confirmed by trusted
+              # sources when the submitted link itself is a problem.
+              "cnn.com", "independent.co.uk", "abc.net.au", "ctvnews.ca",
+              "gulfnews.com", "khaleejtimes.com", "arabnews.com",
+              "saudigazette.com.sa", "thenationalnews.com",
+              "arabianbusiness.com", "gulfbusiness.com", "kuwaittimes.com",
+              "arabtimesonline.com", "al-monitor.com",
+              "timesofindia.indiatimes.com", "economictimes.com",
+              "ndtv.com", "thehindu.com", "dawn.com", "tribune.com.pk",
+              "scmp.com", "straitstimes.com", "hurriyetdailynews.com",
+              "kyivpost.com"},
 }
 TRUSTED = set().union(*SOURCE_TIERS.values())
 # State-controlled outlets: claims need non-state corroboration, never
@@ -1136,8 +1161,16 @@ def personal_contact_reason(story):
         return "Personal contact details in the story"
     return ""
 
-def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=None):
-    """Return (verdict, reason). verdict: approve / reject / hold."""
+def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=None,
+          corroboration="__FETCH__"):
+    """Return (verdict, reason). verdict: approve / reject / hold.
+
+    corroboration: "__FETCH__" (live run: look for trusted confirmation
+    only when the source link itself is the problem), a list of trusted
+    feed items (tests), or [] for none. When source_text is injected
+    (tests) no network corroboration is fetched unless a list is given.
+    """
+    _live_fetch = source_text == "__FETCH__"
     if not isinstance(sub, dict) or not all(
             isinstance(sub.get(k), str) for k in ("title", "story", "source_url")):
         return "hold", "Bug: malformed submission fields"
@@ -1267,6 +1300,40 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
                 return "reject", "Duplicate story with reused photo"
             return "hold", "Same photo used in another story - needs human check"
 
+    def _link_problem(reason):
+        """Version 76: link problem alone must not hold TRUE news.
+
+        If other trusted sources confirm the same core event, approve
+        when editorial/photo/copy checks pass (sensitive still holds).
+        Unconfirmed news still holds with the original reason.
+        """
+        if isinstance(corroboration, list):
+            _hosts, _ctext = trusted_corroboration(title, story, corroboration)
+        elif corroboration == "__FETCH__" and _live_fetch:
+            _hosts, _ctext = trusted_corroboration(title, story, None)
+        else:
+            return "hold", reason
+        if not _hosts:
+            return "hold", reason + " - not confirmed by other trusted sources yet"
+        _editorial = editorial_hold_reason(title, story, sub.get("category") or "")
+        if _editorial:
+            return "hold", _editorial
+        _photo_problem = photo_problems(sub, title, story, learn)
+        if _photo_problem:
+            return "hold", _photo_problem
+        _sw, _cw = words(story), words(_ctext)
+        if _sw and _cw and shingles(_sw, 20) & shingles(_cw, 20):
+            return "reject", "Long copied passage from the source"
+        _sh = shingles(_sw)
+        if _sh and _cw and len(_sh & shingles(_cw)) / len(_sh) > 0.25:
+            return "reject", "Copied text from the source"
+        # A headline naming the same event as confirming headlines is
+        # not copied text by itself; copied passages above still reject.
+        return "approve", ("True news confirmed by trusted source(s) " +
+                           ", ".join(sorted(_hosts)) +
+                           "; source link problem does not hold it, own "
+                           "words, not a duplicate, neutral and attributed")
+
     host = host_of(source)
     if host in learn.get("risky_hosts", ()):
         return "hold", "Source repeatedly rejected by human reviewers"
@@ -1290,9 +1357,9 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
                     {"news", "world", "home", "index.html", "latest"}):
         return "hold", "Source link is not a specific article"
     if is_state_media(host) and "checked this against reporting from" not in low:
-        return "hold", "State-media source needs non-state corroboration"
+        return _link_problem("State-media source needs non-state corroboration")
     if not trusted_host(host, learn.get("trusted_hosts", ())):
-        return "hold", "Source is not on the trusted list"
+        return _link_problem("Source is not on the trusted list")
     # Version 75.1: Reuters is a trusted domain - no link opening/verify
     # needed (Reuters blocks the robot with HTTP 401). All other checks
     # still run, and sensitive news (e.g. deaths) still Holds for a human.
@@ -1309,15 +1376,15 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
             source, learn.get("trusted_hosts", ()))
     if not source_text:
         if source_status in (404, 410):
-            return "hold", f"Bug: broken source link (HTTP {source_status})"
-        return "hold", ("Source page could not be opened to verify"
+            return _link_problem(f"Bug: broken source link (HTTP {source_status})")
+        return _link_problem("Source page could not be opened to verify"
                         + (f" (HTTP {source_status}, retried alternate ways)" if source_status else " (retried alternate ways)"))
 
     # Story must match the source (title keywords present there)...
     tw = set(words(title))
     sw = set(words(source_text))
     if len(source_text) < 200 or any(b in source_text.lower() for b in BOTWALL):
-        return "hold", "Source page could not be read fully to verify"
+        return _link_problem("Source page could not be read fully to verify")
     if tw and len(tw & sw) / len(tw) < 0.5:
         return "hold", "Story does not clearly match the source"
     if any(e in low for e in EXTRAORDINARY) and tw and len(tw & sw) / len(tw) < 0.75:
@@ -1468,6 +1535,100 @@ def corroborators(item, all_items):
             if other["source_name"] not in [o["source_name"] for o in out]:
                 out.append(other)
     return out
+
+# --- Version 76: true-news corroboration when the source link fails ---
+_CORRO_CACHE = {}
+
+def parse_corroboration_feed(xml_text):
+    """Feed items from TRUSTED hosts only (Google News <source url=>
+    counts; state media never counts). Returns [] on any bad feed."""
+    out = []
+    try:
+        root = ET.fromstring(xml_text)
+    except Exception:
+        return out
+    for node in root.iter():
+        if node.tag.rsplit("}", 1)[-1] not in ("item", "entry"):
+            continue
+        got, src_url, src_name = {}, "", ""
+        for child in node:
+            tag = child.tag.rsplit("}", 1)[-1]
+            if tag == "source":
+                src_url = child.get("url") or ""
+                src_name = _strip_html(child.text or "")
+            elif tag in ("title", "link", "description", "summary"):
+                val = _strip_html(child.text or child.get("href") or "")
+                if val and tag not in got:
+                    got[tag] = val
+        title = got.get("title", "")
+        if src_name and title.endswith(" - " + src_name):
+            title = title[: -len(" - " + src_name)].strip()
+        host = host_of(src_url) or host_of(got.get("link", ""))
+        if title and trusted_host(host):
+            out.append({"title": title, "summary": got.get("description")
+                        or got.get("summary") or "", "host": host,
+                        "link": got.get("link", "")})
+    return out[:60]
+
+def fetch_corroboration_items(title, story, opener=None):
+    """Trusted-feed items about this headline: Google News RSS search
+    (filtered to trusted hosts) + the finder trusted feeds, cached
+    10 minutes per query so source sites are never hammered."""
+    query = " ".join(words(title)[:8])
+    if not query:
+        return []
+    now = time.monotonic()
+    hit = _CORRO_CACHE.get(query)
+    if hit and now - hit[0] < 600:
+        return hit[1]
+    items = []
+    gnews = ("https://news.google.com/rss/search?q=" +
+             urllib.parse.quote(query) + "&hl=en-US&gl=US&ceid=US:en")
+    for url in [gnews] + [u for _n, u in FINDER_FEEDS]:
+        try:
+            items += parse_corroboration_feed(fetch_feed(url, opener=opener))
+        except Exception:
+            continue
+    _CORRO_CACHE[query] = (now, items)
+    return items
+
+def trusted_corroboration(title, story, items=None, opener=None):
+    """(hosts, confirming_text) if other trusted sources confirm the
+    same core event: >=2 different trusted hosts, or 1 wire/official
+    host, matching headline words + entities + headline numbers.
+    ([], '') when unconfirmed - never a guess."""
+    if items is None:
+        items = fetch_corroboration_items(title, story, opener=opener)
+    tw = set(words(title))
+    if not tw:
+        return [], ""
+    my_ent = entities(title + " " + story)
+    my_nums = numbers_in(title)
+    hosts, texts = set(), []
+    for it in items or []:
+        if not isinstance(it, dict):
+            continue
+        host = (it.get("host") or host_of(it.get("link", ""))).lower()
+        if not trusted_host(host):
+            continue
+        itext = (it.get("title", "") + " " + it.get("summary", ""))
+        iw = set(words(itext))
+        overlap = len(tw & iw) / len(tw)
+        shared_ent = my_ent & entities(itext)
+        if overlap < 0.55 or not (shared_ent or overlap >= 0.75):
+            continue
+        if my_nums:
+            inums = numbers_in(itext)
+            if len(my_nums & inums) / len(my_nums) < 0.5:
+                continue
+        hosts.add(host)
+        texts.append(itext)
+    wire_official = SOURCE_TIERS["wire"] | SOURCE_TIERS["official"]
+    if len(hosts) >= 2 or any(
+            h == d or h.endswith("." + d)
+            for h in hosts for d in wire_official):
+        return hosts, " ".join(texts)
+    return [], ""
 
 def own_words_check(text, source_text):
     """(ok, longest_copied_run, copied_ratio). Own words means no copied
@@ -1726,11 +1887,13 @@ def run_once(learning, learned_approved, held_ids):
     print(f"{ROBOT_NAME}: done approve={counts['approve']} reject={counts['reject']} "
           f"hold={counts['hold']} live={LIVE}")
 
-def recheck_held(known_rows, learning=None, approved=None):
-    """Version 75: recheck source-blocked Hold news with the new normal
-    mobile browser names, and update the hold reason with the fresh result
-    (HTTP status named). Held news is never auto-approved here - a human
-    still decides from the Hold folder; sensitive news stays held."""
+def recheck_held(known_rows, learning=None, approved=None,
+                 corroboration="__FETCH__"):
+    """Version 75/76: recheck link-problem Hold news (source blocked,
+    unreadable, or not on the trusted list). Version 76 (Tanvir): true
+    news confirmed by other trusted sources is approved out of Hold -
+    a link problem alone must not hold it. Sensitive news and anything
+    unconfirmed stays held for a human, reason updated."""
     done=0
     for sub in (known_rows or []):
         if done>=5 or not isinstance(sub,dict):
@@ -1738,11 +1901,14 @@ def recheck_held(known_rows, learning=None, approved=None):
         if str(sub.get("status") or "").lower()!="hold" or not sub.get("id"):
             continue
         reason=str(sub.get("hold_reason") or "")
-        if reason and "could not be opened" not in reason and "could not be read fully" not in reason:
+        if reason and not any(k in reason for k in (
+                "could not be opened", "could not be read fully",
+                "not on the trusted list", "not confirmed by other trusted",
+                "non-state corroboration", "broken source link")):
             continue
         # Throttle: a fresh HTTP-status reason waits 6 hours; an old reason
         # without a status (pre-Version-73) rechecks at once.
-        if "HTTP" in reason and sub.get("held_at"):
+        if "HTTP" in reason and "not confirmed" not in reason and sub.get("held_at"):
             try:
                 when=datetime.fromisoformat(str(sub["held_at"]).replace("Z","+00:00"))
                 if when.tzinfo is None: when=when.replace(tzinfo=timezone.utc)
@@ -1752,18 +1918,24 @@ def recheck_held(known_rows, learning=None, approved=None):
                 pass
         item=dict(sub); item.setdefault("category","world")
         try:
-            verdict,new_reason=judge(item, approved or [], learning=learning)
+            verdict,new_reason=judge(item, approved or [], learning=learning, corroboration=corroboration)
         except Exception:
             verdict,new_reason="hold","Bug: robot could not recheck this submission"
-        if verdict!="hold":
-            new_reason=("Rechecked with alternate browser names: source now "
-                        "opens, but held news needs a human decision")
-        print(f"{ROBOT_NAME}: hold recheck ({redact_secrets(new_reason)})")
+        if verdict=="reject":
+            # Never auto-reject held news on recheck; human decides.
+            verdict="hold"
+            new_reason=("Rechecked: " + new_reason +
+                        " - held news needs a human decision")
+        print(f"{ROBOT_NAME}: hold recheck {verdict} ({redact_secrets(new_reason)})")
         done+=1
         if LIVE:
             try:
-                rpc("ald_robot_hold",{"p_token":TOKEN,"p_id":sub["id"],
-                                      "p_note":redact_secrets(new_reason)})
+                if verdict=="approve":
+                    rpc("ald_robot_decide",{"p_token":TOKEN,"p_id":sub["id"],
+                                            "p_approve":True,"p_note":None})
+                else:
+                    rpc("ald_robot_hold",{"p_token":TOKEN,"p_id":sub["id"],
+                                          "p_note":redact_secrets(new_reason)})
             except Exception:
                 print(f"{ROBOT_NAME}: BUG hold recheck update failed (run Version 75 SQL)")
     if done:
