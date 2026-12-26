@@ -179,3 +179,18 @@
   place();
   var n=0,t=setInterval(function(){n++;if(place()&&n>10)clearInterval(t);if(n>40)clearInterval(t);},250);
 }catch(e){}})();
+
+
+/* Version 88 live: version number at the very bottom (footer). */
+(function(){try{
+  function place(){
+    if(document.getElementById('ald-version-bottom'))return true;
+    var f=document.querySelector('footer'); if(!f)return false;
+    var d=document.createElement('div');
+    d.id='ald-version-bottom'; d.className='notranslate'; d.setAttribute('translate','no');
+    d.textContent='Version 88';
+    d.style.cssText='text-align:center;font:12px Arial,sans-serif;opacity:.65;padding:10px 0 14px';
+    f.appendChild(d); return true;
+  }
+  place(); var n=0,t=setInterval(function(){n++;if(place()||n>20)clearInterval(t);},250);
+}catch(e){}})();
