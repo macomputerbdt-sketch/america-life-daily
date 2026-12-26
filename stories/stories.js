@@ -674,7 +674,7 @@ var comfort='normal';try{comfort=localStorage.getItem('ald-stories-comfort')||'n
 function applyComfort(){dlg.classList.remove('comfort-sepia','comfort-night');
   if(comfort==='sepia')dlg.classList.add('comfort-sepia');
   if(comfort==='night')dlg.classList.add('comfort-night');
-  var b=$('r-comfort');if(b)b.textContent=comfort==='sepia'?'📖 Sepia':comfort==='night'?'🌙 Night':'🌙 Eye comfort';
+  var b=$('r-comfort');if(b)b.textContent=comfort==='sepia'?'📖 Eye Comfort':comfort==='night'?'🌙 Night':'🌙 Eye Comfort';
   try{localStorage.setItem('ald-stories-comfort',comfort);}catch(e){}}
 if($('r-comfort'))$('r-comfort').addEventListener('click',function(){
   comfort=comfort==='normal'?'sepia':comfort==='sepia'?'night':'normal';applyComfort();});
