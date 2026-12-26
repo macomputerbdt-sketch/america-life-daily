@@ -48,6 +48,7 @@ function robotCounts(data){
   if($('robot-today'))$('robot-today').textContent=t;
   if($('robot-yesterday'))$('robot-yesterday').textContent=cnt(staff,function(x){return x.published===yest;});
   if($('robot-week'))$('robot-week').textContent=cnt(staff,function(x){return x.published&&x.published>=weekAgo&&x.published<=today;});
+  if($('robot-month'))$('robot-month').textContent=cnt(staff,function(x){return x.published&&x.published.slice(0,7)===today.slice(0,7);});
   if($('robot-total'))$('robot-total').textContent=staff.length;
   var appr=data.approved||[];
   var at=cnt(appr,function(x){var d=x.reviewed_at||x.created_at;return d&&riyadhDay(new Date(d))===today;});
