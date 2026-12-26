@@ -42,3 +42,12 @@ resized to 800x450, EXIF stripped, each file <=100 KB.
 | world-wide-web.svg | [Sir Tim Berners-Lee.jpg](https://commons.wikimedia.org/wiki/File:Sir_Tim_Berners-Lee.jpg) | CC BY-SA 4.0 | Paul Clarke · CC BY-SA 4.0 · Wikimedia Commons |
 | wright-brothers-2.svg | [Orville Wright 1905-crop.jpg](https://commons.wikimedia.org/wiki/File:Orville_Wright_1905-crop.jpg) | Public domain | Orville Wright and Wilbur Wright (credited as photographers) [1] , [2] · Public domain · Wikimedia Commons |
 | wright-brothers.svg | [First flight2.jpg](https://commons.wikimedia.org/wiki/File:First_flight2.jpg) | Public domain | John T. Daniels · Public domain · Wikimedia Commons |
+| isaac-newton.svg | Portrait of Sir Isaac Newton, 1689.jpg | Public domain | Godfrey Kneller · Public domain · Wikimedia Commons |
+| isaac-newton-2.svg | Newton's Principia title page.png | Public domain | Isaac Newton · Public domain · Wikimedia Commons |
+| albert-einstein.svg | Albert Einstein 1921 by F Schmutzer.jpg | Public domain | Ferdinand Schmutzer · Public domain · Wikimedia Commons |
+| albert-einstein-2.svg | Solvay conference 1927 Version2.jpg | Public domain | Benjamin Couprie · Public domain · Wikimedia Commons |
+| galileo-galilei.svg | Justus Sustermans - Portrait of Galileo Galilei, 1636.jpg | Public domain | Justus Sustermans · Public domain · Wikimedia Commons |
+| galileo-galilei-2.svg | Galilei's newer telescope, Museo Galileo | CC BY-SA 4.0 | Zde · CC BY-SA 4.0 · Wikimedia Commons |
+| stephen-hawking.svg | Stephen Hawking NASA 50th 200804210001HQ.jpg | Public domain | NASA / Paul E. Alers · Public domain · Wikimedia Commons |
+| stephen-hawking-2.svg | Physicist Stephen Hawking in Zero Gravity NASA.jpg | CC BY 3.0 | Jim Campbell / Aero-News Network · CC BY 3.0 · Wikimedia Commons |
+| nikola-tesla.svg | Tesla circa 1890.jpeg | Public domain | Public domain · Wikimedia Commons |
