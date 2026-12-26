@@ -252,7 +252,7 @@ font[style*="background-color"]{background:none!important;box-shadow:none!import
   #r-body .ph img,.storypage .ph img{max-height:210px}
 }
 
-/* Version 9.23b: hero box compact beautiful (Tanvir: why so big) —
+/* Version 9.24: hero box compact beautiful (Tanvir: why so big) —
    stories visible quickly, historical look kept. */
 .hero{margin-top:14px;padding:18px 18px 14px;border-radius:20px}
 .hero h1{font-size:clamp(26px,5.5vw,40px);margin:4px 0}
