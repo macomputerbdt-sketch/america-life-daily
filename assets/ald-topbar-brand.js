@@ -54,12 +54,12 @@
   try{new MutationObserver(function(){removeHome();var w=document.querySelector('nav.cats .wrap');if(w)placeStories(w);}).observe(document.body,{childList:true,subtree:true});}catch(e){}
 }catch(e){}})();
 
-/* Version 81 live: Google Translate-style button at the top.
-   Tanvir: make the Google button up top like Stories, spin while
-   translating, and it must NOT disappear after a few seconds.
-   Restyles the existing language button only (panel/logic in the
-   translate files untouched): white round button with a G mark,
-   no dimming ever, icon + ring spin while translation is running. */
+/* Version 85 live: G mark ONLY while loading/translating.
+   Tanvir: choice top was cut, and the G shows only during loading.
+   Normally the button is the plain globe (language choice stays);
+   while translation runs it becomes the spinning G + ring, then
+   the globe returns. Button itself never disappears/dims.
+   Panel/logic in the translate files untouched. */
 (function(){try{
   var st=document.createElement('style');
   st.textContent=
@@ -77,21 +77,23 @@
   function btn(){return document.querySelector('.ald-lang-btn');}
   function start(){
     var b=btn();if(!b)return;
+    if(!b.querySelector('.ald-gmark'))
+      b.innerHTML='<span class="ald-gmark" aria-hidden="true"><b>G</b><i>\u6587</i></span>';
     b.classList.add('ald-translating');b.setAttribute('aria-busy','true');
     clearTimeout(maxT);maxT=setTimeout(stop,20000);
   }
   function stop(){
-    var b=btn();if(b){b.classList.remove('ald-translating');b.removeAttribute('aria-busy');}
+    var b=btn();if(b){b.classList.remove('ald-translating');b.removeAttribute('aria-busy');
+      if(b.querySelector('.ald-gmark'))b.innerHTML='\uD83C\uDF10';}
     clearTimeout(stopT);clearTimeout(maxT);
   }
   function settle(){clearTimeout(stopT);stopT=setTimeout(stop,1400);}
   function paint(){
     var b=btn();if(!b)return false;
     b.classList.remove('ald-lang-dim');
-    if(!b.querySelector('.ald-gmark')){
-      b.innerHTML='<span class="ald-gmark" aria-hidden="true"><b>G</b><i>文</i></span>';
-      b.classList.add('notranslate');b.setAttribute('translate','no');
-    }
+    b.classList.add('notranslate');b.setAttribute('translate','no');
+    if(!b.classList.contains('ald-translating')&&b.querySelector('.ald-gmark'))
+      b.innerHTML='\uD83C\uDF10';
     return true;
   }
   paint();

@@ -1,10 +1,12 @@
-/* Version 78.2 live: entry choice overlay, no version badge;
+/* Version 85 live: choice top never cut (wrap margin auto +
+   safe-area top padding; tall card scrolls from the very top).
+   Version 78.2 live: entry choice overlay, no version badge;
    newspaper translate button stays above the overlay (same button,
    auto translate, Google top bar hidden by assets/style.css).
    Stories Version 2: entry choice overlay (News / Stories), first visit only.
    Separate Stories file; news content stays in the homepage DOM underneath. */
-#ald-entry{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:28px 16px;overflow-y:auto;background:radial-gradient(900px 420px at 50% -80px,rgba(212,175,55,.35),transparent 65%),linear-gradient(180deg,#f3ead3,#f8f3e4 45%,#efe4c8);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
-#ald-entry .ald-entry-wrap{width:min(760px,100%);text-align:center;padding:38px 22px 30px;border:2px solid #c9a227;border-radius:26px;background:linear-gradient(180deg,rgba(255,252,240,.96),rgba(246,232,196,.92));box-shadow:inset 0 0 0 6px rgba(201,162,39,.14),0 18px 44px rgba(90,64,10,.18)}
+#ald-entry{position:fixed;inset:0;z-index:100000;display:flex;align-items:flex-start;justify-content:center;box-sizing:border-box;padding:calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(900px 420px at 50% -80px,rgba(212,175,55,.35),transparent 65%),linear-gradient(180deg,#f3ead3,#f8f3e4 45%,#efe4c8);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+#ald-entry .ald-entry-wrap{margin:auto;width:min(760px,100%);box-sizing:border-box;text-align:center;padding:38px 22px 30px;border:2px solid #c9a227;border-radius:26px;background:linear-gradient(180deg,rgba(255,252,240,.96),rgba(246,232,196,.92));box-shadow:inset 0 0 0 6px rgba(201,162,39,.14),0 18px 44px rgba(90,64,10,.18)}
 #ald-entry .ald-entry-logo{display:flex;gap:3px;justify-content:center;margin-bottom:14px}
 #ald-entry .ald-entry-logo span{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;font-weight:900;font-size:19px;color:#fff;background:#003d99}
 #ald-entry .ald-entry-logo .l{background:#e8112d}
