@@ -1,35 +1,18 @@
-/* ALD Robot card heading contrast — Preview Version 68.
-   Separate file only. Robot cards had white backgrounds while headings
-   inherited the robot folder's white text, so headings vanished.
-   Light: white card, navy heading. Dark: dark card, white heading. */
-#admin-robot.ald-robot-beautiful>div>div{
-  background:#ffffff!important;
-  color:#1e293b!important;
-}
-#admin-robot.ald-robot-beautiful>div>div>b,
-#admin-robot.ald-robot-beautiful>div>div>h2,
-#admin-robot.ald-robot-beautiful>div>div>h3,
-#admin-robot.ald-robot-beautiful>div>div>h4,
-#admin-robot.ald-robot-beautiful>div>div div>b:first-child{
-  color:#0b1e3a!important;
-}
-#admin-robot.ald-robot-beautiful>div>div p{color:#334155!important}
+/* ALD Robot card contrast — Preview Version 72. Admin only (#admin-robot).
+   Manual brightness (html[data-theme]) wins over system preference. */
+html[data-theme="light"] #admin-robot.ald-robot-beautiful>div>div,
+html:not([data-theme="dark"]) #admin-robot.ald-robot-beautiful>div>div{background:#ffffff!important;color:#1e293b!important}
+html[data-theme="light"] #admin-robot.ald-robot-beautiful>div>div :is(b,strong,h2,h3,h4,label,span,li),
+html:not([data-theme="dark"]) #admin-robot.ald-robot-beautiful>div>div :is(b,strong,h2,h3,h4,label,span,li){color:#0b1e3a!important}
+html[data-theme="light"] #admin-robot.ald-robot-beautiful>div>div p,
+html:not([data-theme="dark"]) #admin-robot.ald-robot-beautiful>div>div p{color:#334155!important}
 @media (prefers-color-scheme:dark){
-  #admin-robot.ald-robot-beautiful>div>div{
-    background:#12294d!important;
-    color:#e2e8f0!important;
-  }
-  #admin-robot.ald-robot-beautiful>div>div>b,
-  #admin-robot.ald-robot-beautiful>div>div>h2,
-  #admin-robot.ald-robot-beautiful>div>div>h3,
-  #admin-robot.ald-robot-beautiful>div>div>h4,
-  #admin-robot.ald-robot-beautiful>div>div div>b:first-child{
-    color:#ffffff!important;
-  }
-  #admin-robot.ald-robot-beautiful>div>div p{color:#dbeafe!important}
-  #admin-robot.ald-robot-beautiful>div>div input,
-  #admin-robot.ald-robot-beautiful>div>div select,
-  #admin-robot.ald-robot-beautiful>div>div textarea{
-    background:#ffffff!important;color:#14213d!important;
-  }
+ html:not([data-theme="light"]) #admin-robot.ald-robot-beautiful>div>div{background:#12294d!important;color:#e2e8f0!important}
+ html:not([data-theme="light"]) #admin-robot.ald-robot-beautiful>div>div :is(b,strong,h2,h3,h4,label,span,li){color:#ffffff!important}
+ html:not([data-theme="light"]) #admin-robot.ald-robot-beautiful>div>div p{color:#dbeafe!important}
 }
+html[data-theme="dark"] #admin-robot.ald-robot-beautiful>div>div{background:#12294d!important;color:#e2e8f0!important}
+html[data-theme="dark"] #admin-robot.ald-robot-beautiful>div>div :is(b,strong,h2,h3,h4,label,span,li){color:#ffffff!important}
+html[data-theme="dark"] #admin-robot.ald-robot-beautiful>div>div p{color:#dbeafe!important}
+#admin-robot.ald-robot-beautiful>div>div :is(input,select,textarea){background:#ffffff!important;color:#14213d!important}
+#admin-robot.ald-robot-beautiful>div>div :is(input,textarea)::placeholder{color:#64748b!important}
