@@ -436,8 +436,11 @@ iframe[src*="accounts.google.com"],iframe[src*="translate.google"],
 .logo span{width:24px;height:24px;border-radius:6px;font-size:13px}
 .bar a,.bar button{padding:6px 11px;font-size:13.5px}
 #top-search{padding:5px 12px}
-.ald-theme-btn{top:4px}
-.ald-lang{top:4px}
+/* 9.91.6 🌐 same height as left brightness button: stronger
+   specificity (.top>) so frozen translate.css (loaded after,
+   top:12px) cannot push the globe 8px lower. Position only. */
+.top>.ald-theme-btn{top:4px}
+.top>.ald-lang{top:4px}
 .catwrap{position:relative;flex:none}
 .catpanel{top:calc(100% + 8px);z-index:60}
 .hero-brand{text-decoration:none}
