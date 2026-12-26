@@ -1,6 +1,213 @@
 {
- "count": 232,
+ "count": 255,
  "posts": [
+  {
+   "id": "80a3e7f0-5810-4df5-b9e3-5e8643a44d53",
+   "title": "China Warns US Chip Law Could Cause Global Supply Chain Chaos",
+   "category": "world",
+   "date": "2026-12-26",
+   "author": "শুভ",
+   "url": "community.html?id=80a3e7f0-5810-4df5-b9e3-5e8643a44d53",
+   "archive_url": "archive/80a3e7f0-5810-4df5-b9e3-5e8643a44d53.html"
+  },
+  {
+   "id": "ce960a61-29de-4d87-9fbb-bd58ec58d24d",
+   "title": "Nigeria Crowd Crush Kills 19 After False Christmas Food Report, Police Say",
+   "category": "world",
+   "date": "2026-12-26",
+   "author": "Hannan",
+   "url": "community.html?id=ce960a61-29de-4d87-9fbb-bd58ec58d24d",
+   "archive_url": "archive/ce960a61-29de-4d87-9fbb-bd58ec58d24d.html"
+  },
+  {
+   "id": "1bcb66f1-64c4-4dce-a984-10bd1e1729c2",
+   "title": "Tokyo Residents Sue to Stop Data Centre Project in Japan First",
+   "category": "world",
+   "date": "2026-12-26",
+   "author": "Jobayer",
+   "url": "community.html?id=1bcb66f1-64c4-4dce-a984-10bd1e1729c2",
+   "archive_url": "archive/1bcb66f1-64c4-4dce-a984-10bd1e1729c2.html"
+  },
+  {
+   "id": "4fbab60b-a94e-4659-b9d8-f885a2aab0dc",
+   "title": "Tokyo Residents Sue to Stop Data Centre Project in Japan First",
+   "category": "world",
+   "date": "2026-12-26",
+   "author": "Mojib",
+   "url": "community.html?id=4fbab60b-a94e-4659-b9d8-f885a2aab0dc",
+   "archive_url": "archive/4fbab60b-a94e-4659-b9d8-f885a2aab0dc.html"
+  },
+  {
+   "id": "b2ec0d58-e40f-4819-ae08-22357336fc9d",
+   "title": "South Korea to Begin Work on Nuclear-Powered Submarine, Seeks US Fuel",
+   "category": "world",
+   "date": "2026-12-26",
+   "author": "Md",
+   "url": "community.html?id=b2ec0d58-e40f-4819-ae08-22357336fc9d",
+   "archive_url": "archive/b2ec0d58-e40f-4819-ae08-22357336fc9d.html"
+  },
+  {
+   "id": "61c767ad-7174-4429-ba5f-cfe8c7aabde1",
+   "title": "Saudi Arabia Extends Tourist Visa Stay to 90 Days",
+   "category": "world",
+   "date": "2026-12-26",
+   "author": "Md",
+   "url": "community.html?id=61c767ad-7174-4429-ba5f-cfe8c7aabde1",
+   "archive_url": "archive/61c767ad-7174-4429-ba5f-cfe8c7aabde1.html"
+  },
+  {
+   "id": "b5df7ae4-2d28-41e9-84eb-9c8cfc1b7c04",
+   "title": "China's Lab-Grown Diamonds Shake the Global Jewellery Trade",
+   "category": "world",
+   "date": "2026-12-26",
+   "author": "Md",
+   "url": "community.html?id=b5df7ae4-2d28-41e9-84eb-9c8cfc1b7c04",
+   "archive_url": "archive/b5df7ae4-2d28-41e9-84eb-9c8cfc1b7c04.html"
+  },
+  {
+   "id": "fb3b6ef9-1097-40fc-9ef0-9424894ebd82",
+   "title": "King Charles Says Technology Must Not Eclipse Humanity",
+   "category": "world",
+   "date": "2026-12-26",
+   "author": "Md",
+   "url": "community.html?id=fb3b6ef9-1097-40fc-9ef0-9424894ebd82",
+   "archive_url": "archive/fb3b6ef9-1097-40fc-9ef0-9424894ebd82.html"
+  },
+  {
+   "id": "122dbc23-6e96-4dac-b6f8-f9b2cfe910f3",
+   "title": "China's Cheap Lab-Grown Diamonds Squeeze Global Diamond Trade",
+   "category": "world",
+   "date": "2026-12-26",
+   "author": "Js",
+   "url": "community.html?id=122dbc23-6e96-4dac-b6f8-f9b2cfe910f3",
+   "archive_url": "archive/122dbc23-6e96-4dac-b6f8-f9b2cfe910f3.html"
+  },
+  {
+   "id": "21f980bd-def4-4d52-b2e2-2eb0b626bfb9",
+   "title": "Ukraine Capital Kyiv Hit by Missiles After Christmas Ceasefire Ends, Mayor Says",
+   "category": "world",
+   "date": "2026-12-26",
+   "author": "Hannan",
+   "url": "community.html?id=21f980bd-def4-4d52-b2e2-2eb0b626bfb9",
+   "archive_url": "archive/21f980bd-def4-4d52-b2e2-2eb0b626bfb9.html"
+  },
+  {
+   "id": "aefe3593-604f-41b9-aba7-fc8e95a337f2",
+   "title": "Ecuador Landslides Kill 17 as Heavy Rain Batters Esmeraldas",
+   "category": "world",
+   "date": "2026-12-26",
+   "author": "শুভ",
+   "url": "community.html?id=aefe3593-604f-41b9-aba7-fc8e95a337f2",
+   "archive_url": "archive/aefe3593-604f-41b9-aba7-fc8e95a337f2.html"
+  },
+  {
+   "id": "4cf31442-b186-469f-b943-5e5356a41a1a",
+   "title": "China Central Bank Vows to Keep Financial Markets Stable",
+   "category": "money-benefits",
+   "date": "2026-12-26",
+   "author": "Md kader Gazi",
+   "url": "community.html?id=4cf31442-b186-469f-b943-5e5356a41a1a",
+   "archive_url": "archive/4cf31442-b186-469f-b943-5e5356a41a1a.html"
+  },
+  {
+   "id": "cd7fa7ba-1aef-4102-ba2b-ada8006fe0b9",
+   "title": "At Least Five Workers Killed in Illegal Coal Mine Blast in India's Meghalaya",
+   "category": "world",
+   "date": "2026-12-26",
+   "author": "Mojib",
+   "url": "community.html?id=cd7fa7ba-1aef-4102-ba2b-ada8006fe0b9",
+   "archive_url": "archive/cd7fa7ba-1aef-4102-ba2b-ada8006fe0b9.html"
+  },
+  {
+   "id": "cf3d7a0b-3a9e-41e6-9e15-2a1dcfbc028b",
+   "title": "At Least Five Workers Killed in Meghalaya Coal Mine Explosion",
+   "category": "world",
+   "date": "2026-12-26",
+   "author": "Jobayer",
+   "url": "community.html?id=cf3d7a0b-3a9e-41e6-9e15-2a1dcfbc028b",
+   "archive_url": "archive/cf3d7a0b-3a9e-41e6-9e15-2a1dcfbc028b.html"
+  },
+  {
+   "id": "6a2c5f23-0ea5-4557-88a7-226cf1586111",
+   "title": "Pope Leo Highlights Suffering in Gaza, Ukraine and Sudan at Christmas",
+   "category": "world",
+   "date": "2026-12-26",
+   "author": "Rakib",
+   "url": "community.html?id=6a2c5f23-0ea5-4557-88a7-226cf1586111",
+   "archive_url": "archive/6a2c5f23-0ea5-4557-88a7-226cf1586111.html"
+  },
+  {
+   "id": "a7b8bb62-751b-44b0-aaa6-a665f23eb1c4",
+   "title": "Chad: Boko Haram Attack Kills 56 Soldiers, Army Says",
+   "category": "world",
+   "date": "2026-12-26",
+   "author": "Raju",
+   "url": "community.html?id=a7b8bb62-751b-44b0-aaa6-a665f23eb1c4",
+   "archive_url": "archive/a7b8bb62-751b-44b0-aaa6-a665f23eb1c4.html"
+  },
+  {
+   "id": "f57e0d32-cacf-4115-b5ad-0aa91ff47142",
+   "title": "UK Boxing Day Shop Visits Fall 11% as Rain Keeps Shoppers Away",
+   "category": "money-benefits",
+   "date": "2026-12-26",
+   "author": "Mojib",
+   "url": "community.html?id=f57e0d32-cacf-4115-b5ad-0aa91ff47142",
+   "archive_url": "archive/f57e0d32-cacf-4115-b5ad-0aa91ff47142.html"
+  },
+  {
+   "id": "16060e91-652f-4baf-b8d9-34212a2803ca",
+   "title": "United States Warship Spotted Off Cuba as Strike Fears Grow",
+   "category": "top-headlines",
+   "date": "2026-12-26",
+   "author": "Raju",
+   "url": "community.html?id=16060e91-652f-4baf-b8d9-34212a2803ca",
+   "archive_url": "archive/16060e91-652f-4baf-b8d9-34212a2803ca.html"
+  },
+  {
+   "id": "88ad985f-72c4-4057-9f43-25b2943e2c03",
+   "title": "US storm continues to disrupt holiday travel: What We Know So Far",
+   "category": "world",
+   "date": "2026-12-26",
+   "author": "ALD STAFF",
+   "url": "community.html?id=88ad985f-72c4-4057-9f43-25b2943e2c03",
+   "archive_url": "archive/88ad985f-72c4-4057-9f43-25b2943e2c03.html"
+  },
+  {
+   "id": "d2b84681-eedb-47cb-9668-0985f949eda8",
+   "title": "Ecuador Landslides Triggered by Heavy Rain Kill at Least 17",
+   "category": "world",
+   "date": "2026-12-26",
+   "author": "Raju",
+   "url": "community.html?id=d2b84681-eedb-47cb-9668-0985f949eda8",
+   "archive_url": "archive/d2b84681-eedb-47cb-9668-0985f949eda8.html"
+  },
+  {
+   "id": "e68c1468-420a-4225-8474-8e4ea14ccf7a",
+   "title": "China to Host Myanmar Leader Ahead of Planned Peace Conference",
+   "category": "world",
+   "date": "2026-12-26",
+   "author": "Raju",
+   "url": "community.html?id=e68c1468-420a-4225-8474-8e4ea14ccf7a",
+   "archive_url": "archive/e68c1468-420a-4225-8474-8e4ea14ccf7a.html"
+  },
+  {
+   "id": "31915c33-cbe7-411b-b78a-704c54b84311",
+   "title": "Canada Rogers Says Cyber Incident May Have Exposed Some Customer Data",
+   "category": "consumer-alerts",
+   "date": "2026-12-26",
+   "author": "Hannan",
+   "url": "community.html?id=31915c33-cbe7-411b-b78a-704c54b84311",
+   "archive_url": "archive/31915c33-cbe7-411b-b78a-704c54b84311.html"
+  },
+  {
+   "id": "a3721729-6f9c-4000-a41a-4f837abd0722",
+   "title": "Ukraine: Missiles Strike Kyiv Moments After Christmas Ceasefire Ends",
+   "category": "world",
+   "date": "2026-12-26",
+   "author": "Raju",
+   "url": "community.html?id=a3721729-6f9c-4000-a41a-4f837abd0722",
+   "archive_url": "archive/a3721729-6f9c-4000-a41a-4f837abd0722.html"
+  },
   {
    "id": "3ff7aad4-84f5-4b96-b06c-96de0651e351",
    "title": "Beirut suspends all flights as protests close roads again following Christmas pause",
