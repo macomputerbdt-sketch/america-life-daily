@@ -803,3 +803,17 @@ html[data-theme="light"] .storypage p,html[data-theme="light"] .storypage li,htm
 .ald-share.ald-share-end button,.ald-share.ald-share-end a{display:inline-flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;color:#fff!important;flex:0 0 36px}
 .ald-share.ald-share-end .ald-save-btn{color:#14213d!important}
 .ald-share.ald-share-end svg{display:block!important;width:19px;height:19px}
+
+/* 9.91.11 SAVE + SHARE ALL SHOW/WORK: every share bar (card/featured/
+   reader end/story page) + every Save button visible & clickable in
+   dark/light/sepia/night; saved state clearly gold. */
+.ald-share{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;flex-wrap:wrap!important;justify-content:center!important;position:relative;z-index:2}
+.ald-share button,.ald-share a{display:inline-flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;color:#fff!important;flex:0 0 36px;width:36px;height:36px}
+.ald-share .ald-save-btn{color:#14213d!important}
+.ald-share .ald-save-btn.saved{background:linear-gradient(135deg,#e8a90c,#c47f02)!important;box-shadow:0 0 0 2px #fff3c4,0 2px 6px rgba(20,33,61,.25)}
+.ald-share svg{display:block!important;width:19px;height:19px}
+.mini-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:auto;padding-top:10px}
+.mini-actions .more{margin-top:0}
+.mini-actions .iconbtn{padding:7px 11px;font-size:13px}
+#reader .r-tools #r-save.saved,#reader .r-tools #r-share{background:linear-gradient(135deg,#f6c945,#e8a90c)!important;color:#14213d!important;border-color:#c47f02!important}
+#reader .r-tools button{display:inline-flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}

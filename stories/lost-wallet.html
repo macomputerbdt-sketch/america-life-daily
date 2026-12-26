@@ -23,7 +23,7 @@
 <meta property="og:site_name" content="America Life Daily — Stories">
 <link rel="manifest" href="/stories/manifest.webmanifest">
 <script>(function(){try{var pref=localStorage.getItem('ald-theme-pref-v2');if(pref!=='dark'&&pref!=='light')pref='system';var mq=window.matchMedia('(prefers-color-scheme: dark)');function apply(){var dark=pref==='dark'||(pref==='system'&&mq.matches);var el=document.documentElement;el.setAttribute('data-theme',dark?'dark':'light');el.setAttribute('data-theme-pref',pref);el.style.colorScheme=dark?'dark':'light';}apply();if(mq.addEventListener)mq.addEventListener('change',apply);window.__aldSetTheme=function(p){pref=(p==='dark'||p==='light')?p:'system';try{if(pref==='system')localStorage.removeItem('ald-theme-pref-v2');else localStorage.setItem('ald-theme-pref-v2',pref);}catch(e){}apply();};}catch(e){}})();</script>
-<link rel="stylesheet" href="/stories/stories.css?v=9.91.10">
+<link rel="stylesheet" href="/stories/stories.css?v=9.91.11">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Mina and the Lost Wallet", "description": "Mina finds a wallet full of money on her way to school. Nobody saw her pick it up. What she does next takes real courage.", "url": "https://americalifedaily.online/stories/lost-wallet.html", "inLanguage": "en", "articleSection": "Courage & Heroes", "isPartOf": {"@type": "CollectionPage", "name": "America Life Daily — Stories", "url": "https://americalifedaily.online/stories/"}, "author": {"@type": "Organization", "name": "America Life Daily — Stories"}, "publisher": {"@type": "Organization", "name": "America Life Daily", "url": "https://americalifedaily.online/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Stories", "item": "https://americalifedaily.online/stories/"}, {"@type": "ListItem", "position": 2, "name": "Mina and the Lost Wallet", "item": "https://americalifedaily.online/stories/lost-wallet.html"}]}</script>
 </head><body>
@@ -68,7 +68,7 @@
 </main>
 <footer>
   <p class="footback"><a class="backnews" href="/stories/">📖 All Stories</a><a class="backnews" href="/" data-ald-news="1">📰 Back to News</a></p>
-  <div class="footer-bottom"><p class="copyright">© 2026 America Life Daily — Stories. All rights reserved.</p><p class="foot-version"><small>Version 9.91.10</small></p></div>
+  <div class="footer-bottom"><p class="copyright">© 2026 America Life Daily — Stories. All rights reserved.</p><p class="foot-version"><small>Version 9.91.11</small></p></div>
 </footer>
 <script>
 (function(){var bar=document.querySelector('.ald-share-end');if(!bar)return;
@@ -77,7 +77,7 @@ function copied(b){var old=b.innerHTML;b.textContent='✓';setTimeout(function()
 function copy(b){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(function(){copied(b);}).catch(function(){fallback(b);});}else fallback(b);}
 function fallback(b){var t=document.createElement('textarea');t.value=url;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');copied(b);}catch(e){}t.remove();}
 var main=bar.querySelector('.ald-share-main');
-if(main)main.addEventListener('click',function(){if(navigator.share){navigator.share({title:title,text:summary,url:url}).catch(function(){});}else copy(main);});
+if(main)main.addEventListener('click',function(){if(navigator.share){navigator.share({title:title,text:summary,url:url}).catch(function(e){if(e&&e.name!=='AbortError')copy(main);});}else copy(main);});
 var cp=bar.querySelector('.ald-share-copy');if(cp)cp.addEventListener('click',function(){copy(cp);});
 var sv=bar.querySelector('.ald-save-btn'),slug=bar.dataset.slug;
 function saved(){try{return JSON.parse(localStorage.getItem('ald-stories-saved')||'[]');}catch(e){return [];}}
@@ -110,5 +110,5 @@ addEventListener('touchmove',function(e){if(!box.open||Date.now()-at<=300)return
 addEventListener('keydown',function(e){if(e.key==='Escape')close();});
 })();
 </script>
-<script src="/stories/ald-stories-lang-sync.js?v=9.91.10" defer></script>
+<script src="/stories/ald-stories-lang-sync.js?v=9.91.11" defer></script>
 </body></html>
