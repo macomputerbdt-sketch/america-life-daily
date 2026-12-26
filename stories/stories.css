@@ -678,3 +678,12 @@ html[data-theme="light"] .ic-row:hover{background:#fffdf4;border-color:#c9a227}
 [dir=rtl] .ald-stories-submit-fab.ald-submit-hidden{transform:translateX(-76px)}
 @media(max-width:640px){.ald-stories-submit-fab{right:8px;bottom:calc(62px + env(safe-area-inset-bottom))}[dir=rtl] .ald-stories-submit-fab{right:auto;left:8px}}
 @media print{.ald-stories-submit-fab{display:none!important}}
+
+/* 9.90 advertisement slot below share at story end — same as News
+   (.ad-slot in News style.css), small/labelled, reader-first. */
+.ad-slot{border:1px dashed #bbb;background:#f4f2ea;color:#777;font-family:Arial,sans-serif;text-align:center;padding:12px 10px;margin:0 0 18px;font-size:12px;max-width:100%;border-radius:8px}
+.ad-slot .ad-label{display:block;font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+.ad-slot a{color:inherit;text-decoration:underline}
+@media(max-width:640px){.ad-slot{padding:10px 8px;margin:0 0 14px}}
+html[data-theme="dark"] .ad-slot{background:#131c2e;border-color:#3a4f78;color:#a9b6cc}
+html[data-theme="light"] .ad-slot{background:#ffffff;border-color:#d1d5db;color:#6b7280}

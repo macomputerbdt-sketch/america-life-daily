@@ -139,6 +139,19 @@ function shareBar(it,end){
 }
 
 
+/* 9.90 small labelled advertisement below share at story end, same as News,
+   reader-first: below content only, never popup/covering. Placeholder until
+   a real sponsor/AdSense; no fake ads. */
+function adSlot(){
+  var d=document.createElement('div');d.className='ad-slot';
+  d.setAttribute('aria-label','Advertisement');
+  var l=document.createElement('span');l.className='ad-label';l.textContent='Advertisement';
+  var a=document.createElement('a');a.href='/advertise.html';a.textContent='Advertise with us →';
+  d.append(l,document.createTextNode('Advertisement space — reserved for future sponsors. '),a);
+  return d;
+}
+
+
 /* ---------- Featured: Story of the Day + On This Day ---------- */
 function dayIndex(){var n=new Date();return Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/86400000);}
 function featureCard(el,label,it,note){
@@ -598,7 +611,7 @@ function openStory(slug,push,resumeRatio){
   });
   extras.filter(function(e){return (e.after||1)>it.body.split(/\n\n+/).length;}).forEach(function(e){
     body.appendChild(photoFigure(e.image,e.alt,e.caption,e.credit,true));});
-  body.appendChild(shareBar(it,true));
+  body.appendChild(shareBar(it,true));body.appendChild(adSlot());
   applyFont();syncReaderSave();
   $('r-prev').disabled=currentIdx<=0;
   $('r-next').disabled=currentIdx>=currentList.length-1;
