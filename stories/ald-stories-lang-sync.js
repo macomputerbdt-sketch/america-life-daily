@@ -81,14 +81,14 @@ window.addEventListener('storage',function(e){
 });
 })();
 
-/* Sign-in sync both sites (Stories 9.64, popup fix 9.66 / News Version 83): one Google
+/* Sign-in sync both sites (Stories 9.64, popup fix 9.66, shared flag 9.67 / News Version 83): one Google
    sign-in for News + Stories. Same origin, so cookie (Path=/) +
    localStorage + IndexedDB are shared; signing in on either site marks
    both, signed readers never see the card again on either site.
    Data/admin/Supabase stay separate; only the reader sign-in state syncs. */
 (function(){try{
   if(/\/stories\/admin/.test(location.pathname))return;
-  var KEYS=['ald-signed-v12','ald-gonetap-done','ald-gonetap-done2','ald-gmail-stored-v1'];
+  var KEYS=['ald-signed-in','ald-signed-v12','ald-gonetap-done','ald-gonetap-done2','ald-gmail-stored-v1'];
   function signed(){try{
     if(/(?:^|; )ald_google_signed=1(?:;|$)/.test(document.cookie))return true;
     return KEYS.some(function(k){return !!localStorage.getItem(k);})||
@@ -96,6 +96,10 @@ window.addEventListener('storage',function(e){
   }catch(e){return false;}}
   function mark(){try{
     KEYS.forEach(function(k){localStorage.setItem(k,'1');});
+    /* Shared flag: sign in once on either site, both sites stay signed in.
+       Never keep/show email: strip it from any older reader record. */
+    try{var r=JSON.parse(localStorage.getItem('ald-reader')||'null');
+      if(r&&r.email)localStorage.setItem('ald-reader',JSON.stringify({name:r.name||''}));}catch(e){}
     document.cookie='ald_google_signed=1; Max-Age=34560000; Path=/; SameSite=Lax; Secure';
     if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
   }catch(e){}}
@@ -133,7 +137,7 @@ window.addEventListener('storage',function(e){
       if(!window.google||!google.accounts||!google.accounts.id){retry();return;}
       /* Classic popup flow: FedCM button clicks silently fail in some
          Android/in-app browsers, so do not use FedCM for the button. */
-      google.accounts.id.initialize({client_id:'1021830713765-j9kvgcm9j4e5ctou567eh1h652ohnspe.apps.googleusercontent.com',callback:cb,auto_select:false,ux_mode:'popup',use_fedcm_for_button:false,itp_support:true,
+      google.accounts.id.initialize({client_id:'1021830713765-j9kvgcm9j4e5ctou567eh1h652ohnspe.apps.googleusercontent.com',callback:cb,auto_select:false,cancel_on_tap_outside:false,context:'signin',ux_mode:'popup',use_fedcm_for_button:false,itp_support:true,
         error_callback:function(){msg('Sign-in did not finish. Please tap the Google button again.');}});
       var el=document.getElementById('ald-signin-sync-btn');el.innerHTML='';
       google.accounts.id.renderButton(el,{type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'pill',width:300,logo_alignment:'left',
