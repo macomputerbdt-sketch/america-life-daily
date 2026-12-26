@@ -1,4 +1,4 @@
-/* Stories Version 9.31 admin delete+duplicates; 9.10 admin (folder buttons like News Admin, needed only): separate Stories Supabase only.
+/* Stories Version 9.91.18 admin Share Log (owner-only view + one-click delete all share data with confirm; review admins cannot see/delete); 9.31 admin delete+duplicates; 9.10 admin (folder buttons like News Admin, needed only): separate Stories Supabase only.
    Password checked server-side (bcrypt hash), memory-only here.
    First-run claim: if no password is set yet, show the set-password
    form (ald_stories_set_admin); Tanvir claims immediately after setup. */
@@ -193,7 +193,8 @@ function load(){
       $('tab-visitors').hidden=role!=='owner';
       $('tab-robot').hidden=role!=='owner';
       $('tab-messages').hidden=role!=='owner';
-      window.__aldStoriesPending=r.items||[];render(r);loadAdmins();loadVisitors();loadMessages();if(window.__aldStoriesRobotBind)window.__aldStoriesRobotBind();}
+      if($('tab-sharelog'))$('tab-sharelog').hidden=role!=='owner';
+      window.__aldStoriesPending=r.items||[];render(r);loadAdmins();loadVisitors();loadMessages();loadShareLog();if(window.__aldStoriesRobotBind)window.__aldStoriesRobotBind();}
     else $('review-msg').textContent=errText(r,'Wrong name or password.');
   }).catch(function(e){$('review-msg').textContent=(e&&e.message)||'Could not connect.';});
 }
@@ -233,6 +234,35 @@ function loadMessages(){
     $('count-messages').textContent='!';
     $('messages-msg').textContent='Messages setup pending: run stories-contact-setup.sql in the separate Stories Supabase. ('+((e&&e.message)||'error')+')';});
 }
+
+var shareTotal=0;
+function loadShareLog(){
+  if(role!=='owner')return;
+  rpc('ald_stories_share_list',{p_password:pw}).then(function(r){
+    var box=$('share-list');if(!box)return;box.textContent='';
+    if(!r||!r.ok){$('share-msg').textContent=errText(r,'Share log could not load.');
+      $('count-sharelog').textContent='!';return;}
+    $('share-msg').textContent='';
+    shareTotal=r.total||0;
+    $('share-total').textContent=shareTotal;
+    $('share-shared').textContent=r.shared||0;
+    $('share-skipped').textContent=r.skipped||0;
+    $('count-sharelog').textContent=shareTotal;
+    var rows=r.items||[];
+    if(!rows.length)box.appendChild(el('p','📣 No share entries yet. The robot checks every hour and logs here.'));
+    rows.forEach(function(m){
+      var c=el('article',null,'review-card');
+      var when='';try{when=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Riyadh',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date(m.created_at))+' (Saudi time)';}catch(e){when=m.created_at;}
+      c.appendChild(el('b',(m.status==='shared'?'✅ Shared':'⏭️ Skipped')+' — '+(m.place||'—')));
+      c.appendChild(el('p',when));
+      if(m.story_url&&/^https:\/\//.test(m.story_url)){
+        var a=el('a',m.story_url);a.href=m.story_url;a.target='_blank';a.rel='noopener';c.appendChild(a);}
+      if(m.note)c.appendChild(el('p',m.note));
+      box.appendChild(c);});
+  }).catch(function(e){
+    $('count-sharelog').textContent='!';
+    $('share-msg').textContent='Share log setup pending: run stories-share-log-setup.sql in the separate Stories Supabase. ('+((e&&e.message)||'error')+')';});
+}
 function loadVisitors(){
   if(role!=='owner')return;
   rpc('ald_admin_stories_counts',{pass:pw}).then(function(r){
@@ -266,6 +296,15 @@ document.querySelectorAll('.admin-tab').forEach(function(t){
   t.addEventListener('click',function(){openFolder(t.getAttribute('data-folder'));});});
 document.querySelectorAll('.back-folders').forEach(function(b){
   b.addEventListener('click',function(){openFolder(null);});});
+
+if($('share-delete-all'))$('share-delete-all').addEventListener('click',function(){
+  if(role!=='owner'){alert('Owner only.');return;}
+  if(!confirm('Delete ALL share data ('+shareTotal+' entries) permanently? This cannot be undone.'))return;
+  rpc('ald_stories_share_delete_all',{p_password:pw}).then(function(r){
+    if(r&&r.ok){alert('Deleted '+(r.deleted||0)+' share entries.');loadShareLog();}
+    else alert(errText(r,'Delete failed.'));
+  }).catch(function(e){alert('Share log setup pending: run stories-share-log-setup.sql in the separate Stories Supabase. ('+((e&&e.message)||'error')+')');});
+});
 $('admin-refresh').addEventListener('click',load);
 $('admin-logout').addEventListener('click',function(){location.reload();});
 $('review-login').addEventListener('submit',function(e){
