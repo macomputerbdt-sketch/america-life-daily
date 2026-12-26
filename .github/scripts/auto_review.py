@@ -1907,13 +1907,209 @@ def _is_duplicate(candidate, known):
             return True
     return False
 
+# --- Version 9.9.6: finder photo with credit + daily minimum 2 ---
+# Tanvir: robot must bring at least 2 news a day, with photo. Source
+# photos are NEVER copied (copyright/AdSense). The photo comes from
+# Wikimedia Commons free-license files only, credit printed in story.
+FINDER_DAILY_MIN = 2
+_FEED_CACHE = {}
+
+def _riyadh_today():
+    return (datetime.now(timezone.utc).timestamp() + 3 * 3600)
+
+def _staff_today_count(known):
+    """ALD STAFF items already approved/pending today (Asia/Riyadh)."""
+    import datetime as _dt
+    today = _dt.datetime.utcfromtimestamp(_riyadh_today()).date()
+    n = 0
+    for a in known or []:
+        if not isinstance(a, dict):
+            continue
+        if str(a.get("name") or "").strip() != FINDER_NAME:
+            continue
+        if str(a.get("status") or "").lower() in ("rejected", "hold"):
+            continue
+        raw = str(a.get("approved_at") or a.get("created_at") or "")
+        try:
+            when = _dt.datetime.fromisoformat(raw.replace("Z", "+00:00"))
+            if when.tzinfo is None:
+                when = when.replace(tzinfo=timezone.utc)
+            day = _dt.datetime.utcfromtimestamp(
+                when.timestamp() + 3 * 3600).date()
+        except Exception:
+            continue
+        if day == today:
+            n += 1
+    return n
+
+_PHOTO_FALLBACK = {
+    "Money & Benefits": "bank building city",
+    "Weather & Health": "storm clouds sky",
+    "Jobs & Immigration": "airport travellers queue",
+    "Consumer Alerts": "supermarket shopping aisle",
+    "World": "city skyline street",
+}
+
+def _photo_queries(item):
+    ent = []
+    for w in item["title"].split():
+        w = re.sub(r"[^A-Za-z-]", "", w).removesuffix("s") \
+            if w.endswith("'s") else re.sub(r"[^A-Za-z-]", "", w)
+        if w[:1].isupper() and len(w) > 2 and w.lower() not in (
+                "has", "what", "why", "how", "the", "new", "after",
+                "over", "under", "first", "says", "said"):
+            ent.append(w)
+    topic = [w for w in _topic_words(item, 8)
+             if w not in {e.lower() for e in ent}]
+    queries = []
+    if ent:
+        queries.append(" ".join(ent[:3] + topic[:2]))
+        queries.append(" ".join(ent[:2] + topic[:2]))
+        queries.append(" ".join(ent[:3]))
+    if topic:
+        queries.append(" ".join(topic[:3]))
+        queries.append(" ".join(topic[:2]))
+    seen, out = set(), []
+    for q in queries:
+        if len(q) > 3 and q.lower() not in seen:
+            seen.add(q.lower()); out.append(q)
+    return out
+
+def _clean_credit(value):
+    text = _strip_html(value or "")
+    text = re.sub(r"\s+", " ", text).strip(" .,-")
+    return text[:80]
+
+def _shrink_photo(raw):
+    """JPEG data URL <=~100KB, EXIF stripped. None if it cannot fit."""
+    try:
+        from PIL import Image
+        import io
+        img = Image.open(io.BytesIO(raw)).convert("RGB")
+        img.thumbnail((850, 850))
+        for quality in (78, 68, 58, 48, 40):
+            buf = io.BytesIO()
+            img.save(buf, "JPEG", quality=quality, optimize=True)
+            if buf.tell() <= 100000:
+                return ("data:image/jpeg;base64," +
+                        base64.b64encode(buf.getvalue()).decode())
+        return None
+    except Exception:
+        pass
+    # No Pillow on the runner: accept a small JPEG only, EXIF segment
+    # (APP1) removed so no GPS/metadata rides along.
+    if raw[:2] != b"\xff\xd8" or len(raw) > 100000:
+        return None
+    out, i = bytearray(raw[:2]), 2
+    while i + 4 <= len(raw) and raw[i] == 0xFF and raw[i + 1] != 0xDA:
+        seg_len = int.from_bytes(raw[i + 2:i + 4], "big") + 2
+        if raw[i + 1] != 0xE1:  # keep everything except APP1/EXIF
+            out += raw[i:i + seg_len]
+        i += seg_len
+    out += raw[i:]
+    if len(out) > 100000:
+        return None
+    return "data:image/jpeg;base64," + base64.b64encode(bytes(out)).decode()
+
+def finder_photo(item, opener=None):
+    """(photo_data, credit) from Wikimedia Commons, free license only.
+    (None, None) when no safe, relevant, credited photo is found -
+    the finder then skips that story and keeps looking."""
+    want = set(words(item["title"]))
+    # Story-specific photo first; only if none is safe, a clearly
+    # labelled representative category photo (never passed off as
+    # the event itself), so a finder post is never photo-less.
+    queries = [(q, False) for q in _photo_queries(item)]
+    queries.append((_PHOTO_FALLBACK.get(finder_category(item),
+                                        "city skyline street"), True))
+    for query, representative in queries:
+        api = ("https://commons.wikimedia.org/w/api.php?action=query"
+               "&format=json&generator=search&gsrnamespace=6&gsrlimit=12"
+               "&gsrsearch=" + urllib.parse.quote("filetype:bitmap " + query) +
+               "&prop=imageinfo&iiprop=url%7Cextmetadata%7Cmime"
+               "&iiurlwidth=850")
+        pages = []
+        for _attempt in range(2):  # Commons search is flaky; retry once
+            try:
+                req = urllib.request.Request(api, headers={
+                    "User-Agent": "AmericaLifeDaily-ALDSTAFF/1.0 "
+                                  "(https://americalifedaily.online/)"})
+                if opener:
+                    raw = opener(req)
+                else:
+                    with urllib.request.urlopen(req, timeout=12) as r:
+                        raw = r.read(400000)
+                pages = list((json.loads(raw).get("query", {})
+                              .get("pages", {}).values()))
+                if pages:
+                    break
+            except Exception:
+                continue
+        for page in pages:
+            title = str(page.get("title") or "")
+            low_title = title.lower()
+            if any(k in low_title for k in (
+                    "logo", "icon", "screenshot", "map of", "flag of",
+                    "coat of arms", "seal of", "diagram", "chart")):
+                continue
+            info = (page.get("imageinfo") or [{}])[0]
+            _meta0 = info.get("extmetadata") or {}
+            _desc = _strip_html(
+                (_meta0.get("ImageDescription") or {}).get("value") or "")
+            if not representative and \
+                    len(want & set(words(title + " " + _desc))) < 1:
+                continue  # not visibly about this story
+            if info.get("mime") not in ("image/jpeg", "image/png"):
+                continue
+            meta = info.get("extmetadata") or {}
+            licence = _clean_credit(
+                (meta.get("LicenseShortName") or {}).get("value"))
+            if not re.match(r"(?i)(public domain|cc0|cc by(-sa)?\b)",
+                            licence):
+                continue
+            artist = _clean_credit((meta.get("Artist") or {}).get("value"))
+            if not artist or any(k in artist.lower() for k in AGENCY_PHOTO):
+                continue
+            thumb = info.get("thumburl") or info.get("url") or ""
+            if not thumb.startswith("https://upload.wikimedia.org/"):
+                continue
+            try:
+                req = urllib.request.Request(thumb, headers={
+                    "User-Agent": "AmericaLifeDaily-ALDSTAFF/1.0 "
+                                  "(https://americalifedaily.online/)"})
+                if opener:
+                    raw_img = opener(req)
+                else:
+                    with urllib.request.urlopen(req, timeout=15) as r:
+                        raw_img = r.read(3000000)
+            except Exception:
+                continue
+            photo = _shrink_photo(raw_img)
+            if photo:
+                credit = ((f"Representative photo: {artist} / "
+                           f"Wikimedia Commons ({licence}).")
+                          if representative else
+                          (f"Photo: {artist} / Wikimedia Commons "
+                           f"({licence})."))
+                return photo, credit
+    return None, None
+
 def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
     """Find corroborated stories and submit them to the Waiting queue.
     Dry-run unless live; logs counts only, never titles or email."""
     live = (os.environ.get("ALD_ROBOT_FINDER_LIVE") == "1") if live is None else live
     all_items = []
     for name, url in (feeds or FINDER_FEEDS):
-        all_items += parse_feed(fetch_feed(url, opener=opener), name)
+        # 9.9.6: finder checks every minute, feeds refresh every
+        # 10 minutes - source sites are never hammered.
+        cached = _FEED_CACHE.get(url)
+        if opener is None and cached and time.monotonic() - cached[0] < 600:
+            all_items += cached[1]
+            continue
+        items = parse_feed(fetch_feed(url, opener=opener), name)
+        if opener is None:
+            _FEED_CACHE[url] = (time.monotonic(), items)
+        all_items += items
     if known is None:
         known = []
         try:
@@ -1930,6 +2126,11 @@ def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
             except Exception:
                 pass
     all_items = sorted(all_items, key=finder_priority, reverse=True)
+    # 9.9.6 daily minimum (Tanvir): at least 2 ALD STAFF news a day.
+    # Below the minimum one run may bring the missing ones at once;
+    # at/above it the old gentle pace (1 per minute check) continues.
+    staff_today = _staff_today_count(known)
+    max_this_run = max(FINDER_MAX_PER_RUN, FINDER_DAILY_MIN - staff_today)
     submitted = skipped = 0
     skip_reasons = {}
     def _skip(reason):
@@ -1939,7 +2140,7 @@ def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
     seen_links = set()
     chosen = []  # core events already brought this run
     for item in all_items:
-        if submitted >= FINDER_MAX_PER_RUN:
+        if submitted >= max_this_run:
             break
         if item["link"] in seen_links:
             continue
@@ -1974,13 +2175,22 @@ def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
         if len(_bw & _ew) < 5 or (_tw and len(_tw & _ew) / len(_tw) < 0.5):
             _skip("body_does_not_match_evidence")
             continue
+        # 9.9.6: every finder post carries a credited free-license
+        # photo. No safe photo = skip this story, keep looking.
+        photo, credit = finder_photo(item, opener=opener)
+        if not photo:
+            _skip("no_credited_free_photo")
+            continue
+        cand["photo_data"] = photo
+        cand["story"] = cand["story"].rstrip() + " " + credit
         if live:
             try:
                 (submit or (lambda c: rpc("ald_submit_news", {
                     "p_title": c["title"], "p_category": c["category"],
                     "p_story": c["story"], "p_name": FINDER_NAME,
                     "p_email": FINDER_EMAIL, "p_source_url": c["source_url"],
-                    "p_website": "", "p_photo_data": None})))(cand)
+                    "p_website": "",
+                    "p_photo_data": c.get("photo_data")})))(cand)
             except Exception as exc:
                 _skip("submit_failed_" + type(exc).__name__)
                 print(f"{ROBOT_NAME}: finder submit failed "
@@ -1991,6 +2201,7 @@ def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
         chosen.append(item)
     print(f"{ROBOT_NAME}: finder feeds_items={len(all_items)} "
           f"submitted_to_waiting={submitted} skipped={skipped} "
+          f"staff_today={staff_today} daily_min={FINDER_DAILY_MIN} "
           f"skip_reasons={skip_reasons} live={live}")
     return submitted
 
@@ -2204,7 +2415,12 @@ def main():
         # Immediate action on news (46.1): every minute, all day, first
         # find + upload new corroborated news as ALD STAFF, then review
         # in the same minute (clear publishes at once, unsure to Hold).
-        if os.environ.get("ALD_ROBOT_FINDER") == "1":
+        # 9.9.6: finder runs every minute check, all day (Tanvir:
+        # new world news posted at once, minimum 2 a day) - it is no
+        # longer bound to the twice-a-day schedule. Feeds are cached
+        # 10 minutes inside find_news, duplicates never re-upload.
+        if os.environ.get("ALD_ROBOT_FINDER") != "0" or \
+                os.environ.get("ALD_ROBOT_FINDER_LIVE") == "1":
             try:
                 find_news(known=list(known_rows) + _fetch_pending())
             except Exception:
