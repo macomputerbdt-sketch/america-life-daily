@@ -657,7 +657,7 @@ dlg.addEventListener('scroll',function(){
 },{passive:true});
 try{fontSize=Math.min(24,Math.max(14,parseInt(localStorage.getItem('ald-stories-font')||'17',10)||17));}catch(e){}
 function applyFont(){dlg.style.setProperty('--rfs',fontSize+'px');try{localStorage.setItem('ald-stories-font',String(fontSize));}catch(e){}}
-function stopSpeech(){try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}$('r-listen').textContent='🔊 Listen';}
+function stopSpeech(){try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}var lb=$('r-listen');lb.textContent='🔊';lb.setAttribute('aria-label','Listen');lb.title='Listen';}
 function bySlug(slug){return items.filter(function(it){return it.slug===slug;})[0];}
 function openStory(slug,push,resumeRatio){
   var it=bySlug(slug);if(!it)return;
@@ -719,7 +719,7 @@ function openStory(slug,push,resumeRatio){
 function syncReaderSave(){
   if(!currentSlug)return;
   var saved=savedSet().has(currentSlug);
-  $('r-save').textContent=saved?'🔖 Saved':'🔖 Save';
+  var sb=$('r-save');sb.textContent='🔖';sb.setAttribute('aria-label',saved?'Saved':'Save');sb.title=saved?'Saved':'Save';sb.setAttribute('aria-pressed',saved?'true':'false');
 }
 function closeReader(){
   saveProgress(updateProgress());renderStay();
@@ -741,7 +741,7 @@ var comfort='normal';try{comfort=localStorage.getItem('ald-stories-comfort')||'n
 function applyComfort(){dlg.classList.remove('comfort-sepia','comfort-night');
   if(comfort==='sepia')dlg.classList.add('comfort-sepia');
   if(comfort==='night')dlg.classList.add('comfort-night');
-  var b=$('r-comfort');if(b)b.textContent=comfort==='sepia'?'📖 Eye Comfort':comfort==='night'?'🌙 Night':'🌙 Eye Comfort';
+  var b=$('r-comfort');if(b){b.textContent=comfort==='sepia'?'📖':'🌙';var cl=comfort==='night'?'Night':'Eye Comfort';b.setAttribute('aria-label',cl);b.title=cl;}
   try{localStorage.setItem('ald-stories-comfort',comfort);}catch(e){}}
 if($('r-comfort'))$('r-comfort').addEventListener('click',function(){
   comfort=comfort==='normal'?'sepia':comfort==='sepia'?'night':'normal';applyComfort();});
@@ -797,7 +797,7 @@ $('r-listen').addEventListener('click',function(){
     var titleEl=$('r-title');
     var vis=titleEl?(titleEl.innerText||titleEl.textContent||'').trim():'';
     if(lang.split('-')[0]!=='en'&&vis===it.title&&tries<8){
-      tries++;$('r-listen').textContent='⏳ Listen';
+      tries++;$('r-listen').textContent='⏳';$('r-listen').setAttribute('aria-label','Listen');$('r-listen').title='Listen';
       listenWaitT=setTimeout(start,400);return;
     }
     listenWaitT=null;
@@ -821,7 +821,7 @@ function speakVisible(it,lang){
     if(i===queue.length-1){u.onend=stopSpeech;u.onerror=stopSpeech;}
     speechSynthesis.speak(u);
   });
-  $('r-listen').textContent='⏹ Stop';
+  $('r-listen').textContent='⏹';$('r-listen').setAttribute('aria-label','Stop');$('r-listen').title='Stop';
 }
 if(window.speechSynthesis&&speechSynthesis.addEventListener){
   speechSynthesis.addEventListener('voiceschanged',function(){});/* warm voice list */
