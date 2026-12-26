@@ -1,6 +1,6 @@
 /* 🤖 Stories Robot — COMPLETELY separate from the News robot.
    Browser-only helper for the Stories owner: no server AI, no secrets,
-   auto-publishes its OWN stories (byline: Stories Robot, never Mohammad)
+   auto-publishes its OWN stories (byline: Staff, never Mohammad)
    without asking permission each time, and reviews reader submissions:
    clearly good approve, clearly bad reject WITH reason, doubtful hold
    for Tanvir. This Admin chat itself only reads the
@@ -64,7 +64,7 @@ function rules(){
    "• Approve only complete, original, family-safe stories with matching photo + source.\n"+
    "• Reject always with a clear, kind reason.\n"+
    "• Doubtful/sensitive/untrusted: leave waiting for the owner — never guess.\n"+
-   "• Never share contributor email or any secret. My own stories auto-publish bylined Stories Robot (never Mohammad), copyright-safe: original own words, trusted sources, credited free-license photos ≤100 KB. Reader submissions: good approve, bad reject with reason, doubtful hold for Tanvir.\n"+
+   "• Never share contributor email or any secret. My own stories auto-publish bylined Staff (never Mohammad), copyright-safe: original own words, trusted sources, credited free-license photos ≤100 KB. Reader submissions: good approve, bad reject with reason, doubtful hold for Tanvir.\n"+
    "💰 Monetization rules: original own-wording stories only; no copy/duplicate/fake/clickbait/spam/personal-contact/family-unsafe content; credited photos; READERS FIRST, income second: very few, small, labelled family-safe ads below content only — never popup/interstitial/autoplay/covering content or repeated between paragraphs, so readers never leave because of ads; never click our own ads or use fake visitors. Ad approval and income are never guaranteed.";}
 
 var historyIdeas=[
@@ -90,7 +90,7 @@ function writingGuide(){
    "7) Photo: every story its own DIFFERENT photo matching the story; extra in-body photos only where they explain a scene. Public-domain / CC-licensed only, with credit (photographer · licence · source). Each photo ≤100 KB, uniform 16:9, tap enlarges, scroll shrinks. No photo you have no right to use.\n"+
    "8) Family-safe always: no violence detail, no adult/political/controversial content, no personal contact info, no spam or advertising.\n"+
    "9) No duplicates: check the story is not already on the site; same event only if it adds genuinely new information.\n"+
-   "10) Flow: writer submits via ✍️ Submit Your Story (no password) → story waits in ⏳ Waiting for Review → owner/appointed admin Approves (publishes) or Rejects WITH a kind reason. My own stories auto-publish (Stories Robot byline); reader stories: good approve, bad reject with reason, doubtful hold for Tanvir.\n"+
+   "10) Flow: writer submits via ✍️ Submit Your Story (no password) → story waits in ⏳ Waiting for Review → owner/appointed admin Approves (publishes) or Rejects WITH a kind reason. My own stories auto-publish (Staff byline); reader stories: good approve, bad reject with reason, doubtful hold for Tanvir.\n"+
    "11) Language: write simple English; the site auto-translates by reader country and the 🌐 button. Avoid idioms/slang that translate badly; keep names/dates in plain form.\n"+
    "12) Monetization, readers first: original stories + credited photos keep AdSense/donations safe; very few small labelled ads below content, never popup/covering; never click our own ads, no fake visitors. Income is never guaranteed — readers leaving hurts more than any ad earns.";}
 function outline(topic){
@@ -108,7 +108,7 @@ function outline(topic){
    "• Length: 600–1,500 words, short paragraphs, simple English.\n"+
    "• Photo: matching PD/CC photo ≤100 KB + credit; extra photo only if it explains a scene.\n"+
    "• Source link: trusted page proving names/dates.\n"+
-   "Robot stories auto-publish with Stories Robot byline; reader submissions go through review.";}
+   "Robot stories auto-publish with Staff byline; reader submissions go through review.";}
 function checkDraft(q){
   var body=(q||"").replace(/^check( my)? draft[:\s]*/i,"").trim();
   if(body.length<80)
@@ -143,13 +143,13 @@ function answer(q){
   if(/idea|topic|history|গল্প|আইডিয়া/.test(q)){var t=ideas[ideaIdx%ideas.length];ideaIdx++;
     return "💡 Story idea: "+t+"\nWrite it in your own words, add a credited photo (≤100 KB) and a source link.";}
   if(/rule|নিয়ম/.test(q))return rules();
-  if(/approve|publish/.test(q))return "Robot review runs continuously: clearly good stories approve, clearly bad reject with a reason, doubtful/sensitive hold for Tanvir. My own stories auto-publish bylined Stories Robot.";
+  if(/approve|publish/.test(q))return "Robot review runs continuously: clearly good stories approve, clearly bad reject with a reason, doubtful/sensitive hold for Tanvir. My own stories auto-publish bylined Staff.";
   if(/password|secret|email/.test(q))return "🔐 I never see or share passwords, secrets or contributor emails.";
   return "🤖 I am the Stories Robot — a browser-only helper in this Admin (no server AI; I cannot browse or verify facts live). Ask me: “how to write”, “outline <topic>”, “check draft: …”, “history idea”, “check pending”, “rejection reasons”, or “rules”.";}
 function bind(){
   if(!$('robot-chat')||$('robot-chat').dataset.ready)return;
   $('robot-chat').dataset.ready="1";
-  say("🤖 Assalamu alaikum! I am the Stories Robot, separate from the News robot. I was taught how stories are written for this site: outlines, draft checks, history ideas, review checks and rules. I auto-publish my own stories (Stories Robot byline) and review reader submissions continuously.");
+  say("🤖 Assalamu alaikum! I am the Stories Robot, separate from the News robot. I was taught how stories are written for this site: outlines, draft checks, history ideas, review checks and rules. I auto-publish my own stories (Staff byline) and review reader submissions continuously.");
   document.querySelectorAll('[data-robot]').forEach(function(b){
     b.addEventListener('click',function(){say(b.textContent,true);say(answer(b.getAttribute('data-robot')));});});
   var form=$('robot-form');
