@@ -440,18 +440,67 @@ $('r-save').addEventListener('click',function(){if(currentSlug)toggleSave(curren
 $('r-share').addEventListener('click',function(){var it=bySlug(currentSlug);if(it)share(it);});
 $('r-font-up').addEventListener('click',function(){fontSize=Math.min(24,fontSize+1);applyFont();});
 $('r-font-down').addEventListener('click',function(){fontSize=Math.max(14,fontSize-1);applyFont();});
+/* Listen speaks the VISIBLE (translated) story in the selected language.
+   Language comes from the frozen module's saved keys / page lang — the
+   translate files themselves are not touched. Date and uploader/byline
+   are never read: only the visible title + body paragraphs. */
+function speechLang(){
+  var code=null;
+  try{code=localStorage.getItem('ald-stories-lang');}catch(e){}
+  if(!code){try{var a=JSON.parse(localStorage.getItem('ald-stories-auto-lang')||'null');if(a&&a.code)code=a.code;}catch(e){}}
+  if(!code&&document.documentElement.lang)code=document.documentElement.lang;
+  if(!code){var m=document.cookie.match(/(?:^|; *)googtrans=\/[^/]+\/([^;]+)/);if(m)code=decodeURIComponent(m[1]);}
+  code=String(code||'en').trim();
+  var map={bn:'bn-BD',en:'en-US',ar:'ar-SA',hi:'hi-IN',ur:'ur-PK',iw:'he-IL',he:'he-IL',
+    jw:'jv-ID',tl:'fil-PH',in:'id-ID','zh-CN':'zh-CN','zh-TW':'zh-TW','mni-Mtei':'mni-IN'};
+  if(map[code])return map[code];
+  return code.indexOf('-')>0?code:code.toLowerCase();
+}
+function pickVoice(lang){
+  var voices=[];try{voices=speechSynthesis.getVoices()||[];}catch(e){}
+  var want=lang.toLowerCase(),base=want.split('-')[0];
+  return voices.filter(function(x){return String(x.lang||'').toLowerCase().replace('_','-')===want;})[0]||
+    voices.filter(function(x){return String(x.lang||'').toLowerCase().split(/[-_]/)[0]===base;})[0]||null;
+}
+function visibleStoryText(it){
+  var titleEl=$('r-title');
+  var title=titleEl?(titleEl.innerText||titleEl.textContent||'').trim():'';
+  var paras=[];
+  document.querySelectorAll('#r-body > p').forEach(function(p){
+    var t=(p.innerText||p.textContent||'').replace(/\s+/g,' ').trim();
+    if(t)paras.push(t);
+  });
+  if(!title)title=it.title;
+  if(!paras.length)paras=[it.body.replace(/\n+/g,' ')];
+  return title+'. '+paras.join(' ');
+}
 $('r-listen').addEventListener('click',function(){
   var it=bySlug(currentSlug);if(!it)return;
   if(!window.speechSynthesis){toast('Listening is not supported in this browser.');return;}
-  if(speechSynthesis.speaking){stopSpeech();return;}
-  var u=new SpeechSynthesisUtterance(it.title+'. '+it.body.replace(/\n+/g,' '));
-  u.lang='en-US';u.rate=0.95;
-  var v=speechSynthesis.getVoices().filter(function(x){return /^en/i.test(x.lang);})[0];
-  if(v)u.voice=v;
-  u.onend=stopSpeech;u.onerror=stopSpeech;
+  if(speechSynthesis.speaking||speechSynthesis.pending){stopSpeech();return;}
+  var lang=speechLang();
+  var text=visibleStoryText(it);
+  /* Chunk long stories: some phone browsers cut one very long utterance. */
+  var chunks=text.match(/[^.!?।…]+[.!?।…]+["'”’)]*\s*|[^.!?।…]+$/g)||[text];
+  var queue=[],buf='';
+  chunks.forEach(function(c){
+    if((buf+c).length>220&&buf){queue.push(buf);buf=c;}else buf+=c;
+  });
+  if(buf.trim())queue.push(buf);
+  var voice=pickVoice(lang);
+  queue.forEach(function(part,i){
+    var u=new SpeechSynthesisUtterance(part.trim());
+    u.lang=lang;u.rate=0.95;
+    if(voice)u.voice=voice;
+    if(i===queue.length-1){u.onend=stopSpeech;u.onerror=stopSpeech;}
+    speechSynthesis.speak(u);
+  });
   $('r-listen').textContent='⏹ Stop';
-  speechSynthesis.speak(u);
 });
+if(window.speechSynthesis&&speechSynthesis.addEventListener){
+  speechSynthesis.addEventListener('voiceschanged',function(){});/* warm voice list */
+  try{speechSynthesis.getVoices();}catch(e){}
+}
 window.addEventListener('popstate',function(){
   var slug=new URLSearchParams(location.search).get('story');
   if(slug&&bySlug(slug))openStory(slug,false);
