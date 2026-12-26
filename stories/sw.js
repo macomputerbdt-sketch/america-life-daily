@@ -8,15 +8,34 @@
    fallback. New worker versions skipWaiting + clients.claim, so they
    take over in the background with no forced reload / scroll loss
    (see ald-stories-update.js, mirrored from the newspaper method). */
-var VERSION = 'ald-stories-v9.38';
+var VERSION = 'ald-stories-v9.63';
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var IMAGES = 'ald-stories-images-v1'; // story photos survive updates
 
+/* 9.63 light offline cache: precache only core (~250KB: page, CSS, JS,
+   data.js with all story text). Photos cache as reader views them
+   (each <=100KB), never all at once — site stays light/fast. */
+var VNUM = VERSION.replace('ald-stories-v','');
+var CORE = ['/stories/',
+  '/stories/stories.css?v='+VNUM, '/stories/stories.js?v='+VNUM,
+  '/stories/data.js?v='+VNUM,
+  '/stories/ald-stories-translate.css?v='+VNUM,
+  '/stories/ald-stories-translate.js?v='+VNUM,
+  '/stories/ald-stories-lang-sync.js?v='+VNUM,
+  '/stories/ald-stories-update.js', '/stories/ald-stories-visitor.js',
+  '/stories/ald-stories-bell-autohide.js', '/stories/manifest.webmanifest'];
 self.addEventListener('install', function(e) {
-  e.waitUntil(caches.open(PAGES).then(function(c) {
-    return c.add(new Request('/stories/', {cache: 'no-store'})).catch(function() {});
-  }).then(function() { return self.skipWaiting(); }));
+  e.waitUntil(Promise.all([
+    caches.open(PAGES).then(function(c) {
+      return c.add(new Request('/stories/', {cache: 'no-store'})).catch(function() {});
+    }),
+    caches.open(STATIC).then(function(c) {
+      return Promise.all(CORE.slice(1).map(function(u) {
+        return c.add(new Request(u, {cache: 'no-store'})).catch(function() {});
+      }));
+    })
+  ]).then(function() { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function(e) {
   e.waitUntil(caches.keys().then(function(keys) {
