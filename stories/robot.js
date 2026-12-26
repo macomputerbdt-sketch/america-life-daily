@@ -5,7 +5,7 @@
    clearly good approve, clearly bad reject WITH reason, doubtful hold
    for Tanvir. This Admin chat itself only reads the
    pending list already loaded in this Admin page and gives guidance.
-   Version 9.76 (2026-12-26) STANDING RULE: robot update/teaching in ONE place auto-updates ALL pages/sites (shared learning) — this single shared robot.js is loaded by Admin, queue+cron carry same rules, News Robot learns same knowledge (news only, Stories Robot stories only; data/admin separate). Tanvir need not repeat. 9.64 SEO taught; 9.57 Islamic Corner rule taught; 9.16: Tanvir — "teach the robot everything about
+   Version 9.85 (2026-12-26) DAILY DUTIES (both robots, shared learning): (1) daily writing — Stories Robot new long stories, News Robot new news, auto-publish without permission, own words, verified sources; (2) broken button/link/page health check every run, report problems to Admin/Mohammad, never silently ignore; (3) duplicate detection auto before publish/approve — same/similar title or body = do not publish, reject with reason or Hold. Nobody else needs to touch the website for these. 9.76 STANDING RULE: robot update/teaching in ONE place auto-updates ALL pages/sites (shared learning) — this single shared robot.js is loaded by Admin, queue+cron carry same rules, News Robot learns same knowledge (news only, Stories Robot stories only; data/admin separate). Tanvir need not repeat. 9.64 SEO taught; 9.57 Islamic Corner rule taught; 9.16: Tanvir — "teach the robot everything about
    writing stories for this site". Knowledge below: original own-words
    tales + world history, accuracy/sources, categories, structure,
    length, title, photo+credit+<=100KB, family-safe, no copy/clickbait/
@@ -48,6 +48,7 @@ function checkPending(){
     if(!s.photo_data)miss.push("no photo");
     if(!s.source_url)miss.push("no source link");
     if(!s.author_name)miss.push("no author name");
+    rows.forEach(function(x,j){if(j!==i&&x.title&&s.title&&x.title.trim().toLowerCase()===s.title.trim().toLowerCase())miss.push("⚠️ DUPLICATE title of waiting #"+(j+1)+" — do not approve both");});
     if(/islamic/i.test(s.category||""))miss.push("🕌 Islamic Corner: verify carefully — authentic Qur'an/sahih hadith source, respectful, no prophet image; unsure = HOLD, never auto-approve");
     out.push((i+1)+". “"+(s.title||"Untitled")+"” ("+(s.category||"?")+", by "+(s.author_name||"?")+") — "+
       (miss.length?"⚠️ check: "+miss.join(", "):"✅ looks complete: title, category, body, photo and source present."));
@@ -70,6 +71,7 @@ function rules(){
    "• 🕌 Islamic Corner: ONLY Islamic posts/stories. Authentic Qur'an and sahih hadith sources cited, respectful wording (AS/SAW), NO images/depictions of prophets (places/calligraphy/architecture/nature PD/CC photos only). Verify submissions extra carefully before approve; if unsure about authenticity -> HOLD for Tanvir/Admin; non-Islamic or wrong content -> reject with reason, or move to the correct category. Never auto-approve an Islamic Corner submission on a guess.\n"+
    "• Never share contributor email or any secret. My own stories auto-publish bylined Staff (never Mohammad), copyright-safe: original own words, trusted sources, credited free-license photos ≤100 KB. Reader submissions: good approve, bad reject with reason, doubtful hold for Tanvir.\n"+
    "🔍 SEO rules: clear honest title with the words people actually search (name/topic first, no clickbait, no keyword stuffing); long original own-words story answering what readers ask; summary with search words naturally; credited PD/CC photo ≤100 KB with descriptive alt/caption; related-story internal links; sitemap auto-updates on publish. Google ranking is Google's decision — never guaranteed, no fake visitors/clicks.\n"+
+   "🤖 Daily duties (both robots): every day write/publish new content (I write stories, News Robot writes news); check for broken buttons/links/pages and report problems; auto-detect duplicates before publish/approve — duplicate = reject with reason or Hold, never publish twice.\n" +
    "🔄 Shared update rule: teaching/updating the robot in one place/page auto-updates every page and both sites (shared learning) — no need to repeat. Knowledge only: data/Admin/passwords stay separate; News Robot writes only news, Stories Robot only stories.\n" +
    "💰 Monetization rules: original own-wording stories only; no copy/duplicate/fake/clickbait/spam/personal-contact/family-unsafe content; credited photos; READERS FIRST, income second: very few, small, labelled family-safe ads below content only — never popup/interstitial/autoplay/covering content or repeated between paragraphs, so readers never leave because of ads; never click our own ads or use fake visitors. Ad approval and income are never guaranteed.";}
 
@@ -172,6 +174,8 @@ function answer(q){
   if(/writing guide|how to write|teach|শিখ/.test(q))return writingGuide();
   if(/history idea|history stor|ইতিহাস/.test(q))return historyIdea();
   if(/health|broken|problem|site check|সমস্যা|ভাঙা/.test(q))return healthCheck();
+  if(/duplicate|same story|ডুপ্লিকেট|একই গল্প/.test(q))return "🔁 Duplicate rule (both robots, auto): before publishing/approving I check same/similar title and body against stories already on the site and waiting submissions. Duplicate = never publish twice — reject with a kind reason, or Hold if unsure. Same topic only if it adds genuinely new information.";
+  if(/daily|every day|প্রতিদিন|রোজ/.test(q))return "🤖 My daily duties (both robots, nobody else needs to touch the website): 1) Write and auto-publish new long stories daily (News Robot: new news daily) — own words, verified sources, Staff byline. 2) Health check: broken buttons/links/pages checked, problems reported to Admin/Mohammad. 3) Duplicate detection auto before publish/approve. 4) Review submissions continuously: good approve, bad reject with reason, doubtful Hold.";
   if(/pending|waiting|check|review|অপেক্ষা|চেক/.test(q))return checkPending();
   if(/seo|google|search.*(rank|top|first)|rank|গুগল|সার্চ/.test(q))return seoGuide();
   if(/update|shared|all pages|every page|both sites|আপডেট|সব পেজ|সব সাইট/.test(q))return "🔄 Shared robot rule: an update/teaching given in one place auto-updates all pages and both sites — Tanvir never needs to repeat it. One shared robot.js + queue + daily job carry the same rules; News Robot learns the same knowledge but writes only news, I write only stories. Data/Admin/passwords stay separate.";
