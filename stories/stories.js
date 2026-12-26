@@ -248,6 +248,33 @@ function renderStay(){
     all.addEventListener('click',function(){setFilter('Islamic Corner');grid.scrollIntoView({behavior:'smooth'});});
     sec.appendChild(all);
   })();
+
+/* 9.82 Bookshelf / Library + bookmark progress (device-local) */
+function renderBookshelf(){
+  var sec=$('bookshelf');if(!sec)return;sec.textContent='';
+  var h=document.createElement('h2');h.className='stay-title';h.textContent='📚 My Bookshelf';sec.appendChild(h);
+  var sub=document.createElement('p');sub.className='stay-sub';sub.textContent='Your saved, reading and finished stories — only on this device.';sec.appendChild(sub);
+  var m=progressMap(),saved=savedSet(),hist=historyList();
+  var groups=[['🔖 Saved',Array.from(saved)],['▶ Reading',Object.keys(m)],['✓ Finished',hist.map(function(x){return x.slug;}).filter(function(s){return !m[s];})]];
+  var any=false;
+  groups.forEach(function(g){
+    var list=g[1].map(bySlug).filter(Boolean).filter(function(it,i,a){return a.indexOf(it)===i;}).slice(0,8);
+    if(!list.length)return;any=true;
+    var gh=document.createElement('h3');gh.className='shelf-head';gh.textContent=g[0]+' ('+list.length+')';sec.appendChild(gh);
+    var row=document.createElement('div');row.className='shelf-row';
+    list.forEach(function(it){
+      var ratio=m[it.slug]?m[it.slug].ratio:(g[0].indexOf('Finished')> -1?1:0);
+      var pct=Math.round(ratio*100);
+      var card=miniCard(it,pct?pct+'% read':'Bookmarked');
+      var bar=document.createElement('div');bar.className='cont-bar';bar.innerHTML='<span style="width:'+pct+'%"></span>';card.appendChild(bar);
+      var btn=card.querySelector('.more');btn.textContent=ratio>0.03&&ratio<=0.92?'Continue →':'Open →';
+      btn.onclick=function(){openStory(it.slug,true,ratio>0.03&&ratio<=0.92?ratio:0);};
+      row.appendChild(card);
+    });sec.appendChild(row);
+  });
+  if(!any){var p=document.createElement('p');p.className='stay-sub';p.textContent='Tap 🔖 Save on any story and it will appear here on your shelf.';sec.appendChild(p);}
+}
+  renderBookshelf();
   notifyRendered();
 }
 /* ---------- Filtering / sorting / cards ---------- */
