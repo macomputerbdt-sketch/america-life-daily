@@ -9,6 +9,10 @@ begin
   perform public.ald_check_admin(p_password);
   return jsonb_build_object(
     'today',(select count(*) from public.ald_live_visitors where day=d),
+    'today_views',(select count(*) from public.ald_live_visitors where day=d),
+    'month_views',(select count(*) from public.ald_live_visitors where day>=date_trunc('month',d)::date),
+    'total_views',(select count(*) from public.ald_live_visitors),
+    'last7_views',(select count(*) from public.ald_live_visitors where day>=d-6),
     'yesterday',(select count(*) from public.ald_live_visitors where day=d-1),
     'last7',(select count(*) from public.ald_live_visitors where day>=d-6),
     'total',(select count(*) from public.ald_live_visitors),
