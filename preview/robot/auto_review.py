@@ -1467,6 +1467,17 @@ FINDER_FEEDS = [
     ("UN News", "https://news.un.org/feed/subscribe/en/news/all/rss.xml"),
     ("NPR", "https://feeds.npr.org/1001/rss.xml"),
     ("The Guardian", "https://www.theguardian.com/world/rss"),
+    # Version 9.9.1: everyday-life feeds too (money/health/weather/
+    # jobs/consumer), so clear non-sensitive news is found daily.
+    ("BBC", "https://feeds.bbci.co.uk/news/business/rss.xml"),
+    ("BBC", "https://feeds.bbci.co.uk/news/health/rss.xml"),
+    ("BBC", "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml"),
+    ("BBC", "https://feeds.bbci.co.uk/news/education/rss.xml"),
+    ("BBC", "https://feeds.bbci.co.uk/news/technology/rss.xml"),
+    ("The Guardian", "https://www.theguardian.com/money/rss"),
+    ("The Guardian", "https://www.theguardian.com/business/rss"),
+    ("DW", "https://rss.dw.com/rdf/rss-en-bus"),
+    ("NPR", "https://feeds.npr.org/1017/rss.xml"),
 ]
 FINDER_MAX_PER_RUN = 1  # per minute check only; all day, no daily/time cap
 FINDER_EMAIL = "americalifedaily@gmail.com"  # site inbox, never published/logged
@@ -1762,6 +1773,8 @@ def compose_candidate(item, others):
                    max(1, min(len(words(f)), len(words(u)))) >= 0.8
                    for u in uniq):
             uniq.append(f)
+    while len(uniq) > 1 and sum(len(u.split()) for u in uniq) > 70:
+        uniq.pop()
     lead = headline
     story = (
         f"{lead[0].upper() + lead[1:] if lead else lead}, according to "
