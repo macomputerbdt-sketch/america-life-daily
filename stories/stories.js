@@ -10,7 +10,7 @@ items.forEach(function(it,i){it._seq=i;});
 var grid=document.getElementById('grid'),q=document.getElementById('q'),
     sortSel=document.getElementById('sort'),countEl=document.getElementById('count'),
     loadBtn=document.getElementById('load-more');
-var state={f:'all',era:null,sort:'latest',shown:12};
+var state={f:'all',era:null,sort:'latest',shown:12,view:(function(){try{return localStorage.getItem('ald-stories-view')==='small'?'small':'grid';}catch(e){return 'grid';}})()};
 var currentList=[],currentIdx=-1,currentSlug=null;
 
 function $(id){return document.getElementById(id);}
@@ -293,11 +293,36 @@ function card(it){
   c.append(ph||document.createTextNode(''),tag,when,h,p,act,shareBar(it,false));
   return c;
 }
+/* 9.34 Small view: compact rows, small photo left + title/date,
+   tap opens the story. Grid stays the default; choice is remembered. */
+function smallRow(it){
+  var c=document.createElement('article');c.className='small-row'+(it.type==='history'?' history':'');
+  c.setAttribute('role','button');c.setAttribute('tabindex','0');
+  c.setAttribute('aria-label','Read story: '+it.title);
+  var ph=mainPhoto(it,false);
+  var main=document.createElement('div');main.className='small-main';
+  var when=document.createElement('div');when.className='when';
+  when.textContent=it.when+' · '+it.category;
+  var h=document.createElement('h2');h.textContent=it.title;
+  var p=document.createElement('p');p.textContent=it.summary;
+  main.append(when,h,p);
+  c.append(ph||document.createTextNode(''),main);
+  c.addEventListener('click',function(){openStory(it.slug);});
+  c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openStory(it.slug);}});
+  return c;
+}
+function syncViewToggle(){
+  document.querySelectorAll('.viewbtn').forEach(function(b){
+    var on=b.dataset.view===state.view;
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');
+  });
+  grid.classList.toggle('small',state.view==='small');
+}
 function render(){
   currentList=filtered();
   grid.textContent='';
   var slice=currentList.slice(0,state.shown);
-  slice.forEach(function(it){grid.appendChild(card(it));});
+  slice.forEach(function(it){grid.appendChild(state.view==='small'?smallRow(it):card(it));});
   if(!currentList.length){
     var e=document.createElement('div');e.className='empty';
     e.textContent=state.f==='saved'?'No saved stories yet. Tap 🔖 Save on any story and it will wait for you here.':'No stories found. Try another word.';
@@ -316,6 +341,14 @@ function toggleSave(slug){
 loadBtn.addEventListener('click',function(){state.shown+=12;render();});
 q.addEventListener('input',resetShown);
 sortSel.addEventListener('change',function(){state.sort=sortSel.value;resetShown();});
+document.querySelectorAll('.viewbtn').forEach(function(b){
+  b.addEventListener('click',function(){
+    state.view=b.dataset.view==='small'?'small':'grid';
+    try{localStorage.setItem('ald-stories-view',state.view);}catch(e){}
+    syncViewToggle();render();
+  });
+});
+syncViewToggle();
 document.querySelectorAll('.chip').forEach(function(ch){
   ch.addEventListener('click',function(){setFilter(ch.dataset.f);});
 });
