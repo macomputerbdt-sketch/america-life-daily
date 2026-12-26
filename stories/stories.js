@@ -228,14 +228,14 @@ function renderStay(){
     if(!sec){var col=document.getElementById('collections');if(!col)return;
       sec=document.createElement('section');sec.className='islamic-corner';sec.id='islamic-corner';
       col.parentNode.insertBefore(sec,col);}
-    var list=items.filter(function(x){return x.category==='Islamic Corner';}).slice().sort(islamicOrder);
+    var list=items.filter(function(x){return /islamic/i.test(x.category||'');}) /* 9.69 approved Islamic posts auto here */.slice().sort(islamicOrder);
     sec.textContent='';
     var h=document.createElement('h2');h.textContent='🕌 Islamic Corner';sec.appendChild(h);
     var sub=document.createElement('p');sub.className='ic-sub';
     sub.textContent='From Hazrat Adam (AS) to Prophet Muhammad (SAW) — step by step, with authentic sources.';
     sec.appendChild(sub);
     var box=document.createElement('div');box.className='ic-list';
-    list.slice(0,6).forEach(function(it){
+    list.slice(0,8).forEach(function(it){
       var b=document.createElement('button');b.type='button';b.className='ic-row';
       if(it.image){var img=document.createElement('img');img.src='/stories/'+it.image;img.alt='';img.loading='lazy';b.appendChild(img);}
       var tx=document.createElement('span');var bb=document.createElement('b');bb.textContent=it.title;
@@ -267,7 +267,7 @@ function partNum(it){var m=/^Part\s+(\d+)\s*:/i.exec(it.title||'');return m?pars
 function islamicOrder(a,b){var pa=partNum(a),pb=partNum(b);
   if(pa!==null&&pb!==null)return pa-pb;
   if(pa!==null)return -1; if(pb!==null)return 1;
-  return (a._seq||0)-(b._seq||0);}
+  return (b._seq||0)-(a._seq||0);} /* newest approved Islamic first after Parts */
 function filtered(){
   /* Instant search (9.20): from the FIRST letter, related stories
      appear as you type — title, category, summary, author and body.
@@ -280,7 +280,8 @@ function filtered(){
     if(state.f==='story'&&it.type!=='story')return;
     if(state.f==='history'&&it.type!=='history')return;
     if(state.f==='saved'&&!saved.has(it.slug))return;
-    if(['Kindness','Courage & Heroes','Inventions & Discovery','Great Lives','World Events','Islamic Corner'].indexOf(state.f)>=0&&it.category!==state.f)return;
+    if(state.f==='Islamic Corner'&&!/islamic/i.test(it.category||''))return;
+    if(['Kindness','Courage & Heroes','Inventions & Discovery','Great Lives','World Events'].indexOf(state.f)>=0&&it.category!==state.f)return;
     if(!eraMatch(it))return;
     if(!words.length){scored.push({it:it,score:0});return;}
     var title=(it.title||'').toLowerCase(),cat=(it.category||'').toLowerCase(),

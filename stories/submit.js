@@ -33,7 +33,7 @@ if(READY){
     if(!Array.isArray(rows)||!rows.length)return;
     var items=rows.map(function(r){
       return {slug:'reader-'+r.id,community:true,type:'story',
-        category:r.category==='Other'?'Kindness':r.category,
+        category:/islamic/i.test(r.category||'')?'Islamic Corner':(r.category==='Other'?'Kindness':r.category), /* 9.69 approved Islamic post -> Islamic Corner */
         title:r.title,when:fmtDate(r.reviewed_at),
         year:new Date(r.reviewed_at).getFullYear(),added:r.reviewed_at,
         summary:excerpt(r.body),body:r.body,author:r.author_name,
