@@ -1,7 +1,10 @@
 -- Stories visitor counter — SEPARATE from News visitors (ald_live_visitors).
 -- Same anonymous method as News: SHA-256 hash of a random browser id, once
 -- per Asia/Riyadh day, country only. No name/email/IP/city stored.
--- Run once in Supabase (america-life-daily) before live; preview only for now.
+-- Run once ONLY in the separate Stories Supabase project
+-- (fvwruafwbvocowxyyjqw), after stories-supabase-setup.sql there
+-- (which creates ald_stories_check_admin + Stories admin password).
+-- NEVER run in the newspaper project (rvbtvnmmztkggtbamxsh).
 create table if not exists public.ald_stories_visitors(
   day date not null,
   visitor_hash text not null check (visitor_hash ~ '^[0-9a-f]{64}$'),
@@ -28,7 +31,9 @@ create or replace function public.ald_admin_stories_counts(p_password text)
 returns jsonb language plpgsql security definer set search_path=public as $$
 declare d date := (now() at time zone 'Asia/Riyadh')::date;
 begin
-  perform public.ald_check_admin(p_password);
+  if not public.ald_stories_check_admin(p_password) then
+    return jsonb_build_object('ok',false,'error','wrong password');
+  end if;
   return jsonb_build_object(
     'today',(select count(*) from public.ald_stories_visitors where day=d),
     'yesterday',(select count(*) from public.ald_stories_visitors where day=d-1),
