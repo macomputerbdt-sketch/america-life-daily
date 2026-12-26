@@ -134,3 +134,16 @@
     }
   }catch(e){}
 }catch(e){}})();
+
+/* Version 86 live: top buttons in one row layout, no shadow.
+   ALD, Stories, Search, Categories and the globe sit in the same
+   row; every button shadow removed (light and dark). */
+(function(){try{
+  var st=document.createElement('style');
+  st.textContent=
+    '#ald-topbar-brand,#ald-topbar-stories,.ald-lang-btn,nav.cats a,nav.cats a.support-link,nav.cats a.submit-link{box-shadow:none!important}'+
+    'html[data-theme="dark"] #ald-topbar-brand,html[data-theme="dark"] #ald-topbar-stories{box-shadow:none!important}'+
+    '@media(prefers-color-scheme:dark){html:not([data-theme="light"]) #ald-topbar-brand,html:not([data-theme="light"]) #ald-topbar-stories{box-shadow:none!important}}'+
+    'nav.cats .wrap{align-items:center}';
+  document.head.appendChild(st);
+}catch(e){}})();
