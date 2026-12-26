@@ -556,26 +556,58 @@ def rpc(name, payload):
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.loads(r.read() or b"null")
 
+def _source_variants(url):
+    """Alternate trusted URLs to try when a source blocks the robot (66)."""
+    out=[url]
+    u=urllib.parse.urlparse(url)
+    clean=urllib.parse.urlunparse(u._replace(query="",fragment=""))
+    if clean not in out: out.append(clean)
+    if not u.path.rstrip("/").endswith("/amp"):
+        amp=urllib.parse.urlunparse(u._replace(path=u.path.rstrip("/")+"/amp",query="",fragment=""))
+        if amp not in out: out.append(amp)
+    return out
+
 def fetch_source(url, extra_trusted=()):
-    """Return (text, http_status). Only trusted/learned-trusted https hosts (no SSRF)."""
+    """Return (text, http_status). Only trusted https hosts (no SSRF).
+    Version 66: retry alternate ways before Hold - robot UA, then normal
+    browser UA + Accept headers, then clean/AMP variant of same trusted
+    host. Many big sites (Reuters/AP) block bot UA with 403 once; one
+    failed try must not hold good news. Still never guesses: if every
+    try fails, Hold with the HTTP status named."""
     if not url.startswith("https://") or not trusted_host(host_of(url), extra_trusted):
         return None, None
-    req = urllib.request.Request(url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
-    try:
-        with urllib.request.urlopen(req, timeout=20) as r:
-            if r.status != 200 or not r.geturl().startswith("https://") \
-                    or not trusted_host(host_of(r.geturl()), extra_trusted):
-                return None, r.status  # redirect left trusted source
-            ctype = (r.headers.get("Content-Type") or "").lower()
-            if ctype and "text/html" not in ctype and "text/plain" not in ctype:
-                return None, r.status  # not a readable article page (bug)
-            raw = r.read(600_000).decode("utf-8", "ignore")
-    except urllib.error.HTTPError as e:
-        return None, e.code  # 404/410 = broken source link
-    except Exception:
-        return None, None
-    raw = re.sub(r"(?is)<(script|style|noscript).*?</\1>", " ", raw)
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", raw)), 200
+    uas=["ALD-Robot/1.2 (America Life Daily)",
+         "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36"]
+    last_status=None
+    for variant in _source_variants(url):
+        for ua in uas:
+            req=urllib.request.Request(variant,headers={
+                "User-Agent":ua,
+                "Accept":"text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5",
+                "Accept-Language":"en-US,en;q=0.9"})
+            try:
+                with urllib.request.urlopen(req,timeout=20) as r:
+                    last_status=r.status
+                    if r.status!=200 or not r.geturl().startswith("https://") \
+                            or not trusted_host(host_of(r.geturl()),extra_trusted):
+                        continue
+                    ctype=(r.headers.get("Content-Type") or "").lower()
+                    if ctype and "text/html" not in ctype and "text/plain" not in ctype:
+                        continue
+                    raw=r.read(600_000).decode("utf-8","ignore")
+            except urllib.error.HTTPError as e:
+                last_status=e.code
+                if e.code in (404,410):
+                    return None,e.code
+                continue
+            except Exception:
+                continue
+            raw=re.sub(r"(?is)<(script|style|noscript).*?</\1>"," ",raw)
+            text=re.sub(r"\s+"," ",re.sub(r"<[^>]+>"," ",raw))
+            if len(text)>=200:
+                return text,200
+            last_status=200
+    return None,last_status
 
 def fetch_source_text(url):
     return fetch_source(url)[0]
@@ -1250,7 +1282,8 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
     if not source_text:
         if source_status in (404, 410):
             return "hold", f"Bug: broken source link (HTTP {source_status})"
-        return "hold", "Source page could not be opened to verify"
+        return "hold", ("Source page could not be opened to verify"
+                        + (f" (HTTP {source_status}, retried alternate ways)" if source_status else " (retried alternate ways)"))
 
     # Story must match the source (title keywords present there)...
     tw = set(words(title))
