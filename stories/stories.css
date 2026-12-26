@@ -408,3 +408,14 @@ body.islamic-view .allstories,body.islamic-view .browse-box,body.islamic-view .a
  background:#0a5c43;color:#eafff3;font-weight:800;font-size:12px}
 .small-row .read-mark{margin:2px 0}
 .card.is-read,.small-row.is-read{opacity:.92}
+/* 9.65 half-width fix after Google sign-in: Google/Translate iframes must
+   never shrink or widen the page; layout always full viewport width */
+html,body{width:100%;max-width:100%;overflow-x:clip}
+body{position:relative}
+.top,main,footer{width:100%;max-width:1120px;margin-inline:auto}
+.top{max-width:none}
+main{box-sizing:border-box}
+#ald-gonetap,#ald-gonetap iframe,#credential_picker_container,
+iframe[src*="accounts.google.com"],iframe[src*="translate.google"],
+.skiptranslate iframe,.goog-te-banner-frame{max-width:100vw!important}
+#ald-gonetap iframe{width:100%!important}

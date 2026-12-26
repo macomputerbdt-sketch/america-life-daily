@@ -1,3 +1,40 @@
+/* 9.65 half-width fix: after Google sign-in (FedCM/One Tap iframe) or
+   Translate iframe, some phones keep page at half width until refresh.
+   Force full-width reflow on resize/visualViewport/sign-in close. */
+(function(){try{
+  function fix(){
+    var de=document.documentElement,b=document.body;if(!b)return;
+    [de,b].forEach(function(el){
+      el.style.removeProperty('width');el.style.removeProperty('max-width');
+      el.style.removeProperty('transform');el.style.removeProperty('zoom');
+      el.style.removeProperty('margin-left');el.style.removeProperty('margin-right');
+    });
+    de.style.width='100%';b.style.width='100%';b.style.maxWidth='100%';
+    b.style.overflowX='clip';
+    document.querySelectorAll('#credential_picker_container,iframe[src*="accounts.google.com"],iframe[src*="translate.google"],.skiptranslate iframe').forEach(function(f){
+      f.style.maxWidth='100vw';
+    });
+    void b.offsetWidth; /* reflow */
+    try{window.dispatchEvent(new Event('resize'));}catch(e){}
+  }
+  window.__aldFixWidth=fix;
+  var t;function later(){clearTimeout(t);t=setTimeout(fix,60);setTimeout(fix,350);}
+  window.addEventListener('resize',later);
+  window.addEventListener('orientationchange',later);
+  if(window.visualViewport)visualViewport.addEventListener('resize',later);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)later();});
+  if(window.MutationObserver){
+    new MutationObserver(function(ms){
+      for(var i=0;i<ms.length;i++){var n=ms[i].addedNodes;
+        for(var j=0;j<n.length;j++){var el=n[j];
+          if(el&&el.tagName==='IFRAME')later();
+          else if(el&&el.querySelector&&el.querySelector('iframe'))later();
+        }}
+    }).observe(document.documentElement,{childList:true,subtree:true});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
+}catch(e){}})();
+
 /* Stories <-> News language sync (Version 9.56). Separate small script;
    the frozen translate module (ald-stories-translate.js/.css) is NOT
    edited. Shared key: ald-lang-sync (+ ald-lang-sync-ts). Stories choice
@@ -75,13 +112,13 @@ window.addEventListener('storage',function(e){
       +'<div id="ald-signin-sync-btn" style="display:flex;justify-content:center;min-height:44px"></div>';
     document.body.appendChild(box);
     box.querySelector('button').addEventListener('click',function(){
-      try{sessionStorage.setItem('ald-signin-sync-closed','1');}catch(e){}box.remove();});
+      try{sessionStorage.setItem('ald-signin-sync-closed','1');}catch(e){}box.remove();if(window.__aldFixWidth)window.__aldFixWidth();});
     function cb(r){try{
       var j=JSON.parse(decodeURIComponent(escape(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));
       localStorage.setItem('ald-reader',JSON.stringify({name:j.name||'',email:j.email||''}));
-      mark();box.remove();
+      mark();box.remove();if(window.__aldFixWidth){window.__aldFixWidth();setTimeout(window.__aldFixWidth,400);}
       fetch('https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_google_signin',{method:'POST',keepalive:true,headers:{'apikey':'sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Authorization':'Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Content-Type':'application/json'},body:JSON.stringify({p_credential:r.credential})}).catch(function(){});
-    }catch(e){box.remove();}}
+    }catch(e){box.remove();if(window.__aldFixWidth)window.__aldFixWidth();}}
     function init(){if(!window.google||!google.accounts||!google.accounts.id)return;
       google.accounts.id.initialize({client_id:'1021830713765-j9kvgcm9j4e5ctou567eh1h652ohnspe.apps.googleusercontent.com',callback:cb,auto_select:false,use_fedcm_for_button:true});
       google.accounts.id.renderButton(document.getElementById('ald-signin-sync-btn'),{type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'pill',width:300,logo_alignment:'left'});}
