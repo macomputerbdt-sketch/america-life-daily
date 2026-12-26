@@ -345,7 +345,16 @@ document.querySelectorAll('.viewbtn').forEach(function(b){
   b.addEventListener('click',function(){
     state.view=b.dataset.view==='small'?'small':'grid';
     try{localStorage.setItem('ald-stories-view',state.view);}catch(e){}
-    syncViewToggle();render();
+    syncViewToggle();
+/* 9.42: small photo left in All Stories / related list rows (tap opens story) */
+document.querySelectorAll('.allstories li a').forEach(function(a){
+  if(a.querySelector('img'))return;
+  var m=(a.getAttribute('href')||'').match(/\/stories\/([^/]+)\.html/);if(!m)return;
+  var it=items.filter(function(x){return x.slug===m[1];})[0];if(!it||!it.image)return;
+  a.classList.add('rowlink');
+  var img=document.createElement('img');img.className='rowphoto';img.loading='lazy';img.alt='';
+  img.src='/stories/'+it.image;a.insertBefore(img,a.firstChild);
+});render();
   });
 });
 syncViewToggle();
@@ -468,7 +477,8 @@ function openStory(slug,push,resumeRatio){
       var bb=document.createElement('b');bb.textContent=x.title;
       var sm=document.createElement('small');sm.textContent=x.when+' · '+x.category;
       var th=mainPhoto(x,false);if(th)th.className='ph ph-thumb';
-      b.append(th||document.createTextNode(''),bb,sm);
+      var rt=document.createElement('span');rt.className='reltext';rt.append(bb,sm);
+      b.append(th||document.createTextNode(''),rt);
       b.addEventListener('click',function(){openStory(x.slug);dlg.scrollTop=0;});
       rel.appendChild(b);
     });
