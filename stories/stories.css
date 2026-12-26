@@ -310,3 +310,8 @@ font[style*="background-color"]{background:none!important;box-shadow:none!import
   .hero p{font-size:13px}
   .era b{font-size:11px}
 }
+
+/* 9.37: ALD logo inside compact hero box */
+.hero-logo{display:flex;gap:4px;justify-content:center;margin:0 auto 7px}
+.hero-logo span{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;font:900 18px system-ui,sans-serif;color:#fff;background:#003d99;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.hero-logo .l{background:#e8112d}
