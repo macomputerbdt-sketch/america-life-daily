@@ -15,8 +15,24 @@ function countries(list){var e=document.getElementById("stories-countries");if(!
  var tiles=document.createElement("div");tiles.className="visitor-tiles";
  list.forEach(function(x){var t=document.createElement("div");t.className="visitor-tile total";var n=document.createElement("span");n.className="vnum";n.textContent=x.count;var l=document.createElement("span");l.className="vlabel";l.textContent=flag(x.country)+" "+cname(x.country);t.appendChild(n);t.appendChild(l);tiles.appendChild(t);});
  e.appendChild(tiles);}
-function items(){fetch("/stories/stories.js?v=59").then(function(r){return r.text();}).then(function(t){
- var n=(t.match(/\{t:"(?:story|history)"/g)||[]).length;set("stories-items",n||"—");}).catch(function(){set("stories-items","—");});}
+/* Version 9.51: real item count = built-in stories in data.js
+   (slug entries) + approved reader stories, minus owner-hidden. */
+function items(){
+ var CFG=window.ALD_STORIES_SUPABASE||{};
+ function rpc(name){if(!CFG.url||!CFG.publishableKey)return Promise.resolve(null);
+  return fetch(CFG.url+"/rest/v1/rpc/"+name,{method:"POST",
+   headers:{"apikey":CFG.publishableKey,"Authorization":"Bearer "+CFG.publishableKey,"Content-Type":"application/json"},
+   body:"{}"}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
+ fetch("/stories/data.js?v=9.51",{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
+  var slugs={},m,re=/(?:^|[{,]\s*)"?slug"?\s*:\s*"([^"]+)"/g;
+  while((m=re.exec(t)))slugs[m[1]]=1;
+  var base=Object.keys(slugs).length;
+  return Promise.all([rpc("ald_stories_approved"),rpc("ald_stories_hidden")]).then(function(x){
+   var approved=Array.isArray(x[0])?x[0]:[],hidden=Array.isArray(x[1])?x[1]:[],seen={},extra=0,hid=0;
+   approved.forEach(function(r){var s="reader-"+r.id;if(!slugs[s]&&!seen[s]){seen[s]=1;extra++;}});
+   hidden.forEach(function(s){if(slugs[s]||seen[s])hid++;});
+   set("stories-items",Math.max(0,base+extra-hid)||"—");});
+ }).catch(function(){set("stories-items","—");});}
 function refresh(){cap();items();var CFG=window.ALD_STORIES_SUPABASE||{};
  if(!CFG.url||!CFG.publishableKey){["stories-today","stories-yesterday","stories-month","stories-total"].forEach(function(id){set(id,"—");});
   set("count-stories","Today —");countries(null);
