@@ -235,3 +235,37 @@ font[style*="background-color"]{background:none!important;box-shadow:none!import
   .bar a{padding:7px 6px;font-size:12.5px}
   #top-search{padding:6px 8px;font-size:12.5px}
 }
+
+/* Version 9.23: photo first SMALL (Tanvir). Card/feature/mini photos
+   compact cover, not full tall 16:9 on phone. Reader/story photo
+   small 16:9 centred; tap enlarges (lightbox), scroll closes/shrinks,
+   no cross button. */
+.card .ph img,.mini-card .ph img{height:190px;max-height:190px;aspect-ratio:auto;object-fit:cover}
+.feature .ph img{height:210px;max-height:210px;aspect-ratio:auto;object-fit:cover}
+.related .ph-thumb img{height:130px;max-height:130px;aspect-ratio:auto;object-fit:cover}
+#r-body .ph,.storypage .ph{max-width:520px;margin-left:auto;margin-right:auto}
+#r-body .ph img,.storypage .ph img{aspect-ratio:16/9;max-height:260px;object-fit:cover}
+#r-body .ph.big,.storypage .ph.big{max-width:none}
+@media(max-width:640px){
+  .card .ph img,.mini-card .ph img{height:168px;max-height:168px}
+  .feature .ph img{height:185px;max-height:185px}
+  #r-body .ph img,.storypage .ph img{max-height:210px}
+}
+
+/* Version 9.23b: hero box compact beautiful (Tanvir: why so big) —
+   stories visible quickly, historical look kept. */
+.hero{margin-top:14px;padding:18px 18px 14px;border-radius:20px}
+.hero h1{font-size:clamp(26px,5.5vw,40px);margin:4px 0}
+.hero p{font-size:15.5px;line-height:1.55;margin:6px auto}
+.hero .kicker{margin:4px 0;font-size:13px}
+.hero .ornament{margin:8px 0 2px}
+.timeline{margin:10px auto 0;padding-top:12px}
+.timeline:before{top:18px}
+.era:before{width:10px;height:10px;margin-bottom:5px}
+.era b{font-size:14px}
+@media(max-width:640px){
+  .hero{margin-top:10px;padding:14px 14px 12px}
+  .hero h1{font-size:27px}
+  .hero p{font-size:14.5px}
+  .timeline{margin-top:8px;padding-top:10px}
+}
