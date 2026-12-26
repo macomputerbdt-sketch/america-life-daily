@@ -687,3 +687,54 @@ html[data-theme="light"] .ic-row:hover{background:#fffdf4;border-color:#c9a227}
 @media(max-width:640px){.ad-slot{padding:10px 8px;margin:0 0 14px}}
 html[data-theme="dark"] .ad-slot{background:#131c2e;border-color:#3a4f78;color:#a9b6cc}
 html[data-theme="light"] .ad-slot{background:#ffffff;border-color:#d1d5db;color:#6b7280}
+
+/* 9.91 contrast fix: story + button text clear in dark/light/sepia/night.
+   Cause: comfort-sepia/night changed dialog background but inner text kept
+   var(--ink) from the page theme — white text on sepia (dark theme) and
+   dark text on night (light theme) = invisible. Force mode colours. */
+dialog{color:var(--ink)}
+dialog #r-body p,dialog #r-body li,dialog .r-meta,dialog figcaption,
+dialog .related small,dialog .next-big small{color:var(--ink)}
+dialog h2,dialog .related-head,dialog .related b,dialog .next-big b{color:var(--title)}
+dialog .when{color:#b91c1c}
+html[data-theme="dark"] dialog .when{color:#f0c75e}
+dialog .r-tools button,dialog .close,dialog .related button,dialog .next-big{
+  background:var(--card);color:var(--ink);border-color:var(--line)}
+dialog .r-nav button{background:#0b1e3a;color:#fff}
+/* Sepia: always dark-brown text on cream, whatever page theme */
+dialog.comfort-sepia{background:#f4ecd8!important;color:#2f2413!important}
+dialog.comfort-sepia h2,dialog.comfort-sepia .related-head,
+dialog.comfort-sepia .related b,dialog.comfort-sepia .next-big b{color:#2f2413!important}
+dialog.comfort-sepia #r-body p,dialog.comfort-sepia #r-body li,
+dialog.comfort-sepia .r-meta,dialog.comfort-sepia figcaption,
+dialog.comfort-sepia .related small,dialog.comfort-sepia .next-big small,
+dialog.comfort-sepia .when{color:#3b2f1d!important}
+dialog.comfort-sepia .r-tools button,dialog.comfort-sepia .close,
+dialog.comfort-sepia .related button,dialog.comfort-sepia .next-big{
+  background:#fff8e6!important;color:#2f2413!important;border-color:#b89b5e!important}
+dialog.comfort-sepia .r-nav button{background:#3b2f1d!important;color:#fff8e6!important}
+dialog.comfort-sepia .ad-slot{background:#fff8e6!important;color:#5b4a22!important;border-color:#b89b5e!important}
+/* Night: always light text on dark, whatever page theme */
+dialog.comfort-night{background:#0b1020!important;color:#e8ecf5!important}
+dialog.comfort-night h2,dialog.comfort-night .related-head,
+dialog.comfort-night .related b,dialog.comfort-night .next-big b{color:#f7ead0!important}
+dialog.comfort-night #r-body p,dialog.comfort-night #r-body li,
+dialog.comfort-night .r-meta,dialog.comfort-night figcaption,
+dialog.comfort-night .related small,dialog.comfort-night .next-big small{color:#e8ecf5!important}
+dialog.comfort-night .when{color:#f0c75e!important}
+dialog.comfort-night .r-tools button,dialog.comfort-night .close,
+dialog.comfort-night .related button,dialog.comfort-night .next-big{
+  background:#182238!important;color:#f2f5fb!important;border-color:#46587d!important}
+dialog.comfort-night .r-nav button{background:#f0c75e!important;color:#14100a!important}
+dialog.comfort-night .ad-slot{background:#131c2e!important;color:#c3cede!important;border-color:#46587d!important}
+/* Translated text nodes must inherit the mode colour, never stay white */
+dialog font,dialog span{color:inherit}
+dialog .ald-share button,dialog .ald-share a{color:#fff}
+dialog .ald-share .ald-save-btn{color:#14213d}
+/* Button text audit dark/light: saved/tag/chip states keep contrast */
+.iconbtn.saved{background:#fef3c7;color:#7c4a03;border-color:#c9a227}
+html[data-theme="dark"] .iconbtn.saved{background:#3a2c07;color:#fde68a}
+.chip.on,.viewbtn.on{color:#fff}
+.storypage{color:var(--ink)}
+.storypage h1,.storypage h2{color:var(--title)}
+.storypage p,.storypage li,.storypage figcaption{color:var(--ink)}
