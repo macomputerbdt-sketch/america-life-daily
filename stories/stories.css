@@ -745,3 +745,13 @@ html[data-theme="dark"] .iconbtn.saved{background:#3a2c07;color:#fde68a}
 #reader{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:28px max(20px,calc((100vw - 860px)/2)) 48px}
 #reader::backdrop{background:transparent}
 @media(max-width:640px){#reader{padding:22px 18px 44px}}
+
+/* 9.91.5 footer Categories panel in place (no scroll to top) */
+footer .foot-catpanel{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:min(620px,100%);margin:10px auto 0}
+footer .foot-catpanel[hidden]{display:none}
+footer .foot-catpanel button{font:inherit;font-size:13.5px;font-weight:700;color:var(--ink);background:var(--card,#fff8ea);border:1px solid var(--line,#e3d3ae);border-radius:999px;padding:9px 12px;cursor:pointer;text-align:center}
+footer .foot-catpanel button:hover{background:rgba(201,162,39,.18)}
+html[data-theme="light"] footer .foot-catpanel button{background:#fff;color:#1c1710}
+
+footer .foot-panel .foot-panel-row{grid-column:1/-1;text-align:left;border-radius:14px}
+footer .foot-panel-empty{grid-column:1/-1;margin:0;padding:10px 12px;color:var(--ink);font-size:14px;line-height:1.6}

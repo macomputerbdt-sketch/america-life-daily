@@ -559,15 +559,68 @@ catPanel.querySelectorAll('[data-cat]').forEach(function(b){
     if(vp)footer.insertBefore(nav,vp);else footer.appendChild(nav);
     var ap=footer.querySelector('p');if(ap&&!ap.id)ap.id='about';
   }
+  /* 9.91.5: ALL footer buttons open a popup/panel IN PLACE at the footer — no jump/scroll */
+  var footPanel=null,footOpen=null;
+  function ensureFootPanel(){
+    if(footPanel)return footPanel;
+    footPanel=document.createElement('div');footPanel.className='foot-catpanel foot-panel';footPanel.hidden=true;
+    var nav=footer.querySelector('.footlinks');
+    if(nav&&nav.nextSibling)footer.insertBefore(footPanel,nav.nextSibling);else footer.appendChild(footPanel);
+    return footPanel;
+  }
+  function showFootPanel(key,build){
+    var fp=ensureFootPanel();
+    if(footOpen===key&&!fp.hidden){fp.hidden=true;footOpen=null;return;}
+    fp.innerHTML='';build(fp);fp.hidden=false;footOpen=key;
+  }
+  function footStoryList(fp,list,emptyText){
+    if(!list.length){var p=document.createElement('p');p.className='foot-panel-empty';p.textContent=emptyText;fp.appendChild(p);return;}
+    list.slice(0,12).forEach(function(it){
+      var fb=document.createElement('button');fb.type='button';fb.className='foot-panel-row';
+      fb.textContent=it.title;
+      fb.addEventListener('click',function(ev){ev.stopPropagation();openStory(it.slug);});
+      fp.appendChild(fb);
+    });
+  }
   footer.querySelectorAll('[data-foot]').forEach(function(b){
     b.addEventListener('click',function(e){
       e.stopPropagation();
       var a=b.dataset.foot;
-      if(a==='categories'){catPanel.hidden=false;catBtn.setAttribute('aria-expanded','true');window.scrollTo({top:0,behavior:'smooth'});}
-      else if(a==='islamic'){setFilter('Islamic Corner');grid.scrollIntoView({behavior:'smooth'});}
+      if(a==='categories'){
+        showFootPanel('categories',function(fp){
+          catPanel.querySelectorAll('[data-cat]').forEach(function(cb){
+            var fb=document.createElement('button');fb.type='button';fb.textContent=cb.textContent;
+            fb.addEventListener('click',function(ev){
+              ev.stopPropagation();footOpen='cat:'+cb.dataset.cat;fp.innerHTML='';
+              var list=items.filter(function(it){return cb.dataset.cat==='Islamic Corner'?/islamic/i.test(it.category||''):it.category===cb.dataset.cat;});
+              footStoryList(fp,list,'No stories here yet.');
+            });
+            fp.appendChild(fb);
+          });
+        });
+      }
+      else if(a==='islamic'){
+        showFootPanel('islamic',function(fp){
+          footStoryList(fp,items.filter(function(it){return /islamic/i.test(it.category||'');}),'No Islamic stories yet.');
+        });
+      }
+      else if(a==='saved'){
+        showFootPanel('saved',function(fp){
+          var sv=savedSet();
+          footStoryList(fp,items.filter(function(it){return sv.has(it.slug);}),'No saved stories yet. Tap 🔖 Save on a story.');
+        });
+      }
       else if(a==='submit'){if(window.aldOpenSubmit)window.aldOpenSubmit();else{var d=$('submit-dlg');if(d&&d.showModal)d.showModal();}}
-      else if(a==='saved'){setFilter('saved');grid.scrollIntoView({behavior:'smooth'});}
       else if(a==='search'){openSearchPop();}
+    });
+  });
+  var aboutLink=footer.querySelector('.footlinks a[href="#about"]');
+  if(aboutLink)aboutLink.addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();
+    showFootPanel('about',function(fp){
+      var p=document.createElement('p');p.className='foot-panel-empty';
+      var ap=footer.querySelector('#about');p.textContent=ap?ap.textContent:'America Life Daily — Stories';
+      fp.appendChild(p);
     });
   });
 })();
