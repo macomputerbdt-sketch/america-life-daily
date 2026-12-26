@@ -12,6 +12,36 @@
    (On live approval: same file at /assets/ald-translate.js,
    generated from build.py - keep it separate there too.)
    ============================================================ */
+/* Version 79: language sync both sites (Tanvir). One manual language
+   choice is shared by Newspaper, Stories and the choice page.
+   Shared keys match Stories ald-stories-lang-sync.js (9.56):
+   ald-lang-sync (+ -ts, -seen-news). Data/admin stay separate. */
+(function(){try{
+ function ok(c){return !!c&&/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(c);}
+ function get(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+ function writeBoth(code){
+  if(!ok(code))return;
+  localStorage.setItem('ald-lang',code);
+  localStorage.setItem('ald-lang-manual-v4','1');
+  localStorage.setItem('ald-lang-manual','1');
+  localStorage.setItem('ald-stories-lang',code);
+  localStorage.setItem('ald-lang-sync',code);
+  localStorage.setItem('ald-lang-sync-ts',String(Date.now()));
+  localStorage.setItem('ald-lang-sync-seen-news',code);
+ }
+ var shared=get('ald-lang-sync'); if(!ok(shared))shared=null;
+ var news=(get('ald-lang-manual-v4')&&ok(get('ald-lang')))?get('ald-lang'):null;
+ var stories=ok(get('ald-stories-lang'))?get('ald-stories-lang'):null;
+ var seen=get('ald-lang-sync-seen-news');
+ if(news&&news!==seen&&news!==shared)writeBoth(news); /* changed on News */
+ else if(shared)writeBoth(shared);
+ else if(news)writeBoth(news);
+ else if(stories)writeBoth(stories);
+ document.addEventListener('click',function(ev){
+  var it=ev.target&&ev.target.closest?ev.target.closest('.ald-lang-item[data-lang]'):null;
+  if(it)writeBoth(it.getAttribute('data-lang'));
+ },true);
+}catch(e){}})();
 (function(){try{function norm(q){if(!q)return null;q=String(q).trim();var low=q.toLowerCase();if(low==='he')return 'iw';if(low==='zh'||low==='zh-cn')return 'zh-CN';if(low==='zh-tw'||low==='zh-hk')return 'zh-TW';if(low==='fil')return 'tl';return low;}var q=norm(new URLSearchParams(location.search).get('lang'));var cm=document.cookie.match(/(?:^|; *)googtrans=\/en\/([^;]+)/);var cookieLang=cm?norm(decodeURIComponent(cm[1])):null;var lang=q||cookieLang;var supported='en,bn,hi,ur,ar,es,fr,de,ru,zh-CN,zh-TW,pt,ja,ko,tr,id,ms,ta,te,ml,pa,gu,mr,ne,si,my,th,vi,fa,ps,sw,ha,yo,am,iw,el,nl,it,pl,uk,ro,cs,sv,da,fi,no,hu,bg,hr,sk,sl,lt,lv,et,sr,ka,hy,az,kk,uz,mn,km,lo,tl,af,sq,as,be,bs,ca,ceb,co,eo,eu,gl,ht,ig,ga,kn,ku,ky,lb,mk,mg,mt,or,sm,gd,sd,so,st,su,tg,tt,cy,xh,yi,zu'.split(',');if(!lang||supported.indexOf(lang)<0)return;if(q){try{localStorage.setItem('ald-lang-manual','1');}catch(e){}var secure=location.protocol==='https:'?';Secure':'';document.cookie='ald-lang-manual=1;path=/;max-age=31536000;SameSite=Lax'+secure;var domains=['',';domain='+location.hostname,';domain=.'+location.hostname];for(var i=0;i<domains.length;i++)document.cookie='googtrans=;path=/'+domains[i]+';max-age=0'+secure;if(lang!=='en')for(var j=0;j<domains.length;j++)document.cookie='googtrans=/en/'+lang+';path=/'+domains[j]+';max-age=31536000;SameSite=Lax'+secure;}document.documentElement.lang=lang;document.documentElement.dir=(lang==='ar'||lang==='ur'||lang==='fa'||lang==='ps'||lang==='iw')?'rtl':'ltr';}catch(e){}})();
 ;
 /*ALD early translate (Version 5): decide language + start Google
