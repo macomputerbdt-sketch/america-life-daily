@@ -188,7 +188,7 @@
     var f=document.querySelector('footer'); if(!f)return false;
     var d=document.createElement('div');
     d.id='ald-version-bottom'; d.className='notranslate'; d.setAttribute('translate','no');
-    d.textContent='Version 95';
+    d.textContent='Version 96';
     d.style.cssText='text-align:center;font:10px Arial,sans-serif;opacity:.55;padding:6px 0 10px';
     f.appendChild(d); return true;
   }
@@ -315,7 +315,7 @@
           e.textContent=line+' ';
           var v=document.createElement('span');
           v.className='ald-version-beside notranslate';v.setAttribute('translate','no');
-          v.textContent='· Version 95';
+          v.textContent='· Version 96';
           v.style.cssText='font-size:10px;opacity:.55;white-space:nowrap';
           e.appendChild(v);
         }
@@ -358,4 +358,25 @@
     return !!(theme&&lang&&center);
   }
   place();var n=0,t=setInterval(function(){n++;if(place()&&n>10)clearInterval(t);if(n>40)clearInterval(t);},250);
+}catch(e){}})();
+
+
+/* Version 96 live: notification bell totally removed once ON.
+   Same rule as ald-bell-autohide.js, repeated here so article and
+   other pages (which load this file but not the autohide file)
+   also never show the white bell button after notifications on.
+   Permission granted OR check-mark = on -> button removed.
+   Off = bell stays visible so readers can enable. */
+(function(){try{
+  function apply(){
+    var b=document.getElementById('ald-bell');if(!b)return;
+    var on=(b.textContent.trim()==='\u2713'||/Notifications on/i.test(b.title||''));
+    if(!on){try{on=('Notification' in window&&Notification.permission==='granted');}catch(e){}}
+    if(on){try{localStorage.setItem('ald-notify-on','1');}catch(e){}b.remove();}
+  }
+  apply();
+  try{new MutationObserver(apply).observe(document.documentElement,
+    {childList:true,subtree:true,characterData:true,
+     attributes:true,attributeFilter:['title']});}catch(e){}
+  setInterval(apply,1000);
 }catch(e){}})();
