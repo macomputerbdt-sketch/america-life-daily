@@ -474,11 +474,29 @@ function visibleStoryText(it){
   if(!paras.length)paras=[it.body.replace(/\n+/g,' ')];
   return title+'. '+paras.join(' ');
 }
+var listenWaitT=null;
 $('r-listen').addEventListener('click',function(){
   var it=bySlug(currentSlug);if(!it)return;
   if(!window.speechSynthesis){toast('Listening is not supported in this browser.');return;}
-  if(speechSynthesis.speaking||speechSynthesis.pending){stopSpeech();return;}
+  if(speechSynthesis.speaking||speechSynthesis.pending||listenWaitT){
+    clearTimeout(listenWaitT);listenWaitT=null;stopSpeech();return;}
   var lang=speechLang();
+  /* Country/manual language: if translation has not reached the reader
+     yet (visible title still original English), wait briefly so voice
+     reads the translated story, not English in a Bangla voice. */
+  var tries=0;
+  (function start(){
+    var titleEl=$('r-title');
+    var vis=titleEl?(titleEl.innerText||titleEl.textContent||'').trim():'';
+    if(lang.split('-')[0]!=='en'&&vis===it.title&&tries<8){
+      tries++;$('r-listen').textContent='⏳ Listen';
+      listenWaitT=setTimeout(start,400);return;
+    }
+    listenWaitT=null;
+    speakVisible(it,lang);
+  })();
+});
+function speakVisible(it,lang){
   var text=visibleStoryText(it);
   /* Chunk long stories: some phone browsers cut one very long utterance. */
   var chunks=text.match(/[^.!?।…]+[.!?।…]+["'”’)]*\s*|[^.!?।…]+$/g)||[text];
@@ -496,7 +514,7 @@ $('r-listen').addEventListener('click',function(){
     speechSynthesis.speak(u);
   });
   $('r-listen').textContent='⏹ Stop';
-});
+}
 if(window.speechSynthesis&&speechSynthesis.addEventListener){
   speechSynthesis.addEventListener('voiceschanged',function(){});/* warm voice list */
   try{speechSynthesis.getVoices();}catch(e){}
