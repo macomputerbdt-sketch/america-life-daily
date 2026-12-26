@@ -188,7 +188,7 @@
     var f=document.querySelector('footer'); if(!f)return false;
     var d=document.createElement('div');
     d.id='ald-version-bottom'; d.className='notranslate'; d.setAttribute('translate','no');
-    d.textContent='Version 90';
+    d.textContent='Version 91';
     d.style.cssText='text-align:center;font:12px Arial,sans-serif;opacity:.65;padding:10px 0 14px';
     f.appendChild(d); return true;
   }
@@ -263,4 +263,22 @@
     return !!center;
   }
   place();var n=0,t=setInterval(function(){n++;if(place()&&n>10)clearInterval(t);if(n>40)clearInterval(t);},250);
+}catch(e){}})();
+
+
+/* Version 91 live: Google bar/button side cut fix.
+   Globe/G button and its panel stay fully inside the screen on
+   both sides (LTR + RTL); Google banner frame never pushes the
+   page sideways. */
+(function(){try{
+  var st=document.createElement('style');
+  st.textContent=
+    'html,body{overflow-x:hidden!important;max-width:100vw}' +
+    '.topbar{overflow:visible!important}' +
+    '.topbar .wrap{box-sizing:border-box;padding-left:8px!important;padding-right:8px!important;max-width:100vw}' +
+    '.topbar .ald-lang{position:relative!important;overflow:visible!important}' +
+    '.topbar .ald-lang-btn{margin:0!important;flex:none}' +
+    '.topbar .ald-lang-panel{position:absolute!important;top:34px!important;right:0!important;left:auto!important;max-width:calc(100vw - 16px)!important;box-sizing:border-box;z-index:9999!important}' +
+    'iframe.goog-te-banner-frame,.goog-te-banner-frame{left:0!important;right:0!important;width:100vw!important;max-width:100vw!important}';
+  document.head.appendChild(st);
 }catch(e){}})();
