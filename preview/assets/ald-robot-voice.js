@@ -1,4 +1,4 @@
-/* ALD Robot voice change — SEPARATE FILE (Version 41.14 preview).
+/* ALD STAFF voice change — SEPARATE FILE (Version 41.14 preview).
    Owner can change the robot speaking voice: choose from the voices
    this phone/browser offers, pitch (low/high) and speed (slow/fast),
    test it, and reset. Saved ONLY in this browser (localStorage),
@@ -86,7 +86,7 @@
   var s=current();save(s);
   try{
    window.speechSynthesis.cancel();
-   var u=new SpeechSynthesisUtterance("আসসালামু আলাইকুম বন্ধু। আমি ALD Robot। এই voice-এ কথা বলবো, ইনশাআল্লাহ।");
+   var u=new SpeechSynthesisUtterance("আসসালামু আলাইকুম বন্ধু। আমি ALD STAFF। এই voice-এ কথা বলবো, ইনশাআল্লাহ।");
    u.lang="bn-BD";u.pitch=s.pitch;u.rate=s.rate;
    var v=pickVoice(window.speechSynthesis.getVoices()||[],s,u.lang);
    if(v)u.voice=v;

@@ -1,4 +1,4 @@
-/* ALD Robot safe website customize — SEPARATE FILE (Version 41.8 preview).
+/* ALD STAFF safe website customize — SEPARATE FILE (Version 41.8 preview).
    Taught from online research (OWASP XSS Prevention Cheat Sheet;
    WCAG contrast / reduced-motion / touch-target practice):
    - Allowlist only: the robot may pick from fixed presets below.

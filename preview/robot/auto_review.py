@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""ALD Robot - America Life Daily review + news finder robot (Version 41.5 preview).
+"""ALD STAFF - America Life Daily review + news finder robot (Version 41.5 preview).
 
-Name: ALD Robot. Every decision it makes is recorded in Admin as
-decided_by = "ALD Robot" (Review by ALD Robot), never as Muse review.
+Name: ALD STAFF. Every decision it makes is recorded in Admin as
+decided_by = "ALD STAFF" (Review by ALD STAFF), never as Muse review.
 
 Runs WITHOUT Muse: a scheduled GitHub Actions job calls this script.
 Safety model - the robot only decides when it is sure:
@@ -86,7 +86,7 @@ Held items are not re-judged every minute inside one job (no hammering
 source sites); new pending items are picked up on the next minute.
 
 Self-learning (41.2): each run re-learns from past HUMAN/Muse decisions
-only (status + reject reason in the database) - never from ALD Robot's own
+only (status + reject reason in the database) - never from ALD STAFF's own
 decisions, so a robot mistake cannot teach itself. Bounded and safe:
 a source host needs >=5 human approvals and 0 rejects to become learned-
 trusted (still fetched and matched like any trusted source), >=3 rejects
@@ -96,7 +96,7 @@ decisions; the duplicate headline threshold can only move inside
 0.60-0.82 from >=3 human duplicate rejections. One example teaches
 nothing, learning never approves by itself, and uncertain stays held.
 
-News finder merged in (41.3, all-day since Version 45): the SAME ALD Robot
+News finder merged in (41.3, all-day since Version 45): the SAME ALD STAFF
 also finds news, so there are not two robots. It searches ALL DAY with NO
 time limit: every scheduled run (every 5 minutes, day and night) it reads
 trusted public RSS feeds (BBC, DW, Al Jazeera, UN News, NPR, The Guardian),
@@ -132,7 +132,7 @@ date, attribution, what is not confirmed yet, the everyday-life angle, and an
 update/correction line. This still cannot read meaning like Mohammad: when
 the rules cannot tell, it holds and says why.
 
-Auto-merge rule (41.5): one ALD Robot, all rules merged in one place.
+Auto-merge rule (41.5): one ALD STAFF, all rules merged in one place.
 Same core event is not automatically thrown away: exact duplicate (same
 source, same headline/story, no new fact) rejects; same event WITH a genuine
 new fact (new number, update/latest/confirmed marker, new named place/person
@@ -187,10 +187,10 @@ SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "sb_publishable_ELrqGhWsF-I3SDJLHI
 TOKEN = os.environ.get("ALD_REVIEW_TOKEN", "")
 LIVE = os.environ.get("ALD_ROBOT_LIVE") == "1"
 MAX_PER_RUN = 10
-ROBOT_NAME = "ALD Robot"  # shown in Admin as who reviewed/decided
+ROBOT_NAME = "ALD STAFF"  # Version 77: ALL robot work (post/review/hold) is ALD STAFF
 FINDER_NAME = "ALD STAFF"  # byline name on news the finder uploads (45.1)
 
-# Helper robots merged into ONE ALD Robot (Version 56, Tanvir): these are
+# Helper robots merged into ONE ALD STAFF (Version 56, Tanvir): these are
 # duties inside the same robot, not separate robots/accounts. They share
 # one Stop/Start power check and one secret guard.
 HELPER_ROBOTS = (
@@ -203,7 +203,7 @@ HELPER_ROBOTS = (
     "Monetization Guard",
 )
 def helper_robot_names():
-    """Names of helpers merged inside ALD Robot (Version 56)."""
+    """Names of helpers merged inside ALD STAFF (Version 56)."""
     return HELPER_ROBOTS
 
 # Shared learning merged from Stories Robot (Version 64, Tanvir): rules
@@ -913,7 +913,7 @@ def _credit_terms(story):
     return terms
 
 def train_learning(examples):
-    """Learn ONLY from human/Muse decisions, never ALD Robot's own.
+    """Learn ONLY from human/Muse decisions, never ALD STAFF's own.
     Bounded thresholds; one example teaches nothing. Returns profile."""
     profile = {"examples": 0, "trusted_hosts": set(), "risky_hosts": set(),
                "spam_phrases": set(), "photo_ok_terms": set(),
@@ -923,7 +923,7 @@ def train_learning(examples):
         if not isinstance(e, dict):
             continue
         who = str(e.get("decided_by") or "").strip().lower()
-        if who in ("ald robot", "robot", "auto", "ald-robot"):
+        if who in ("ald staff", "ald robot", "robot", "auto", "ald-robot"):  # Version 77: all robot work is ALD STAFF; old name still ignored
             continue  # never learn from itself (no feedback loop)
         status = str(e.get("status") or "").strip().lower()
         if status not in ("approved", "rejected"):
@@ -1441,7 +1441,7 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
                            "photo-safe, neutral and attributed")
     return "approve", "Trusted source, matches source, own words, not a duplicate, neutral and attributed"
 
-# --- news finder merged into ALD Robot (41.3) ---
+# --- news finder merged into ALD STAFF (41.3) ---
 # One robot, two jobs: find (all day, no time limit) + review (every minute).
 # Finder submits to the Waiting queue only; it never publishes directly
 # and never copies source text, headlines or photos.
@@ -1876,8 +1876,8 @@ def run_once(learning, learned_approved, held_ids):
                 print(f"{ROBOT_NAME}: BUG hold record failed, item left pending")
         if LIVE and verdict in ("approve", "reject"):
             try:
-                # ald_robot_decide records decided_by='ALD Robot' in Admin
-                # (Review by ALD Robot), separate from Muse review.
+                # ald_robot_decide records decided_by='ALD STAFF' in Admin
+                # (Review by ALD STAFF), separate from Muse review.
                 rpc("ald_robot_decide", {"p_token": TOKEN, "p_id": sub["id"],
                                          "p_approve": verdict == "approve",
                                          "p_note": None if verdict == "approve"

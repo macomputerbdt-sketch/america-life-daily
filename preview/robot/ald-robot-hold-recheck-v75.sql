@@ -9,12 +9,12 @@ set search_path = public, extensions as $$
 begin
   perform public.ald_check_token(p_token);
   update public.news_submissions
-     set status='hold', held_at=now(), decided_by='ALD Robot',
+     set status='hold', held_at=now(), decided_by='ALD STAFF',
          hold_reason=left(coalesce(nullif(btrim(p_note),''),'Needs human check'),500)
    where id::text=p_id and status in ('pending','hold');
   if not found then raise exception 'submission not found'; end if;
   return json_build_object('ok',true,'id',p_id,'hold',true,
-                           'decided_by','ALD Robot');
+                           'decided_by','ALD STAFF');
 end $$;
 grant execute on function public.ald_robot_hold(text,text,text)
   to anon, authenticated;

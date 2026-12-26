@@ -1,4 +1,4 @@
-/* Version 43 preview: Admin Hold folder. ALD Robot holds live here,
+/* Version 43 preview: Admin Hold folder. ALD STAFF holds live here,
    separate from Waiting. Separate file: other Admin/robot/translate
    work must not touch this; this file touches nothing else. */
 (function(){
@@ -54,7 +54,7 @@ function render(rows){
    {day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"});}catch(e){}
   card.appendChild(el("p","meta","By "+(r.name||"Reader")+(dt?" · "+dt:"")));
   var reason=el("p","ald-source");
-  reason.appendChild(el("strong",null,"✋ Hold by ALD Robot: "));
+  reason.appendChild(el("strong",null,"✋ Hold by ALD STAFF: "));
   reason.appendChild(document.createTextNode(r.hold_reason||"Needs human check"));
   card.appendChild(reason);
   if(r.photo_data&&/^data:image\/(jpeg|png|webp);base64,/.test(r.photo_data)){

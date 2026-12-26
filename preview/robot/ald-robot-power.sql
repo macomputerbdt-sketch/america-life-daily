@@ -1,4 +1,4 @@
--- America Life Daily: Admin one-click ALD Robot stop/start (Version 46.2)
+-- America Life Daily: Admin one-click ALD STAFF stop/start (Version 46.2)
 -- Run ONCE in Supabase SQL Editor, project rvbtvnmmztkggtbamxsh, only when
 -- Version 46.2 is approved live. No secrets here. Safe to re-run.
 create table if not exists public.ald_robot_power(

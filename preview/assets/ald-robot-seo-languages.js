@@ -1,4 +1,4 @@
-/* Version 50 preview: ALD Robot taught all-language Google SEO.
+/* Version 50 preview: ALD STAFF taught all-language Google SEO.
    Separate file. Robot checks/reports only: never edits code/live site,
    never touches translate files, never keyword-stuffs/cloaks/spams.
    Google decides indexing and ranking; top place is never guaranteed. */

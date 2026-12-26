@@ -1,7 +1,7 @@
--- ALD Robot review decisions (Version 41.2 preview, NOT run yet)
+-- ALD STAFF review decisions (Version 41.2 preview, NOT run yet)
 -- Run ONCE in Supabase SQL Editor (project rvbtvnmmztkggtbamxsh) only when
 -- Tanvir approves going live. Same safety as ald_token_decide, but every
--- decision is recorded as decided_by = 'ALD Robot' (Review by ALD Robot),
+-- decision is recorded as decided_by = 'ALD STAFF' (Review by ALD STAFF),
 -- separate from 'Muse review'. Reject reason is required. No secrets here.
 
 create or replace function public.ald_robot_decide(
@@ -20,7 +20,7 @@ begin
     on conflict (submission_id) do nothing;
     update public.news_submissions
        set status='approved', approved_at=now(), rejected_at=null,
-           reject_note=null, decided_by='ALD Robot',
+           reject_note=null, decided_by='ALD STAFF',
            email='deleted@deleted.invalid'
      where id::text=p_id and status='pending';
   else
@@ -28,20 +28,20 @@ begin
       raise exception 'reject reason required: write why this is rejected';
     end if;
     update public.news_submissions
-       set status='rejected', rejected_at=now(), decided_by='ALD Robot',
+       set status='rejected', rejected_at=now(), decided_by='ALD STAFF',
            reject_note=left(btrim(p_note),500)
      where id::text=p_id and status='pending';
   end if;
   if not found then raise exception 'submission not found'; end if;
   return json_build_object('ok',true,'id',p_id,'approved',p_approve,
-                           'decided_by','ALD Robot');
+                           'decided_by','ALD STAFF');
 end $$;
 grant execute on function public.ald_robot_decide(text,text,boolean,text)
   to anon, authenticated;
 
 -- Self-learning + photo fingerprint (Version 41.2, NOT run yet).
--- Token-gated only. Returns past decisions so ALD Robot can learn from
--- HUMAN/Muse decisions (it ignores decided_by='ALD Robot' in code).
+-- Token-gated only. Returns past decisions so ALD STAFF can learn from
+-- HUMAN/Muse decisions (it ignores decided_by='ALD STAFF' in code).
 -- No email/name, no photo data - only an md5 photo fingerprint.
 create or replace function public.ald_robot_learning_data(p_token text)
 returns json language plpgsql security definer

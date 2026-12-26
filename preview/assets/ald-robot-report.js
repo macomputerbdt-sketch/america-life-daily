@@ -1,4 +1,4 @@
-/* ALD Robot news count report + hide extra — SEPARATE FILE (41.18).
+/* ALD STAFF news count report + hide extra — SEPARATE FILE (41.18).
    Admin robot folder only: shows Waiting/Published/Rejected news
    counts (read from the Admin tab badges, no new data sent anywhere),
    hides the extra detail cards by default so the folder stays clear,

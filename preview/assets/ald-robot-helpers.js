@@ -1,5 +1,5 @@
-/* Version 56 preview: helper robots merged into ONE ALD Robot.
-   Separate removable file. Helpers are duties inside ALD Robot, not
+/* Version 56 preview: helper robots merged into ONE ALD STAFF.
+   Separate removable file. Helpers are duties inside ALD STAFF, not
    separate robots/accounts. They share one Stop/Start, one secret guard,
    and never reveal secrets, harm the site, or edit code/live site. */
 (function(){
@@ -18,8 +18,8 @@ function render(){
  var box=document.getElementById("ald-robot-helpers");
  if(!box||box.getAttribute("data-done"))return;
  box.setAttribute("data-done","1");
- var html='<b>🤖 Helper robots merged into ALD Robot — 56</b>'+
- '<p style="margin:4px 0 10px;color:#334155;line-height:1.6">One ALD Robot only. These helpers work inside it together, with one Stop/Start button and one secret guard. They are not separate robots or accounts.</p>'+
+ var html='<b>🤖 Helper robots merged into ALD STAFF — 56</b>'+
+ '<p style="margin:4px 0 10px;color:#334155;line-height:1.6">One ALD STAFF only. These helpers work inside it together, with one Stop/Start button and one secret guard. They are not separate robots or accounts.</p>'+
  '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">';
  HELPERS.forEach(function(h){
   html+='<div style="border:1px solid #dbeafe;border-radius:14px;padding:12px;background:#f8fafc"><b>'+h[0]+' '+h[1]+'</b><p style="margin:4px 0 0;color:#334155;line-height:1.55;font-size:14px">'+h[2]+'</p></div>';

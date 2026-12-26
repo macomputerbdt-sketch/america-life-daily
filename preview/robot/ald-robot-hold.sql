@@ -1,4 +1,4 @@
--- America Life Daily: ALD Robot Hold folder (Version 43)
+-- America Life Daily: ALD STAFF Hold folder (Version 43)
 -- Run ONCE in Supabase SQL Editor, project rvbtvnmmztkggtbamxsh.
 -- Robot holds move to status='hold' (out of Waiting) with the reason.
 -- Admin Hold folder reads them; owner/admin Approve/Reject from Hold.
@@ -30,12 +30,12 @@ set search_path = public, extensions as $$
 begin
   perform public.ald_check_token(p_token);
   update public.news_submissions
-     set status='hold', held_at=now(), decided_by='ALD Robot',
+     set status='hold', held_at=now(), decided_by='ALD STAFF',
          hold_reason=left(coalesce(nullif(btrim(p_note),''),'Needs human check'),500)
    where id::text=p_id and status='pending';
   if not found then raise exception 'submission not found'; end if;
   return json_build_object('ok',true,'id',p_id,'hold',true,
-                           'decided_by','ALD Robot');
+                           'decided_by','ALD STAFF');
 end $$;
 grant execute on function public.ald_robot_hold(text,text,text)
   to anon, authenticated;

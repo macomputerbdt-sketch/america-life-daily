@@ -1,4 +1,4 @@
--- America Life Daily: ALD Robot all-day finder (Version 45)
+-- America Life Daily: ALD STAFF all-day finder (Version 45)
 -- Run ONCE in Supabase SQL Editor, project rvbtvnmmztkggtbamxsh, only when
 -- Version 45 is approved live. No secrets here. Safe to re-run.
 -- The finder now searches all day with no time limit, so its duplicate

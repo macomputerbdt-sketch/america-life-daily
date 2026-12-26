@@ -104,8 +104,8 @@ assert len(_bugs) == 4
 _ok = R.check_site_bugs(fetch=lambda u: (200, "America Life Daily home"))
 print(f"{'PASS' if _ok == [] else 'FAIL'} healthy site: no bugs")
 assert _ok == []
-assert R.ROBOT_NAME == "ALD Robot"
-print("PASS robot name: ALD Robot")
+assert R.ROBOT_NAME == "ALD STAFF"
+print("PASS robot name: ALD STAFF")
 # --- duplicate / spam / photo training (41.2) ---
 def check2(name, sub, approved, src, want, learning=None):
     got, reason = R.judge(sub, approved, source_text=src, learning=learning)
@@ -170,7 +170,7 @@ _history = (
       "title": "Good Story About Families Today",
       "story": "x", "source_url": "https://dup.example/x"} for _ in range(3)] +
     # Robot's own decisions must teach it nothing:
-    [{"status": "approved", "decided_by": "ALD Robot",
+    [{"status": "approved", "decided_by": "ALD STAFF",
       "title": "Robot Story", "story": "zebra bonus",
       "source_url": "https://robot.example/x"} for _ in range(9)])
 _learned = R.train_learning(_history)
@@ -247,7 +247,7 @@ _target2, _ok2 = R.safe_share_ping(slot=1, live=False)
 assert _target2 == "wayback" and not _ok2
 print("PASS safe share ping twice-daily rotation, public data only")
 
-# --- news finder merged into ALD Robot (41.3) ---
+# --- news finder merged into ALD STAFF (41.3) ---
 _rss = """<rss version="2.0"><channel>
 <item><title>Storm floods roads in Valencia as rain warning issued</title>
 <link>https://www.bbc.com/news/articles/storm-valencia</link>
@@ -278,10 +278,10 @@ assert R.corroborators(_items[0], [_items[0], _other])
 assert not R.corroborators(_items[0], [_items[0]])
 print("PASS finder corroboration needs a different trusted feed")
 check2("robot-found without two-source check held",
-       {**GOOD, "name": "ALD Robot"}, APPROVED, SRC, "hold")
+       {**GOOD, "name": "ALD STAFF"}, APPROVED, SRC, "hold")
 check2("robot-found with two-source check can approve",
-       {**GOOD, "name": "ALD Robot",
-        "story": GOOD["story"] + " ALD Robot checked this against reporting from BBC and DW."},
+       {**GOOD, "name": "ALD STAFF",
+        "story": GOOD["story"] + " ALD STAFF checked this against reporting from BBC and DW."},
        APPROVED, SRC, "approve")
 check2("ALD STAFF found without two-source check held",
        {**GOOD, "name": "ALD STAFF"}, APPROVED, SRC, "hold")
@@ -433,8 +433,8 @@ _n3 = R.find_news(feeds=_feeds, live=False,
                   opener=lambda req: _rss if "bbci" in req.full_url else _dw)
 assert _n3 == 0
 print("PASS finder never re-uploads a held story")
-assert R.FINDER_NAME == "ALD STAFF" and R.ROBOT_NAME == "ALD Robot"
-print("PASS finder uploads under name ALD STAFF, reviewer stays ALD Robot")
+assert R.FINDER_NAME == "ALD STAFF" and R.ROBOT_NAME == "ALD STAFF"
+print("PASS finder uploads under name ALD STAFF, reviewer stays ALD STAFF")
 _src = open("auto_review.py").read()
 assert "def minute():" in _src and "find_news(known=list(known_rows)" in _src
 assert _src.index("def minute():") < _src.index("minute()", _src.index("while True:"))
@@ -453,13 +453,13 @@ check("real phone rejected", {**GOOD, "story": GOOD["story"] +
 check("us phone rejected", {**GOOD, "story": GOOD["story"] +
       " Reach us at 555-123-4567 for details."}, SRC, "reject")
 
-# --- helper robots merged into one ALD Robot (Version 56) ---
+# --- helper robots merged into one ALD STAFF (Version 56) ---
 assert R.helper_robot_names() == (
     "Finder Helper", "Review Helper", "Duplicate & Copy Guard",
     "SEO & Sitemap Helper", "Visitor Helper",
     "Security & Watch Helper", "Monetization Guard")
-assert R.ROBOT_NAME == "ALD Robot"
-print("PASS helper robots merged into one ALD Robot")
+assert R.ROBOT_NAME == "ALD STAFF"
+print("PASS helper robots merged into one ALD STAFF")
 # --- Stories Robot shared learning merged into News Robot (Version 64) ---
 _rules = " ".join(R.shared_learning_rules()).lower()
 assert "teaching either robot teaches both" in _rules
@@ -548,6 +548,11 @@ assert R.recheck_held([{**_visa,"id":"h9","status":"hold",
 assert _calls and _calls[0][0]=="ald_robot_decide" and _calls[0][1]["p_approve"] is True,_calls
 R.rpc,R.LIVE=_orig_rpc,_orig_live
 print("PASS held true news approved out of Hold when confirmed")
+# --- Version 77: ALL robot work under name ALD STAFF ---
+assert R.ROBOT_NAME=="ALD STAFF" and R.FINDER_NAME=="ALD STAFF"
+_prof=R.train_learning([{"status":"approved","decided_by":"ALD STAFF","title":"Own Decision Story About Families","story":"Families welcomed stable costs today.","source_url":"https://localnews.example/own"}]*5)
+assert _prof["examples"]==0,_prof
+print("PASS all robot name ALD STAFF, own decisions never self-learn")
 print("ALL PASS")
 
 

@@ -1,4 +1,4 @@
-/* ALD Robot memory + reminder — SEPARATE FILE (Version 41.11 preview).
+/* ALD STAFF memory + reminder — SEPARATE FILE (Version 41.11 preview).
    Owner-only Admin preview feature. Memory and reminders are saved ONLY
    in this browser on this device (localStorage) — never sent to the
    site, GitHub, Supabase, the free AI, or anywhere else. Secret-looking
@@ -141,7 +141,7 @@
   if(e.key==="Enter"){e.preventDefault();memSave.click();}});
  if(memClear)memClear.addEventListener("click",function(){
   if(!load(MEM_KEY).length){say("বন্ধু, মোছার মতো memory নেই।");return;}
-  if(!window.confirm("Delete all ALD Robot memory saved in this browser?"))return;
+  if(!window.confirm("Delete all ALD STAFF memory saved in this browser?"))return;
   save(MEM_KEY,[]);renderMemory();say("বন্ধু, সব memory মুছে দিয়েছি।");
  });
 
@@ -191,7 +191,7 @@
   }
   say("🔔 বন্ধু, reminder সময় হয়েছে: "+text);
   if("Notification" in window&&Notification.permission==="granted"){
-   try{new Notification("🤖 ALD Robot reminder",{body:text});}catch(e){}
+   try{new Notification("🤖 ALD STAFF reminder",{body:text});}catch(e){}
   }
  }
  renderMemory();renderReminders();checkDue();

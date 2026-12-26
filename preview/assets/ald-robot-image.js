@@ -1,10 +1,10 @@
-/* ALD Robot safe image maker — SEPARATE FILE (Version 41.9 preview).
+/* ALD STAFF safe image maker — SEPARATE FILE (Version 41.9 preview).
    Taught from online research (AI-image rights/disclosure practice):
    - Own graphics only: drawn in the browser with canvas shapes and
      the ALD blocks. No copied photo, no agency/stock image, no real
      person's face or likeness, no third-party logo/brand/character,
      no "in the style of" a named artist.
-   - Honest label on every image: "Illustration by ALD Robot" — it is
+   - Honest label on every image: "Illustration by ALD STAFF" — it is
      an illustration/poster, never presented as a real news photo.
    - Family-safe gate: unsafe words are refused; headline is length
      capped and drawn as plain text only (no HTML/code).
@@ -87,12 +87,12 @@
    "July","August","September","October","November","December"];
   var date=d.getDate()+" "+months[d.getMonth()]+" "+d.getFullYear();
   ctx.font="700 26px Arial,sans-serif";ctx.fillStyle=t.gold;
-  ctx.fillText("Illustration by ALD Robot",64,H-84);
+  ctx.fillText("Illustration by ALD STAFF",64,H-84);
   ctx.fillStyle=t.ink;ctx.font="600 24px Arial,sans-serif";
   ctx.fillText(date+"  ·  americalifedaily.online",64,H-44);
   if(note)note.textContent="Preview image ready — download করে check করো। "+
    "এটা illustration, আসল news photo নয়। Live ব্যবহারের আগে তোমার approval লাগবে।";
-  if(alt)alt.textContent="Alt text: ALD Robot illustration poster — "+headline;
+  if(alt)alt.textContent="Alt text: ALD STAFF illustration poster — "+headline;
   return true;
  }
  document.querySelectorAll("[data-ald-image-theme]").forEach(function(b){
