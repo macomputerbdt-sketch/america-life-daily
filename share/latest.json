@@ -2,6 +2,28 @@
  "count": 200,
  "posts": [
   {
+   "id": "459e5fc9-f592-4500-a178-8d83301b4b1d",
+   "title": "Pakistan to Issue Rs150 Coin for Quaid-i-Azam's 150th Birth Anniversary",
+   "category": "money-benefits",
+   "story": "Pakistan's central bank will issue a special Rs150 coin to mark the 150th birth anniversary of the country's founder, Quaid-i-Azam Muhammad Ali Jinnah, the State Bank of Pakistan said on Thursday. Jinnah was born in Kara",
+   "name": "Md Najmul Hosayn",
+   "source_url": "https://www.brecorder.com/news/40455186",
+   "photo": "assets/share/459e5fc9-f592-4500-a178-8d83301b4b1d.svg",
+   "created_at": "2026-12-25T19:47:11.392598+00:00",
+   "approved_at": "2026-12-26T01:15:30.545417+00:00"
+  },
+  {
+   "id": "63ec898a-c97e-4cbd-8045-a350897a4421",
+   "title": "India Coal Mine Explosion Kills at Least Five Workers in Meghalaya",
+   "category": "world",
+   "story": "At least five workers were killed and several others were feared trapped after an explosion at an illegal coal mine in India's northeastern state of Meghalaya, local media reported on Friday, citing police and district o",
+   "name": "Md Najmul Hosayn",
+   "source_url": "https://www.reuters.com/world/india/least-five-workers-killed-coal-mine-explosion-indias-meghalaya-local-media-2026-12-25/",
+   "photo": "assets/share/63ec898a-c97e-4cbd-8045-a350897a4421.svg",
+   "created_at": "2026-12-25T19:46:16.87691+00:00",
+   "approved_at": "2026-12-26T01:15:12.73285+00:00"
+  },
+  {
    "id": "acb4551a-8cb9-431c-93cb-939ff600c5b1",
    "title": "Japan Ends Week-Long Advisory for Possible Large Earthquake",
    "category": "world",
@@ -2178,28 +2200,6 @@
    "photo": "assets/share/ac4e1ab5-fb82-4bff-a273-1acbe6cec087.svg",
    "created_at": "2026-12-20T22:20:26.85233+00:00",
    "approved_at": "2026-12-20T22:24:49.547192+00:00"
-  },
-  {
-   "id": "7fe39c5a-c30f-40b3-a9f6-792393199cce",
-   "title": "India Football Federation Owes $5.61 Million After Friendlies",
-   "category": "world",
-   "story": "India's football federation owes 518 million rupees, about $5.61 million, after hosting friendly matches against Brazil, Uruguay and Panama this year, its newly elected president Praful Patel said on Sunday, December 20.",
-   "name": "Jobayer",
-   "source_url": "https://www.reuters.com/sports/soccer/indian-federation-owes-561-million-unpaid-dues-international-friendlies-2026-12-20/",
-   "photo": "assets/share/7fe39c5a-c30f-40b3-a9f6-792393199cce.svg",
-   "created_at": "2026-12-20T21:37:52.029764+00:00",
-   "approved_at": "2026-12-20T21:51:41.1154+00:00"
-  },
-  {
-   "id": "e350e002-bce6-4134-8d74-f62df973f426",
-   "title": "Canada Support to Give Ukraine $3.15 Billion for 2027 Budget",
-   "category": "world",
-   "story": "Ukraine will be able to secure about $3.15 billion in support from Canada for its 2027 budget, President Volodymyr Zelenskiy said on Sunday, Reuters reported. Zelenskiy thanked Canada for the decision, which he announced",
-   "name": "Md Najmul Hosayn",
-   "source_url": "https://www.reuters.com/world/americas/ukraine-secures-315-billion-from-canada-2027-budget-zelenskiy-says-2026-12-20/",
-   "photo": "assets/share/e350e002-bce6-4134-8d74-f62df973f426.svg",
-   "created_at": "2026-12-20T19:48:49.399403+00:00",
-   "approved_at": "2026-12-20T21:51:40.771598+00:00"
   }
  ]
 }
