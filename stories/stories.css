@@ -522,3 +522,23 @@ footer .footer-bottom{border-top:1px solid var(--line,#e3d3ae);padding:14px 0 4p
 footer .footer-bottom p{margin:0}
 footer .foot-version small{font-size:11px;opacity:.75;white-space:nowrap}
 @media(max-width:560px){footer .footer-bottom{justify-content:center;text-align:center}}
+
+/* 9.78 all story photos SAME size/ratio 16:9 everywhere (Tanvir):
+   featured, cards, mini, reader, story page and list thumbs.
+   Tap photo in reader/story page enlarges (lightbox), scroll closes. */
+.ph img,.card .ph img,.feature .ph img,.mini-card .ph img,
+#story-of-day .ph img,#r-body .ph img,.storypage .ph img{
+  width:100%;height:auto;max-height:none;aspect-ratio:16/9;
+  object-fit:cover;object-position:center}
+#r-body .ph.big img,.storypage .ph.big img{aspect-ratio:auto;width:auto;max-width:100%;height:auto;max-height:85svh;object-fit:contain}
+.small-row .ph{flex-basis:96px}
+.small-row .ph img{width:96px;height:54px;max-height:54px;aspect-ratio:16/9;object-fit:cover;object-position:center}
+.allstories .rowphoto,.ic-row img,.related .ph-thumb img{
+  width:96px;height:54px;flex:0 0 96px;max-height:54px;aspect-ratio:16/9;object-fit:cover;object-position:center}
+.related .ph-thumb{flex-basis:96px}
+@media(max-width:640px){
+  .small-row .ph{flex-basis:84px}
+  .small-row .ph img{width:84px;height:47px;max-height:47px}
+  .allstories .rowphoto,.ic-row img,.related .ph-thumb img{width:84px;height:47px;flex-basis:84px;max-height:47px}
+  .related .ph-thumb{flex-basis:84px}
+}
