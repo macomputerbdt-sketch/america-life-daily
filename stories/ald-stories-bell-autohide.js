@@ -41,16 +41,8 @@
     /* Safety net: a cached older script may restyle/relabel the bell;
        keep the check hidden and remove it for good. */
     var n=0,t=setInterval(function(){apply();if(!bell()||++n>30)clearInterval(t);},1000);
-    /* Granted but no active subscription: show the bell again to enable. */
-    if(!flagged()&&window.Notification&&Notification.permission==='granted'&&
-       'serviceWorker' in navigator&&'PushManager' in window){
-      navigator.serviceWorker.register('/sw.js',{scope:'/'}).then(function(reg){return reg.pushManager.getSubscription();})
-      .then(function(sub){
-        if(sub){setFlag(true);removeBell();}
-        else{var b2=bell();if(b2&&b2.textContent.trim()!=='\u2713'){
-          document.documentElement.classList.remove('ald-notif-on');b2.classList.remove('ald-bell-hide');b2.style.removeProperty('display');}}
-      }).catch(function(){});
-    }
+    /* 9.36: granted = allowed/subscribed, bell never reshown. */
+    if(window.Notification&&Notification.permission==='granted'){setFlag(true);removeBell();}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
 }catch(e){}})();

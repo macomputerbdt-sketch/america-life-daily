@@ -290,3 +290,23 @@ font[style*="background-color"]{background:none!important;box-shadow:none!import
   .small-row .ph img{width:84px;height:64px;max-height:64px}
   .small-main h2{font-size:16px}
 }
+
+/* 9.36: hero much more compact — stories visible quickly */
+.hero{margin-top:8px;padding:10px 14px 8px;border-radius:16px;border-width:1.5px}
+.hero .badge{font-size:10.5px;padding:3px 10px}
+.hero .kicker{display:none}
+.hero h1{font-size:clamp(20px,4.5vw,28px);line-height:1.15;margin:5px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero p{font-size:13.5px;line-height:1.4;margin:2px auto}
+.hero .ornament{display:none}
+.timeline{margin:6px auto 0;padding-top:8px}
+.timeline:before{top:12px}
+.era:before{width:8px;height:8px;margin-bottom:3px;border-width:2px}
+.era b{font-size:12px}
+.era small{display:none}
+.submit-wrap{margin:10px 0 4px}
+@media(max-width:640px){
+  .hero{margin-top:6px;padding:9px 10px 7px}
+  .hero h1{font-size:20px}
+  .hero p{font-size:13px}
+  .era b{font-size:11px}
+}

@@ -632,13 +632,10 @@ window.addEventListener('popstate',function(){
   });
   var wasOn=false;try{wasOn=localStorage.getItem('ald-stories-notif-on')==='1';}catch(e){}
   if(wasOn){markOn();}
-  else if('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&Notification.permission==='granted'){
-    /* Hide immediately while checking, so no bell/check flashes on reload;
-       show again only if there is no active subscription. */
-    btn.classList.add('ald-bell-hide');btn.style.display='none';
-    regSW().then(function(reg){return reg.pushManager.getSubscription();})
-      .then(function(sub){if(sub)markOn();else markOff();})
-      .catch(function(){markOff();});
+  else if('Notification' in window&&Notification.permission==='granted'){
+    /* 9.36: already allowed/subscribed — bell gone permanently, no flash,
+       never reshown. Only not-subscribed (default/denied) readers see it. */
+    markOn();
   }
 })();
 /* Scroll button: one dim round button, same place/behaviour as news */
