@@ -560,3 +560,24 @@ new MutationObserver(function(){paint();}).observe(list,{childList:true});
    mid-story, auto-dims while scrolling, returns dim when scroll stops;
    top half tap goes down, bottom half tap goes up. Overrides inline. */
 (function(){function init(){var old=document.querySelectorAll('.ald-scroll-fab');if(!old.length||window.__aldScroll37)return;window.__aldScroll37=1;for(var i=1;i<old.length;i++)old[i].remove();var b=old[0].cloneNode(true);old[0].parentNode.replaceChild(b,old[0]);b.classList.remove('ald-scroll-mini');var idle=null,scrollT=null;function maxY(){return Math.max(1,document.documentElement.scrollHeight-window.innerHeight);}function upd(){var down=((window.scrollY||0)/maxY())<0.5;b.textContent=down?'↓':'↑';b.title=down?'Go to bottom':'Back to top';b.setAttribute('aria-label',b.title);b.dataset.dir=down?'down':'up';}function dim(){clearTimeout(idle);idle=setTimeout(function(){b.classList.remove('ald-scroll-bright');},2500);}upd();dim();window.addEventListener('scroll',function(){upd();b.classList.add('ald-scroll-active');clearTimeout(scrollT);scrollT=setTimeout(function(){b.classList.remove('ald-scroll-active');upd();},900);},{passive:true});window.addEventListener('resize',upd);b.addEventListener('mouseenter',function(){b.classList.add('ald-scroll-bright');dim();});b.addEventListener('focus',function(){b.classList.add('ald-scroll-bright');dim();});b.addEventListener('click',function(){b.classList.add('ald-scroll-bright');dim();if(b.dataset.dir==='down'){window.scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'});}else{window.scrollTo({top:0,behavior:'smooth'});}setTimeout(upd,800);});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();
+
+/* Version 83: sign-in sync both sites. Signing in on Stories marks News
+   too (shared cookie/localStorage, same origin); signed readers never
+   see the Google card again on either site. */
+(function(){try{
+  var KEYS=['ald-signed-v12','ald-gonetap-done','ald-gonetap-done2','ald-gmail-stored-v1'];
+  function signed(){try{
+    if(/(?:^|; )ald_google_signed=1(?:;|$)/.test(document.cookie))return true;
+    return KEYS.some(function(k){return !!localStorage.getItem(k);})||
+      !!localStorage.getItem('ald-reader')||!!localStorage.getItem('ald-news-optin');
+  }catch(e){return false;}}
+  function mark(){try{
+    KEYS.forEach(function(k){localStorage.setItem(k,'1');});
+    document.cookie='ald_google_signed=1; Max-Age=34560000; Path=/; SameSite=Lax; Secure';
+  }catch(e){}}
+  window.__aldSigned=signed;
+  if(signed())mark();
+  window.addEventListener('storage',function(e){
+    if((KEYS.indexOf(e.key)>=0||e.key==='ald-reader')&&signed()){mark();
+      var b=document.getElementById('ald-gonetap');if(b)b.hidden=true;}});
+}catch(e){}})();

@@ -43,3 +43,52 @@ window.addEventListener('storage',function(e){
   }
 });
 })();
+
+/* Sign-in sync both sites (Stories 9.64 / News Version 83): one Google
+   sign-in for News + Stories. Same origin, so cookie (Path=/) +
+   localStorage + IndexedDB are shared; signing in on either site marks
+   both, signed readers never see the card again on either site.
+   Data/admin/Supabase stay separate; only the reader sign-in state syncs. */
+(function(){try{
+  if(/\/stories\/admin/.test(location.pathname))return;
+  var KEYS=['ald-signed-v12','ald-gonetap-done','ald-gonetap-done2','ald-gmail-stored-v1'];
+  function signed(){try{
+    if(/(?:^|; )ald_google_signed=1(?:;|$)/.test(document.cookie))return true;
+    return KEYS.some(function(k){return !!localStorage.getItem(k);})||
+      !!localStorage.getItem('ald-reader')||!!localStorage.getItem('ald-news-optin');
+  }catch(e){return false;}}
+  function mark(){try{
+    KEYS.forEach(function(k){localStorage.setItem(k,'1');});
+    document.cookie='ald_google_signed=1; Max-Age=34560000; Path=/; SameSite=Lax; Secure';
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+  }catch(e){}}
+  window.__aldSigned=signed;
+  if(signed()){mark();return;}
+  try{if(sessionStorage.getItem('ald-signin-sync-closed')==='1')return;}catch(e){}
+  function show(){
+    if(signed()||document.getElementById('ald-gonetap'))return;
+    var box=document.createElement('div');box.id='ald-gonetap';
+    box.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:70;width:min(360px,94vw);box-sizing:border-box;background:#ffffff;color:#14213d;border:1px solid rgba(20,33,61,.15);border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.28);padding:16px;text-align:center;font-family:system-ui,sans-serif';
+    box.innerHTML='<button type="button" aria-label="Close" style="position:absolute;top:2px;right:4px;width:44px;height:44px;background:none;border:none;color:#5b6472;font-size:24px;cursor:pointer">&times;</button>'
+      +'<div style="font-weight:800;font-size:17px">America Life Daily</div>'
+      +'<div style="font-size:14px;color:#4b5563;margin:4px 0 12px">Sign in with your Gmail</div>'
+      +'<div id="ald-signin-sync-btn" style="display:flex;justify-content:center;min-height:44px"></div>';
+    document.body.appendChild(box);
+    box.querySelector('button').addEventListener('click',function(){
+      try{sessionStorage.setItem('ald-signin-sync-closed','1');}catch(e){}box.remove();});
+    function cb(r){try{
+      var j=JSON.parse(decodeURIComponent(escape(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));
+      localStorage.setItem('ald-reader',JSON.stringify({name:j.name||'',email:j.email||''}));
+      mark();box.remove();
+      fetch('https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_google_signin',{method:'POST',keepalive:true,headers:{'apikey':'sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Authorization':'Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Content-Type':'application/json'},body:JSON.stringify({p_credential:r.credential})}).catch(function(){});
+    }catch(e){box.remove();}}
+    function init(){if(!window.google||!google.accounts||!google.accounts.id)return;
+      google.accounts.id.initialize({client_id:'1021830713765-j9kvgcm9j4e5ctou567eh1h652ohnspe.apps.googleusercontent.com',callback:cb,auto_select:false,use_fedcm_for_button:true});
+      google.accounts.id.renderButton(document.getElementById('ald-signin-sync-btn'),{type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'pill',width:300,logo_alignment:'left'});}
+    var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.defer=true;sc.onload=init;document.head.appendChild(sc);
+  }
+  window.addEventListener('storage',function(e){
+    if(KEYS.indexOf(e.key)>=0||e.key==='ald-reader'){if(signed()){mark();
+      var b=document.getElementById('ald-gonetap');if(b)b.remove();}}});
+  setTimeout(show,2500);
+}catch(e){}})();
