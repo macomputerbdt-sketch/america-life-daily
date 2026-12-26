@@ -1,6 +1,6 @@
 /* Stories service worker — SEPARATE from the newspaper worker (/sw.js).
    Scope: /stories/ only, so Stories updates never touch News and a News
-   update never delays Stories. Version 9.20 (2026-12-26): Tanvir's phone
+   update never delays Stories. Version 9.21 (2026-12-26): Tanvir's phone
    stayed on 9.13 after refresh because the root worker served Stories
    pages stale-while-revalidate (cached page first, fresh copy in the
    background). Here HTML is NETWORK-FIRST: a refresh always gets the
@@ -8,7 +8,7 @@
    fallback. New worker versions skipWaiting + clients.claim, so they
    take over in the background with no forced reload / scroll loss
    (see ald-stories-update.js, mirrored from the newspaper method). */
-var VERSION = 'ald-stories-v9.20';
+var VERSION = 'ald-stories-v9.21';
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var IMAGES = 'ald-stories-images-v1'; // story photos survive updates

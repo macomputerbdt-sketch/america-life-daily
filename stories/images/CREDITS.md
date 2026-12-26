@@ -51,3 +51,8 @@ resized to 800x450, EXIF stripped, each file <=100 KB.
 | stephen-hawking.svg | Stephen Hawking NASA 50th 200804210001HQ.jpg | Public domain | NASA / Paul E. Alers · Public domain · Wikimedia Commons |
 | stephen-hawking-2.svg | Physicist Stephen Hawking in Zero Gravity NASA.jpg | CC BY 3.0 | Jim Campbell / Aero-News Network · CC BY 3.0 · Wikimedia Commons |
 | nikola-tesla.svg | Tesla circa 1890.jpeg | Public domain | Public domain · Wikimedia Commons |
+
+- ibn-sina.svg — Muntadher Saleh · CC BY 4.0 · Wikimedia Commons
+- al-khwarizmi.svg — Muntadher Saleh · CC BY-SA 4.0 · Wikimedia Commons
+- house-of-wisdom-baghdad.svg — Makaay31 · CC BY-SA 3.0 · Wikimedia Commons
+- adam-part-1.svg — Asadwarraich · CC0 · Wikimedia Commons (calligraphy; no prophet depiction)

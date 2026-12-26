@@ -208,7 +208,7 @@ function renderStay(){
     var cats={};items.forEach(function(it){cats[it.category]=(cats[it.category]||0)+1;});
     Object.keys(cats).forEach(function(cat){
       var b=document.createElement('button');b.type='button';b.className='collection-btn';
-      b.innerHTML='';var bb=document.createElement('b');bb.textContent=cat;
+      b.innerHTML='';var bb=document.createElement('b');bb.textContent=(cat==='Islamic Corner'?'🕌 ':'')+cat;
       var sm=document.createElement('small');sm.textContent=cats[cat]+' stories';
       b.append(bb,sm);
       b.addEventListener('click',function(){setFilter(cat);grid.scrollIntoView({behavior:'smooth'});});
@@ -242,7 +242,7 @@ function filtered(){
     if(state.f==='story'&&it.type!=='story')return;
     if(state.f==='history'&&it.type!=='history')return;
     if(state.f==='saved'&&!saved.has(it.slug))return;
-    if(['Kindness','Courage & Heroes','Inventions & Discovery','Great Lives','World Events'].indexOf(state.f)>=0&&it.category!==state.f)return;
+    if(['Kindness','Courage & Heroes','Inventions & Discovery','Great Lives','World Events','Islamic Corner'].indexOf(state.f)>=0&&it.category!==state.f)return;
     if(!eraMatch(it))return;
     if(!words.length){scored.push({it:it,score:0});return;}
     var title=(it.title||'').toLowerCase(),cat=(it.category||'').toLowerCase(),
