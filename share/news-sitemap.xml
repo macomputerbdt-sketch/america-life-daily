@@ -1,6 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://americalifedaily.online/share/85428a9e-6e2c-474f-bd55-1197ad3a5938.html</loc>
+    <news:news>
+    <news:publication>
+    <news:name>America Life Daily</news:name>
+    <news:language>en</news:language>
+    </news:publication>
+    <news:publication_date>2026-12-26T08:27:25.096542+00:00</news:publication_date>
+    <news:title>Winter Storms Leave Over 200,000 Without Power on Christmas Day in US</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://americalifedaily.online/share/6afd0a76-18d5-42e7-a961-56eb5b8713a1.html</loc>
+    <news:news>
+    <news:publication>
+    <news:name>America Life Daily</news:name>
+    <news:language>en</news:language>
+    </news:publication>
+    <news:publication_date>2026-12-26T08:27:04.318986+00:00</news:publication_date>
+    <news:title>Tokyo Residents Sue to Stop Data Centre Project in Japan First</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://americalifedaily.online/share/2581c068-8bd6-4468-956e-1f59213f9f97.html</loc>
+    <news:news>
+    <news:publication>
+    <news:name>America Life Daily</news:name>
+    <news:language>en</news:language>
+    </news:publication>
+    <news:publication_date>2026-12-26T08:27:00.391881+00:00</news:publication_date>
+    <news:title>Five Workers Killed in Illegal Coal Mine Blast in India's Meghalaya</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://americalifedaily.online/share/459e5fc9-f592-4500-a178-8d83301b4b1d.html</loc>
     <news:news>
     <news:publication>
@@ -1076,17 +1109,6 @@
     </news:publication>
     <news:publication_date>2026-12-24T09:28:26.837576+00:00</news:publication_date>
     <news:title>Japan Defends Plan to Shrink Navy and Rely More on Drones</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://americalifedaily.online/share/a7d41f10-71d8-4780-9aaa-b815027dcf51.html</loc>
-    <news:news>
-    <news:publication>
-    <news:name>America Life Daily</news:name>
-    <news:language>en</news:language>
-    </news:publication>
-    <news:publication_date>2026-12-24T08:28:28.162201+00:00</news:publication_date>
-    <news:title>Bangladesh Suspends Indian Cargo Trains at Border Crossing Until 31 December</news:title>
     </news:news>
   </url>
 </urlset>

@@ -1,6 +1,33 @@
 {
- "count": 225,
+ "count": 228,
  "posts": [
+  {
+   "id": "85428a9e-6e2c-474f-bd55-1197ad3a5938",
+   "title": "Winter Storms Leave Over 200,000 Without Power on Christmas Day in US",
+   "category": "weather-health",
+   "date": "2026-12-26",
+   "author": "Rakib",
+   "url": "community.html?id=85428a9e-6e2c-474f-bd55-1197ad3a5938",
+   "archive_url": "archive/85428a9e-6e2c-474f-bd55-1197ad3a5938.html"
+  },
+  {
+   "id": "6afd0a76-18d5-42e7-a961-56eb5b8713a1",
+   "title": "Tokyo Residents Sue to Stop Data Centre Project in Japan First",
+   "category": "world",
+   "date": "2026-12-26",
+   "author": "Rakib",
+   "url": "community.html?id=6afd0a76-18d5-42e7-a961-56eb5b8713a1",
+   "archive_url": "archive/6afd0a76-18d5-42e7-a961-56eb5b8713a1.html"
+  },
+  {
+   "id": "2581c068-8bd6-4468-956e-1f59213f9f97",
+   "title": "Five Workers Killed in Illegal Coal Mine Blast in India's Meghalaya",
+   "category": "world",
+   "date": "2026-12-26",
+   "author": "Rakib",
+   "url": "community.html?id=2581c068-8bd6-4468-956e-1f59213f9f97",
+   "archive_url": "archive/2581c068-8bd6-4468-956e-1f59213f9f97.html"
+  },
   {
    "id": "459e5fc9-f592-4500-a178-8d83301b4b1d",
    "title": "Pakistan to Issue Rs150 Coin for Quaid-i-Azam's 150th Birth Anniversary",
