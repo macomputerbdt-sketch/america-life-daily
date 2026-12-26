@@ -21,7 +21,7 @@
     document.head.appendChild(st);
     var a=document.createElement('a');
     a.id='ald-topbar-brand';
-    a.href='news.html';
+    a.href=location.pathname.indexOf('/preview/')===0?'news.html':'/index.html';
     a.className='notranslate';
     a.setAttribute('translate','no');
     a.setAttribute('aria-label','America Life Daily — Home');
