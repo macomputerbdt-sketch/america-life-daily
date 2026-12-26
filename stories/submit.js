@@ -25,6 +25,10 @@ function excerpt(body){var t=body.replace(/\s+/g,' ').trim();
 function fmtDate(iso){try{return new Date(iso).toLocaleDateString('en-GB',
   {day:'numeric',month:'long',year:'numeric'});}catch(e){return '';}}
 if(READY){
+  rpc('ald_stories_hidden',{}).then(function(slugs){
+    if(Array.isArray(slugs)&&slugs.length)
+      document.dispatchEvent(new CustomEvent('ald-stories-hidden',{detail:slugs}));
+  }).catch(function(){});
   rpc('ald_stories_approved',{}).then(function(rows){
     if(!Array.isArray(rows)||!rows.length)return;
     var items=rows.map(function(r){

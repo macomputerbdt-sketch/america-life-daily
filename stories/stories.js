@@ -663,6 +663,10 @@ document.addEventListener('ald-stories-approved',function(e){
   if(slug&&bySlug(slug)&&!dlg.open)openStory(slug,false);
 });
 
+document.addEventListener('ald-stories-hidden',function(e){
+  var hide=new Set(e.detail||[]);
+  items=items.filter(function(it){return !hide.has(it.slug);});
+  renderFeatured();render();renderStay();});
 renderFeatured();
 render();
 renderStay();

@@ -1,4 +1,4 @@
-/* Stories Version 9.10 admin (folder buttons like News Admin, needed only): separate Stories Supabase only.
+/* Stories Version 9.31 admin delete+duplicates; 9.10 admin (folder buttons like News Admin, needed only): separate Stories Supabase only.
    Password checked server-side (bcrypt hash), memory-only here.
    First-run claim: if no password is set yet, show the set-password
    form (ald_stories_set_admin); Tanvir claims immediately after setup. */
@@ -28,6 +28,15 @@ function decide(id,decision,reason){
   rpc('ald_stories_review_decide',{p_name:who,p_password:pw,p_id:id,p_decision:decision,p_reason:reason||null})
     .then(function(r){if(r&&r.ok)load();else alert(errText(r,'Failed'));});
 }
+
+function norm(t){return String(t||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
+function words(t){return new Set(norm(t).split(' ').filter(function(w){return w.length>3;}));}
+function sim(a,b){var A=words(a),B=words(b);if(!A.size||!B.size)return 0;var n=0;A.forEach(function(w){if(B.has(w))n++;});return n/Math.min(A.size,B.size);}
+function dupOf(s,pool){var best=null,score=0;pool.forEach(function(o){
+  if(o===s||(o.id&&s.id&&o.id===s.id))return;
+  var sc=Math.max(norm(o.title)===norm(s.title)?1:0,sim(o.title,s.title)*0.9,sim(o.body,s.body));
+  if(sc>score){score=sc;best=o;}});
+  return score>=0.55?{of:best,score:Math.round(score*100)}:null;}
 function render(data){
   $('count-pending').textContent=data.items.length;
   $('count-approved').textContent=(data.approved||[]).length;
@@ -40,6 +49,8 @@ function render(data){
   data.items.forEach(function(s){
     var c=el('article',null,'review-card');
     c.appendChild(el('h3',s.title));
+    var dup=dupOf(s,(data.approved||[]).concat(data.items||[]).concat(window.ALD_STORIES||[]));
+    if(dup)c.appendChild(el('p','⚠️ Possible duplicate ('+dup.score+'% similar) of: '+dup.of.title,'dup-badge'));
     c.appendChild(el('p',s.category+' · by '+s.author_name+
       (s.contact_email?' · '+s.contact_email:'')+' · '+new Date(s.created_at).toLocaleString()));
     if(s.photo_data&&/^data:image\/jpeg;base64,/.test(s.photo_data)){
@@ -56,7 +67,13 @@ function render(data){
       var reason=prompt('Rejection reason (required):');
       if(reason&&reason.trim().length>=3)decide(s.id,'rejected',reason.trim());
       else if(reason!==null)alert('A rejection reason is required.');});
-    act.append(ap,rj);c.appendChild(act);list.appendChild(c);
+    act.append(ap,rj);
+    if(role==='owner'){var del2=el('button','🗑 Delete','btn-delete');
+      del2.addEventListener('click',function(){
+        if(confirm('Delete this story permanently?'))
+          rpc('ald_stories_admin_delete',{p_password:pw,p_id:s.id}).then(load).catch(function(e){alert(e.message||'Failed');});});
+      act.appendChild(del2);}
+    c.appendChild(act);list.appendChild(c);
   });
   function simple(id,head,rows,extra){
     var box=$(id);box.textContent='';
@@ -78,6 +95,27 @@ function render(data){
     });
   }
   simple('approved-list',null,data.approved||[],false);
+  (function(){var box=$('all-list');if(!box)return;box.textContent='';
+    var built=(window.ALD_STORIES||[]).slice().reverse();
+    $('all-builtin').textContent=built.length;
+    $('all-total').textContent=built.length+(data.approved||[]).length;
+    $('count-allstories').textContent=built.length+(data.approved||[]).length;
+    built.forEach(function(s){var c=el('article',null,'review-card');
+      c.appendChild(el('b',s.title));
+      c.appendChild(el('p',s.category+' · by '+(s.author||'Staff')));
+      var d=dupOf(s,built.concat(data.approved||[]));
+      if(d)c.appendChild(el('p','⚠️ Possible duplicate ('+d.score+'% similar) of: '+d.of.title,'dup-badge'));
+      if(role==='owner'){var act=el('div',null,'review-actions');
+        var del=el('button','🗑 Delete post','btn-delete');
+        del.addEventListener('click',function(){
+          if(confirm('Delete this post from Stories? Readers will no longer see it.'))
+            rpc('ald_stories_hide_story',{p_password:pw,p_slug:s.slug})
+              .then(function(r){if(r&&r.ok){c.remove();alert('Deleted.');}
+                else alert(errText(r,'Delete setup pending: run stories-delete-setup.sql in Stories Supabase.'));})
+              .catch(function(e){alert('Delete setup pending: run stories-delete-setup.sql in Stories Supabase. ('+(e.message||'')+')');});});
+        act.appendChild(del);c.appendChild(act);}
+      box.appendChild(c);});
+  })();
   simple('rejected-list',null,data.rejected||[],true);
 }
 function loadAdmins(){

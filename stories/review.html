@@ -52,6 +52,7 @@
 #review-login button,#review-claim button,#admin-add button{width:100%;min-height:54px;border:0;border-radius:999px;
   background:linear-gradient(135deg,#5b3a1e,#b45309);color:#fff;font:900 16px Arial,sans-serif;cursor:pointer;margin-top:8px}
 @media(max-width:640px){.admin-tab{min-width:140px;font-size:14px;padding:12px 10px}}
+.dup-badge{color:#b45309;font-weight:800}
 </style></head><body>
 <main class="review-wrap">
   <h1>📖 Stories Admin</h1>
@@ -124,7 +125,7 @@
         <div class="visitor-tile today"><span class="vnum" id="all-approved">0</span><span class="vlabel">Approved reader stories</span></div>
         <div class="visitor-tile yesterday"><span class="vnum" id="all-total">25</span><span class="vlabel">Total on Stories</span></div>
       </div>
-      <p><a href="/stories/">Open Stories site →</a></p></section>
+      <p>Owner can delete any post here (confirm first). Review admins cannot delete.</p><div id="all-list"></div><p><a href="/stories/">Open Stories site →</a></p></section>
     <section class="admin-section" data-section="messages" hidden>
       <button type="button" class="back-folders">← All Admin Folders</button>
       <h2>💬 Contact Messages (owner only)</h2>
@@ -165,7 +166,8 @@
   <p><a href="/stories/">← Back to Stories</a></p>
 </main>
 <script src="/stories/submit-config.js?v=9.16"></script>
-<script src="/stories/review.js?v=9.16"></script>
+<script src="/stories/data.js?v=9.31"></script>
+<script src="/stories/review.js?v=9.31"></script>
 <script src="/stories/robot.js?v=9.19"></script>
 <script>
 (function(){var V=[["9.26","One-click batch push + Versions list"],["9.25","Reading-time (min read) removed"],["9.24","Hero box compact"],["9.23","Photos small first, tap enlarge"],["9.22","Latest stories first"],["9.21","Islamic Corner + instant search"],["9.19","Byline Staff"],["9.18","Robot first 5 scientist stories"]];
