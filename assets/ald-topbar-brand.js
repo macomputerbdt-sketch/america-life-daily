@@ -53,3 +53,82 @@
   var n=0,t=setInterval(function(){n++;add();removeHome();if(n>40)clearInterval(t);},250);
   try{new MutationObserver(function(){removeHome();var w=document.querySelector('nav.cats .wrap');if(w)placeStories(w);}).observe(document.body,{childList:true,subtree:true});}catch(e){}
 }catch(e){}})();
+
+/* Version 81 live: Google Translate-style button at the top.
+   Tanvir: make the Google button up top like Stories, spin while
+   translating, and it must NOT disappear after a few seconds.
+   Restyles the existing language button only (panel/logic in the
+   translate files untouched): white round button with a G mark,
+   no dimming ever, icon + ring spin while translation is running. */
+(function(){try{
+  var st=document.createElement('style');
+  st.textContent=
+    '.ald-lang{opacity:1!important;visibility:visible!important}'+
+    '.ald-lang-btn{position:relative;width:44px!important;height:44px!important;min-height:44px!important;background:#fff!important;border:none!important;opacity:1!important;transform:none!important;box-shadow:0 3px 12px rgba(20,33,61,.35)!important;display:grid!important;place-items:center}'+
+    '.ald-lang-btn.ald-lang-dim{opacity:1!important;transform:none!important}'+
+    '.ald-lang-btn .ald-gmark{display:inline-flex;align-items:flex-start;line-height:1;pointer-events:none}'+
+    '.ald-lang-btn .ald-gmark b{font:900 24px Arial,sans-serif;color:#4285f4}'+
+    '.ald-lang-btn .ald-gmark i{font:700 13px Arial,sans-serif;font-style:normal;color:#80868b;margin-left:-3px;margin-top:9px;background:#e8eaed;border-radius:2px;padding:0 1px}'+
+    '.ald-lang-btn.ald-translating .ald-gmark{animation:ald-gspin .9s linear infinite}'+
+    '.ald-lang-btn.ald-translating::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid rgba(66,133,244,.25);border-top-color:#4285f4;border-right-color:#ea4335;border-bottom-color:#fbbc05;border-left-color:#34a853;animation:ald-gspin .9s linear infinite;pointer-events:none}'+
+    '@keyframes ald-gspin{to{transform:rotate(360deg)}}';
+  document.head.appendChild(st);
+  var stopT=null,maxT=null,watching=false;
+  function btn(){return document.querySelector('.ald-lang-btn');}
+  function start(){
+    var b=btn();if(!b)return;
+    b.classList.add('ald-translating');b.setAttribute('aria-busy','true');
+    clearTimeout(maxT);maxT=setTimeout(stop,20000);
+  }
+  function stop(){
+    var b=btn();if(b){b.classList.remove('ald-translating');b.removeAttribute('aria-busy');}
+    clearTimeout(stopT);clearTimeout(maxT);
+  }
+  function settle(){clearTimeout(stopT);stopT=setTimeout(stop,1400);}
+  function paint(){
+    var b=btn();if(!b)return false;
+    b.classList.remove('ald-lang-dim');
+    if(!b.querySelector('.ald-gmark')){
+      b.innerHTML='<span class="ald-gmark" aria-hidden="true"><b>G</b><i>文</i></span>';
+      b.classList.add('notranslate');b.setAttribute('translate','no');
+    }
+    return true;
+  }
+  paint();
+  var n=0,t=setInterval(function(){n++;if(paint()&&n>8)clearInterval(t);if(n>40)clearInterval(t);},250);
+  /* Never disappear: undo any dimming the moment it is applied. */
+  try{new MutationObserver(function(ms){
+    for(var i=0;i<ms.length;i++){
+      var b=btn();
+      if(b&&b.classList.contains('ald-lang-dim'))b.classList.remove('ald-lang-dim');
+    }
+  }).observe(document.documentElement,{attributes:true,subtree:true,attributeFilter:['class']});}catch(e){}
+  /* Spin while Google Translate is rewriting the page: watch text
+     changes only during a translation window, stop when quiet. */
+  var mo=null;
+  function watch(){
+    if(watching)return;watching=true;
+    try{
+      mo=new MutationObserver(function(){start();settle();});
+      mo.observe(document.body,{characterData:true,childList:true,subtree:true});
+      setTimeout(function(){if(mo)mo.disconnect();watching=false;},25000);
+    }catch(e){watching=false;}
+  }
+  document.addEventListener('click',function(ev){
+    var it=ev.target&&ev.target.closest?ev.target.closest('.ald-lang-item[data-lang]'):null;
+    if(it&&it.getAttribute('data-lang')!=='en'){start();watch();settle();}
+  },true);
+  /* Auto-translate on arrival (saved/country language): spin until
+     the translated page settles. */
+  try{
+    var cm=document.cookie.match(/(?:^|; *)googtrans=\/en\/([^;]+)/);
+    var target=cm?decodeURIComponent(cm[1]):null;
+    var hl=(document.documentElement.lang||'en').toLowerCase();
+    if((target&&target!=='en')||(hl&&hl!=='en')){
+      if(!document.documentElement.classList.contains('translated-ltr')&&
+         !document.documentElement.classList.contains('translated-rtl')){
+        start();watch();settle();
+      }
+    }
+  }catch(e){}
+}catch(e){}})();
