@@ -3,7 +3,7 @@
 // revalidate) so the phone shows saved data with no buffering, while new
 // community news still arrives live from Supabase on every visit.
 // Images/CSS/JS = cache-first + background refresh. Admin/submit = fresh.
-var VERSION = 'ald-v310'; // Version 82 live: cache light — smaller shell, fewer warmed stories/photos, old caches deleted
+var VERSION = 'ald-v311'; // Version 82.1 live: cache light + Google sign-in/reading data kept
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var DATA = 'ald-data-v1'; // latest news list: survives updates
@@ -56,10 +56,12 @@ self.addEventListener('install', function(e) {
 });
 self.addEventListener('activate', function(e) {
   e.waitUntil(caches.keys().then(function(keys) {
-    // Light: delete every old version cache, keep only current + data/images.
+    // Light: delete only old ALD version caches. Google sign-in and
+    // reading data (saved stories, reading position, language) live in
+    // localStorage/cookies, never in Cache Storage, so they are kept.
     return Promise.all(keys.map(function(k) {
-      return (k === STATIC || k === PAGES || k === DATA || k === IMAGES)
-        ? null : caches.delete(k);
+      return (/^ald-v\d+-(pages|static)$/.test(k) && k !== STATIC && k !== PAGES)
+        ? caches.delete(k) : null;
     })).then(function() {
       return Promise.all([trimCache(IMAGES, 30), trimCache(PAGES, 40)]);
     });
