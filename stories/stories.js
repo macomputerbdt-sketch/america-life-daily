@@ -677,7 +677,7 @@ function closeReader(){
 }
 $('r-close').addEventListener('click',closeReader);
 dlg.addEventListener('cancel',function(){stopSpeech();currentSlug=null;try{history.pushState({},'','/stories/');}catch(e){}});
-dlg.addEventListener('click',function(e){if(e.target===dlg)closeReader();});
+/* 9.91.4 full-page reader: no backdrop-click close; X/Escape only */
 $('r-prev').addEventListener('click',function(){if(currentIdx>0)openStory(currentList[currentIdx-1].slug);});
 $('r-next').addEventListener('click',function(){if(currentIdx<currentList.length-1)openStory(currentList[currentIdx+1].slug);});
 $('r-save').addEventListener('click',function(){if(currentSlug)toggleSave(currentSlug);});
@@ -865,12 +865,12 @@ window.addEventListener('popstate',function(){
   var b=document.createElement('button');b.type='button';b.className='ald-scroll-fab notranslate';b.setAttribute('translate','no');
   document.body.appendChild(b);
   var idle=null,scrollT=null;
-  function maxY(){return Math.max(1,document.documentElement.scrollHeight-window.innerHeight);}
-  function upd(){var down=((window.scrollY||0)/maxY())<0.5;b.textContent=down?'↓':'↑';b.title=down?'Go to bottom':'Back to top';b.setAttribute('aria-label',b.title);b.dataset.dir=down?'down':'up';}
+  function maxY(){return dlg.open?Math.max(1,dlg.scrollHeight-dlg.clientHeight):Math.max(1,document.documentElement.scrollHeight-window.innerHeight);}
+  function upd(){var y=dlg.open?dlg.scrollTop:(window.scrollY||0);var down=(y/maxY())<0.5;b.textContent=down?'↓':'↑';b.title=down?'Go to bottom':'Back to top';b.setAttribute('aria-label',b.title);b.dataset.dir=down?'down':'up';}
   function dim(){clearTimeout(idle);idle=setTimeout(function(){b.classList.remove('ald-scroll-bright');},2500);}
   upd();dim();
   window.addEventListener('scroll',function(){upd();b.classList.add('ald-scroll-active');clearTimeout(scrollT);scrollT=setTimeout(function(){b.classList.remove('ald-scroll-active');upd();},900);},{passive:true});
-  window.addEventListener('resize',upd);
+  window.addEventListener('resize',upd);dlg.addEventListener('scroll',upd,{passive:true});
   b.addEventListener('mouseenter',function(){b.classList.add('ald-scroll-bright');dim();});
   b.addEventListener('focus',function(){b.classList.add('ald-scroll-bright');dim();});
   b.addEventListener('click',function(){

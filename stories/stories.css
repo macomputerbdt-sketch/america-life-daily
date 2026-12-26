@@ -740,3 +740,8 @@ html[data-theme="dark"] .iconbtn.saved{background:#3a2c07;color:#fde68a}
 .storypage{color:var(--ink)}
 .storypage h1,.storypage h2{color:var(--title)}
 .storypage p,.storypage li,.storypage figcaption{color:var(--ink)}
+
+/* 9.91.4 Reader full page: full width/height, smooth scroll both ways */
+#reader{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:28px max(20px,calc((100vw - 860px)/2)) 48px}
+#reader::backdrop{background:transparent}
+@media(max-width:640px){#reader{padding:22px 18px 44px}}
