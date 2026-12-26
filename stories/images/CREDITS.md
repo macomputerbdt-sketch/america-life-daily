@@ -55,4 +55,4 @@ resized to 800x450, EXIF stripped, each file <=100 KB.
 - ibn-sina.svg — Muntadher Saleh · CC BY 4.0 · Wikimedia Commons
 - al-khwarizmi.svg — Muntadher Saleh · CC BY-SA 4.0 · Wikimedia Commons
 - house-of-wisdom-baghdad.svg — Makaay31 · CC BY-SA 3.0 · Wikimedia Commons
-- adam-part-1.svg — Asadwarraich · CC0 · Wikimedia Commons (calligraphy; no prophet depiction)
+- adam-part-1.svg — CumaliOnal · CC0 · Wikimedia Commons (Al-Azhar Mosque, Cairo; no prophet depiction)
