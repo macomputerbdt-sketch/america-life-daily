@@ -213,7 +213,7 @@ function loadMessages(){
 }
 function loadVisitors(){
   if(role!=='owner')return;
-  rpc('ald_admin_stories_counts',{p_password:pw}).then(function(r){
+  rpc('ald_admin_stories_counts',{pass:pw}).then(function(r){
     if(!r||r.ok===false){$('vis-msg').textContent=errText(r,'Visitors could not load.');return;}
     $('vis-today').textContent=r.today;$('vis-yesterday').textContent=r.yesterday;
     $('vis-month').textContent=r.month;$('vis-total').textContent=r.total;
