@@ -13,8 +13,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <script>(function(){try{var pref=localStorage.getItem('ald-theme-pref-v2');if(pref!=='dark'&&pref!=='light')pref='system';var mq=window.matchMedia('(prefers-color-scheme: dark)');function apply(){var dark=pref==='dark'||(pref==='system'&&mq.matches);var el=document.documentElement;el.setAttribute('data-theme',dark?'dark':'light');el.setAttribute('data-theme-pref',pref);el.style.colorScheme=dark?'dark':'light';}apply();if(mq.addEventListener)mq.addEventListener('change',apply);window.__aldSetTheme=function(p){pref=(p==='dark'||p==='light')?p:'system';try{if(pref==='system')localStorage.removeItem('ald-theme-pref-v2');else localStorage.setItem('ald-theme-pref-v2',pref);}catch(e){}apply();};}catch(e){}})();</script>
 <script>(function(){try{if(localStorage.getItem('ald-stories-notif-on')==='1'||(window.Notification&&Notification.permission==='granted'))document.documentElement.classList.add('ald-notif-on');}catch(e){}})();</script>
-<link rel="stylesheet" href="/stories/stories.css?v=9.33">
-<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.33">
+<link rel="stylesheet" href="/stories/stories.css?v=9.34">
+<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.34">
 <link rel="stylesheet" href="/stories/submit.css?v=9.19">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "polski — Stories & World History | America Life Daily", "url": "https://americalifedaily.online/stories/pl/", "description": "Heart-touching stories and great events from world history in Polish (polski), in one calm place — separate from the news. Read, search, listen and save your favourites.", "inLanguage": "pl", "isPartOf": {"@type": "WebSite", "name": "America Life Daily", "url": "https://americalifedaily.online/"}}</script>
 <link rel="alternate" hreflang="en" href="https://americalifedaily.online/stories/">
@@ -232,7 +232,7 @@
 </header>
 <main>
   <section class="hero">
-    <span class="badge">STORIES — VERSION 9.33</span>
+    <span class="badge">STORIES — VERSION 9.34</span>
     <p class="kicker">Stories &amp; World History</p>
     <h1>Stories that stay with you</h1>
     <p>Heart-touching stories and great events from world history — in one calm place, separate from the news. Read, search and enjoy.</p>
@@ -265,6 +265,10 @@
         <option value="az">A–Z</option>
       </select>
     </label>
+    <div class="viewtoggle" role="group" aria-label="Story view">
+      <button type="button" class="viewbtn on" data-view="grid" aria-pressed="true">▦ Grid</button>
+      <button type="button" class="viewbtn" data-view="small" aria-pressed="false">☰ Small</button>
+    </div>
   </div>
   <div class="chips" role="group" aria-label="Filter stories">
     <button class="chip on" data-f="all" type="button">All</button>
@@ -333,7 +337,7 @@
   <p><a class="backnews" href="/" data-ald-news="1">📰 Back to News</a></p>
   <p><a href="/stories/privacy.html">Privacy</a> · <a href="/stories/contact.html">Contact</a> ·
      <a href="/stories/support.html" style="display:inline-block;padding:8px 18px;border-radius:999px;background:#b3001b;color:#fff;font-weight:700;text-decoration:none">❤️ Donate</a> · <a href="/stories/support.html">Support</a></p>
-  <p>America Life Daily — Stories · Version 9.33</p>
+  <p>America Life Daily — Stories · Version 9.34</p>
 </footer>
 <dialog id="reader" aria-labelledby="r-title">
   <div class="r-progress" aria-hidden="true"><span id="r-progress-bar"></span></div>
@@ -399,10 +403,10 @@
   </div>
 </dialog>
 <script src="/stories/ald-stories-update.js?v=9.19" defer></script>
-<script src="/stories/data.js?v=9.33" defer></script>
+<script src="/stories/data.js?v=9.34" defer></script>
 <script src="/stories/ald-stories-bell-autohide.js?v=9.19" defer></script>
-<script src="/stories/stories.js?v=9.33" defer></script>
-<script src="/stories/ald-stories-translate.js?v=9.33" defer></script>
+<script src="/stories/stories.js?v=9.34" defer></script>
+<script src="/stories/ald-stories-translate.js?v=9.34" defer></script>
 <script src="/stories/submit-config.js?v=9.19" defer></script>
 <script src="/stories/submit.js?v=9.19" defer></script>
 <script src="/stories/entry.js?v=2" defer></script>
