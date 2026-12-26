@@ -639,6 +639,17 @@ $('r-prev').addEventListener('click',function(){if(currentIdx>0)openStory(curren
 $('r-next').addEventListener('click',function(){if(currentIdx<currentList.length-1)openStory(currentList[currentIdx+1].slug);});
 $('r-save').addEventListener('click',function(){if(currentSlug)toggleSave(currentSlug);});
 $('r-share').addEventListener('click',function(){var it=bySlug(currentSlug);if(it)share(it);});
+
+/* 9.83 eye comfort: Normal -> Sepia -> Night, remembered; font A-/A+ already */
+var comfort='normal';try{comfort=localStorage.getItem('ald-stories-comfort')||'normal';}catch(e){}
+function applyComfort(){dlg.classList.remove('comfort-sepia','comfort-night');
+  if(comfort==='sepia')dlg.classList.add('comfort-sepia');
+  if(comfort==='night')dlg.classList.add('comfort-night');
+  var b=$('r-comfort');if(b)b.textContent=comfort==='sepia'?'📖 Sepia':comfort==='night'?'🌙 Night':'🌙 Eye comfort';
+  try{localStorage.setItem('ald-stories-comfort',comfort);}catch(e){}}
+if($('r-comfort'))$('r-comfort').addEventListener('click',function(){
+  comfort=comfort==='normal'?'sepia':comfort==='sepia'?'night':'normal';applyComfort();});
+applyComfort();
 $('r-font-up').addEventListener('click',function(){fontSize=Math.min(24,fontSize+1);applyFont();});
 $('r-font-down').addEventListener('click',function(){fontSize=Math.max(14,fontSize-1);applyFont();});
 /* Listen speaks the VISIBLE (translated) story in the selected language.

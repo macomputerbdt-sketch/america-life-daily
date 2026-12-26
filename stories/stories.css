@@ -666,3 +666,5 @@ html[data-theme="light"] .ic-row:hover{background:#fffdf4;border-color:#c9a227}
 }
 
 /* 9.82 bookshelf */.shelf-head{margin:14px 0 6px;font-size:16px}.shelf-row{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px}.shelf-row .mini-card{min-width:180px;max-width:200px}
+
+/* 9.83 eye comfort */dialog.comfort-sepia{background:#f4ecd8!important;color:#3b2f1d!important}dialog.comfort-sepia h2,dialog.comfort-sepia .when{color:#3b2f1d!important}dialog.comfort-night{background:#0b1020!important;color:#d8deea!important}dialog.comfort-night h2,dialog.comfort-night .when{color:#f2e7c9!important}dialog #r-body p{line-height:1.75}
