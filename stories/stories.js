@@ -218,6 +218,32 @@ function renderStay(){
       crow.appendChild(b);
     });
   }
+  /* 9.48 Islamic Corner dedicated section */
+  (function(){
+    var sec=document.getElementById('islamic-corner');
+    if(!sec){var col=document.getElementById('collections');if(!col)return;
+      sec=document.createElement('section');sec.className='islamic-corner';sec.id='islamic-corner';
+      col.parentNode.insertBefore(sec,col);}
+    var list=items.filter(function(x){return x.category==='Islamic Corner';}).slice().reverse();
+    sec.textContent='';
+    var h=document.createElement('h2');h.textContent='🕌 Islamic Corner';sec.appendChild(h);
+    var sub=document.createElement('p');sub.className='ic-sub';
+    sub.textContent='From Hazrat Adam (AS) to Prophet Muhammad (SAW) — step by step, with authentic sources.';
+    sec.appendChild(sub);
+    var box=document.createElement('div');box.className='ic-list';
+    list.slice(0,6).forEach(function(it){
+      var b=document.createElement('button');b.type='button';b.className='ic-row';
+      if(it.image){var img=document.createElement('img');img.src='/stories/'+it.image;img.alt='';img.loading='lazy';b.appendChild(img);}
+      var tx=document.createElement('span');var bb=document.createElement('b');bb.textContent=it.title;
+      var sm=document.createElement('small');sm.textContent=it.when;tx.append(bb,sm);b.appendChild(tx);
+      b.addEventListener('click',function(){openStory(it.slug);});
+      box.appendChild(b);});
+    sec.appendChild(box);
+    var all=document.createElement('button');all.type='button';all.className='ic-all';
+    all.textContent='🕌 View all Islamic Corner ('+list.length+')';
+    all.addEventListener('click',function(){setFilter('Islamic Corner');grid.scrollIntoView({behavior:'smooth'});});
+    sec.appendChild(all);
+  })();
   notifyRendered();
 }
 /* ---------- Filtering / sorting / cards ---------- */
