@@ -1,4 +1,4 @@
-/* Version 65 preview (Tanvir): Choose Admin shows compact Today + 7 days + Month + Lifetime
+/* Version 69 preview (Tanvir): Choose Admin shows compact Today + 7 days + Month + Lifetime
    views beside Newspaper and Stories. News counts come only from the
    Newspaper database; Stories counts only from the Stories database.
    Version 61: after Admin password login, two buttons —
@@ -21,10 +21,10 @@ var capturedPw="",countsAt=0,countsBusy=false;
 function capPw(){var i=document.getElementById("a-pw");if(i&&i.value)capturedPw=i.value;}
 var loginBtn=document.getElementById("login-btn");if(loginBtn)loginBtn.addEventListener("click",capPw,true);
 var loginForm=document.getElementById("admin-login");if(loginForm)loginForm.addEventListener("submit",capPw,true);
-function adminPw(){capPw();if(capturedPw)return capturedPw;try{return sessionStorage.getItem("ald-admin-session-pw")||"";}catch(e){return "";}}
+function adminPw(){capPw();if(capturedPw)return capturedPw;try{return sessionStorage.getItem("ald-admin-session-pw")||window.__aldOwnerPw||"";}catch(e){return window.__aldOwnerPw||"";}}
 function paintViews(id,j){
  var e=document.getElementById(id);if(!e)return;
- function v(k){return j&&j[k]!=null?j[k]:"—";}
+ function v(k){if(!j)return "—";var a={today:["today","today_views","today_visitors"],last7:["last7","last7_views","last7_visitors"],month:["month","month_views","month_visitors"],total:["total","total_views","total_visitors"]}[k]||[k];for(var i=0;i<a.length;i++)if(j[a[i]]!=null)return j[a[i]];return "—";}
  e.textContent="";
  [["👁 Today ",v("today")],["7 days ",v("last7")],["Month ",v("month")],["Lifetime ",v("total")]].forEach(function(x){
   var m=document.createElement("span");m.textContent=x[0]+x[1];e.appendChild(m);
