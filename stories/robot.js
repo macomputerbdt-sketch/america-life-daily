@@ -5,7 +5,7 @@
    clearly good approve, clearly bad reject WITH reason, doubtful hold
    for Tanvir. This Admin chat itself only reads the
    pending list already loaded in this Admin page and gives guidance.
-   Version 9.16 (2026-12-26): Tanvir — "teach the robot everything about
+   Version 9.57 (2026-12-26) Islamic Corner rule taught; 9.16: Tanvir — "teach the robot everything about
    writing stories for this site". Knowledge below: original own-words
    tales + world history, accuracy/sources, categories, structure,
    length, title, photo+credit+<=100KB, family-safe, no copy/clickbait/
@@ -47,6 +47,7 @@ function checkPending(){
     if(!s.photo_data)miss.push("no photo");
     if(!s.source_url)miss.push("no source link");
     if(!s.author_name)miss.push("no author name");
+    if(/islamic/i.test(s.category||""))miss.push("🕌 Islamic Corner: verify carefully — authentic Qur'an/sahih hadith source, respectful, no prophet image; unsure = HOLD, never auto-approve");
     out.push((i+1)+". “"+(s.title||"Untitled")+"” ("+(s.category||"?")+", by "+(s.author_name||"?")+") — "+
       (miss.length?"⚠️ check: "+miss.join(", "):"✅ looks complete: title, category, body, photo and source present."));
   });
@@ -58,12 +59,14 @@ function rejectDrafts(){
    "• “Thank you. Please add a trusted source link so we can verify this story.”\n"+
    "• “Thank you. This looks copied from another site — please write it in your own words.”\n"+
    "• “Thank you. The photo does not match the story — please add a matching photo you have the right to use.”\n"+
-   "• “Thank you. This is not suitable for our family readers.”";}
+   "• “Thank you. This is not suitable for our family readers.”\n"+
+   "• “Thank you. Islamic Corner is only for authentic Islamic stories (Qur'an / sahih hadith, with source). Please add a trusted source, or submit it under another category.”";}
 function rules(){
   return "📋 Review rules I follow:\n"+
    "• Approve only complete, original, family-safe stories with matching photo + source.\n"+
    "• Reject always with a clear, kind reason.\n"+
    "• Doubtful/sensitive/untrusted: leave waiting for the owner — never guess.\n"+
+   "• 🕌 Islamic Corner: ONLY Islamic posts/stories. Authentic Qur'an and sahih hadith sources cited, respectful wording (AS/SAW), NO images/depictions of prophets (places/calligraphy/architecture/nature PD/CC photos only). Verify submissions extra carefully before approve; if unsure about authenticity -> HOLD for Tanvir/Admin; non-Islamic or wrong content -> reject with reason, or move to the correct category. Never auto-approve an Islamic Corner submission on a guess.\n"+
    "• Never share contributor email or any secret. My own stories auto-publish bylined Staff (never Mohammad), copyright-safe: original own words, trusted sources, credited free-license photos ≤100 KB. Reader submissions: good approve, bad reject with reason, doubtful hold for Tanvir.\n"+
    "💰 Monetization rules: original own-wording stories only; no copy/duplicate/fake/clickbait/spam/personal-contact/family-unsafe content; credited photos; READERS FIRST, income second: very few, small, labelled family-safe ads below content only — never popup/interstitial/autoplay/covering content or repeated between paragraphs, so readers never leave because of ads; never click our own ads or use fake visitors. Ad approval and income are never guaranteed.";}
 
@@ -83,7 +86,7 @@ function writingGuide(){
   return "✍️ How to write a story for THIS site (what I was taught):\n"+
    "1) ORIGINAL, own words always. Never copy text/photos from any site, book or video. Retell facts in your own sentences; a copied story is rejected.\n"+
    "2) Two kinds: heart-touching tales, and true world-history events. History must be ACCURATE: check names, dates and places in a trusted source (museum, university, encyclopaedia, reputable news) and keep the source link with the story. If unsure, do not guess — leave it waiting for the owner.\n"+
-   "3) Categories (pick ONE): ❤️ Kindness · 🦸 Courage & Heroes · 💡 Inventions & Discovery · 🌟 Great Lives · 🏛️ World Events · Other.\n"+
+   "3) Categories (pick ONE): ❤️ Kindness · 🦸 Courage & Heroes · 💡 Inventions & Discovery · 🌟 Great Lives · 🏛️ World Events · 🕌 Islamic Corner · Other.\n"+
    "4) Structure: Hook in the first 2 lines (a question or a surprising moment) → Scene by scene (who, where, what happened, in order) → Turning point → Ending with a gentle lesson/heart-touching line. Short paragraphs, simple clear English (readers translate it into 187 languages).\n"+
    "5) Length: full story, at least 200 characters to submit; good reading length about 600–1,500 words (3–7 minutes). Too long loses readers; too short feels empty.\n"+
    "6) Title: clear and honest, 3–10 words, no clickbait (never “You won't believe…”). The title must match the story.\n"+
@@ -92,6 +95,7 @@ function writingGuide(){
    "9) No duplicates: check the story is not already on the site; same event only if it adds genuinely new information.\n"+
    "10) Flow: writer submits via ✍️ Submit Your Story (no password) → story waits in ⏳ Waiting for Review → owner/appointed admin Approves (publishes) or Rejects WITH a kind reason. My own stories auto-publish (Staff byline); reader stories: good approve, bad reject with reason, doubtful hold for Tanvir.\n"+
    "11) Language: write simple English; the site auto-translates by reader country and the 🌐 button. Avoid idioms/slang that translate badly; keep names/dates in plain form.\n"+
+   "13) 🕌 Islamic Corner ONLY Islamic stories: Qur'an/sahih hadith authentic sources cited, respectful, no prophet depiction images. Reader Islamic submissions are verified carefully; unsure = Hold, non-Islamic/wrong = reject with reason or move category.\n"+
    "12) Monetization, readers first: original stories + credited photos keep AdSense/donations safe; very few small labelled ads below content, never popup/covering; never click our own ads, no fake visitors. Income is never guaranteed — readers leaving hurts more than any ad earns.";}
 function outline(topic){
   topic=(topic||"").replace(/^(write|draft|outline|story about|about)\s+/i,"").trim();
@@ -139,6 +143,7 @@ function answer(q){
   if(/writing guide|how to write|teach|শিখ/.test(q))return writingGuide();
   if(/history idea|history stor|ইতিহাস/.test(q))return historyIdea();
   if(/pending|waiting|check|review|অপেক্ষা|চেক/.test(q))return checkPending();
+  if(/islamic|ইসলামিক|quran|hadith|prophet|নবী/.test(q))return "🕌 Islamic Corner rule: only Islamic posts/stories. Authentic Qur'an / sahih hadith sources, respectful (AS/SAW), no prophet images. Submissions verified carefully before approve; unsure = ✋ Hold for Tanvir/Admin; non-Islamic/wrong = reject with reason or move category.";
   if(/reject|reason|বাদ/.test(q))return rejectDrafts();
   if(/idea|topic|history|গল্প|আইডিয়া/.test(q)){var t=ideas[ideaIdx%ideas.length];ideaIdx++;
     return "💡 Story idea: "+t+"\nWrite it in your own words, add a credited photo (≤100 KB) and a source link.";}
