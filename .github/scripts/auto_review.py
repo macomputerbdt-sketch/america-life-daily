@@ -213,6 +213,10 @@ SHARED_LEARNING_RULES = (
     "teaching either robot teaches both; rules auto-merge",
     "shared: duplicate/copy guard, photo credit, monetization, SEO, "
     "security, secret guard, hold/reject-with-reason",
+    "shared: hourly safe share (max 1/hour, rotate safe places, "
+    "cooldown, skip+log if none, never spam, Staff name never Robot, "
+    "Admin Share Log today/month/lifetime + delete-all owner only); "
+    "each site shares only its own link, logs/data stay separate",
     "never shared: data, admin, Supabase, GitHub, passwords, tokens, "
     "visitor counts, submissions",
     "news robot writes only news, never stories",
@@ -709,7 +713,7 @@ def check_site_bugs(fetch=None):
             if fetch is not None:
                 status, body = fetch(url)
             else:
-                req = urllib.request.Request(url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+                req = urllib.request.Request(url, headers={"User-Agent": "ALD STAFF (America Life Daily)"})
                 with urllib.request.urlopen(req, timeout=20) as r:
                     status, body = r.status, r.read(200_000).decode("utf-8", "ignore")
         except Exception:
@@ -737,7 +741,7 @@ def check_site_speed(fetch=None, slow_seconds=None):
                 status, body = fetch(url)
             else:
                 req = urllib.request.Request(
-                    url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+                    url, headers={"User-Agent": "ALD STAFF (America Life Daily)"})
                 with urllib.request.urlopen(req, timeout=20) as r:
                     status = r.status
                     body = r.read(2_000_000).decode("utf-8", "ignore")
@@ -763,7 +767,7 @@ def check_sitemap(fetch=None, approved_ids=()):
         if fetch is not None:
             return fetch(url)
         req = urllib.request.Request(
-            url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+            url, headers={"User-Agent": "ALD STAFF (America Life Daily)"})
         with urllib.request.urlopen(req, timeout=20) as r:
             return r.status, r.read(2_000_000).decode("utf-8", "ignore")
     try:
@@ -803,7 +807,7 @@ def check_seo_languages(fetch=None):
         if fetch is not None:
             return fetch(url)
         req = urllib.request.Request(
-            url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+            url, headers={"User-Agent": "ALD STAFF (America Life Daily)"})
         with urllib.request.urlopen(req, timeout=20) as r:
             return r.status, r.read(2_000_000).decode("utf-8", "ignore")
     try:
@@ -853,7 +857,7 @@ def check_security(fetch=None):
                 status, body = out[0], out[1]
             else:
                 req = urllib.request.Request(
-                    url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+                    url, headers={"User-Agent": "ALD STAFF (America Life Daily)"})
                 with urllib.request.urlopen(req, timeout=20) as r:
                     status = r.status
                     body = r.read(600_000).decode("utf-8", "ignore")
@@ -897,7 +901,7 @@ def check_storage():
     try:
         req = urllib.request.Request(
             "https://api.github.com/repos/macomputerbdt-sketch/america-life-daily",
-            headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)",
+            headers={"User-Agent": "ALD STAFF (America Life Daily)",
                      "Accept": "application/vnd.github+json"})
         with urllib.request.urlopen(req, timeout=15) as r:
             github_kb = json.loads(r.read() or b"{}").get("size")
@@ -927,7 +931,7 @@ def safe_share_ping(slot=0, opener=None, live=None):
         return target, False
     try:
         req = urllib.request.Request(
-            url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+            url, headers={"User-Agent": "ALD STAFF (America Life Daily)"})
         if opener is not None:
             status = opener(req)
         else:
@@ -939,6 +943,57 @@ def safe_share_ping(slot=0, opener=None, live=None):
         ok = False
     print(f"{ROBOT_NAME}: SHARE target={target} {'sent' if ok else 'failed'}")
     return target, ok
+
+def _share_log(place, status, note):
+    try:
+        rpc("ald_share_add", {"p_place": place,
+            "p_story_url": "https://americalifedaily.online/",
+            "p_status": status, "p_note": note})
+    except Exception:
+        print(f"{ROBOT_NAME}: SHARE log pending (run share-log SQL)")
+
+def hourly_safe_share(opener=None, live=None):
+    """Version 9.9.7 (Tanvir, both sites same setup): check every
+    hour, share at most once per hour, only a safe legitimate place
+    whose cooldown (24h per place) has passed; rotate places; no
+    safe place = skip + log, never spam. Public name ALD STAFF,
+    site name/URL/feed only, no personal info, no fake visitors."""
+    if live is None:
+        live = os.environ.get("ALD_ROBOT_SHARE_LIVE") == "1"
+    try:
+        last = rpc("ald_share_last", {}) or {}
+    except Exception:
+        print(f"{ROBOT_NAME}: SHARE log pending (run share-log SQL)")
+        return "pending", False
+    def _age_hours(raw):
+        if not raw:
+            return 999.0
+        try:
+            when = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+            if when.tzinfo is None:
+                when = when.replace(tzinfo=timezone.utc)
+            return (datetime.now(timezone.utc) - when).total_seconds() / 3600
+        except Exception:
+            return 999.0
+    if _age_hours(last.get("last_entry")) < 0.92:
+        return "already_checked_this_hour", False
+    hour = datetime.now(timezone.utc).hour
+    ordered = [SHARE_TARGETS[(hour + i) % len(SHARE_TARGETS)]
+               for i in range(len(SHARE_TARGETS))]
+    for target in ordered:
+        if _age_hours(last.get(target)) >= 24:
+            _t, ok = safe_share_ping(
+                slot=SHARE_TARGETS.index(target), opener=opener, live=live)
+            if live:
+                _share_log(target, "shared" if ok else "skipped",
+                           "Hourly safe share by ALD STAFF" if ok
+                           else "Share attempt failed; will retry later")
+            return target, ok
+    if live:
+        _share_log("none", "skipped",
+                   "No safe new place this hour (cooldown) - skipped, no spam")
+    print(f"{ROBOT_NAME}: SHARE skipped (no safe place, cooldown)")
+    return "none", False
 
 def _bigrams(t):
     ws = words(t)
@@ -2386,9 +2441,12 @@ def main():
             print(f"{ROBOT_NAME}: SITE WATCH {redact_secrets(warning)}")
         print(f"{ROBOT_NAME}: no ALD_REVIEW_TOKEN secret set; review not done")
         return 0
-    if os.environ.get("ALD_ROBOT_SHARE") == "1":
-        # Twice-daily schedule only; slot rotates the safe target.
-        safe_share_ping(slot=datetime.now(timezone.utc).hour // 12)
+    # 9.9.7: hourly safe-share check on every job (jobs run every
+    # 5 minutes; server log dedupes to one check/share per hour).
+    try:
+        hourly_safe_share()
+    except Exception:
+        print(f"{ROBOT_NAME}: SHARE check failed, retry next job")
     learning, learned_approved, known_rows = _fetch_learning()
     for warning in check_storage():
         print(f"{ROBOT_NAME}: STORAGE WATCH {redact_secrets(warning)}")

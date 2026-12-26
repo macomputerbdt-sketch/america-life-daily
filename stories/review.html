@@ -77,7 +77,7 @@
     <div class="admin-bar on"><strong id="admin-who">✓ Logged in</strong>
       <span class="btns"><button type="button" class="refresh" id="admin-refresh">↻ Refresh</button>
       <button type="button" class="logout" id="admin-logout">Logout</button></span></div>
-    <p id="robot-home-count" style="font-weight:800;text-align:center;margin:10px 0">🤖 Robot today: … post</p>
+    <p id="robot-home-count" style="font-weight:800;text-align:center;margin:10px 0">🤖 Staff today: … post</p>
     <div class="visitor-tiles" aria-label="Stories posted counts">
       <div class="visitor-tile today"><span class="vnum" id="posted-today">…</span><span class="vlabel">📖 Stories posted today</span></div>
       <div class="visitor-tile yesterday"><span class="vnum" id="posted-month">…</span><span class="vlabel">📅 Posted this month</span></div>
@@ -94,14 +94,14 @@
       <button type="button" class="admin-tab" data-folder="messages" id="tab-messages" style="background:linear-gradient(135deg,#0f766e,#0066ff);color:#fff;border-color:#0f766e">💬 Messages<span class="count" id="count-messages">…</span></button>
       <button type="button" class="admin-tab" data-folder="versions">🕘 Versions</button>
       <button type="button" class="admin-tab" data-folder="sharelog" id="tab-sharelog" style="background:linear-gradient(135deg,#0e7490,#155e75);color:#fff;border-color:#0e7490">📣 Share Log<span class="count" id="count-sharelog">…</span></button>
-      <button type="button" class="admin-tab" data-folder="robot" id="tab-robot" style="background:linear-gradient(135deg,#071a33,#0066ff);color:#fff;border-color:#0066ff;box-shadow:0 6px 16px rgba(0,102,255,.35)">🤖 Stories Robot</button>
+      <button type="button" class="admin-tab" data-folder="robot" id="tab-robot" style="background:linear-gradient(135deg,#071a33,#0066ff);color:#fff;border-color:#0066ff;box-shadow:0 6px 16px rgba(0,102,255,.35)">🤖 Stories Staff</button>
     </div>
     <section class="admin-section" data-section="pending" hidden>
       <button type="button" class="back-folders">← All Admin Folders</button>
       <h2>⏳ Pending Stories</h2><p>New submissions waiting for robot/owner review.</p><div id="review-list"></div></section>
     <section class="admin-section" data-section="hold" hidden>
       <button type="button" class="back-folders">← All Admin Folders</button>
-      <h2>✋ Hold — Robot Unsure</h2><p>Robot could not decide these. Owner/admin: check, then Approve or Reject with a reason.</p><div id="hold-list"></div></section>
+      <h2>✋ Hold — Staff Unsure</h2><p>Staff could not decide these. Owner/admin: check, then Approve or Reject with a reason.</p><div id="hold-list"></div></section>
     <section class="admin-section" data-section="approved" hidden>
       <button type="button" class="back-folders">← All Admin Folders</button>
       <h2>✅ Approved Stories</h2><div id="approved-list"></div></section>
@@ -157,7 +157,7 @@
     <section class="admin-section" data-section="sharelog" hidden>
       <button type="button" class="back-folders">← All Admin Folders</button>
       <h2>📣 Share Log (owner only)</h2>
-      <p>Where the Stories Robot shared the site each hour — and hours it
+      <p>Where the Stories Staff shared the site each hour — and hours it
       skipped because no safe new place was found (never spam). Private — admin only.</p>
       <div class="visitor-tiles">
         <div class="visitor-tile today"><span class="vnum" id="share-today">…</span><span class="vlabel">📣 Shared today</span></div>
@@ -174,13 +174,13 @@
       <div id="share-list"></div></section>
     <section class="admin-section" data-section="robot" hidden>
       <button type="button" class="back-folders">← All Admin Folders</button>
-      <h2>🤖 Stories Robot (owner only)</h2>
+      <h2>🤖 Stories Staff (owner only)</h2>
       <div class="visitor-tiles">
-        <div class="visitor-tile today"><span class="vnum" id="robot-today">…</span><span class="vlabel">🤖 Robot posts today</span></div>
+        <div class="visitor-tile today"><span class="vnum" id="robot-today">…</span><span class="vlabel">🤖 Staff posts today</span></div>
         <div class="visitor-tile yesterday"><span class="vnum" id="robot-yesterday">…</span><span class="vlabel">Yesterday</span></div>
         <div class="visitor-tile yesterday"><span class="vnum" id="robot-week">…</span><span class="vlabel">Last 7 days</span></div>
-        <div class="visitor-tile yesterday"><span class="vnum" id="robot-month">…</span><span class="vlabel">🤖 Robot this month</span></div>
-        <div class="visitor-tile total"><span class="vnum" id="robot-total">…</span><span class="vlabel">🤖 Robot lifetime</span></div>
+        <div class="visitor-tile yesterday"><span class="vnum" id="robot-month">…</span><span class="vlabel">🤖 Staff this month</span></div>
+        <div class="visitor-tile total"><span class="vnum" id="robot-total">…</span><span class="vlabel">🤖 Staff lifetime</span></div>
         <div class="visitor-tile today"><span class="vnum" id="approved-today">…</span><span class="vlabel">✅ Approved today</span></div>
         <div class="visitor-tile total"><span class="vnum" id="approved-total">…</span><span class="vlabel">✅ Approved total</span></div>
       </div>
@@ -202,7 +202,7 @@
         </div>
         <div class="robot-chat" id="robot-chat"></div>
         <form class="robot-row" id="robot-form">
-          <input type="text" id="robot-input" placeholder="Ask the Stories Robot…" autocomplete="off">
+          <input type="text" id="robot-input" placeholder="Ask the Stories Staff…" autocomplete="off">
           <button type="submit" class="robot-send">Send</button>
         </form>
       </div></section>
@@ -214,7 +214,7 @@
 <script src="/stories/review.js?v=9.91.19"></script>
 <script src="/stories/robot.js?v=9.91.18"></script>
 <script>
-(function(){var V=[["9.26","One-click batch push + Versions list"],["9.25","Reading-time (min read) removed"],["9.24","Hero box compact"],["9.23","Photos small first, tap enlarge"],["9.22","Latest stories first"],["9.21","Islamic Corner + instant search"],["9.19","Byline Staff"],["9.18","Robot first 5 scientist stories"]];
+(function(){var V=[["9.26","One-click batch push + Versions list"],["9.25","Reading-time (min read) removed"],["9.24","Hero box compact"],["9.23","Photos small first, tap enlarge"],["9.22","Latest stories first"],["9.21","Islamic Corner + instant search"],["9.19","Byline Staff"],["9.18","Staff first 5 scientist stories"]];
 var el=document.getElementById('version-list');if(!el)return;
 V.forEach(function(v){var b=document.createElement('button');b.type='button';b.style.cssText='display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border-radius:12px;border:2px solid #c9a227;background:transparent;color:inherit;font-weight:700;cursor:pointer';
 b.textContent='Version '+v[0]+' — '+v[1]+'  ↩️';
