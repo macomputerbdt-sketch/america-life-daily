@@ -1,4 +1,4 @@
-/* Version 71.2 preview (Tanvir): Choose Admin shows compact Today + Month + Lifetime
+/* Version 74 preview (Tanvir): Choose Admin shows compact Today + Month + Lifetime
    views beside Newspaper and Stories. News counts come only from the
    Newspaper database; Stories counts only from the Stories database.
    Version 61: after Admin password login, two buttons —
@@ -22,9 +22,10 @@ function capPw(){var i=document.getElementById("a-pw");if(i&&i.value)capturedPw=
 var loginBtn=document.getElementById("login-btn");if(loginBtn)loginBtn.addEventListener("click",capPw,true);
 var loginForm=document.getElementById("admin-login");if(loginForm)loginForm.addEventListener("submit",capPw,true);
 function adminPw(){capPw();if(capturedPw)return capturedPw;try{return sessionStorage.getItem("ald-admin-session-pw")||window.__aldOwnerPw||"";}catch(e){return window.__aldOwnerPw||"";}}
-function cachedViews(id){try{var j=JSON.parse(localStorage.getItem("ald-choose-views-"+id)||"null");if(j)paintViews(id,j);}catch(e){}}
+function isZero(j){if(!j)return true;var ks=["today","today_views","month","month_views","total","total_views"];for(var i=0;i<ks.length;i++)if(Number(j[ks[i]])>0)return false;return true;}
+function cachedViews(id){try{var j=JSON.parse(localStorage.getItem("ald-choose-views-"+id)||"null");if(j&&!isZero(j))paintViews(id,j);}catch(e){}}
 function paintViews(id,j){
- if(j){try{localStorage.setItem("ald-choose-views-"+id,JSON.stringify(j));}catch(e){}}
+ if(j&&!isZero(j)){try{localStorage.setItem("ald-choose-views-"+id,JSON.stringify(j));}catch(e){}}
  var e=document.getElementById(id);if(!e)return;
  function v(k){if(!j)return "—";var a={today:["today","today_views","today_visitors"],month:["month","month_views","month_visitors","total_views","total"],total:["total","total_views","total_visitors"]}[k]||[k];for(var i=0;i<a.length;i++)if(j[a[i]]!=null)return j[a[i]];return "—";}
  e.textContent="";
@@ -32,21 +33,29 @@ function paintViews(id,j){
   var m=document.createElement("span");m.textContent=x[0]+x[1];e.appendChild(m);
  });
 }
+function pwList(){var out=[];function add(x){if(x&&out.indexOf(x)<0)out.push(x);if(x&&x.trim()!==x&&out.indexOf(x.trim())<0)out.push(x.trim());}
+ capPw();add(capturedPw);try{add(sessionStorage.getItem("ald-admin-session-pw"));}catch(e){}add(window.__aldOwnerPw);return out;}
 function rpcViews(url,key,fn,pw){
  return fetch(url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":key,"Authorization":"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({pass:pw})})
  .then(function(r){if(!r.ok)throw 0;return r.json();});
 }
+function rpcViewsTry(url,key,fn,list,i){
+ i=i||0;if(i>=list.length)return Promise.reject(0);
+ return rpcViews(url,key,fn,list[i]).then(function(j){
+   if(isZero(j)&&i+1<list.length)return rpcViewsTry(url,key,fn,list,i+1);
+   return j;}).catch(function(){return rpcViewsTry(url,key,fn,list,i+1);});
+}
 function refreshViews(){
  if(countsBusy||document.hidden||panel.style.display==="none"||mode()!=="choice")return;
- var pw=adminPw();if(!pw)return;
+ var pws=pwList();if(!pws.length)return;
  if(Date.now()-countsAt<15000)return;
  countsAt=Date.now();countsBusy=true;cachedViews("ald-views-newspaper");cachedViews("ald-views-stories");
- var news=rpcViews("https://rvbtvnmmztkggtbamxsh.supabase.co","sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","ald_admin_live_counts",pw)
+ var news=rpcViewsTry("https://rvbtvnmmztkggtbamxsh.supabase.co","sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","ald_admin_live_counts",pws)
   .then(function(j){paintViews("ald-views-newspaper",j);})
   .catch(function(){cachedViews("ald-views-newspaper");});
  var cfg=window.ALD_STORIES_SUPABASE||{},stories;
  if(cfg.url&&cfg.publishableKey){
-  stories=rpcViews(cfg.url,cfg.publishableKey,"ald_admin_stories_counts",pw)
+  stories=rpcViewsTry(cfg.url,cfg.publishableKey,"ald_admin_stories_counts",pws)
    .then(function(j){paintViews("ald-views-stories",j);})
    .catch(function(){cachedViews("ald-views-stories");});
  }else{cachedViews("ald-views-stories");stories=Promise.resolve();}
