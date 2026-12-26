@@ -434,7 +434,38 @@ document.querySelectorAll('.era').forEach(function(b){
 });
 
 /* ---------- Top bar: search focus, saved, categories ---------- */
-$('top-search').addEventListener('click',function(){q.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){q.focus();},350);});
+/* 9.72 Search opens in place: top overlay popup, no scroll to bottom.
+   Instant from 1 letter; tap a result to open that story. */
+var searchPop=null;
+function closeSearchPop(){if(searchPop){searchPop.remove();searchPop=null;}}
+function openSearchPop(){
+  closeSearchPop();
+  searchPop=document.createElement('div');searchPop.className='search-pop';searchPop.setAttribute('role','dialog');searchPop.setAttribute('aria-label','Search stories');
+  searchPop.innerHTML='<div class="search-pop-box"><div class="search-pop-row"><input type="search" id="search-pop-q" placeholder="🔍 Search stories…" aria-label="Search stories" autocomplete="off"><button type="button" class="search-pop-x" aria-label="Close search">✕</button></div><div class="search-pop-results" id="search-pop-results"></div></div>';
+  document.body.appendChild(searchPop);
+  var inp=searchPop.querySelector('#search-pop-q'),res=searchPop.querySelector('#search-pop-results');
+  function render(){
+    var v=inp.value.trim().toLowerCase();res.innerHTML='';
+    if(!v){res.innerHTML='<p class="search-pop-hint">Type to search — results appear instantly.</p>';return;}
+    var hits=items.filter(function(it){return (it.title+' '+it.category+' '+it.summary+' '+(it.author||'')).toLowerCase().indexOf(v)>=0;})
+      .sort(function(a,b){return (b.title.toLowerCase().indexOf(v)>=0)-(a.title.toLowerCase().indexOf(v)>=0);}).slice(0,12);
+    if(!hits.length){res.innerHTML='<p class="search-pop-hint">No story found. Try another word.</p>';return;}
+    hits.forEach(function(it){
+      var r=document.createElement('button');r.type='button';r.className='search-pop-row-item';
+      var t=document.createElement('b');t.textContent=it.title;
+      var m=document.createElement('small');m.textContent=it.category+(it.when?' · '+it.when:'');
+      r.append(t,m);
+      r.addEventListener('click',function(){closeSearchPop();openStory(it.slug);});
+      res.appendChild(r);
+    });
+  }
+  inp.addEventListener('input',render);render();
+  searchPop.querySelector('.search-pop-x').addEventListener('click',closeSearchPop);
+  searchPop.addEventListener('click',function(e){if(e.target===searchPop)closeSearchPop();});
+  document.addEventListener('keydown',function esc(e){if(e.key==='Escape'){closeSearchPop();document.removeEventListener('keydown',esc);}});
+  setTimeout(function(){inp.focus();},60);
+}
+$('top-search').addEventListener('click',openSearchPop);
 $('top-saved').addEventListener('click',function(){setFilter('saved');grid.scrollIntoView({behavior:'smooth'});});
 var catBtn=$('cat-btn'),catPanel=$('cat-panel');
 catBtn.addEventListener('click',function(e){e.stopPropagation();catPanel.hidden=!catPanel.hidden;catBtn.setAttribute('aria-expanded',String(!catPanel.hidden));});
@@ -465,7 +496,7 @@ catPanel.querySelectorAll('[data-cat]').forEach(function(b){
       else if(a==='islamic'){setFilter('Islamic Corner');grid.scrollIntoView({behavior:'smooth'});}
       else if(a==='submit'){var sb=$('submit-story-btn');if(sb)sb.click();}
       else if(a==='saved'){setFilter('saved');grid.scrollIntoView({behavior:'smooth'});}
-      else if(a==='search'){q.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){q.focus();},350);}
+      else if(a==='search'){window.scrollTo({top:0,behavior:'smooth'});setTimeout(openSearchPop,300);}
     });
   });
 })();
