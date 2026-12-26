@@ -125,7 +125,11 @@ window.addEventListener('storage',function(e){
     +'<div id="ald-gonetap-btn" style="display:flex;justify-content:center;min-height:44px"></div>'
     +'<div id="ald-gonetap-optmsg" role="status" style="font-size:13px;color:#4b5563;margin-top:8px"></div>';
   var style=document.createElement('style');
-  style.textContent='#ald-gonetap:not([hidden]){display:block!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}';
+  /* 9.70: exact News guard copied too, so card is centred/not cut off
+     on every Stories page even before stories.css loads. */
+  style.textContent='#ald-gonetap:not([hidden]){display:block!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}'
+    +'#ald-gonetap{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(360px,94vw)!important;max-width:94vw!important}'
+    +'#ald-gonetap iframe,#ald-gonetap-btn iframe{max-width:100%!important}';
   document.head.appendChild(style);
   document.body.appendChild(box);
   var btn=document.getElementById('ald-gonetap-btn'),shown=false,closed=false,autoT=null;

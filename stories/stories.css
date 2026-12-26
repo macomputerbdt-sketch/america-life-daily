@@ -415,7 +415,12 @@ body{position:relative}
 .top,main,footer{width:100%;max-width:1120px;margin-inline:auto}
 .top{max-width:none}
 main{box-sizing:border-box}
-#ald-gonetap,#ald-gonetap iframe,#credential_picker_container,
+#credential_picker_container,
 iframe[src*="accounts.google.com"],iframe[src*="translate.google"],
 .skiptranslate iframe,.goog-te-banner-frame{max-width:100vw!important}
-#ald-gonetap iframe{width:100%!important}
+/* 9.70 sign-in card cut-off fix: exact copy of News guard
+   (site/assets/style.css / build.py) — centred, never wider than
+   screen, Google iframe never wider than card. Standing rule:
+   Google sign-in change on one site = same change on both. */
+#ald-gonetap{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(360px,94vw)!important;max-width:94vw!important}
+#ald-gonetap iframe,#ald-gonetap-btn iframe{max-width:100%!important}
