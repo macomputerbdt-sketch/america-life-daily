@@ -37,6 +37,7 @@ begin
   return jsonb_build_object(
     'today',(select count(*) from public.ald_stories_visitors where day=d),
     'yesterday',(select count(*) from public.ald_stories_visitors where day=d-1),
+    'last7',(select count(*) from public.ald_stories_visitors where day>=d-6),
     'month',(select count(*) from public.ald_stories_visitors where day>=date_trunc('month',d)::date),
     'total',(select count(*) from public.ald_stories_visitors),
     'countries_total',coalesce((select jsonb_agg(jsonb_build_object('country',country,'count',n) order by n desc, country)
