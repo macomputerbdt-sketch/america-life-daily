@@ -188,7 +188,7 @@
     var f=document.querySelector('footer'); if(!f)return false;
     var d=document.createElement('div');
     d.id='ald-version-bottom'; d.className='notranslate'; d.setAttribute('translate','no');
-    d.textContent='Version 94';
+    d.textContent='Version 95';
     d.style.cssText='text-align:center;font:10px Arial,sans-serif;opacity:.55;padding:6px 0 10px';
     f.appendChild(d); return true;
   }
@@ -315,7 +315,7 @@
           e.textContent=line+' ';
           var v=document.createElement('span');
           v.className='ald-version-beside notranslate';v.setAttribute('translate','no');
-          v.textContent='· Version 94';
+          v.textContent='· Version 95';
           v.style.cssText='font-size:10px;opacity:.55;white-space:nowrap';
           e.appendChild(v);
         }
@@ -328,4 +328,34 @@
     return done;
   }
   place();var n=0,t=setInterval(function(){n++;place();if(n>40)clearInterval(t);},250);
+}catch(e){}})();
+
+
+/* Version 95 live: top date bar text in ONE line.
+   Tanvir: the date + tagline wrapped to two lines; make it one
+   line, and the two side buttons (brightness left, translate
+   right) stay on the two sides INSIDE the top bar. */
+(function(){try{
+  var st=document.createElement('style');
+  st.textContent=
+    '.topbar .wrap{display:flex!important;direction:ltr;align-items:center;justify-content:space-between;flex-wrap:nowrap!important;gap:6px;box-sizing:border-box}' +
+    '.topbar .ald-theme-btn{order:1;flex:none!important;margin:0!important}' +
+    '.topbar .ald-topbar-center{order:2;flex:1 1 auto;min-width:0;display:flex!important;align-items:center;justify-content:center;gap:7px;flex-wrap:nowrap!important;white-space:nowrap!important;overflow:hidden;text-align:center}' +
+    '.topbar .ald-topbar-center>span{display:inline!important;white-space:nowrap!important;flex:none}' +
+    '.topbar .ald-lang{order:3;flex:none!important;margin:0!important}' +
+    '@media(max-width:640px){.topbar .ald-topbar-center{font-size:11px;gap:5px;letter-spacing:-.2px}}' +
+    '@media(max-width:380px){.topbar .ald-topbar-center{font-size:10px;gap:4px}}';
+  document.head.appendChild(st);
+  function place(){
+    var bar=document.querySelector('.topbar .wrap'); if(!bar)return false;
+    var theme=document.querySelector('.ald-theme-btn');
+    var lang=document.querySelector('.ald-lang');
+    var center=bar.querySelector('.ald-topbar-center');
+    if(theme&&theme.parentNode!==bar)bar.insertBefore(theme,bar.firstChild);
+    if(lang&&lang.parentNode!==bar)bar.appendChild(lang);
+    if(theme&&bar.firstChild!==theme)bar.insertBefore(theme,bar.firstChild);
+    if(lang&&bar.lastChild!==lang)bar.appendChild(lang);
+    return !!(theme&&lang&&center);
+  }
+  place();var n=0,t=setInterval(function(){n++;if(place()&&n>10)clearInterval(t);if(n>40)clearInterval(t);},250);
 }catch(e){}})();
