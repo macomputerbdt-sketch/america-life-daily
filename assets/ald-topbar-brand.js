@@ -188,7 +188,7 @@
     var f=document.querySelector('footer'); if(!f)return false;
     var d=document.createElement('div');
     d.id='ald-version-bottom'; d.className='notranslate'; d.setAttribute('translate','no');
-    d.textContent='Version 92';
+    d.textContent='Version 93';
     d.style.cssText='text-align:center;font:10px Arial,sans-serif;opacity:.55;padding:6px 0 10px';
     f.appendChild(d); return true;
   }
@@ -297,3 +297,5 @@
   }
   place();var n=0,t=setInterval(function(){n++;if(place()||n>20)clearInterval(t);},250);
 }catch(e){}})();
+
+/* Version 93 live: instant update, no cache delay (sw.js netFirst). */

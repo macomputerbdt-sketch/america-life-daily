@@ -406,8 +406,20 @@
   /* New worker took over in the background: do NOT reload. The open
      page, its scroll position and half-read story stay untouched;
      the update applies on the next navigation. */
+  var pageBorn=Date.now();
   navigator.serviceWorker.addEventListener('controllerchange',function(){
     savePos(); updatedNote();
+    /* Version 93 instant update: a just-opened page reloads once so
+       the new version shows now. A reader deep in a story (scrolled
+       or on the page a while) is never interrupted. */
+    try{
+      var last=+sessionStorage.getItem('ald-sw-reload')||0;
+      if(hadController && Date.now()-pageBorn<20000 &&
+         (window.scrollY||0)<300 && Date.now()-last>60000){
+        sessionStorage.setItem('ald-sw-reload',String(Date.now()));
+        setTimeout(function(){location.reload();},400);
+      }
+    }catch(e){}
   });
   function checkUpdate(reg){
     if(!reg)return;
@@ -419,7 +431,7 @@
   navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'})
     .then(function(reg){
       checkUpdate(reg);
-      setInterval(function(){checkUpdate(reg);},5*60*1000);
+      setInterval(function(){checkUpdate(reg);},60*1000);
       document.addEventListener('visibilitychange',function(){
         if(document.visibilityState==='visible')checkUpdate(reg);});
       addEventListener('online',function(){checkUpdate(reg);});
