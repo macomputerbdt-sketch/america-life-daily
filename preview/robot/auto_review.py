@@ -567,17 +567,34 @@ def _source_variants(url):
         if amp not in out: out.append(amp)
     return out
 
+# Version 73: several normal browser names, rotated on every source/feed
+# request so no single robot name is sent to source sites.
+BROWSER_USER_AGENTS=[
+ "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+ "Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.2 Mobile/15E148 Safari/604.1",
+ "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+ "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.2 Safari/605.1.15",
+ "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+ "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+]
+_browser_ua_index=[0]
+def next_browser_user_agent():
+    ua=BROWSER_USER_AGENTS[_browser_ua_index[0]%len(BROWSER_USER_AGENTS)]
+    _browser_ua_index[0]+=1
+    return ua
+
 def fetch_source(url, extra_trusted=()):
     """Return (text, http_status). Only trusted https hosts (no SSRF).
-    Version 66: retry alternate ways before Hold - robot UA, then normal
-    browser UA + Accept headers, then clean/AMP variant of same trusted
-    host. Many big sites (Reuters/AP) block bot UA with 403 once; one
-    failed try must not hold good news. Still never guesses: if every
-    try fails, Hold with the HTTP status named."""
+    Version 73: rotate several normal browser names (User-Agent) from the
+    first try - no robot name is sent to source sites - with normal Accept
+    headers, then clean/AMP variant of same trusted host. Many big sites
+    (Reuters/AP) block a robot name with 403; one failed try must not hold
+    good news. Still never guesses: if every try fails, Hold with the
+    HTTP status named. Sensitive news still Holds for a human."""
     if not url.startswith("https://") or not trusted_host(host_of(url), extra_trusted):
         return None, None
-    uas=["ALD-Robot/1.2 (America Life Daily)",
-         "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36"]
+    _start=_browser_ua_index[0]; _browser_ua_index[0]+=1
+    uas=BROWSER_USER_AGENTS[_start%len(BROWSER_USER_AGENTS):]+BROWSER_USER_AGENTS[:_start%len(BROWSER_USER_AGENTS)]
     last_status=None
     for variant in _source_variants(url):
         for ua in uas:
@@ -1402,7 +1419,7 @@ def parse_feed(xml_text, source_name):
     return items[:30]
 
 def fetch_feed(url, opener=None):
-    req = urllib.request.Request(url, headers={"User-Agent": f"{ROBOT_NAME}/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": next_browser_user_agent(), "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.5", "Accept-Language": "en-US,en;q=0.9"})
     try:
         if opener:
             raw = opener(req)

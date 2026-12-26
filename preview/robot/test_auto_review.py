@@ -467,6 +467,10 @@ assert "never shared: data, admin, supabase, github" in _rules
 assert "news robot writes only news, never stories" in _rules
 assert "shared learning alone never approves" in _rules
 print("PASS stories robot shared learning merged, news only")
+_uas=[R.next_browser_user_agent() for _ in range(len(R.BROWSER_USER_AGENTS))]
+assert len(set(_uas))==len(R.BROWSER_USER_AGENTS) and all(u.startswith("Mozilla/5.0") for u in _uas)
+assert not any("Robot" in u or "ALD" in u for u in _uas)
+print("PASS several normal browser names rotate, no robot name")
 print("ALL PASS")
 
 
