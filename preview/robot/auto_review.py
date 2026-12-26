@@ -1715,6 +1715,50 @@ def run_once(learning, learned_approved, held_ids):
     print(f"{ROBOT_NAME}: done approve={counts['approve']} reject={counts['reject']} "
           f"hold={counts['hold']} live={LIVE}")
 
+def recheck_held(known_rows, learning=None, approved=None):
+    """Version 75: recheck source-blocked Hold news with the new normal
+    mobile browser names, and update the hold reason with the fresh result
+    (HTTP status named). Held news is never auto-approved here - a human
+    still decides from the Hold folder; sensitive news stays held."""
+    done=0
+    for sub in (known_rows or []):
+        if done>=5 or not isinstance(sub,dict):
+            continue
+        if str(sub.get("status") or "").lower()!="hold" or not sub.get("id"):
+            continue
+        reason=str(sub.get("hold_reason") or "")
+        if reason and "could not be opened" not in reason and "could not be read fully" not in reason:
+            continue
+        # Throttle: a fresh HTTP-status reason waits 6 hours; an old reason
+        # without a status (pre-Version-73) rechecks at once.
+        if "HTTP" in reason and sub.get("held_at"):
+            try:
+                when=datetime.fromisoformat(str(sub["held_at"]).replace("Z","+00:00"))
+                if when.tzinfo is None: when=when.replace(tzinfo=timezone.utc)
+                if (datetime.now(timezone.utc)-when).total_seconds()<6*3600:
+                    continue
+            except ValueError:
+                pass
+        item=dict(sub); item.setdefault("category","world")
+        try:
+            verdict,new_reason=judge(item, approved or [], learning=learning)
+        except Exception:
+            verdict,new_reason="hold","Bug: robot could not recheck this submission"
+        if verdict!="hold":
+            new_reason=("Rechecked with alternate browser names: source now "
+                        "opens, but held news needs a human decision")
+        print(f"{ROBOT_NAME}: hold recheck ({redact_secrets(new_reason)})")
+        done+=1
+        if LIVE:
+            try:
+                rpc("ald_robot_hold",{"p_token":TOKEN,"p_id":sub["id"],
+                                      "p_note":redact_secrets(new_reason)})
+            except Exception:
+                print(f"{ROBOT_NAME}: BUG hold recheck update failed (run Version 75 SQL)")
+    if done:
+        print(f"{ROBOT_NAME}: hold rechecked={done}")
+    return done
+
 def main():
     # Site watch works even before the review secret is set.
     if not TOKEN:
@@ -1732,6 +1776,7 @@ def main():
     for warning in check_storage():
         print(f"{ROBOT_NAME}: STORAGE WATCH {redact_secrets(warning)}")
     held_ids = set()
+    hold_rechecked=[False]
     # GitHub cron minimum is 5 minutes; loop inside the job every minute.
     loop_minutes = int(os.environ.get("ALD_ROBOT_LOOP_MINUTES", "0") or 0)
     interval = int(os.environ.get("ALD_ROBOT_INTERVAL_SECONDS", "60") or 60)
@@ -1757,6 +1802,12 @@ def main():
                 find_news(known=list(known_rows) + _fetch_pending())
             except Exception:
                 print(f"{ROBOT_NAME}: BUG finder check failed, retry next minute")
+        if not hold_rechecked[0]:
+            hold_rechecked[0]=True
+            try:
+                recheck_held(known_rows, learning, learned_approved)
+            except Exception:
+                print(f"{ROBOT_NAME}: BUG hold recheck failed, retry next job")
         run_once(learning, learned_approved, held_ids)
     while True:
         started = time.monotonic()

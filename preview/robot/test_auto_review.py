@@ -471,6 +471,23 @@ _uas=[R.next_browser_user_agent() for _ in range(len(R.BROWSER_USER_AGENTS))]
 assert len(set(_uas))==len(R.BROWSER_USER_AGENTS) and all(u.startswith("Mozilla/5.0") for u in _uas)
 assert not any("Robot" in u or "ALD" in u for u in _uas)
 print("PASS several normal browser names rotate, no robot name")
+
+# --- Version 75: held source-blocked news rechecked, reason updated ---
+_calls=[]
+_orig_rpc, _orig_live = R.rpc, R.LIVE
+R.rpc=lambda name,payload: _calls.append((name,payload)) or {}
+R.LIVE=True
+_held=[{**GOOD,"id":"h1","status":"hold",
+        "hold_reason":"Source page could not be opened to verify"}]
+assert R.recheck_held(_held, {}, [])==1
+assert _calls and _calls[0][0]=="ald_robot_hold" and _calls[0][1]["p_id"]=="h1"
+assert "HTTP" in _calls[0][1]["p_note"] or "human" in _calls[0][1]["p_note"]
+_calls.clear()
+_fresh=[{**GOOD,"id":"h2","status":"hold","held_at":"2999-01-01T00:00:00Z",
+         "hold_reason":"Source page could not be opened to verify (HTTP 401, retried alternate ways)"}]
+assert R.recheck_held(_fresh, {}, [])==0 and not _calls
+R.rpc, R.LIVE = _orig_rpc, _orig_live
+print("PASS held recheck updates reason, throttled after HTTP status")
 print("ALL PASS")
 
 
