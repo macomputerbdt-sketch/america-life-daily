@@ -796,3 +796,10 @@ html[data-theme="dark"] .storypage p,html[data-theme="dark"] .storypage li,html[
 html[data-theme="light"] .storypage{color:#17233b!important}
 html[data-theme="light"] .storypage h1,html[data-theme="light"] .storypage h2{color:#111827!important}
 html[data-theme="light"] .storypage p,html[data-theme="light"] .storypage li,html[data-theme="light"] .storypage figcaption{color:#17233b!important}
+
+/* 9.91.10 SHARE BUTTONS BOTTOM: complete share bar at story bottom,
+   always visible/clickable in dark/light/sepia/night, reader + story page */
+.ald-share.ald-share-end{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;flex-wrap:wrap!important;justify-content:center!important;position:relative;z-index:2}
+.ald-share.ald-share-end button,.ald-share.ald-share-end a{display:inline-flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;color:#fff!important;flex:0 0 36px}
+.ald-share.ald-share-end .ald-save-btn{color:#14213d!important}
+.ald-share.ald-share-end svg{display:block!important;width:19px;height:19px}

@@ -135,9 +135,12 @@ function shareBar(it,end){
     a.target='_blank';a.rel='noopener';bar.appendChild(a);return a;}
   function copyLink(b){function done(){var old=b.innerHTML;b.textContent='✓';
       setTimeout(function(){b.innerHTML=old;},2000);toast('Link copied — share it anywhere.');}
+    function fallback(){var t=document.createElement('textarea');t.value=url;
+      t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();
+      try{document.execCommand('copy');done();}catch(e){}t.remove();}
     if(navigator.clipboard&&navigator.clipboard.writeText)
-      navigator.clipboard.writeText(url).then(done).catch(function(){});
-    else done();}
+      navigator.clipboard.writeText(url).then(done).catch(fallback);
+    else fallback();}
   btn('ald-share-main',SHARE_ICONS.main,'Share',function(){
     if(navigator.share)navigator.share({title:it.title,text:it.summary,url:url}).catch(function(){});
     else copyLink(this);});
