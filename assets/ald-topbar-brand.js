@@ -188,7 +188,7 @@
     var f=document.querySelector('footer'); if(!f)return false;
     var d=document.createElement('div');
     d.id='ald-version-bottom'; d.className='notranslate'; d.setAttribute('translate','no');
-    d.textContent='Version 9.8';
+    d.textContent='Version 9.9';
     d.style.cssText='text-align:center;font:10px Arial,sans-serif;opacity:.55;padding:6px 0 10px';
     f.appendChild(d); return true;
   }
@@ -315,7 +315,7 @@
           e.textContent=line+' ';
           var v=document.createElement('span');
           v.className='ald-version-beside notranslate';v.setAttribute('translate','no');
-          v.textContent='· Version 9.8';
+          v.textContent='· Version 9.9';
           v.style.cssText='font-size:10px;opacity:.55;white-space:nowrap';
           e.appendChild(v);
         }
@@ -425,4 +425,24 @@
   place();
   var n=0,t=setInterval(function(){n++;place();if(n>40)clearInterval(t);},250);
   try{new MutationObserver(function(){place();}).observe(document.body,{childList:true,subtree:true});}catch(e){}
+}catch(e){}})();
+
+/* Version 9.9 live: top row scrolls sideways from the left.
+   Tanvir: top row scroll left. Row always starts at the left
+   (ALD first), scrolls sideways smoothly, ALD + Stories stay
+   pinned at the left while Search/Categories scroll under. */
+(function(){try{
+  var st=document.createElement('style');
+  st.textContent=
+    'nav.cats .wrap{direction:ltr!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-behavior:smooth}' +
+    'nav.cats .wrap::-webkit-scrollbar{display:none}' +
+    'nav.cats .wrap>*{flex:none}';
+  document.head.appendChild(st);
+  function left(){
+    var w=document.querySelector('nav.cats .wrap');
+    if(w&&w.scrollLeft!==0)w.scrollLeft=0;
+  }
+  left();
+  var n=0,t=setInterval(function(){n++;left();if(n>12)clearInterval(t);},250);
+  window.addEventListener('load',left);
 }catch(e){}})();

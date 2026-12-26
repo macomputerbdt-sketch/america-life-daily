@@ -636,3 +636,36 @@ new MutationObserver(function(){paint();}).observe(list,{childList:true});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
 }catch(e){}})();
+
+/* Version 9.9: sign-in remember. Once signed in (either site), the
+   Google card is removed for good on this device - it must never
+   come back after refresh/update. Closing the card is also
+   remembered for 30 days. Subscribe opt-in page excepted. */
+(function(){try{
+  if(/\/(admin|submit)\.html$/.test(location.pathname))return;
+  var KEYS=['ald-signed-v12','ald-gonetap-done','ald-gonetap-done2','ald-gmail-stored-v1'];
+  function signed(){try{
+    if(/(?:^|; )ald_google_signed=1(?:;|$)/.test(document.cookie))return true;
+    return KEYS.some(function(k){return !!localStorage.getItem(k);})||
+      !!localStorage.getItem('ald-reader')||!!localStorage.getItem('ald-news-optin');
+  }catch(e){return false;}}
+  function closedRecently(){try{
+    var t=+localStorage.getItem('ald-gonetap-closed-at')||0;
+    return t&&Date.now()-t<30*24*3600*1000;
+  }catch(e){return false;}}
+  function removeCard(){
+    if(/\/subscribe\.html$/.test(location.pathname)&&!signed())return;
+    var b=document.getElementById('ald-gonetap');
+    if(b)b.remove();
+  }
+  document.addEventListener('click',function(e){
+    if(e.target&&e.target.id==='ald-gonetap-close'){
+      try{localStorage.setItem('ald-gonetap-closed-at',String(Date.now()));}catch(err){}
+    }
+  },true);
+  function check(){if(signed()||closedRecently())removeCard();}
+  check();
+  var n=0,t=setInterval(function(){n++;check();if(n>60)clearInterval(t);},500);
+  window.addEventListener('storage',check);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
+}catch(e){}})();
