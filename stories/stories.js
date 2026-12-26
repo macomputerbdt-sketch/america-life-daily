@@ -274,7 +274,23 @@ function renderBookshelf(){
   });
   if(!any){var p=document.createElement('p');p.className='stay-sub';p.textContent='Tap 🔖 Save on any story and it will appear here on your shelf.';sec.appendChild(p);}
 }
-  renderBookshelf();
+
+/* 9.84 audio list: tap Listen, story opens and speaks in selected language */
+function renderAudio(){
+  var sec=$('audio-list');if(!sec)return;sec.textContent='';
+  var h=document.createElement('h2');h.className='stay-title';h.textContent='🎧 Listen to Stories';sec.appendChild(h);
+  var sub=document.createElement('p');sub.className='stay-sub';sub.textContent='Audio list — tap Listen and hear the story in your language.';sec.appendChild(sub);
+  var saved=Array.from(savedSet()).map(bySlug).filter(Boolean);
+  var list=(saved.length?saved:items.slice().reverse()).slice(0,6);
+  var row=document.createElement('div');row.className='shelf-row';
+  list.forEach(function(it){
+    var card=miniCard(it,'🎧 Audio');
+    var btn=card.querySelector('.more');btn.textContent='▶ Listen';
+    btn.onclick=function(){openStory(it.slug);setTimeout(function(){var b=$('r-listen');if(b)b.click();},700);};
+    row.appendChild(card);
+  });sec.appendChild(row);
+}
+  renderBookshelf();renderAudio();
   notifyRendered();
 }
 /* ---------- Filtering / sorting / cards ---------- */
