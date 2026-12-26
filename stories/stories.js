@@ -4,10 +4,13 @@
 (function(){
 "use strict";
 var items=(window.ALD_STORIES||[]).slice();
+/* 9.22 Latest first: data order = order added (new robot stories are
+   appended last), so higher _seq = newer and rises to the top. */
+items.forEach(function(it,i){it._seq=i;});
 var grid=document.getElementById('grid'),q=document.getElementById('q'),
     sortSel=document.getElementById('sort'),countEl=document.getElementById('count'),
     loadBtn=document.getElementById('load-more');
-var state={f:'all',era:null,sort:'featured',shown:12};
+var state={f:'all',era:null,sort:'latest',shown:12};
 var currentList=[],currentIdx=-1,currentSlug=null;
 
 function $(id){return document.getElementById(id);}
@@ -262,7 +265,8 @@ function filtered(){
   if(words.length)list.sort(function(a,b){
     var sa=scored.filter(function(x){return x.it===a;})[0].score,
         sb=scored.filter(function(x){return x.it===b;})[0].score;
-    return sb-sa||a.title.localeCompare(b.title);});
+    return sb-sa||(b._seq||0)-(a._seq||0);});
+  else if(state.sort==='latest')list.sort(function(a,b){return (b._seq||0)-(a._seq||0);});
   else if(state.sort==='oldest')list.sort(function(a,b){return a.year-b.year;});
   else if(state.sort==='newest')list.sort(function(a,b){return b.year-a.year;});
   else if(state.sort==='az')list.sort(function(a,b){return a.title.localeCompare(b.title);});
@@ -587,6 +591,7 @@ window.addEventListener('popstate',function(){
 document.addEventListener('ald-stories-approved',function(e){
   var fresh=(e.detail||[]).filter(function(it){return !bySlug(it.slug);});
   if(!fresh.length)return;
+  fresh.forEach(function(it){it._seq=100000+(Date.parse(it.added||'')||Date.now())/1000;});
   items=fresh.concat(items);
   renderFeatured();render();renderStay();
   var slug=new URLSearchParams(location.search).get('story');

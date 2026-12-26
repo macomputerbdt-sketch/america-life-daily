@@ -31,7 +31,7 @@ if(READY){
       return {slug:'reader-'+r.id,community:true,type:'story',
         category:r.category==='Other'?'Kindness':r.category,
         title:r.title,when:fmtDate(r.reviewed_at),
-        year:new Date(r.reviewed_at).getFullYear(),
+        year:new Date(r.reviewed_at).getFullYear(),added:r.reviewed_at,
         summary:excerpt(r.body),body:r.body,author:r.author_name,
         image:r.photo_data||null,imageAlt:r.title,
         imageCredit:r.author_name,source:r.source_url||null};
