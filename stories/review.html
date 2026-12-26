@@ -78,8 +78,14 @@
       <span class="btns"><button type="button" class="refresh" id="admin-refresh">↻ Refresh</button>
       <button type="button" class="logout" id="admin-logout">Logout</button></span></div>
     <p id="robot-home-count" style="font-weight:800;text-align:center;margin:10px 0">🤖 Robot today: … post</p>
+    <div class="visitor-tiles" aria-label="Stories posted counts">
+      <div class="visitor-tile today"><span class="vnum" id="posted-today">…</span><span class="vlabel">📖 Stories posted today</span></div>
+      <div class="visitor-tile yesterday"><span class="vnum" id="posted-month">…</span><span class="vlabel">📅 Posted this month</span></div>
+      <div class="visitor-tile total"><span class="vnum" id="posted-lifetime">…</span><span class="vlabel">📚 Lifetime total stories</span></div>
+    </div>
     <div class="admin-tabs" id="folder-tabs" role="tablist" aria-label="Stories admin folders">
-      <button type="button" class="admin-tab" data-folder="pending">⏳ Waiting for Review<span class="count" id="count-pending">0</span></button>
+      <button type="button" class="admin-tab" data-folder="pending">⏳ Pending<span class="count" id="count-pending">0</span></button>
+      <button type="button" class="admin-tab" data-folder="hold" style="background:linear-gradient(135deg,#b45309,#92400e);color:#fff;border-color:#b45309">✋ Hold<span class="count" id="count-hold">0</span></button>
       <button type="button" class="admin-tab" data-folder="approved">✅ Approved<span class="count" id="count-approved">0</span></button>
       <button type="button" class="admin-tab" data-folder="rejected">✕ Rejected<span class="count" id="count-rejected">0</span></button>
       <button type="button" class="admin-tab admins" data-folder="admins" id="tab-admins">👥 Review Admins<span class="count" id="count-admins">…</span></button>
@@ -91,7 +97,10 @@
     </div>
     <section class="admin-section" data-section="pending" hidden>
       <button type="button" class="back-folders">← All Admin Folders</button>
-      <h2>⏳ Waiting for Review</h2><div id="review-list"></div></section>
+      <h2>⏳ Pending Stories</h2><p>New submissions waiting for robot/owner review.</p><div id="review-list"></div></section>
+    <section class="admin-section" data-section="hold" hidden>
+      <button type="button" class="back-folders">← All Admin Folders</button>
+      <h2>✋ Hold — Robot Unsure</h2><p>Robot could not decide these. Owner/admin: check, then Approve or Reject with a reason.</p><div id="hold-list"></div></section>
     <section class="admin-section" data-section="approved" hidden>
       <button type="button" class="back-folders">← All Admin Folders</button>
       <h2>✅ Approved Stories</h2><div id="approved-list"></div></section>
@@ -126,9 +135,9 @@
       <button type="button" class="back-folders">← All Admin Folders</button>
       <h2>📖 All Stories</h2>
       <div class="visitor-tiles">
-        <div class="visitor-tile total"><span class="vnum" id="all-builtin">25</span><span class="vlabel">Built-in stories + history</span></div>
+        <div class="visitor-tile total"><span class="vnum" id="all-builtin">…</span><span class="vlabel">Built-in stories + history</span></div>
         <div class="visitor-tile today"><span class="vnum" id="all-approved">0</span><span class="vlabel">Approved reader stories</span></div>
-        <div class="visitor-tile yesterday"><span class="vnum" id="all-total">25</span><span class="vlabel">Total on Stories</span></div>
+        <div class="visitor-tile yesterday"><span class="vnum" id="all-total">…</span><span class="vlabel">Total on Stories</span></div>
       </div>
       <p>Owner can delete any post here (confirm first). Review admins cannot delete.</p><div id="all-list"></div><p><a href="/stories/">Open Stories site →</a></p></section>
     <section class="admin-section" data-section="messages" hidden>
@@ -181,8 +190,8 @@
   <p><a href="/stories/">← Back to Stories</a></p>
 </main>
 <script src="/stories/submit-config.js?v=9.16"></script>
-<script src="/stories/data.js?v=9.45"></script>
-<script src="/stories/review.js?v=9.45"></script>
+<script src="/stories/data.js?v=9.54"></script>
+<script src="/stories/review.js?v=9.54"></script>
 <script src="/stories/robot.js?v=9.19"></script>
 <script>
 (function(){var V=[["9.26","One-click batch push + Versions list"],["9.25","Reading-time (min read) removed"],["9.24","Hero box compact"],["9.23","Photos small first, tap enlarge"],["9.22","Latest stories first"],["9.21","Islamic Corner + instant search"],["9.19","Byline Staff"],["9.18","Robot first 5 scientist stories"]];

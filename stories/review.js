@@ -54,6 +54,13 @@ function robotCounts(data){
   var at=cnt(appr,function(x){var d=x.reviewed_at||x.created_at;return d&&riyadhDay(new Date(d))===today;});
   if($('approved-today'))$('approved-today').textContent=at;
   if($('approved-total'))$('approved-total').textContent=appr.length;
+  var allBuilt=window.ALD_STORIES||[];
+  var postedToday=cnt(allBuilt,function(x){return x.published===today;})+at;
+  var postedMonth=cnt(allBuilt,function(x){return x.published&&x.published.slice(0,7)===today.slice(0,7);})
+    +cnt(appr,function(x){var d=x.reviewed_at||x.created_at;return d&&riyadhDay(new Date(d)).slice(0,7)===today.slice(0,7);});
+  if($('posted-today'))$('posted-today').textContent=postedToday;
+  if($('posted-month'))$('posted-month').textContent=postedMonth;
+  if($('posted-lifetime'))$('posted-lifetime').textContent=allBuilt.length+appr.length;
   if($('robot-home-count'))$('robot-home-count').textContent='🤖 Robot today: '+t+' post · ✅ Approved today: '+at;
   var box=$('robot-by-date');if(box){box.textContent='';
     var by={};staff.forEach(function(x){if(x.published)by[x.published]=(by[x.published]||0)+1;});
@@ -63,14 +70,15 @@ function robotCounts(data){
 function render(data){
   robotCounts(data);
   $('count-pending').textContent=data.items.length;
+  if($('count-hold'))$('count-hold').textContent=(data.hold||[]).length;
   $('count-approved').textContent=(data.approved||[]).length;
   $('count-rejected').textContent=(data.rejected||[]).length;
   $('all-approved').textContent=(data.approved||[]).length;
   $('all-total').textContent=25+(data.approved||[]).length;
   $('count-allstories').textContent=25+(data.approved||[]).length;
-  var list=$('review-list');list.textContent='';
-  if(!data.items.length)list.appendChild(el('p','🎉 No stories waiting. All clear!'));
-  data.items.forEach(function(s){
+  function queue(listId,rows,emptyText){var list=$(listId);if(!list)return;list.textContent='';
+  if(!rows.length)list.appendChild(el('p',emptyText));
+  rows.forEach(function(s){
     var c=el('article',null,'review-card');
     c.appendChild(el('h3',s.title));
     var dup=dupOf(s,(data.approved||[]).concat(data.items||[]).concat(window.ALD_STORIES||[]));
@@ -98,7 +106,9 @@ function render(data){
           rpc('ald_stories_admin_delete',{p_password:pw,p_id:s.id}).then(load).catch(function(e){alert(e.message||'Failed');});});
       act.appendChild(del2);}
     c.appendChild(act);list.appendChild(c);
-  });
+  });}
+  queue('review-list',data.items,'🎉 No pending stories. All clear!');
+  queue('hold-list',data.hold||[],'🎉 Nothing on hold. Robot is sure about everything so far.');
   function simple(id,head,rows,extra){
     var box=$(id);box.textContent='';
     if(!rows.length)box.appendChild(el('p',extra?'No rejected stories. All clear!':'No approved reader stories yet.'));
@@ -137,6 +147,18 @@ function render(data){
               .then(function(r){if(r&&r.ok){c.remove();alert('Deleted.');}
                 else alert(errText(r,'Delete setup pending: run stories-delete-setup.sql in Stories Supabase.'));})
               .catch(function(e){alert('Delete setup pending: run stories-delete-setup.sql in Stories Supabase. ('+(e.message||'')+')');});});
+        act.appendChild(del);c.appendChild(act);}
+      box.appendChild(c);});
+    (data.approved||[]).forEach(function(s){var c=el('article',null,'review-card');
+      c.appendChild(el('b',s.title));
+      c.appendChild(el('p','Approved reader story · by '+s.author_name));
+      if(role==='owner'){var act=el('div',null,'review-actions');
+        var del=el('button','🗑 Delete post','btn-delete');
+        del.addEventListener('click',function(){
+          if(confirm('Delete this post from Stories? Readers will no longer see it.'))
+            rpc('ald_stories_admin_delete',{p_password:pw,p_id:s.id})
+              .then(function(r){if(r&&r.ok){c.remove();load();}else alert(errText(r,'Failed'));})
+              .catch(function(e){alert(e.message||'Failed');});});
         act.appendChild(del);c.appendChild(act);}
       box.appendChild(c);});
   })();
