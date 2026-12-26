@@ -8,10 +8,11 @@
    fallback. New worker versions skipWaiting + clients.claim, so they
    take over in the background with no forced reload / scroll loss
    (see ald-stories-update.js, mirrored from the newspaper method). */
-var VERSION = 'ald-stories-v9.91.1';
+var VERSION = 'ald-stories-v9.91.2';
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var IMAGES = 'ald-stories-images-v1'; // story photos survive updates
+var SIGNED = 'ald-signed-in-v1'; // 9.91.2 Google sign-in flag: NEVER delete on update
 
 /* 9.63 light offline cache: precache only core (~250KB: page, CSS, JS,
    data.js with all story text). Photos cache as reader views them
@@ -41,7 +42,7 @@ self.addEventListener('activate', function(e) {
   e.waitUntil(caches.keys().then(function(keys) {
     return Promise.all(keys.map(function(k) {
       var ours = k.indexOf('ald-stories-') === 0;
-      return (ours && k !== PAGES && k !== STATIC && k !== IMAGES)
+      return (ours && k !== PAGES && k !== STATIC && k !== IMAGES && k !== SIGNED)
         ? caches.delete(k) : null;
     }));
   }).then(function() { return self.clients.claim(); }));

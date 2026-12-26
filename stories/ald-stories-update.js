@@ -44,6 +44,7 @@
     caches.keys().then(function(keys){
       return Promise.all(keys.map(function(k){
         if(k.indexOf('ald-stories-')===0)return null;
+        if(k==='ald-signed-in-v1')return null; /* 9.91.2 sign-in flag survives updates */
         return caches.open(k).then(function(c){
           return c.keys().then(function(reqs){
             return Promise.all(reqs.map(function(r){

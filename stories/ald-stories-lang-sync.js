@@ -96,20 +96,37 @@ window.addEventListener('storage',function(e){
 (function(){try{
   if(/\/stories\/admin/.test(location.pathname))return;
   var KEYS=['ald-signed-in','ald-signed-v12','ald-gonetap-done','ald-gonetap-done2','ald-gmail-stored-v1'];
+  /* 9.91.2 remembered after updates (Tanvir): sign-in flag is kept in
+     THREE places so a site/SW update can never ask again — shared
+     localStorage keys + shared cookie (Path=/, both sites) + a marker
+     in a dedicated Cache Storage bucket that is NOT versioned and is
+     explicitly preserved by sw.js activate + ald-stories-update.js
+     purge. If any one survives, the others are restored from it. */
+  var FLAG_CACHE='ald-signed-in-v1',FLAG_URL='/ald-signed-in';
   function signed(){try{
     if(/(?:^|; )ald_google_signed=1(?:;|$)/.test(document.cookie))return true;
     return KEYS.some(function(k){return !!localStorage.getItem(k);})||
       !!localStorage.getItem('ald-reader')||!!localStorage.getItem('ald-news-optin');
   }catch(e){return false;}}
   function markSigned(){try{
-    KEYS.forEach(function(k){localStorage.setItem(k,'1');});
+    KEYS.forEach(function(k){try{localStorage.setItem(k,'1');}catch(e){}});
     try{var r=JSON.parse(localStorage.getItem('ald-reader')||'null');
       if(r&&r.email)localStorage.setItem('ald-reader',JSON.stringify({name:r.name||''}));}catch(e){}
     document.cookie='ald_google_signed=1; Max-Age=34560000; Path=/; SameSite=Lax; Secure';
-    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+    if(window.caches&&caches.open)caches.open(FLAG_CACHE).then(function(c){
+      return c.put(FLAG_URL,new Response('1',{headers:{'Content-Type':'text/plain'}}));
+    }).catch(function(){});
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
   }catch(e){}}
   window.__aldSigned=signed;
   if(signed()){markSigned();return;}
+  /* Not in localStorage/cookie: check the persistent marker BEFORE
+     ever showing the card (e.g. browser cleared one store, or an
+     update purged caches). Card/GIS load below waits for this. */
+  var flagCheck=(window.caches&&caches.open)
+    ? caches.open(FLAG_CACHE).then(function(c){return c.match(FLAG_URL);})
+        .then(function(hit){return !!hit;}).catch(function(){return false;})
+    : Promise.resolve(false);
   /* Same session guard as News: closed/15s shown once per session,
      shared keys so closing on one site also rests it on the other. */
   try{
@@ -141,6 +158,7 @@ window.addEventListener('storage',function(e){
     if(shown||closed||signed())return;shown=true;box.hidden=false;
     try{if(!sessionStorage.getItem('ald-gonetap-ts'))sessionStorage.setItem('ald-gonetap-ts',String(Date.now()));}catch(e){}
     setInterval(function(){if(closed)return;
+      if(signed()){markSigned();hide();return;}
       if(!document.body.contains(box))document.body.appendChild(box);
       if(box.hidden)box.hidden=false;
       if(box.style.display==='none')box.style.display='';},500);
@@ -194,5 +212,14 @@ window.addEventListener('storage',function(e){
     sc.onload=init;sc.onerror=retry;document.head.appendChild(sc);}
   window.addEventListener('storage',function(e){
     if(KEYS.indexOf(e.key)>=0||e.key==='ald-reader'){if(signed()){markSigned();hide();}}});
-  load();
+  /* Wait for the persistent-marker check (max ~1.2s) before loading
+     Google/showing anything: remembered reader is never asked again. */
+  var started=false;
+  function start(){if(started)return;started=true;
+    if(signed()){markSigned();hide();return;}load();}
+  flagCheck.then(function(hit){
+    if(hit){markSigned();hide();started=true;return;}
+    start();
+  });
+  setTimeout(start,1200);
 }catch(e){}})();
