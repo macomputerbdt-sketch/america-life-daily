@@ -188,7 +188,7 @@
     var f=document.querySelector('footer'); if(!f)return false;
     var d=document.createElement('div');
     d.id='ald-version-bottom'; d.className='notranslate'; d.setAttribute('translate','no');
-    d.textContent='Version 89';
+    d.textContent='Version 90';
     d.style.cssText='text-align:center;font:12px Arial,sans-serif;opacity:.65;padding:10px 0 14px';
     f.appendChild(d); return true;
   }
@@ -235,4 +235,32 @@
   }
   place();
   var n=0,t=setInterval(function(){n++;if(place()&&n>10)clearInterval(t);if(n>40)clearInterval(t);},250);
+}catch(e){}})();
+
+
+/* Version 90 live: middle date+text back on mobile.
+   Bug: Version 87 mobile rule hid .topbar .wrap>span:nth-child(2);
+   after Version 89 that child is the whole center (date+tagline),
+   so the middle text vanished on phones. Override it. */
+(function(){try{
+  var st=document.createElement('style');
+  st.textContent=
+    '.topbar .wrap>.ald-topbar-center{display:flex!important;flex:1 1 auto;min-width:0;text-align:center;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}' +
+    '.topbar .ald-topbar-center>span{display:inline!important;white-space:normal}' +
+    '@media(max-width:640px){.topbar .wrap>span:nth-child(2){display:flex!important}.topbar .ald-topbar-center{font-size:12px;gap:6px}.topbar .ald-topbar-center>span{display:inline!important}}';
+  document.head.appendChild(st);
+  function place(){
+    var bar=document.querySelector('.topbar .wrap'); if(!bar)return false;
+    var center=bar.querySelector('.ald-topbar-center');
+    if(center&&!center.querySelector('#ald-today')){
+      var d=document.createElement('span');d.id='ald-today';
+      try{d.textContent=new Date().toLocaleDateString('en-GB',{year:'numeric',month:'long',day:'numeric'});}catch(e){d.textContent='';}
+      center.insertBefore(d,center.firstChild);
+    }
+    if(center&&center.children.length<2){
+      var t=document.createElement('span');t.textContent='Clear News for Everyday Decisions';center.appendChild(t);
+    }
+    return !!center;
+  }
+  place();var n=0,t=setInterval(function(){n++;if(place()&&n>10)clearInterval(t);if(n>40)clearInterval(t);},250);
 }catch(e){}})();
