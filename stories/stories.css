@@ -768,10 +768,13 @@ footer .foot-panel-empty{grid-column:1/-1;margin:0;padding:10px 12px;color:var(-
    through black-on-dark behind the photo. Lightbox is now FULLY
    OPAQUE and the enlarged photo is contain-fit whole on screen,
    never cropped. */
-dialog.ald-stories-lightbox{background:#030814!important;color:#fff!important}
+dialog.ald-stories-lightbox{background:#030814!important;color:#fff!important;padding:0!important}
 dialog.ald-stories-lightbox::backdrop{background:#030814!important}
-dialog.ald-stories-lightbox img{width:auto!important;height:auto!important;max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 120px)!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important}
-#r-body .ph.big img,.storypage .ph.big img{width:auto!important;height:auto!important;max-width:100%!important;max-height:85svh!important;aspect-ratio:auto!important;object-fit:contain!important}
+/* 9.91.13: enlarged photo TRULY full screen — fills whole viewport,
+   contain = whole photo visible, never cropped, biggest possible */
+dialog.ald-stories-lightbox img{width:100vw!important;height:100dvh!important;max-width:100vw!important;max-height:100dvh!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;border-radius:0!important}
+dialog.ald-stories-lightbox figcaption{background:rgba(3,8,20,.72);border-radius:10px;padding:6px 10px}
+#r-body .ph.big img,.storypage .ph.big img{width:100%!important;height:auto!important;max-width:100%!important;max-height:100dvh!important;aspect-ratio:auto!important;object-fit:contain!important}
 /* Normal mode follows page theme, explicitly paired bg+text */
 html[data-theme="dark"] #reader{background:#171208!important;color:#e5e7eb!important}
 html[data-theme="dark"] #reader h2,html[data-theme="dark"] #reader .related-head,html[data-theme="dark"] #reader .related b,html[data-theme="dark"] #reader .next-big b{color:#f3e2ac!important}
