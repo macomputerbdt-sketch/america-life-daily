@@ -3,20 +3,17 @@
 // revalidate) so the phone shows saved data with no buffering, while new
 // community news still arrives live from Supabase on every visit.
 // Images/CSS/JS = cache-first + background refresh. Admin/submit = fresh.
-var VERSION = 'ald-v309'; // Version 81: Google translate button spins, never disappears // Stories Version 2 live: entry choice
+var VERSION = 'ald-v310'; // Version 82 live: cache light — smaller shell, fewer warmed stories/photos, old caches deleted
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var DATA = 'ald-data-v1'; // latest news list: survives updates
 var IMAGES = 'ald-images-v1'; // latest news photos: survives updates
-var MAX_NEWS = 30; // light: ~30 photos x ~60KB, phone never fills
+var MAX_NEWS = 12; // light: ~12 photos x ~60KB, phone never fills
 var SHELL = ['/', '/offline.html', '/manifest.webmanifest',
-  '/assets/style.css', '/assets/style.css?v=20261224-scroll37', '/assets/ald-translate.js?v=40.4', '/assets/ald-translate-lang.js?v=40.4', '/assets/ald-translate-community.js?v=40.4', '/assets/community.js?v=404', '/stories/ald-stories-translate.js?v=9.56', '/stories/ald-stories-lang-sync.js?v=9.56', '/assets/lang.js?v=404', '/favicon.svg', '/assets/ald-logo.svg',
+  '/assets/style.css?v=20261224-scroll37', '/assets/ald-translate.js?v=40.4', '/assets/ald-translate-lang.js?v=40.4', '/assets/ald-translate-community.js?v=40.4', '/assets/community.js?v=404', '/stories/ald-stories-translate.js?v=9.56', '/stories/ald-stories-lang-sync.js?v=9.56', '/assets/lang.js?v=404', '/favicon.svg', '/assets/ald-logo.svg',
   '/assets/icon-192.svg', '/assets/icon-512.svg',
-  '/categories/money-benefits.html', '/categories/jobs-immigration.html',
-  '/categories/weather-health.html', '/categories/consumer-alerts.html',
-  '/categories/top-headlines.html', '/categories/world.html',
-  '/community.html', '/all-news.html', '/search.html', '/submit.html', '/support.html', '/about.html',
-  '/share/latest.json', '/feed.xml', '/bn/', '/hi/', '/ar/'];
+  '/community.html', '/all-news.html', '/search.html',
+  '/share/latest.json'];
 function trimCache(name, max) {
   return caches.open(name).then(function(c) {
     return c.keys().then(function(keys) {
@@ -26,7 +23,7 @@ function trimCache(name, max) {
   }).catch(function() {});
 }
 function warmLatest() {
-  // Download light latest news to the phone: list + first 30 story
+  // Download light latest news to the phone: list + first 12 story
   // pages + their ~60KB photos, so the site opens fast/offline like
   // localhost after the first visit. No huge archive is downloaded.
   return fetch('/share/latest.json', {cache: 'no-store'}).then(function(res) {
@@ -47,7 +44,7 @@ function warmLatest() {
       return Promise.all(jobs);
     }));
   }).then(function() {
-    return Promise.all([trimCache(IMAGES, 60), trimCache(PAGES, 80)]);
+    return Promise.all([trimCache(IMAGES, 30), trimCache(PAGES, 40)]);
   }).catch(function() {});
 }
 self.addEventListener('install', function(e) {
@@ -59,12 +56,13 @@ self.addEventListener('install', function(e) {
 });
 self.addEventListener('activate', function(e) {
   e.waitUntil(caches.keys().then(function(keys) {
-    var prevPages = keys.filter(function(k) { return /-pages$/.test(k) && k !== PAGES; }).pop();
-    var prevStatic = keys.filter(function(k) { return /-static$/.test(k) && k !== STATIC; }).pop();
+    // Light: delete every old version cache, keep only current + data/images.
     return Promise.all(keys.map(function(k) {
-      return (k === STATIC || k === PAGES || k === DATA || k === IMAGES ||
-        k === prevPages || k === prevStatic) ? null : caches.delete(k);
-    }));
+      return (k === STATIC || k === PAGES || k === DATA || k === IMAGES)
+        ? null : caches.delete(k);
+    })).then(function() {
+      return Promise.all([trimCache(IMAGES, 30), trimCache(PAGES, 40)]);
+    });
   }).then(function() { return self.clients.claim(); }));
 });
 function put(cacheName, req, res) {
@@ -140,9 +138,9 @@ self.addEventListener('fetch', function(e) {
           if (res && res.status === 200) c.put(path, res.clone());
           return res;
         }).catch(function() { return hit; });
-        if (hit) { e.waitUntil(net.then(function() {
-          if (path === '/share/latest.json') return warmLatest();
-        }).catch(function() {})); return hit; }
+        // Light: refresh the list only; do not re-download story
+        // pages/photos on every visit (warmLatest runs on install).
+        if (hit) { e.waitUntil(net.catch(function() {})); return hit; }
         return net;
       });
     }));
@@ -152,7 +150,7 @@ self.addEventListener('fetch', function(e) {
     e.respondWith(caches.open(IMAGES).then(function(c) {
       return c.match(req, {ignoreSearch: true}).then(function(hit) {
         var net = fetch(req).then(function(res) {
-          if (res && res.status === 200) { c.put(req, res.clone()); trimCache(IMAGES, 60); }
+          if (res && res.status === 200) { c.put(req, res.clone()); trimCache(IMAGES, 30); }
           return res;
         }).catch(function() { return hit; });
         if (hit) { e.waitUntil(net.catch(function() {})); return hit; }
