@@ -12,8 +12,10 @@
 <meta property="og:url" content="https://americalifedaily.online/stories/si/">
 <link rel="manifest" href="/manifest.webmanifest">
 <script>(function(){try{var pref=localStorage.getItem('ald-theme-pref-v2');if(pref!=='dark'&&pref!=='light')pref='system';var mq=window.matchMedia('(prefers-color-scheme: dark)');function apply(){var dark=pref==='dark'||(pref==='system'&&mq.matches);var el=document.documentElement;el.setAttribute('data-theme',dark?'dark':'light');el.setAttribute('data-theme-pref',pref);el.style.colorScheme=dark?'dark':'light';}apply();if(mq.addEventListener)mq.addEventListener('change',apply);window.__aldSetTheme=function(p){pref=(p==='dark'||p==='light')?p:'system';try{if(pref==='system')localStorage.removeItem('ald-theme-pref-v2');else localStorage.setItem('ald-theme-pref-v2',pref);}catch(e){}apply();};}catch(e){}})();</script>
-<link rel="stylesheet" href="/stories/stories.css?v=7">
-<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=7">
+<script>(function(){try{if(localStorage.getItem('ald-stories-notif-on')==='1'||(window.Notification&&Notification.permission==='granted'))document.documentElement.classList.add('ald-notif-on');}catch(e){}})();</script>
+<link rel="stylesheet" href="/stories/stories.css?v=9.17">
+<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.17">
+<link rel="stylesheet" href="/stories/submit.css?v=9.17">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "සිංහල — Stories & World History | America Life Daily", "url": "https://americalifedaily.online/stories/si/", "description": "Heart-touching stories and great events from world history in Sinhala (සිංහල), in one calm place — separate from the news. Read, search, listen and save your favourites.", "inLanguage": "si", "isPartOf": {"@type": "WebSite", "name": "America Life Daily", "url": "https://americalifedaily.online/"}}</script>
 <link rel="alternate" hreflang="en" href="https://americalifedaily.online/stories/">
 <link rel="alternate" hreflang="bn" href="https://americalifedaily.online/stories/bn/">
@@ -229,7 +231,7 @@
 </header>
 <main>
   <section class="hero">
-    <span class="badge">STORIES — VERSION 7</span>
+    <span class="badge">STORIES — VERSION 9.17</span>
     <p class="kicker">Stories &amp; World History</p>
     <h1>Stories that stay with you</h1>
     <p>Heart-touching stories and great events from world history — in one calm place, separate from the news. Read, search and enjoy.</p>
@@ -243,10 +245,14 @@
       <button type="button" class="era" data-era="tales"><b>📖 Tales</b><small>timeless stories</small></button>
     </div>
   </section>
+  <div class="submit-wrap"><button type="button" class="submit-story-btn" id="submit-story-btn">✍️ Submit Your Story</button></div>
   <section class="featured" aria-label="Featured today">
     <article class="feature" id="story-of-day"></article>
     <article class="feature" id="on-this-day"></article>
   </section>
+  <section class="stay" id="continue-reading" aria-label="Continue reading" hidden></section>
+  <section class="stay" id="recommended" aria-label="Recommended for you"></section>
+  <section class="stay" id="collections" aria-label="Story collections"></section>
   <div class="tools">
     <input id="q" type="search" placeholder="🔍 Search stories and history…" aria-label="Search stories and history">
     <label class="sortwrap">Sort
@@ -299,17 +305,31 @@
       <li><a href="/stories/seed-keeper.html">The Seed Keeper&#x27;s Patience</a> <span>A garden story</span></li>
       <li><a href="/stories/lost-wallet.html">Mina and the Lost Wallet</a> <span>A school story</span></li>
       <li><a href="/stories/tortoise-and-river.html">The Tortoise and the Wide River</a> <span>A river story</span></li>
+      <li><a href="/stories/isaac-newton.html">Isaac Newton: The Apple and the Moon</a> <span>1643–1727</span></li>
+      <li><a href="/stories/albert-einstein.html">Albert Einstein: The Year Everything Changed</a> <span>1879–1955</span></li>
+      <li><a href="/stories/galileo-galilei.html">Galileo Galilei: The Man Who Looked Up</a> <span>1564–1642</span></li>
+      <li><a href="/stories/stephen-hawking.html">Stephen Hawking: A Brief History of Courage</a> <span>1942–2018</span></li>
+      <li><a href="/stories/nikola-tesla.html">Nikola Tesla: The Man Who Lit the World</a> <span>1856–1943</span></li>
     </ul>
     <p class="langlinks">🌐 <a href="/stories/bn/" hreflang="bn">বাংলা</a> · <a href="/stories/ar/" hreflang="ar">العربية</a> · <a href="/stories/hi/" hreflang="hi">हिन्दी</a> · <a href="/stories/ur/" hreflang="ur">اردو</a> · <a href="/stories/es/" hreflang="es">Español</a> · <a href="/stories/fr/" hreflang="fr">Français</a> · <a href="/stories/de/" hreflang="de">Deutsch</a> · <a href="/stories/ru/" hreflang="ru">Русский</a> · <a href="/stories/ja/" hreflang="ja">日本語</a> · <a href="/stories/ko/" hreflang="ko">한국어</a> · <a href="/stories/tr/" hreflang="tr">Türkçe</a> · <a href="/stories/id/" hreflang="id">Bahasa Indonesia</a> · <a href="/stories/zh-cn/" hreflang="zh-CN">中文</a></p>
   </section>
 <!--ALD-ALL-STORIES-END-->
+  <!-- Reader-first ads: very few, small, labelled, below content only.
+       Never popup/interstitial/autoplay/covering, never between paragraphs. -->
+  <aside class="ald-ad-slot" aria-label="Advertisement" style="max-width:468px;margin:26px auto 6px;padding:10px;border:1.5px dashed rgba(127,127,127,.4);border-radius:14px;text-align:center;opacity:.7">
+    <small style="letter-spacing:.12em;text-transform:uppercase;font-size:11px">Advertisement</small>
+    <div style="min-height:40px;display:flex;align-items:center;justify-content:center;font-size:13px">Small family-safe ad space — reading always comes first</div>
+  </aside>
 </main>
 <footer>
   <p>About this page: a calm corner of America Life Daily for heart-touching tales and true moments from world history, written in our own words.</p>
   <p><a class="backnews" href="/" data-ald-news="1">📰 Back to News</a></p>
-  <p>America Life Daily — Stories · Version 7</p>
+  <p><a href="/stories/privacy.html">Privacy</a> · <a href="/stories/contact.html">Contact</a> ·
+     <a href="/stories/support.html" style="display:inline-block;padding:8px 18px;border-radius:999px;background:#b3001b;color:#fff;font-weight:700;text-decoration:none">❤️ Donate</a> · <a href="/stories/support.html">Support</a></p>
+  <p>America Life Daily — Stories · Version 9.17</p>
 </footer>
 <dialog id="reader" aria-labelledby="r-title">
+  <div class="r-progress" aria-hidden="true"><span id="r-progress-bar"></span></div>
   <button class="close" id="r-close" aria-label="Close story">✕</button>
   <div class="when" id="r-when"></div>
   <h2 id="r-title"></h2>
@@ -322,15 +342,61 @@
     <button type="button" id="r-share">↗ Share</button>
   </div>
   <div id="r-body"></div>
+  <div id="r-end"></div>
   <div class="r-nav">
     <button type="button" id="r-prev">⬅ Previous</button>
     <button type="button" id="r-next">Next ➡</button>
   </div>
-  <h3 class="related-head">More like this</h3>
+  <h3 class="related-head">📚 Read another story</h3>
   <div class="related" id="r-related"></div>
 </dialog>
-<script src="/stories/data.js?v=3" defer></script>
-<script src="/stories/stories.js?v=7" defer></script>
-<script src="/stories/ald-stories-translate.js?v=7" defer></script>
+<dialog id="submit-dlg" aria-labelledby="submit-title">
+  <button class="close" id="submit-close" aria-label="Close">✕</button>
+  <div class="submit-inner">
+    <h2 id="submit-title">✍️ Submit Your Story</h2>
+    <p class="ss-intro">Share a heart-touching story or a true moment from history.
+    Your story appears on Stories after review — never straight away.</p>
+    <form id="submit-form">
+      <label class="ss-field">Story title
+        <input type="text" id="ss-title" maxlength="160" required></label>
+      <label class="ss-field">Category
+        <select id="ss-category">
+          <option>Kindness</option><option>Courage &amp; Heroes</option>
+          <option>Inventions &amp; Discovery</option><option>Great Lives</option>
+          <option>World Events</option><option>Other</option>
+        </select></label>
+      <label class="ss-field">Your story
+        <textarea id="ss-body" maxlength="20000" required
+          placeholder="Write in your own words…"></textarea>
+        <small>At least 200 characters. Own words only — copied text is rejected.</small></label>
+      <label class="ss-field">Your name or pen name
+        <input type="text" id="ss-author" maxlength="80" required></label>
+      <label class="ss-field">Email (optional, private — never published)
+        <input type="email" id="ss-email" maxlength="160"></label>
+      <label class="ss-field">Source link for history (optional)
+        <input type="url" id="ss-source" maxlength="500" placeholder="https://…"></label>
+      <label class="ss-field">Photo (optional)
+        <span class="ss-photo-box"><input type="file" id="ss-photo" accept="image/jpeg,image/png,image/webp">
+        <small id="ss-photo-note">Your photo is automatically shrunk to under 100 KB. Only use a photo you have the right to share.</small>
+        <img id="ss-preview" alt="Your photo preview" hidden></span></label>
+      <label class="ss-honey" aria-hidden="true">Website
+        <input type="text" id="ss-website" tabindex="-1" autocomplete="off"></label>
+      <p class="ss-rules">Original stories only, in your own words — no copied text,
+      no duplicates, no clickbait, no spam, nothing family-unsafe. Photos must be yours
+      or properly credited, with a trusted source link. By submitting you confirm the story
+      and photo are yours to share. We may edit lightly for length and clarity.
+      Copied stories/photos are rejected.</p>
+      <button type="submit" id="ss-send">Send story for review</button>
+      <p class="ss-msg" id="ss-msg" aria-live="polite"></p>
+    </form>
+  </div>
+</dialog>
+<script src="/stories/ald-stories-update.js?v=9.17" defer></script>
+<script src="/stories/data.js?v=9.17" defer></script>
+<script src="/stories/ald-stories-bell-autohide.js?v=9.17" defer></script>
+<script src="/stories/stories.js?v=9.17" defer></script>
+<script src="/stories/ald-stories-translate.js?v=9.17" defer></script>
+<script src="/stories/submit-config.js?v=9.17" defer></script>
+<script src="/stories/submit.js?v=9.17" defer></script>
 <script src="/stories/entry.js?v=2" defer></script>
-</body></html>
+<script src="/stories/ald-stories-visitor.js?v=9.17" defer></script><script src="/stories/supabase-config.js?v=62.1"></script><script src="/stories/ald-stories-visitor.js?v=62.1" defer></script></body></html>
