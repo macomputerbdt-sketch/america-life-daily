@@ -188,9 +188,51 @@
     var f=document.querySelector('footer'); if(!f)return false;
     var d=document.createElement('div');
     d.id='ald-version-bottom'; d.className='notranslate'; d.setAttribute('translate','no');
-    d.textContent='Version 88';
+    d.textContent='Version 89';
     d.style.cssText='text-align:center;font:12px Arial,sans-serif;opacity:.65;padding:10px 0 14px';
     f.appendChild(d); return true;
   }
   place(); var n=0,t=setInterval(function(){n++;if(place()||n>20)clearInterval(t);},250);
+}catch(e){}})();
+
+/* Version 89 live: two buttons on two sides, date+text middle.
+   Tanvir: brightness one side, translate other side like before,
+   date and tagline in the middle of the top date bar. */
+(function(){try{
+  var st=document.createElement('style');
+  st.textContent=
+    '.topbar .wrap{display:flex!important;direction:ltr;align-items:center;justify-content:space-between;flex-wrap:nowrap!important;gap:8px}' +
+    '.topbar .ald-topbar-center{flex:1 1 auto;min-width:0;text-align:center;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}' +
+    '.topbar .ald-topbar-center>span{white-space:normal}' +
+    '.topbar .ald-theme-btn{order:1;flex:none}' +
+    '.topbar .ald-lang{order:3;flex:none}' +
+    '.topbar .ald-lang-panel{right:0!important;left:auto!important}' +
+    '@media(max-width:640px){.topbar .wrap{justify-content:space-between!important}.topbar .ald-topbar-center{font-size:12px;gap:6px}.topbar .ald-topbar-center>span{display:inline!important}}';
+  document.head.appendChild(st);
+  function place(){
+    var bar=document.querySelector('.topbar .wrap');
+    if(!bar)return false;
+    var center=bar.querySelector('.ald-topbar-center');
+    if(!center){
+      center=document.createElement('span');center.className='ald-topbar-center';
+      var kids=[];
+      for(var i=0;i<bar.children.length;i++){
+        var c=bar.children[i];
+        if(!c.classList.contains('ald-topbar-tools')&&!c.classList.contains('ald-theme-btn')&&!c.classList.contains('ald-lang'))kids.push(c);
+      }
+      bar.insertBefore(center,bar.firstChild);
+      kids.forEach(function(c){center.appendChild(c);});
+    }
+    var theme=document.querySelector('.ald-theme-btn');
+    var lang=document.querySelector('.ald-lang');
+    if(theme&&theme.parentNode!==bar)bar.insertBefore(theme,bar.firstChild);
+    if(lang&&lang.parentNode!==bar)bar.appendChild(lang);
+    if(theme&&bar.firstChild!==theme)bar.insertBefore(theme,bar.firstChild);
+    if(lang&&bar.lastChild!==lang)bar.appendChild(lang);
+    var tools=bar.querySelector('.ald-topbar-tools');
+    if(tools&&!tools.children.length)tools.remove();
+    return !!(theme&&lang&&center.children.length);
+  }
+  place();
+  var n=0,t=setInterval(function(){n++;if(place()&&n>10)clearInterval(t);if(n>40)clearInterval(t);},250);
 }catch(e){}})();
