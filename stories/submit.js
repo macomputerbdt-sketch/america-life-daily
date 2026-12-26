@@ -46,10 +46,11 @@ if(READY){
 
 /* ---- Submit Story form ---- */
 var openBtn=$('submit-story-btn'),dlg=$('submit-dlg');
-if(!openBtn||!dlg)return;
+if(!dlg)return;
 var photoData=null;
-openBtn.addEventListener('click',function(){
-  if(dlg.showModal)dlg.showModal();notify();});
+function openSubmit(){try{if(dlg.showModal&&!dlg.open)dlg.showModal();}catch(e){}notify();}
+window.aldOpenSubmit=openSubmit;
+if(openBtn)openBtn.addEventListener('click',openSubmit);
 $('submit-close').addEventListener('click',function(){dlg.close();});
 dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close();});
 
