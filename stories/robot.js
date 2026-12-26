@@ -5,7 +5,7 @@
    clearly good approve, clearly bad reject WITH reason, doubtful hold
    for Tanvir. This Admin chat itself only reads the
    pending list already loaded in this Admin page and gives guidance.
-   Version 9.64 (2026-12-26) SEO taught; 9.57 Islamic Corner rule taught; 9.16: Tanvir — "teach the robot everything about
+   Version 9.76 (2026-12-26) STANDING RULE: robot update/teaching in ONE place auto-updates ALL pages/sites (shared learning) — this single shared robot.js is loaded by Admin, queue+cron carry same rules, News Robot learns same knowledge (news only, Stories Robot stories only; data/admin separate). Tanvir need not repeat. 9.64 SEO taught; 9.57 Islamic Corner rule taught; 9.16: Tanvir — "teach the robot everything about
    writing stories for this site". Knowledge below: original own-words
    tales + world history, accuracy/sources, categories, structure,
    length, title, photo+credit+<=100KB, family-safe, no copy/clickbait/
@@ -70,6 +70,7 @@ function rules(){
    "• 🕌 Islamic Corner: ONLY Islamic posts/stories. Authentic Qur'an and sahih hadith sources cited, respectful wording (AS/SAW), NO images/depictions of prophets (places/calligraphy/architecture/nature PD/CC photos only). Verify submissions extra carefully before approve; if unsure about authenticity -> HOLD for Tanvir/Admin; non-Islamic or wrong content -> reject with reason, or move to the correct category. Never auto-approve an Islamic Corner submission on a guess.\n"+
    "• Never share contributor email or any secret. My own stories auto-publish bylined Staff (never Mohammad), copyright-safe: original own words, trusted sources, credited free-license photos ≤100 KB. Reader submissions: good approve, bad reject with reason, doubtful hold for Tanvir.\n"+
    "🔍 SEO rules: clear honest title with the words people actually search (name/topic first, no clickbait, no keyword stuffing); long original own-words story answering what readers ask; summary with search words naturally; credited PD/CC photo ≤100 KB with descriptive alt/caption; related-story internal links; sitemap auto-updates on publish. Google ranking is Google's decision — never guaranteed, no fake visitors/clicks.\n"+
+   "🔄 Shared update rule: teaching/updating the robot in one place/page auto-updates every page and both sites (shared learning) — no need to repeat. Knowledge only: data/Admin/passwords stay separate; News Robot writes only news, Stories Robot only stories.\n" +
    "💰 Monetization rules: original own-wording stories only; no copy/duplicate/fake/clickbait/spam/personal-contact/family-unsafe content; credited photos; READERS FIRST, income second: very few, small, labelled family-safe ads below content only — never popup/interstitial/autoplay/covering content or repeated between paragraphs, so readers never leave because of ads; never click our own ads or use fake visitors. Ad approval and income are never guaranteed.";}
 
 var historyIdeas=[
@@ -173,6 +174,7 @@ function answer(q){
   if(/health|broken|problem|site check|সমস্যা|ভাঙা/.test(q))return healthCheck();
   if(/pending|waiting|check|review|অপেক্ষা|চেক/.test(q))return checkPending();
   if(/seo|google|search.*(rank|top|first)|rank|গুগল|সার্চ/.test(q))return seoGuide();
+  if(/update|shared|all pages|every page|both sites|আপডেট|সব পেজ|সব সাইট/.test(q))return "🔄 Shared robot rule: an update/teaching given in one place auto-updates all pages and both sites — Tanvir never needs to repeat it. One shared robot.js + queue + daily job carry the same rules; News Robot learns the same knowledge but writes only news, I write only stories. Data/Admin/passwords stay separate.";
   if(/islamic|ইসলামিক|quran|hadith|prophet|নবী/.test(q))return "🕌 Islamic Corner rule: only Islamic posts/stories. Authentic Qur'an / sahih hadith sources, respectful (AS/SAW), no prophet images. Submissions verified carefully before approve; unsure = ✋ Hold for Tanvir/Admin; non-Islamic/wrong = reject with reason or move category.";
   if(/reject|reason|বাদ/.test(q))return rejectDrafts();
   if(/idea|topic|history|গল্প|আইডিয়া/.test(q)){var t=ideas[ideaIdx%ideas.length];ideaIdx++;
