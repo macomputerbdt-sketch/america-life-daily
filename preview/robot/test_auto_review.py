@@ -292,6 +292,12 @@ check2("ALD STAFF found with two-source check can approve",
 assert R._is_duplicate(_cand, [{"title": "Other", "source_url": _cand["source_url"]}])
 assert not R._is_duplicate(_cand, APPROVED)
 print("PASS finder duplicate check vs known news")
+# Version 9.9.9: finder must attach a credited photo; mock Commons
+# offline and prove the submitted candidate carries photo + credit.
+_real_finder_photo = R.finder_photo
+R.finder_photo = lambda item, opener=None: (
+    "data:image/jpeg;base64,/9j/4AAQSkZJRg==",
+    "Photo: Test / Wikimedia Commons (CC BY 4.0).")
 _sent = []
 _feeds = [("BBC", "https://feeds.bbci.co.uk/news/world/rss.xml"),
           ("DW", "https://rss.dw.com/rdf/rss-en-world")]
@@ -304,7 +310,19 @@ _n = R.find_news(feeds=_feeds, known=[], live=True,
                  opener=lambda req: _rss if "bbci" in req.full_url else _dw,
                  submit=lambda c: _sent.append(c))
 assert _n == 1 and len(_sent) == 1 and _sent[0]["category"] == "weather-health"  # DB slug, not label (9.8)
-print("PASS finder submits corroborated story to Waiting only, capped")
+assert _sent[0]["photo_data"] and "Wikimedia Commons" in _sent[0]["story"]
+print("PASS finder submits corroborated story with credited photo, capped")
+# No credited photo = finder skips, never submits photo-less Staff news.
+R.finder_photo = lambda item, opener=None: (None, None)
+_sent2 = []
+assert R.find_news(feeds=_feeds, known=[], live=True,
+                   opener=lambda req: _rss if "bbci" in req.full_url else _dw,
+                   submit=lambda c: _sent2.append(c)) == 0 and not _sent2
+print("PASS finder without credited photo submits nothing")
+R.finder_photo = _real_finder_photo
+assert R.photo_problems({"name": "ALD STAFF"}, "Title", "Story text")
+assert R.photo_problems({"name": "Mojib"}, "Title", "Story text") is None
+print("PASS ALD STAFF photo-less held, contributor photo-less allowed")
 _n2 = R.find_news(feeds=_feeds, known=_sent, live=False,
                   opener=lambda req: _rss if "bbci" in req.full_url else _dw)
 assert _n2 == 0
@@ -569,9 +587,14 @@ assert len(_bad_seo) >= 30
 # --- Version 9.8 finder publish fix ---
 assert _cand["category"] in ("top-headlines","money-benefits","jobs-immigration","weather-health","consumer-alerts","world","others")
 print("PASS finder category is a database slug")
-_v,_r = R.judge({**_cand}, [], source_text="__FETCH__", corroboration=[])
+_v,_r = R.judge({**_cand, "has_photo": True,
+                 "story": _cand["story"] + " Photo: Test / Wikimedia Commons (CC BY 4.0)."},
+                [], source_text="__FETCH__", corroboration=[])
 assert _v == "approve", (_v,_r)
-print("PASS finder two-source brief approves without source-page fetch")
+print("PASS finder two-source brief with credited photo approves")
+_v,_r = R.judge({**_cand}, [], source_text="__FETCH__", corroboration=[])
+assert _v == "hold" and "no photo" in _r, (_v,_r)
+print("PASS finder brief without photo held, never published")
 _sens = {"title":"Five workers killed in mine blast","link":"https://www.bbc.com/news/mine","summary":"Five workers were killed in a mine explosion and officials confirmed deaths.","source_name":"BBC"}
 _sens2 = {"title":"Mine blast kills five workers","link":"https://www.dw.com/en/mine","summary":"An explosion at a mine killed five workers, authorities said.","source_name":"DW"}
 _sent2=[]

@@ -16,3 +16,9 @@ html[data-theme="dark"] #admin-robot.ald-robot-beautiful>div>div :is(b,strong,h2
 html[data-theme="dark"] #admin-robot.ald-robot-beautiful>div>div p{color:#dbeafe!important}
 #admin-robot.ald-robot-beautiful>div>div :is(input,select,textarea){background:#ffffff!important;color:#14213d!important}
 #admin-robot.ald-robot-beautiful>div>div :is(input,textarea)::placeholder{color:#64748b!important}
+/* Version 9.9.9 (Tanvir): shared-learning cards keep their light
+   yellow background in dark mode, so headings/body must stay dark
+   there too - white headings vanished on the pale card. */
+#ald-robot-shared-learning>div>div{background:#fffbeb!important}
+#ald-robot-shared-learning>div>div :is(b,strong){color:#78350f!important}
+#ald-robot-shared-learning>div>div p{color:#334155!important}

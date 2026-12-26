@@ -5,11 +5,11 @@
 (function(){
 "use strict";
 var RULES=[
- ["📚","Shared learning","Teaching the Stories Robot also teaches the News Robot, and teaching the News Robot also teaches the Stories Robot. New rules merge into both robots automatically."],
+ ["📚","Shared learning","Teaching Stories Staff also teaches ALD STAFF, and teaching ALD STAFF also teaches Stories Staff. New rules merge into both Staff automatically."],
  ["✅","What is shared","Rules and checks only: duplicate/copy guard, photo credit, monetization rules, SEO/sitemap watch, security watch, secret guard, and Hold/Reject-with-reason judgement."],
  ["🔒","What is never shared","Data and admin stay separate: no submissions, visitor counts, passwords, tokens, Supabase or GitHub access crosses between the two sites."],
- ["📰","News only here","The News Robot writes only news on the news site. It never writes stories, and shared learning alone never approves anything."],
- ["🗓️","Daily duties (Stories 9.85)","Every day the News Robot finds and publishes new verified news in its own words as ALD STAFF, without waiting for permission, and reviews submissions: clear good approves, clear bad rejects with a reason, doubtful or sensitive Holds."],
+ ["📰","News only here","The ALD STAFF writes only news on the news site. It never writes stories, and shared learning alone never approves anything."],
+ ["🗓️","Daily duties (Stories 9.85)","Every day the ALD STAFF finds and publishes new verified news in its own words as ALD STAFF, without waiting for permission, and reviews submissions: clear good approves, clear bad rejects with a reason, doubtful or sensitive Holds."],
  ["🩺","Health check (Stories 9.85)","Every run it checks for broken buttons, links and pages and reports problems in Admin instead of silently ignoring them."],
  ["🧬","Duplicate auto-check (Stories 9.85)","Before publishing or approving, same or similar title, body or core event is checked automatically: a repeat is not published (reject with reason or Hold); a genuine new development may approve when every other check passes."],
  ["🪶","Storage light, keep old (Stories 9.86)","Photos stay small (about 60-100 KB), plain-text data stays light, and all old news is kept forever — old content is never deleted just to save space."]
@@ -19,11 +19,11 @@ function render(){
  var box=document.getElementById("ald-robot-shared-learning");
  if(!box||box.getAttribute("data-done"))return;
  box.setAttribute("data-done","1");
- var html='<b>📚 Stories Robot shared learning merged — Version 97</b>'+
- '<p style="margin:4px 0 10px;color:#334155;line-height:1.6">One shared brain for rules, two separate sites. Teaching either robot teaches both; data, admin, Supabase and GitHub stay fully separate.</p>'+
+ var html='<b style="color:#78350f!important">📚 Stories Staff shared learning merged — Version 97</b>'+
+ '<p style="margin:4px 0 10px;color:#334155;line-height:1.6">One shared brain for rules, two separate sites. Teaching either Staff teaches both; data, admin, Supabase and GitHub stay fully separate.</p>'+
  '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">';
  RULES.forEach(function(r){
-  html+='<div style="border:1px solid #fde68a;border-radius:14px;padding:12px;background:#fffbeb"><b>'+r[0]+' '+r[1]+'</b><p style="margin:4px 0 0;color:#334155;line-height:1.55;font-size:14px">'+r[2]+'</p></div>';
+  html+='<div style="border:1px solid #fde68a;border-radius:14px;padding:12px;background:#fffbeb;color:#78350f"><b style="color:#78350f!important">'+r[0]+' '+r[1]+'</b><p style="margin:4px 0 0;color:#334155;line-height:1.55;font-size:14px">'+r[2]+'</p></div>';
  });
  box.innerHTML=html+"</div>";
 }

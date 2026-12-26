@@ -556,6 +556,11 @@ def photo_problems(sub, title, story, learning=None):
     if not has_photo:
         if re.search(r"\b(photo|image|picture)\s+(attached|above|below)\b", low):
             return "Story mentions a photo but none is attached"
+        # Version 9.9.9 (Tanvir): ALD STAFF finder news must NEVER
+        # publish without a credited photo. Contributors may still
+        # submit without one; Staff news holds until a photo is added.
+        if str(sub.get("name") or "").strip() == FINDER_NAME:
+            return "ALD STAFF news has no photo - credited photo required"
         return None
     if any(k in low for k in PHOTO_MISLEADING):
         return "Photo may be AI/file/screenshot/watermarked - human check needed"
@@ -1997,12 +2002,17 @@ def _staff_today_count(known):
             n += 1
     return n
 
+# Version 9.9.9: Commons search is AND-based, so long fallback
+# phrases ("city skyline street") return zero files. Simple
+# one/two-word fallbacks, tried in order, always labelled
+# "Representative photo" with credit.
 _PHOTO_FALLBACK = {
-    "Money & Benefits": "bank building city",
-    "Weather & Health": "storm clouds sky",
-    "Jobs & Immigration": "airport travellers queue",
-    "Consumer Alerts": "supermarket shopping aisle",
-    "World": "city skyline street",
+    "Money & Benefits": ["bank building", "city bank", "money"],
+    "Weather & Health": ["storm clouds", "rain clouds", "sky"],
+    "Jobs & Immigration": ["airport travellers", "airport queue",
+                           "airport"],
+    "Consumer Alerts": ["supermarket aisle", "supermarket", "shopping"],
+    "World": ["city skyline", "city street", "skyline"],
 }
 
 def _photo_queries(item):
@@ -2020,10 +2030,21 @@ def _photo_queries(item):
     if ent:
         queries.append(" ".join(ent[:3] + topic[:2]))
         queries.append(" ".join(ent[:2] + topic[:2]))
+        # 9.9.9: AND-search often returns 0 for long phrases
+        # (Beirut flights/protests). Narrower tries still require
+        # a title/description word match below, so relevance holds.
+        # Place+topic before place alone: "Australia" alone returned
+        # a random historical file for a social-media story.
+        for t in topic[:3]:
+            queries.append(ent[0] + " " + t)
         queries.append(" ".join(ent[:3]))
     if topic:
         queries.append(" ".join(topic[:3]))
         queries.append(" ".join(topic[:2]))
+    if ent:
+        queries.append(ent[0])
+        if len(ent) > 1:
+            queries.append(ent[1])
     seen, out = set(), []
     for q in queries:
         if len(q) > 3 and q.lower() not in seen:
@@ -2075,8 +2096,8 @@ def finder_photo(item, opener=None):
     # labelled representative category photo (never passed off as
     # the event itself), so a finder post is never photo-less.
     queries = [(q, False) for q in _photo_queries(item)]
-    queries.append((_PHOTO_FALLBACK.get(finder_category(item),
-                                        "city skyline street"), True))
+    queries += [(q, True) for q in _PHOTO_FALLBACK.get(
+        finder_category(item), ["city skyline", "skyline"])]
     for query, representative in queries:
         api = ("https://commons.wikimedia.org/w/api.php?action=query"
                "&format=json&generator=search&gsrnamespace=6&gsrlimit=12"
@@ -2126,7 +2147,12 @@ def finder_photo(item, opener=None):
             if not artist or any(k in artist.lower() for k in AGENCY_PHOTO):
                 continue
             thumb = info.get("thumburl") or info.get("url") or ""
-            if not thumb.startswith("https://upload.wikimedia.org/"):
+            # 9.9.9: Commons thumbs now come from thumb.wikimedia.org
+            # (Beirut photo was rejected by the old upload-only check,
+            # so the card published photo-less). Both are Wikimedia's
+            # own file hosts; anything else stays rejected.
+            if not thumb.startswith(("https://upload.wikimedia.org/",
+                                     "https://thumb.wikimedia.org/")):
                 continue
             try:
                 req = urllib.request.Request(thumb, headers={
