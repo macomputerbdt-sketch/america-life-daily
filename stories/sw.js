@@ -8,7 +8,7 @@
    fallback. New worker versions skipWaiting + clients.claim, so they
    take over in the background with no forced reload / scroll loss
    (see ald-stories-update.js, mirrored from the newspaper method). */
-var VERSION = 'ald-stories-v9.37';
+var VERSION = 'ald-stories-v9.38';
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var IMAGES = 'ald-stories-images-v1'; // story photos survive updates

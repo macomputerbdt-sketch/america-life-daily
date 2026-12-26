@@ -315,3 +315,9 @@ font[style*="background-color"]{background:none!important;box-shadow:none!import
 .hero-logo{display:flex;gap:4px;justify-content:center;margin:0 auto 7px}
 .hero-logo span{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;font:900 18px system-ui,sans-serif;color:#fff;background:#003d99;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 .hero-logo .l{background:#e8112d}
+
+/* 9.38: ALD logo + America Life Daily name together in hero box */
+.hero-brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 8px;flex-wrap:wrap}
+.hero-brand .hero-logo{margin:0}
+.hero-brand-name{font:800 19px Georgia,serif;color:var(--title);letter-spacing:.01em}
+@media(max-width:640px){.hero-brand-name{font-size:17px}.hero-logo span{width:30px;height:30px;font-size:16px}}
