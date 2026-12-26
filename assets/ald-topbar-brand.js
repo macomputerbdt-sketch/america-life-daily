@@ -188,7 +188,7 @@
     var f=document.querySelector('footer'); if(!f)return false;
     var d=document.createElement('div');
     d.id='ald-version-bottom'; d.className='notranslate'; d.setAttribute('translate','no');
-    d.textContent='Version 93';
+    d.textContent='Version 94';
     d.style.cssText='text-align:center;font:10px Arial,sans-serif;opacity:.55;padding:6px 0 10px';
     f.appendChild(d); return true;
   }
@@ -299,3 +299,33 @@
 }catch(e){}})();
 
 /* Version 93 live: instant update, no cache delay (sw.js netFirst). */
+
+/* Version 94 live: copyright at the very bottom, version beside it.
+   No separate version line below; small version sits on the same
+   copyright line, year still auto-updates. */
+(function(){try{
+  var line='© '+new Date().getFullYear()+' America Life Daily. All rights reserved.';
+  function place(){
+    var old=document.getElementById('ald-version-bottom');
+    if(old)old.remove();
+    var done=false;
+    document.querySelectorAll('.footer-bottom p,.copyright').forEach(function(e){
+      if(/America Life Daily/.test(e.textContent)&&/rights reserved/i.test(e.textContent)){
+        if(!e.querySelector('.ald-version-beside')){
+          e.textContent=line+' ';
+          var v=document.createElement('span');
+          v.className='ald-version-beside notranslate';v.setAttribute('translate','no');
+          v.textContent='· Version 94';
+          v.style.cssText='font-size:10px;opacity:.55;white-space:nowrap';
+          e.appendChild(v);
+        }
+        if(e.parentNode&&e.parentNode.classList.contains('footer-bottom')&&e.parentNode.lastElementChild!==e){
+          e.parentNode.appendChild(e);
+        }
+        done=true;
+      }
+    });
+    return done;
+  }
+  place();var n=0,t=setInterval(function(){n++;place();if(n>40)clearInterval(t);},250);
+}catch(e){}})();
