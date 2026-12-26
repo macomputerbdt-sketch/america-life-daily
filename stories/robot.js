@@ -5,7 +5,7 @@
    clearly good approve, clearly bad reject WITH reason, doubtful hold
    for Tanvir. This Admin chat itself only reads the
    pending list already loaded in this Admin page and gives guidance.
-   Version 9.57 (2026-12-26) Islamic Corner rule taught; 9.16: Tanvir — "teach the robot everything about
+   Version 9.64 (2026-12-26) SEO taught; 9.57 Islamic Corner rule taught; 9.16: Tanvir — "teach the robot everything about
    writing stories for this site". Knowledge below: original own-words
    tales + world history, accuracy/sources, categories, structure,
    length, title, photo+credit+<=100KB, family-safe, no copy/clickbait/
@@ -68,6 +68,7 @@ function rules(){
    "• Doubtful/sensitive/untrusted: leave waiting for the owner — never guess.\n"+
    "• 🕌 Islamic Corner: ONLY Islamic posts/stories. Authentic Qur'an and sahih hadith sources cited, respectful wording (AS/SAW), NO images/depictions of prophets (places/calligraphy/architecture/nature PD/CC photos only). Verify submissions extra carefully before approve; if unsure about authenticity -> HOLD for Tanvir/Admin; non-Islamic or wrong content -> reject with reason, or move to the correct category. Never auto-approve an Islamic Corner submission on a guess.\n"+
    "• Never share contributor email or any secret. My own stories auto-publish bylined Staff (never Mohammad), copyright-safe: original own words, trusted sources, credited free-license photos ≤100 KB. Reader submissions: good approve, bad reject with reason, doubtful hold for Tanvir.\n"+
+   "🔍 SEO rules: clear honest title with the words people actually search (name/topic first, no clickbait, no keyword stuffing); long original own-words story answering what readers ask; summary with search words naturally; credited PD/CC photo ≤100 KB with descriptive alt/caption; related-story internal links; sitemap auto-updates on publish. Google ranking is Google's decision — never guaranteed, no fake visitors/clicks.\n"+
    "💰 Monetization rules: original own-wording stories only; no copy/duplicate/fake/clickbait/spam/personal-contact/family-unsafe content; credited photos; READERS FIRST, income second: very few, small, labelled family-safe ads below content only — never popup/interstitial/autoplay/covering content or repeated between paragraphs, so readers never leave because of ads; never click our own ads or use fake visitors. Ad approval and income are never guaranteed.";}
 
 var historyIdeas=[
@@ -95,8 +96,9 @@ function writingGuide(){
    "9) No duplicates: check the story is not already on the site; same event only if it adds genuinely new information.\n"+
    "10) Flow: writer submits via ✍️ Submit Your Story (no password) → story waits in ⏳ Waiting for Review → owner/appointed admin Approves (publishes) or Rejects WITH a kind reason. My own stories auto-publish (Staff byline); reader stories: good approve, bad reject with reason, doubtful hold for Tanvir.\n"+
    "11) Language: write simple English; the site auto-translates by reader country and the 🌐 button. Avoid idioms/slang that translate badly; keep names/dates in plain form.\n"+
-   "13) 🕌 Islamic Corner ONLY Islamic stories: Qur'an/sahih hadith authentic sources cited, respectful, no prophet depiction images. Reader Islamic submissions are verified carefully; unsure = Hold, non-Islamic/wrong = reject with reason or move category.\n"+
-   "12) Monetization, readers first: original stories + credited photos keep AdSense/donations safe; very few small labelled ads below content, never popup/covering; never click our own ads, no fake visitors. Income is never guaranteed — readers leaving hurts more than any ad earns.";}
+   "12) 🕌 Islamic Corner ONLY Islamic stories: Qur'an/sahih hadith authentic sources cited, respectful, no prophet depiction images. Reader Islamic submissions are verified carefully; unsure = Hold, non-Islamic/wrong = reject with reason or move category.\n"+
+   "13) 🔍 SEO (Google): title = the words people search (person/topic name first, clear + honest, no clickbait, no keyword stuffing); first paragraph answers who/what/why in plain words; long original story (longer is better, ~1,200+ words for robot stories) with natural search words in headings/summary, never repeated unnaturally; descriptive photo alt text + caption + credit; link 2-3 related stories on this site; generator auto-updates sitemap + story page meta/OG/JSON-LD on publish — always rerun it. Ranking is Google's decision, never guaranteed; no fake visitors, no bought clicks, no copied text.\n"+
+   "14) Monetization, readers first: original stories + credited photos keep AdSense/donations safe; very few small labelled ads below content, never popup/covering; never click our own ads, no fake visitors. Income is never guaranteed — readers leaving hurts more than any ad earns.";}
 function outline(topic){
   topic=(topic||"").replace(/^(write|draft|outline|story about|about)\s+/i,"").trim();
   var t=topic||"your topic (type: outline <topic>)";
@@ -136,6 +138,16 @@ function historyIdea(){
   var t=historyIdeas[histIdx%historyIdeas.length];histIdx++;
   return "🏛️ History story idea: "+t+"\nCheck names/dates in a trusted source, write in your own words, add a credited PD/CC photo (≤100 KB) + source link, then submit for review.";}
 
+
+function seoGuide(){
+  return "🔍 SEO — how I write so Google can find the story:\n"+
+   "• Title: clear + honest, with the words people actually search — person/topic name first (e.g. “Isaac Newton: The Apple and the Moon”). No clickbait, no keyword stuffing.\n"+
+   "• Summary + first paragraph: answer who / what / why in plain words, search words used naturally.\n"+
+   "• Long original story in my own words (longer is better); short paragraphs, simple English for translation. Never copy.\n"+
+   "• Photo: matching PD/CC photo ≤100 KB, descriptive alt text + caption + credit (photographer · licence · source).\n"+
+   "• Related links: link 2–3 related stories already on this site so readers and Google find more.\n"+
+   "• Sitemap: auto-updates when a story publishes (generator rerun) with meta/OG/JSON-LD on the story page.\n"+
+   "• Honest limit: Google ranking is Google's decision — position is NEVER guaranteed. No fake visitors, no bought clicks, no spam links.";}
 function answer(q){
   var raw=q||""; q=raw.toLowerCase();
   if(/check( my)? draft|draft check|খসড়া/.test(q))return checkDraft(raw);
@@ -143,6 +155,7 @@ function answer(q){
   if(/writing guide|how to write|teach|শিখ/.test(q))return writingGuide();
   if(/history idea|history stor|ইতিহাস/.test(q))return historyIdea();
   if(/pending|waiting|check|review|অপেক্ষা|চেক/.test(q))return checkPending();
+  if(/seo|google|search.*(rank|top|first)|rank|গুগল|সার্চ/.test(q))return seoGuide();
   if(/islamic|ইসলামিক|quran|hadith|prophet|নবী/.test(q))return "🕌 Islamic Corner rule: only Islamic posts/stories. Authentic Qur'an / sahih hadith sources, respectful (AS/SAW), no prophet images. Submissions verified carefully before approve; unsure = ✋ Hold for Tanvir/Admin; non-Islamic/wrong = reject with reason or move category.";
   if(/reject|reason|বাদ/.test(q))return rejectDrafts();
   if(/idea|topic|history|গল্প|আইডিয়া/.test(q)){var t=ideas[ideaIdx%ideas.length];ideaIdx++;
@@ -150,7 +163,7 @@ function answer(q){
   if(/rule|নিয়ম/.test(q))return rules();
   if(/approve|publish/.test(q))return "Robot review runs continuously: clearly good stories approve, clearly bad reject with a reason, doubtful/sensitive hold for Tanvir. My own stories auto-publish bylined Staff.";
   if(/password|secret|email/.test(q))return "🔐 I never see or share passwords, secrets or contributor emails.";
-  return "🤖 I am the Stories Robot — a browser-only helper in this Admin (no server AI; I cannot browse or verify facts live). Ask me: “how to write”, “outline <topic>”, “check draft: …”, “history idea”, “check pending”, “rejection reasons”, or “rules”.";}
+  return "🤖 I am the Stories Robot — a browser-only helper in this Admin (no server AI; I cannot browse or verify facts live). Ask me: “how to write”, “SEO”, “outline <topic>”, “check draft: …”, “history idea”, “check pending”, “rejection reasons”, or “rules”.";}
 function bind(){
   if(!$('robot-chat')||$('robot-chat').dataset.ready)return;
   $('robot-chat').dataset.ready="1";
