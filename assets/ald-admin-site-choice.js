@@ -1,4 +1,4 @@
-/* Version 71.1 live (Tanvir): Choose Admin shows compact Today + Month + Lifetime
+/* Version 71.2 live (Tanvir): Choose Admin shows compact Today + Month + Lifetime
    views beside Newspaper and Stories. News counts come only from the
    Newspaper database; Stories counts only from the Stories database.
    Version 61: after Admin password login, two buttons —
@@ -26,14 +26,14 @@ function cachedViews(id){try{var j=JSON.parse(localStorage.getItem("ald-choose-v
 function paintViews(id,j){
  if(j){try{localStorage.setItem("ald-choose-views-"+id,JSON.stringify(j));}catch(e){}}
  var e=document.getElementById(id);if(!e)return;
- function v(k){if(!j)return "—";var a={today:["today","today_views","today_visitors"],month:["month","month_views","month_visitors"],total:["total","total_views","total_visitors"]}[k]||[k];for(var i=0;i<a.length;i++)if(j[a[i]]!=null)return j[a[i]];return "—";}
+ function v(k){if(!j)return "—";var a={today:["today","today_views","today_visitors"],month:["month","month_views","month_visitors","total_views","total"],total:["total","total_views","total_visitors"]}[k]||[k];for(var i=0;i<a.length;i++)if(j[a[i]]!=null)return j[a[i]];return "—";}
  e.textContent="";
  [["👁 Today ",v("today")],["Month ",v("month")],["Lifetime ",v("total")]].forEach(function(x){
   var m=document.createElement("span");m.textContent=x[0]+x[1];e.appendChild(m);
  });
 }
 function rpcViews(url,key,fn,pw){
- return fetch(url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":key,"Authorization":"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({p_password:pw})})
+ return fetch(url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":key,"Authorization":"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({pass:pw})})
  .then(function(r){if(!r.ok)throw 0;return r.json();});
 }
 function refreshViews(){

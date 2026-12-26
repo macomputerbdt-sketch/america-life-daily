@@ -24,7 +24,7 @@ function refresh(){cap();items();var CFG=window.ALD_STORIES_SUPABASE||{};
   if(n0)n0.textContent="Stories visitor counting is being activated in its own separate database — counts will appear here. News visitors are never mixed into this count.";
   return;}
  if(busy||!pw)return;busy=true;
- fetch(CFG.url+"/rest/v1/rpc/ald_admin_stories_counts",{method:"POST",headers:{"apikey":CFG.publishableKey,"Authorization":"Bearer "+CFG.publishableKey,"Content-Type":"application/json"},body:JSON.stringify({p_password:pw})})
+ fetch(CFG.url+"/rest/v1/rpc/ald_admin_stories_counts",{method:"POST",headers:{"apikey":CFG.publishableKey,"Authorization":"Bearer "+CFG.publishableKey,"Content-Type":"application/json"},body:JSON.stringify({pass:pw})})
  .then(function(r){if(!r.ok)throw 0;return r.json();})
  .then(function(j){set("stories-today",j.today);set("stories-yesterday",j.yesterday);set("stories-month",j.month);set("stories-total",j.total);
    set("count-stories","Today "+(j.today==null?"0":j.today));countries(j.countries_total);})
