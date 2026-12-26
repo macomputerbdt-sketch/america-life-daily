@@ -380,3 +380,14 @@ footer .copyright{font-size:12.5px;margin:2px auto 0}
 .browse-box .stay{margin-top:8px}
 .browse-box .tools{margin-top:16px}
 .count{margin-top:16px}
+
+/* 9.59 Islamic Corner view: only Islamic stories visible */
+body.islamic-view .hero,body.islamic-view .submit-wrap,body.islamic-view .featured,
+body.islamic-view #continue-reading,body.islamic-view #recommended,
+body.islamic-view .allstories,body.islamic-view .browse-box,body.islamic-view .ald-ad-slot,body.islamic-view .islamic-corner{display:none!important}
+.filter-heading{margin:20px 0 4px;padding:20px 16px 16px;border-radius:22px;border:2px solid #c9a227;
+ background:linear-gradient(160deg,#06392b,#0a5c43 55%,#073324);color:#fdf6dd;text-align:center}
+.filter-heading h2{font-family:Georgia,serif;font-size:32px;margin:0 0 4px;color:#f5d67b}
+.filter-heading p{margin:0 0 13px;color:#e8f3e4}
+.filter-heading .back-all{background:#c9a227;color:#17301f;border:0;border-radius:999px;
+ padding:10px 20px;font-weight:900;cursor:pointer;font-size:14.5px}

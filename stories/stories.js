@@ -354,7 +354,7 @@ function render(){
     e.textContent=state.f==='saved'?'No saved stories yet. Tap 🔖 Save on any story and it will wait for you here.':'No stories found. Try another word.';
     grid.appendChild(e);
   }
-  var _term=(q.value||'').trim();countEl.textContent=currentList.length?(_term?('🔍 '+currentList.length+' related '+(currentList.length===1?'story':'stories')+' for \u201c'+_term+'\u201d'):('Showing '+slice.length+' of '+currentList.length+' '+(currentList.length===1?'story':'stories'))):(_term?('🔍 No related stories for \u201c'+_term+'\u201d — clear search to see all.'):'');
+  var _term=(q.value||'').trim();countEl.textContent=(state.f==='Islamic Corner'&&!_term)?('🕌 Showing '+slice.length+' of '+currentList.length+' Islamic '+(currentList.length===1?'story':'stories')+' — only Islamic stories here.'):(currentList.length?(_term?('🔍 '+currentList.length+' related '+(currentList.length===1?'story':'stories')+' for \u201c'+_term+'\u201d'):('Showing '+slice.length+' of '+currentList.length+' '+(currentList.length===1?'story':'stories'))):(_term?('🔍 No related stories for \u201c'+_term+'\u201d — clear search to see all.'):''));
   loadBtn.hidden=currentList.length<=state.shown;
   notifyRendered();
 }
@@ -390,9 +390,28 @@ document.querySelectorAll('.chip').forEach(function(ch){
 });
 function setFilter(f){
   state.f=f;
+  /* 9.59 Islamic Corner view: ONLY Islamic stories. Clear any search/era
+     that could hide them; body class hides every non-Islamic section
+     (hero, featured, continue, recommended, All Stories list, browse box).
+     Heading + Back to All Stories stay clear at the top of the grid. */
+  var islamic=(f==='Islamic Corner');
+  if(islamic){q.value='';state.era=null;
+    document.querySelectorAll('.era').forEach(function(x){x.classList.remove('on');});}
+  document.body.classList.toggle('islamic-view',islamic);
+  var fh=$('filter-heading');if(fh)fh.hidden=!islamic;
   document.querySelectorAll('.chip').forEach(function(x){x.classList.toggle('on',x.dataset.f===f);});
   resetShown();
 }
+(function(){
+  var ba=$('back-all');
+  if(ba)ba.addEventListener('click',function(){setFilter('all');window.scrollTo({top:0,behavior:'smooth'});});
+  /* Direct entry: ?category=islamic-corner or #islamic-corner-only */
+  try{
+    var cat=new URLSearchParams(location.search).get('category');
+    if((cat&&cat.toLowerCase().indexOf('islamic')>=0)||location.hash==='#islamic-corner-only')
+      setFilter('Islamic Corner');
+  }catch(e){}
+})();
 document.querySelectorAll('.era').forEach(function(b){
   b.addEventListener('click',function(){
     state.era=state.era===b.dataset.era?null:b.dataset.era;
