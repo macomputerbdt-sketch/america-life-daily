@@ -516,3 +516,9 @@ html[data-theme="light"] .islamic-corner .ic-sub,html[data-theme="light"] .filte
 html[data-theme="light"] .ic-row{background:#ffffff;color:#111827;border-color:#d1d5db}
 html[data-theme="light"] .ic-row small{color:#4b5563}
 html[data-theme="light"] .ald-share.ald-share-end{background:#ffffff}
+
+/* 9.77 footer-bottom like News: copyright left, small version beside it (Tanvir) */
+footer .footer-bottom{border-top:1px solid var(--line,#e3d3ae);padding:14px 0 4px;display:flex;justify-content:space-between;align-items:baseline;gap:6px 24px;flex-wrap:wrap;width:min(620px,100%);font-size:13px;line-height:1.6;text-align:left}
+footer .footer-bottom p{margin:0}
+footer .foot-version small{font-size:11px;opacity:.75;white-space:nowrap}
+@media(max-width:560px){footer .footer-bottom{justify-content:center;text-align:center}}
