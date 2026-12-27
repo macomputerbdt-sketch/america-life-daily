@@ -454,7 +454,7 @@ print("PASS finder never re-uploads a held story")
 assert R.FINDER_NAME == "ALD STAFF" and R.ROBOT_NAME == "ALD STAFF"
 print("PASS finder uploads under name ALD STAFF, reviewer stays ALD STAFF")
 _src = open("auto_review.py").read()
-assert "def minute():" in _src and "find_news(known=list(known_rows)" in _src
+assert "def minute():" in _src and "find_news(" in _src and "known=list(known_rows)" in _src
 assert _src.index("def minute():") < _src.index("minute()", _src.index("while True:"))
 print("PASS immediate action: finder + review every minute, same minute")
 assert "ald_robot_power_check" in _src and "stopped by Admin" in _src
@@ -629,3 +629,58 @@ _hosts,_ = R.trusted_corroboration(
 assert not _hosts, _hosts
 print("PASS same publisher is one source, not corroboration")
 print("ALL PASS")
+
+# --- Version 9.9.12: photo credit visible + auto-repair duty ---
+assert R._photo_credit_of({"credit": "Photo: A / Wikimedia Commons (CC BY 2.0)."}) 
+assert R._photo_credit_of({"story": "Text. Representative photo: B / Wikimedia Commons (CC BY 2.0)."})
+assert R._photo_credit_of({"story": "No credit here"}) == ""
+print("PASS photo credit read from credit field and representative line")
+import json as _json, time as _time
+_today_utc = __import__("datetime").datetime.fromtimestamp(
+    _time.time() + 3 * 3600, __import__("datetime").timezone.utc).isoformat()
+def _light_fetch(posts):
+    def fetch(url):
+        if url.endswith("share/latest.json"):
+            return 200, _json.dumps({"posts": posts})
+        if url.endswith("sw.js"):
+            return 200, "var MAX_NEWS = 12; trimCache(PAGES, 40);"
+        return 200, "America Life Daily " + "x" * 100
+    return fetch
+_staff = {"id": "s1", "name": "ALD STAFF", "photo": "assets/share/s1.svg",
+          "source_url": "https://www.bbc.com/news/x",
+          "story": "Excerpt only, credit at story end is cut off here",
+          "credit": "Photo: Test / Wikimedia Commons (CC BY 4.0).",
+          "approved_at": _today_utc}
+assert R.check_site_light(fetch=_light_fetch([_staff])) == []
+print("PASS site-light: credited Staff news does not warn")
+_bad_staff = dict(_staff, credit="")
+assert any("missing photo, photo credit or source" in w
+           for w in R.check_site_light(fetch=_light_fetch([_bad_staff])))
+print("PASS site-light: credit-less Staff news warns")
+# auto-repair: transient broken page recovers on safe re-check
+_calls = {"n": 0}
+def _flaky(url):
+    if url.endswith("sitemap.xml"):
+        _calls["n"] += 1
+        if _calls["n"] == 1:
+            return 500, "err"
+        return 200, "<urlset>" + "".join(
+            f"<url><loc>https://americalifedaily.online/{i}</loc></url>"
+            for i in range(60)) + "<url><loc>https://americalifedaily.online/</loc></url></urlset>"
+    if url.endswith("feed.xml"):
+        return 200, "<rss></rss>"
+    if url.endswith("share/latest.json"):
+        return 200, _json.dumps({"posts": [_staff]})
+    if url.endswith("sw.js"):
+        return 200, "var MAX_NEWS = 12;"
+    return 200, "America Life Daily hreflang=\"en\" " + " ".join(
+        f'hreflang="{l}"' for l in R.SEO_LANGS + ["x-default"])
+_warn, _acts = R.auto_repair_watches(fetch=_flaky)
+assert any("recovered on safe re-check" in a for a in _acts), (_warn, _acts)
+print("PASS auto-repair: transient failure recovers on safe re-check")
+def _broken(url):
+    return 500, "err"
+_warn2, _acts2 = R.auto_repair_watches(fetch=_broken)
+assert _warn2 and all("reported for Mohammad" in w for w in _warn2)
+print("PASS auto-repair: real breakage reported, never claimed fixed")
+print("ALL PASS 9.9.12")

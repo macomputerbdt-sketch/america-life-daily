@@ -70,6 +70,22 @@ size, warning at 75/90/95%. It never deletes news itself - the existing
 one-time codes, API keys, seed phrases or executable download links are
 rejected/held.
 
+Site-light + auto-repair duty (9.9.11/9.9.12, Tanvir): ALD STAFF checks
+site weight every job (homepage/latest data light, Staff news never
+photo-less/credit-less/source-less, duplicates flagged, phone cache
+trimmed) and safely auto-fixes what is inside Staff scope: Waiting
+review retry every minute, Hold link-problem recheck (rotating normal
+mobile browser names, clean link, AMP, trusted corroboration),
+duplicate check before publish, finder finds a credited light photo
+before publish or skips, broken button/link/page + sitemap/feed/share
+sync detection with one safe re-check, safe-share skip/cooldown.
+It NEVER deletes old news/history, guess-approves sensitive/doubtful
+news, publishes photo-less/credit-less Staff news, spams share,
+reveals secrets, or changes live code/Admin settings/passwords/
+tokens/Translate/top bar/Stories. A code-level breakage it cannot
+safely fix is reported as a real problem for Mohammad/Tanvir, never
+silently ignored and never claimed fixed.
+
 Safe share ping (41.2): at most TWICE a day (separate GitHub schedule,
 never in the every-minute loop) the robot sends ONE ping with only the
 public site name, homepage URL and RSS feed - no personal data, no email,
@@ -886,7 +902,7 @@ def storage_warnings(stats=None, github_size_kb=None):
     if isinstance(stats, dict) and stats.get("limit_bytes"):
         pct = 100.0 * float(stats.get("db_bytes") or 0) / float(stats["limit_bytes"])
         if pct >= 95:
-            warnings.append(f"Supabase storage {pct:.1f}% - 95% one-old-per-new rule active")
+            warnings.append(f"Supabase storage {pct:.1f}% - REPORT to owner, never delete old news/history to save space")
         elif pct >= 90:
             warnings.append(f"Supabase storage {pct:.1f}% - nearly full")
         elif pct >= 75:
@@ -914,6 +930,120 @@ def check_storage():
         pass
     return storage_warnings(stats, github_kb)
 
+
+
+def _photo_credit_of(post):
+    """Visible credit text from latest.json credit field or story."""
+    credit = str((post or {}).get("credit") or "").strip()
+    if credit:
+        return credit
+    m = re.search(r"((?:Representative photo|Photo):[^\n]{3,160})",
+                  str((post or {}).get("story") or ""))
+    return m.group(1).strip() if m else ""
+
+def check_site_light(fetch=None):
+    """Daily site-light duty (9.9.11, fixed 9.9.12): weight, Staff
+    photo/source/credit, duplicates, phone-cache limits. Credit is
+    read from the latest.json credit field (story there is only a
+    220-char excerpt, so the credit at the story end was invisible
+    and every Staff story warned falsely). Warnings only."""
+    warnings = []
+    def get(url):
+        if fetch is not None:
+            return fetch(url)
+        req = urllib.request.Request(
+            url, headers={"User-Agent": "ALD STAFF (America Life Daily)"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.status, r.read(2_000_000).decode("utf-8", "ignore")
+    try:
+        status, home = get("https://americalifedaily.online/")
+        if status != 200:
+            warnings.append(f"site-light: homepage HTTP {status}")
+        elif len(home) > 400_000:
+            warnings.append(f"site-light: homepage heavy {len(home)//1024}KB")
+    except Exception:
+        warnings.append("site-light: homepage unreachable")
+    try:
+        status, body = get("https://americalifedaily.online/share/latest.json")
+        if status != 200:
+            warnings.append(f"site-light: latest.json HTTP {status}")
+        else:
+            if len(body) > 600_000:
+                warnings.append(f"site-light: latest.json heavy {len(body)//1024}KB")
+            posts = (json.loads(body) or {}).get("posts") or []
+            ids = [str(x.get("id")) for x in posts if isinstance(x, dict) and x.get("id")]
+            if len(ids) != len(set(ids)):
+                warnings.append("site-light: duplicate story entries in latest.json")
+            photos = [x.get("photo") for x in posts
+                      if isinstance(x, dict) and x.get("photo")]
+            if len(photos) != len(set(photos)):
+                warnings.append("site-light: duplicate photo files in latest.json")
+            # Staff day is Asia/Riyadh (UTC+3), not UTC.
+            today = datetime.fromtimestamp(
+                time.time() + 3 * 3600, timezone.utc).date().isoformat()
+            def _riyadh_day(x):
+                raw = str(x.get("approved_at") or x.get("created_at") or "")
+                try:
+                    when = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+                    if when.tzinfo is None:
+                        when = when.replace(tzinfo=timezone.utc)
+                    return datetime.fromtimestamp(
+                        when.timestamp() + 3 * 3600, timezone.utc).date().isoformat()
+                except Exception:
+                    return raw[:10]
+            bad = [x for x in posts if isinstance(x, dict)
+                   and x.get("name") == "ALD STAFF"
+                   and _riyadh_day(x) == today
+                   and (not x.get("photo") or not x.get("source_url")
+                        or not _photo_credit_of(x))]
+            if bad:
+                warnings.append(
+                    f"site-light: {len(bad)} ALD STAFF news today missing "
+                    "photo, photo credit or source")
+    except Exception:
+        warnings.append("site-light: latest.json unreachable/invalid")
+    try:
+        status, sw = get("https://americalifedaily.online/sw.js")
+        if status == 200:
+            m = re.search(r"MAX_NEWS\s*=\s*(\d+)", sw)
+            if m and int(m.group(1)) > 20:
+                warnings.append("site-light: phone news cache too large")
+            trims = [int(x) for x in re.findall(r"trimCache\(\w+,\s*(\d+)\)", sw)]
+            if trims and max(trims) > 60:
+                warnings.append("site-light: phone cache trim limit too large")
+    except Exception:
+        pass
+    return warnings
+
+def auto_repair_watches(learned_approved=(), fetch=None):
+    """Auto-repair duty (9.9.12): run every watch, safely re-check a
+    failing watch once (transient failures recover by themselves),
+    and report what recovered vs what is a real code-level problem
+    for Mohammad/Tanvir. Never edits code/secrets/live site, never
+    deletes news, never guess-approves. Returns (warnings, actions)."""
+    latest_ids = [a.get("id") for a in (learned_approved or ())
+                  if isinstance(a, dict) and a.get("id")]
+    checks = [
+        ("broken page/button/link", lambda: check_site_bugs(fetch=fetch)),
+        ("site speed", lambda: check_site_speed(fetch=fetch)),
+        ("security", lambda: check_security(fetch=fetch)),
+        ("sitemap/feed/share sync",
+         lambda: check_sitemap(fetch=fetch, approved_ids=latest_ids)),
+        ("seo languages", lambda: check_seo_languages(fetch=fetch)),
+        ("site-light/photo-credit", lambda: check_site_light(fetch=fetch)),
+    ]
+    warnings, actions = [], []
+    for name, fn in checks:
+        try:
+            found, acts = safe_self_fix(fn)
+        except Exception:
+            found, acts = [name + " check failed"], []
+        if acts and not found:
+            actions.append(name + ": recovered on safe re-check")
+        for w in found:
+            warnings.append(w + " [auto-repair: reported for Mohammad, "
+                            "code-level fix needed, not claimed fixed]")
+    return warnings, actions
 
 SHARE_TARGETS = ("pingomatic", "wayback")
 def safe_share_ping(slot=0, opener=None, live=None):
@@ -2329,16 +2459,13 @@ def run_once(learning, learned_approved, held_ids, watches=True):
     site watches took minutes before any review, so 30 items stuck);
     watches run only when asked (first minute of a job)."""
     if watches:
-        for warning in check_site_speed():
-            print(f"{ROBOT_NAME}: SITE WATCH {redact_secrets(warning)}")
-        for warning in check_security():
-            print(f"{ROBOT_NAME}: SECURITY WATCH {redact_secrets(warning)}")
-        _latest_ids = [a.get("id") for a in learned_approved
-                       if isinstance(a, dict) and a.get("id")]
-        for warning in check_sitemap(approved_ids=_latest_ids):
-            print(f"{ROBOT_NAME}: SITEMAP WATCH {redact_secrets(warning)}")
-        for warning in check_seo_languages():
-            print(f"{ROBOT_NAME}: SEO WATCH {redact_secrets(warning)}")
+        # 9.9.12 auto-repair: every watch + one safe re-check; real
+        # code problems are reported, never silently ignored.
+        _warnings, _actions = auto_repair_watches(learned_approved)
+        for _action in _actions:
+            print(f"{ROBOT_NAME}: AUTO-REPAIR {_action}")
+        for warning in _warnings:
+            print(f"{ROBOT_NAME}: AUTO-REPAIR {redact_secrets(warning)}")
     pending = _fetch_pending()
     fresh = [x for x in pending
              if not (isinstance(x, dict) and x.get("id") in held_ids)]

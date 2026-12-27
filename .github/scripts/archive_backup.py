@@ -303,9 +303,16 @@ def main():
             changed |= write_if_changed(f"archive/{p['id']}.html", static_page(p))
             static += 1
     # Light list for the homepage: newest 200, excerpt + GitHub photo.
+    # 9.9.12: credit travels separately - the 220-char excerpt cuts the
+    # credit at the story end, so cards/site-light could not see it.
+    def _credit(p):
+        m = re.search(r"((?:Representative photo|Photo):[^\n]{3,160})",
+                      p.get("story") or "")
+        return m.group(1).strip() if m else ""
     latest = [{"id": p["id"], "title": p["title"],
                "category": p.get("category"),
                "story": re.sub(r"\s+", " ", p.get("story") or "")[:220],
+               "credit": _credit(p),
                "name": p.get("name"), "source_url": p.get("source_url"),
                "photo": p.get("photo"),
                "created_at": p.get("created_at"),

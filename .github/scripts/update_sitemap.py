@@ -438,6 +438,23 @@ def share_photo(rid):
         print("photo fetch failed", rid, e)
     return ""
 
+def full_story(rid):
+    """9.9.12: light rows carry only a 220-char excerpt, so the photo
+    credit at the story end never reached the share/story page.
+    Fetch the full public story for the static page body."""
+    try:
+        got = rpc("ald_community_article", {"p_id": rid})
+        if got:
+            return str(got[0].get("story") or "")
+    except Exception as e:  # noqa: BLE001 - excerpt fallback then
+        print("full story fetch failed", rid, e)
+    return ""
+
+def photo_credit(story):
+    m = re.search(r"((?:Representative photo|Photo):[^\n]{3,160})",
+                  story or "")
+    return m.group(1).strip() if m else ""
+
 
 
 def fmt_day(iso):
@@ -456,6 +473,8 @@ def story_page(r, og_img, has_photo):
     src=str(r.get("source_url") or "")
     src_html=(f'<div class="src"><strong>Source</strong><br><a href="{esc(src)}" rel="noopener nofollow">{esc(src)}</a></div>' if re.match(r"https://",src) else "")
     img=(f'<img src="/assets/share/{rid}.svg" alt="{esc(title)}" width="1200" height="675">' if has_photo else "")
+    credit=photo_credit(story)
+    credit_html=(f'<p class="credit" style="font-size:14px;opacity:.75;margin:6px 0 0">{esc(credit)}</p>' if credit and has_photo else "")
     ld=json.dumps({"@context":"https://schema.org","@type":"NewsArticle","headline":title,"description":desc,"datePublished":when,"dateModified":when,"articleSection":cat,"inLanguage":"en-US","author":{"@type":"Person","name":r.get("name") or "Reader"},"publisher":{"@type":"Organization","name":"America Life Daily","url":BASE,"logo":{"@type":"ImageObject","url":BASE+"assets/icon-512.svg"}},"isAccessibleForFree":True,"image":[og_img],"mainEntityOfPage":{"@type":"WebPage","@id":url}},ensure_ascii=False)
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -476,7 +495,7 @@ main{{max-width:760px;margin:18px auto;background:#fff;border-radius:18px;paddin
 <header><a href="/">America Life Daily</a></header><main>
 <div>{esc(cat)}</div><h1>{esc(title)}</h1>
 <p class="date">{esc(fmt_day(when))} · {esc(cat)} · By {esc(r.get("name") or "Reader")}</p>
-{img}{paras}{src_html}
+{img}{credit_html}{paras}{src_html}
 <p><a class="btn" href="/">← Latest News</a></p>
 </main><script src="../assets/share.js?v=36"></script></body></html>
 """
@@ -556,6 +575,16 @@ def update_share_pages(rows):
         share_rel = f"share/{rid}.html"
         svg_rel = f"assets/share/{rid}.svg"
         if os.path.exists(os.path.join(ROOT, share_rel)) and "ald-static-article-v18" in read(share_rel) and os.path.exists(os.path.join(ROOT,"assets/share",rid+".jpg")):
+            # 9.9.12: a Staff page built from the excerpt has no photo
+            # credit visible - rebuild only those, nothing else.
+            if str(r.get("name") or "") == "ALD STAFF" and \
+                    "class=\"credit\"" not in read(share_rel):
+                full = full_story(rid)
+                if photo_credit(full):
+                    r = dict(r, story=full)
+                    og_img = BASE + f"assets/share/{rid}.jpg"
+                    changed |= write_if_changed(
+                        share_rel, story_page(r, og_img, True))
             ids.append(rid)
             continue  # already built; approved stories do not change
         desc = re.sub(r"\s+", " ", r.get("story") or "")[:200]
@@ -586,6 +615,9 @@ def update_share_pages(rows):
             og_img = BASE + f"assets/share/{rid}.jpg"
         if ph: has_photo=True
         if has_photo and write_share_jpg(rid): changed = True
+        full = full_story(rid)
+        if full:
+            r = dict(r, story=full)
         changed |= write_if_changed(share_rel, story_page(r, og_img, has_photo))
         ids.append(rid)
     # Share button must know which stories have a share page.

@@ -70,14 +70,21 @@ size, warning at 75/90/95%. It never deletes news itself - the existing
 one-time codes, API keys, seed phrases or executable download links are
 rejected/held.
 
-Site-light duty (Version 9.9.11, Tanvir 2026-12-27): ALD STAFF checks
-site weight/lightness every day (in the job watches, warnings only - no
-routine noise): homepage and latest-news data must stay light, robot news
-must never be photo-less and must carry a credited light photo (about
-60 KB target) plus its source, duplicate story/photo entries are flagged,
-and the phone cache must stay trimmed. It reports a real problem only; it
-never deletes old news or history to save space - at 95% storage it
-reports the problem for the owner instead of deleting anything.
+Site-light + auto-repair duty (9.9.11/9.9.12, Tanvir): ALD STAFF checks
+site weight every job (homepage/latest data light, Staff news never
+photo-less/credit-less/source-less, duplicates flagged, phone cache
+trimmed) and safely auto-fixes what is inside Staff scope: Waiting
+review retry every minute, Hold link-problem recheck (rotating normal
+mobile browser names, clean link, AMP, trusted corroboration),
+duplicate check before publish, finder finds a credited light photo
+before publish or skips, broken button/link/page + sitemap/feed/share
+sync detection with one safe re-check, safe-share skip/cooldown.
+It NEVER deletes old news/history, guess-approves sensitive/doubtful
+news, publishes photo-less/credit-less Staff news, spams share,
+reveals secrets, or changes live code/Admin settings/passwords/
+tokens/Translate/top bar/Stories. A code-level breakage it cannot
+safely fix is reported as a real problem for Mohammad/Tanvir, never
+silently ignored and never claimed fixed.
 
 Safe share ping (41.2): at most TWICE a day (separate GitHub schedule,
 never in the every-minute loop) the robot sends ONE ping with only the
@@ -222,6 +229,10 @@ SHARED_LEARNING_RULES = (
     "teaching either robot teaches both; rules auto-merge",
     "shared: duplicate/copy guard, photo credit, monetization, SEO, "
     "security, secret guard, hold/reject-with-reason",
+    "shared: hourly safe share (max 1/hour, rotate safe places, "
+    "cooldown, skip+log if none, never spam, Staff name never Robot, "
+    "Admin Share Log today/month/lifetime + delete-all owner only); "
+    "each site shares only its own link, logs/data stay separate",
     "never shared: data, admin, Supabase, GitHub, passwords, tokens, "
     "visitor counts, submissions",
     "news robot writes only news, never stories",
@@ -561,6 +572,11 @@ def photo_problems(sub, title, story, learning=None):
     if not has_photo:
         if re.search(r"\b(photo|image|picture)\s+(attached|above|below)\b", low):
             return "Story mentions a photo but none is attached"
+        # Version 9.9.9 (Tanvir): ALD STAFF finder news must NEVER
+        # publish without a credited photo. Contributors may still
+        # submit without one; Staff news holds until a photo is added.
+        if str(sub.get("name") or "").strip() == FINDER_NAME:
+            return "ALD STAFF news has no photo - credited photo required"
         return None
     if any(k in low for k in PHOTO_MISLEADING):
         return "Photo may be AI/file/screenshot/watermarked - human check needed"
@@ -718,7 +734,7 @@ def check_site_bugs(fetch=None):
             if fetch is not None:
                 status, body = fetch(url)
             else:
-                req = urllib.request.Request(url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+                req = urllib.request.Request(url, headers={"User-Agent": "ALD STAFF (America Life Daily)"})
                 with urllib.request.urlopen(req, timeout=20) as r:
                     status, body = r.status, r.read(200_000).decode("utf-8", "ignore")
         except Exception:
@@ -746,7 +762,7 @@ def check_site_speed(fetch=None, slow_seconds=None):
                 status, body = fetch(url)
             else:
                 req = urllib.request.Request(
-                    url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+                    url, headers={"User-Agent": "ALD STAFF (America Life Daily)"})
                 with urllib.request.urlopen(req, timeout=20) as r:
                     status = r.status
                     body = r.read(2_000_000).decode("utf-8", "ignore")
@@ -772,7 +788,7 @@ def check_sitemap(fetch=None, approved_ids=()):
         if fetch is not None:
             return fetch(url)
         req = urllib.request.Request(
-            url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+            url, headers={"User-Agent": "ALD STAFF (America Life Daily)"})
         with urllib.request.urlopen(req, timeout=20) as r:
             return r.status, r.read(2_000_000).decode("utf-8", "ignore")
     try:
@@ -812,7 +828,7 @@ def check_seo_languages(fetch=None):
         if fetch is not None:
             return fetch(url)
         req = urllib.request.Request(
-            url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+            url, headers={"User-Agent": "ALD STAFF (America Life Daily)"})
         with urllib.request.urlopen(req, timeout=20) as r:
             return r.status, r.read(2_000_000).decode("utf-8", "ignore")
     try:
@@ -862,7 +878,7 @@ def check_security(fetch=None):
                 status, body = out[0], out[1]
             else:
                 req = urllib.request.Request(
-                    url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+                    url, headers={"User-Agent": "ALD STAFF (America Life Daily)"})
                 with urllib.request.urlopen(req, timeout=20) as r:
                     status = r.status
                     body = r.read(600_000).decode("utf-8", "ignore")
@@ -906,7 +922,7 @@ def check_storage():
     try:
         req = urllib.request.Request(
             "https://api.github.com/repos/macomputerbdt-sketch/america-life-daily",
-            headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)",
+            headers={"User-Agent": "ALD STAFF (America Life Daily)",
                      "Accept": "application/vnd.github+json"})
         with urllib.request.urlopen(req, timeout=15) as r:
             github_kb = json.loads(r.read() or b"{}").get("size")
@@ -915,15 +931,28 @@ def check_storage():
     return storage_warnings(stats, github_kb)
 
 
+
+def _photo_credit_of(post):
+    """Visible credit text from latest.json credit field or story."""
+    credit = str((post or {}).get("credit") or "").strip()
+    if credit:
+        return credit
+    m = re.search(r"((?:Representative photo|Photo):[^\n]{3,160})",
+                  str((post or {}).get("story") or ""))
+    return m.group(1).strip() if m else ""
+
 def check_site_light(fetch=None):
-    """Daily site-light duty (9.9.11): weight, robot photo/source/credit,
-    duplicates and phone-cache limits. Warnings only, never deletes."""
+    """Daily site-light duty (9.9.11, fixed 9.9.12): weight, Staff
+    photo/source/credit, duplicates, phone-cache limits. Credit is
+    read from the latest.json credit field (story there is only a
+    220-char excerpt, so the credit at the story end was invisible
+    and every Staff story warned falsely). Warnings only."""
     warnings = []
     def get(url):
         if fetch is not None:
             return fetch(url)
         req = urllib.request.Request(
-            url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+            url, headers={"User-Agent": "ALD STAFF (America Life Daily)"})
         with urllib.request.urlopen(req, timeout=20) as r:
             return r.status, r.read(2_000_000).decode("utf-8", "ignore")
     try:
@@ -949,12 +978,24 @@ def check_site_light(fetch=None):
                       if isinstance(x, dict) and x.get("photo")]
             if len(photos) != len(set(photos)):
                 warnings.append("site-light: duplicate photo files in latest.json")
-            today = datetime.now(timezone.utc).date().isoformat()
+            # Staff day is Asia/Riyadh (UTC+3), not UTC.
+            today = datetime.fromtimestamp(
+                time.time() + 3 * 3600, timezone.utc).date().isoformat()
+            def _riyadh_day(x):
+                raw = str(x.get("approved_at") or x.get("created_at") or "")
+                try:
+                    when = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+                    if when.tzinfo is None:
+                        when = when.replace(tzinfo=timezone.utc)
+                    return datetime.fromtimestamp(
+                        when.timestamp() + 3 * 3600, timezone.utc).date().isoformat()
+                except Exception:
+                    return raw[:10]
             bad = [x for x in posts if isinstance(x, dict)
                    and x.get("name") == "ALD STAFF"
-                   and str(x.get("approved_at") or "").startswith(today)
+                   and _riyadh_day(x) == today
                    and (not x.get("photo") or not x.get("source_url")
-                        or "Photo:" not in str(x.get("story") or ""))]
+                        or not _photo_credit_of(x))]
             if bad:
                 warnings.append(
                     f"site-light: {len(bad)} ALD STAFF news today missing "
@@ -971,9 +1012,38 @@ def check_site_light(fetch=None):
             if trims and max(trims) > 60:
                 warnings.append("site-light: phone cache trim limit too large")
     except Exception:
-        pass  # speed watch already reports a broken site
+        pass
     return warnings
 
+def auto_repair_watches(learned_approved=(), fetch=None):
+    """Auto-repair duty (9.9.12): run every watch, safely re-check a
+    failing watch once (transient failures recover by themselves),
+    and report what recovered vs what is a real code-level problem
+    for Mohammad/Tanvir. Never edits code/secrets/live site, never
+    deletes news, never guess-approves. Returns (warnings, actions)."""
+    latest_ids = [a.get("id") for a in (learned_approved or ())
+                  if isinstance(a, dict) and a.get("id")]
+    checks = [
+        ("broken page/button/link", lambda: check_site_bugs(fetch=fetch)),
+        ("site speed", lambda: check_site_speed(fetch=fetch)),
+        ("security", lambda: check_security(fetch=fetch)),
+        ("sitemap/feed/share sync",
+         lambda: check_sitemap(fetch=fetch, approved_ids=latest_ids)),
+        ("seo languages", lambda: check_seo_languages(fetch=fetch)),
+        ("site-light/photo-credit", lambda: check_site_light(fetch=fetch)),
+    ]
+    warnings, actions = [], []
+    for name, fn in checks:
+        try:
+            found, acts = safe_self_fix(fn)
+        except Exception:
+            found, acts = [name + " check failed"], []
+        if acts and not found:
+            actions.append(name + ": recovered on safe re-check")
+        for w in found:
+            warnings.append(w + " [auto-repair: reported for Mohammad, "
+                            "code-level fix needed, not claimed fixed]")
+    return warnings, actions
 
 SHARE_TARGETS = ("pingomatic", "wayback")
 def safe_share_ping(slot=0, opener=None, live=None):
@@ -996,7 +1066,7 @@ def safe_share_ping(slot=0, opener=None, live=None):
         return target, False
     try:
         req = urllib.request.Request(
-            url, headers={"User-Agent": "ALD-Robot/1.2 (America Life Daily)"})
+            url, headers={"User-Agent": "ALD STAFF (America Life Daily)"})
         if opener is not None:
             status = opener(req)
         else:
@@ -1008,6 +1078,57 @@ def safe_share_ping(slot=0, opener=None, live=None):
         ok = False
     print(f"{ROBOT_NAME}: SHARE target={target} {'sent' if ok else 'failed'}")
     return target, ok
+
+def _share_log(place, status, note):
+    try:
+        rpc("ald_share_add", {"p_place": place,
+            "p_story_url": "https://americalifedaily.online/",
+            "p_status": status, "p_note": note})
+    except Exception:
+        print(f"{ROBOT_NAME}: SHARE log pending (run share-log SQL)")
+
+def hourly_safe_share(opener=None, live=None):
+    """Version 9.9.7 (Tanvir, both sites same setup): check every
+    hour, share at most once per hour, only a safe legitimate place
+    whose cooldown (24h per place) has passed; rotate places; no
+    safe place = skip + log, never spam. Public name ALD STAFF,
+    site name/URL/feed only, no personal info, no fake visitors."""
+    if live is None:
+        live = os.environ.get("ALD_ROBOT_SHARE_LIVE") == "1"
+    try:
+        last = rpc("ald_share_last", {}) or {}
+    except Exception:
+        print(f"{ROBOT_NAME}: SHARE log pending (run share-log SQL)")
+        return "pending", False
+    def _age_hours(raw):
+        if not raw:
+            return 999.0
+        try:
+            when = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+            if when.tzinfo is None:
+                when = when.replace(tzinfo=timezone.utc)
+            return (datetime.now(timezone.utc) - when).total_seconds() / 3600
+        except Exception:
+            return 999.0
+    if _age_hours(last.get("last_entry")) < 0.92:
+        return "already_checked_this_hour", False
+    hour = datetime.now(timezone.utc).hour
+    ordered = [SHARE_TARGETS[(hour + i) % len(SHARE_TARGETS)]
+               for i in range(len(SHARE_TARGETS))]
+    for target in ordered:
+        if _age_hours(last.get(target)) >= 24:
+            _t, ok = safe_share_ping(
+                slot=SHARE_TARGETS.index(target), opener=opener, live=live)
+            if live:
+                _share_log(target, "shared" if ok else "skipped",
+                           "Hourly safe share by ALD STAFF" if ok
+                           else "Share attempt failed; will retry later")
+            return target, ok
+    if live:
+        _share_log("none", "skipped",
+                   "No safe new place this hour (cooldown) - skipped, no spam")
+    print(f"{ROBOT_NAME}: SHARE skipped (no safe place, cooldown)")
+    return "none", False
 
 def _bigrams(t):
     ws = words(t)
@@ -1976,13 +2097,230 @@ def _is_duplicate(candidate, known):
             return True
     return False
 
+# --- Version 9.9.6: finder photo with credit + daily minimum 2 ---
+# Tanvir: robot must bring at least 2 news a day, with photo. Source
+# photos are NEVER copied (copyright/AdSense). The photo comes from
+# Wikimedia Commons free-license files only, credit printed in story.
+FINDER_DAILY_MIN = 2
+_FEED_CACHE = {}
+
+def _riyadh_today():
+    return (datetime.now(timezone.utc).timestamp() + 3 * 3600)
+
+def _staff_today_count(known):
+    """ALD STAFF items already approved/pending today (Asia/Riyadh)."""
+    import datetime as _dt
+    today = _dt.datetime.utcfromtimestamp(_riyadh_today()).date()
+    n = 0
+    for a in known or []:
+        if not isinstance(a, dict):
+            continue
+        if str(a.get("name") or "").strip() != FINDER_NAME:
+            continue
+        if str(a.get("status") or "").lower() in ("rejected", "hold"):
+            continue
+        raw = str(a.get("approved_at") or a.get("created_at") or "")
+        try:
+            when = _dt.datetime.fromisoformat(raw.replace("Z", "+00:00"))
+            if when.tzinfo is None:
+                when = when.replace(tzinfo=timezone.utc)
+            day = _dt.datetime.utcfromtimestamp(
+                when.timestamp() + 3 * 3600).date()
+        except Exception:
+            continue
+        if day == today:
+            n += 1
+    return n
+
+# Version 9.9.9: Commons search is AND-based, so long fallback
+# phrases ("city skyline street") return zero files. Simple
+# one/two-word fallbacks, tried in order, always labelled
+# "Representative photo" with credit.
+_PHOTO_FALLBACK = {
+    "Money & Benefits": ["bank building", "city bank", "money"],
+    "Weather & Health": ["storm clouds", "rain clouds", "sky"],
+    "Jobs & Immigration": ["airport travellers", "airport queue",
+                           "airport"],
+    "Consumer Alerts": ["supermarket aisle", "supermarket", "shopping"],
+    "World": ["city skyline", "city street", "skyline"],
+}
+
+def _photo_queries(item):
+    ent = []
+    for w in item["title"].split():
+        w = re.sub(r"[^A-Za-z-]", "", w).removesuffix("s") \
+            if w.endswith("'s") else re.sub(r"[^A-Za-z-]", "", w)
+        if w[:1].isupper() and len(w) > 2 and w.lower() not in (
+                "has", "what", "why", "how", "the", "new", "after",
+                "over", "under", "first", "says", "said"):
+            ent.append(w)
+    topic = [w for w in _topic_words(item, 8)
+             if w not in {e.lower() for e in ent}]
+    queries = []
+    if ent:
+        queries.append(" ".join(ent[:3] + topic[:2]))
+        queries.append(" ".join(ent[:2] + topic[:2]))
+        # 9.9.9: AND-search often returns 0 for long phrases
+        # (Beirut flights/protests). Narrower tries still require
+        # a title/description word match below, so relevance holds.
+        # Place+topic before place alone: "Australia" alone returned
+        # a random historical file for a social-media story.
+        for t in topic[:3]:
+            queries.append(ent[0] + " " + t)
+        queries.append(" ".join(ent[:3]))
+    if topic:
+        queries.append(" ".join(topic[:3]))
+        queries.append(" ".join(topic[:2]))
+    if ent:
+        queries.append(ent[0])
+        if len(ent) > 1:
+            queries.append(ent[1])
+    seen, out = set(), []
+    for q in queries:
+        if len(q) > 3 and q.lower() not in seen:
+            seen.add(q.lower()); out.append(q)
+    return out
+
+def _clean_credit(value):
+    text = _strip_html(value or "")
+    text = re.sub(r"\s+", " ", text).strip(" .,-")
+    return text[:80]
+
+def _shrink_photo(raw):
+    """JPEG data URL <=~100KB, EXIF stripped. None if it cannot fit."""
+    try:
+        from PIL import Image
+        import io
+        img = Image.open(io.BytesIO(raw)).convert("RGB")
+        img.thumbnail((850, 850))
+        for quality in (78, 68, 58, 48, 40):
+            buf = io.BytesIO()
+            img.save(buf, "JPEG", quality=quality, optimize=True)
+            if buf.tell() <= 100000:
+                return ("data:image/jpeg;base64," +
+                        base64.b64encode(buf.getvalue()).decode())
+        return None
+    except Exception:
+        pass
+    # No Pillow on the runner: accept a small JPEG only, EXIF segment
+    # (APP1) removed so no GPS/metadata rides along.
+    if raw[:2] != b"\xff\xd8" or len(raw) > 100000:
+        return None
+    out, i = bytearray(raw[:2]), 2
+    while i + 4 <= len(raw) and raw[i] == 0xFF and raw[i + 1] != 0xDA:
+        seg_len = int.from_bytes(raw[i + 2:i + 4], "big") + 2
+        if raw[i + 1] != 0xE1:  # keep everything except APP1/EXIF
+            out += raw[i:i + seg_len]
+        i += seg_len
+    out += raw[i:]
+    if len(out) > 100000:
+        return None
+    return "data:image/jpeg;base64," + base64.b64encode(bytes(out)).decode()
+
+def finder_photo(item, opener=None):
+    """(photo_data, credit) from Wikimedia Commons, free license only.
+    (None, None) when no safe, relevant, credited photo is found -
+    the finder then skips that story and keeps looking."""
+    want = set(words(item["title"]))
+    # Story-specific photo first; only if none is safe, a clearly
+    # labelled representative category photo (never passed off as
+    # the event itself), so a finder post is never photo-less.
+    queries = [(q, False) for q in _photo_queries(item)]
+    queries += [(q, True) for q in _PHOTO_FALLBACK.get(
+        finder_category(item), ["city skyline", "skyline"])]
+    for query, representative in queries:
+        api = ("https://commons.wikimedia.org/w/api.php?action=query"
+               "&format=json&generator=search&gsrnamespace=6&gsrlimit=12"
+               "&gsrsearch=" + urllib.parse.quote("filetype:bitmap " + query) +
+               "&prop=imageinfo&iiprop=url%7Cextmetadata%7Cmime"
+               "&iiurlwidth=850")
+        pages = []
+        for _attempt in range(2):  # Commons search is flaky; retry once
+            try:
+                req = urllib.request.Request(api, headers={
+                    "User-Agent": "AmericaLifeDaily-ALDSTAFF/1.0 "
+                                  "(https://americalifedaily.online/)"})
+                if opener:
+                    raw = opener(req)
+                else:
+                    with urllib.request.urlopen(req, timeout=12) as r:
+                        raw = r.read(400000)
+                pages = list((json.loads(raw).get("query", {})
+                              .get("pages", {}).values()))
+                if pages:
+                    break
+            except Exception:
+                continue
+        for page in pages:
+            title = str(page.get("title") or "")
+            low_title = title.lower()
+            if any(k in low_title for k in (
+                    "logo", "icon", "screenshot", "map of", "flag of",
+                    "coat of arms", "seal of", "diagram", "chart")):
+                continue
+            info = (page.get("imageinfo") or [{}])[0]
+            _meta0 = info.get("extmetadata") or {}
+            _desc = _strip_html(
+                (_meta0.get("ImageDescription") or {}).get("value") or "")
+            if not representative and \
+                    len(want & set(words(title + " " + _desc))) < 1:
+                continue  # not visibly about this story
+            if info.get("mime") not in ("image/jpeg", "image/png"):
+                continue
+            meta = info.get("extmetadata") or {}
+            licence = _clean_credit(
+                (meta.get("LicenseShortName") or {}).get("value"))
+            if not re.match(r"(?i)(public domain|cc0|cc by(-sa)?\b)",
+                            licence):
+                continue
+            artist = _clean_credit((meta.get("Artist") or {}).get("value"))
+            if not artist or any(k in artist.lower() for k in AGENCY_PHOTO):
+                continue
+            thumb = info.get("thumburl") or info.get("url") or ""
+            # 9.9.9: Commons thumbs now come from thumb.wikimedia.org
+            # (Beirut photo was rejected by the old upload-only check,
+            # so the card published photo-less). Both are Wikimedia's
+            # own file hosts; anything else stays rejected.
+            if not thumb.startswith(("https://upload.wikimedia.org/",
+                                     "https://thumb.wikimedia.org/")):
+                continue
+            try:
+                req = urllib.request.Request(thumb, headers={
+                    "User-Agent": "AmericaLifeDaily-ALDSTAFF/1.0 "
+                                  "(https://americalifedaily.online/)"})
+                if opener:
+                    raw_img = opener(req)
+                else:
+                    with urllib.request.urlopen(req, timeout=15) as r:
+                        raw_img = r.read(3000000)
+            except Exception:
+                continue
+            photo = _shrink_photo(raw_img)
+            if photo:
+                credit = ((f"Representative photo: {artist} / "
+                           f"Wikimedia Commons ({licence}).")
+                          if representative else
+                          (f"Photo: {artist} / Wikimedia Commons "
+                           f"({licence})."))
+                return photo, credit
+    return None, None
+
 def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
     """Find corroborated stories and submit them to the Waiting queue.
     Dry-run unless live; logs counts only, never titles or email."""
     live = (os.environ.get("ALD_ROBOT_FINDER_LIVE") == "1") if live is None else live
     all_items = []
     for name, url in (feeds or FINDER_FEEDS):
-        all_items += parse_feed(fetch_feed(url, opener=opener), name)
+        # 9.9.6: finder checks every minute, feeds refresh every
+        # 10 minutes - source sites are never hammered.
+        cached = _FEED_CACHE.get(url)
+        if opener is None and cached and time.monotonic() - cached[0] < 600:
+            all_items += cached[1]
+            continue
+        items = parse_feed(fetch_feed(url, opener=opener), name)
+        if opener is None:
+            _FEED_CACHE[url] = (time.monotonic(), items)
+        all_items += items
     if known is None:
         known = []
         try:
@@ -1999,6 +2337,11 @@ def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
             except Exception:
                 pass
     all_items = sorted(all_items, key=finder_priority, reverse=True)
+    # 9.9.6 daily minimum (Tanvir): at least 2 ALD STAFF news a day.
+    # Below the minimum one run may bring the missing ones at once;
+    # at/above it the old gentle pace (1 per minute check) continues.
+    staff_today = _staff_today_count(known)
+    max_this_run = max(FINDER_MAX_PER_RUN, FINDER_DAILY_MIN - staff_today)
     submitted = skipped = 0
     skip_reasons = {}
     def _skip(reason):
@@ -2008,7 +2351,7 @@ def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
     seen_links = set()
     chosen = []  # core events already brought this run
     for item in all_items:
-        if submitted >= FINDER_MAX_PER_RUN:
+        if submitted >= max_this_run:
             break
         if item["link"] in seen_links:
             continue
@@ -2043,13 +2386,22 @@ def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
         if len(_bw & _ew) < 5 or (_tw and len(_tw & _ew) / len(_tw) < 0.5):
             _skip("body_does_not_match_evidence")
             continue
+        # 9.9.6: every finder post carries a credited free-license
+        # photo. No safe photo = skip this story, keep looking.
+        photo, credit = finder_photo(item, opener=opener)
+        if not photo:
+            _skip("no_credited_free_photo")
+            continue
+        cand["photo_data"] = photo
+        cand["story"] = cand["story"].rstrip() + " " + credit
         if live:
             try:
                 (submit or (lambda c: rpc("ald_submit_news", {
                     "p_title": c["title"], "p_category": c["category"],
                     "p_story": c["story"], "p_name": FINDER_NAME,
                     "p_email": FINDER_EMAIL, "p_source_url": c["source_url"],
-                    "p_website": "", "p_photo_data": None})))(cand)
+                    "p_website": "",
+                    "p_photo_data": c.get("photo_data")})))(cand)
             except Exception as exc:
                 _skip("submit_failed_" + type(exc).__name__)
                 print(f"{ROBOT_NAME}: finder submit failed "
@@ -2060,6 +2412,7 @@ def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
         chosen.append(item)
     print(f"{ROBOT_NAME}: finder feeds_items={len(all_items)} "
           f"submitted_to_waiting={submitted} skipped={skipped} "
+          f"staff_today={staff_today} daily_min={FINDER_DAILY_MIN} "
           f"skip_reasons={skip_reasons} live={live}")
     return submitted
 
@@ -2106,18 +2459,13 @@ def run_once(learning, learned_approved, held_ids, watches=True):
     site watches took minutes before any review, so 30 items stuck);
     watches run only when asked (first minute of a job)."""
     if watches:
-        for warning in check_site_speed():
-            print(f"{ROBOT_NAME}: SITE WATCH {redact_secrets(warning)}")
-        for warning in check_security():
-            print(f"{ROBOT_NAME}: SECURITY WATCH {redact_secrets(warning)}")
-        _latest_ids = [a.get("id") for a in learned_approved
-                       if isinstance(a, dict) and a.get("id")]
-        for warning in check_sitemap(approved_ids=_latest_ids):
-            print(f"{ROBOT_NAME}: SITEMAP WATCH {redact_secrets(warning)}")
-        for warning in check_seo_languages():
-            print(f"{ROBOT_NAME}: SEO WATCH {redact_secrets(warning)}")
-        for warning in check_site_light():
-            print(f"{ROBOT_NAME}: SITE-LIGHT {redact_secrets(warning)}")
+        # 9.9.12 auto-repair: every watch + one safe re-check; real
+        # code problems are reported, never silently ignored.
+        _warnings, _actions = auto_repair_watches(learned_approved)
+        for _action in _actions:
+            print(f"{ROBOT_NAME}: AUTO-REPAIR {_action}")
+        for warning in _warnings:
+            print(f"{ROBOT_NAME}: AUTO-REPAIR {redact_secrets(warning)}")
     pending = _fetch_pending()
     fresh = [x for x in pending
              if not (isinstance(x, dict) and x.get("id") in held_ids)]
@@ -2246,9 +2594,12 @@ def main():
             print(f"{ROBOT_NAME}: SITE WATCH {redact_secrets(warning)}")
         print(f"{ROBOT_NAME}: no ALD_REVIEW_TOKEN secret set; review not done")
         return 0
-    if os.environ.get("ALD_ROBOT_SHARE") == "1":
-        # Twice-daily schedule only; slot rotates the safe target.
-        safe_share_ping(slot=datetime.now(timezone.utc).hour // 12)
+    # 9.9.7: hourly safe-share check on every job (jobs run every
+    # 5 minutes; server log dedupes to one check/share per hour).
+    try:
+        hourly_safe_share()
+    except Exception:
+        print(f"{ROBOT_NAME}: SHARE check failed, retry next job")
     learning, learned_approved, known_rows = _fetch_learning()
     for warning in check_storage():
         print(f"{ROBOT_NAME}: STORAGE WATCH {redact_secrets(warning)}")
@@ -2272,23 +2623,32 @@ def main():
         if not robot_enabled():
             print(f"{ROBOT_NAME}: OFF - stopped by Admin, no finder/review")
             return
-        # Immediate action on news (46.1): every minute, all day, first
-        # find + upload new corroborated news as ALD STAFF, then review
-        # in the same minute (clear publishes at once, unsure to Hold).
-        if os.environ.get("ALD_ROBOT_FINDER") == "1":
-            try:
-                find_news(known=list(known_rows) + _fetch_pending())
-            except Exception:
-                print(f"{ROBOT_NAME}: BUG finder check failed, retry next minute")
+        # 9.9.8 (Tanvir): the website Staff itself checks EVERY
+        # MINUTE whether news/submission arrived and reviews it at
+        # once - Mohammad/Tanvir never check manually. Order each
+        # minute: (1) review waiting submissions immediately,
+        # (2) finder brings new corroborated news as ALD STAFF
+        # (daily minimum 2, credited photo), (3) review again in
+        # the same minute so clear finder news publishes at once.
+        run_once(learning, learned_approved, held_ids,
+                 watches=not watches_done[0])
+        watches_done[0]=True
         if not hold_rechecked[0]:
             hold_rechecked[0]=True
             try:
                 recheck_held(known_rows, learning, learned_approved)
             except Exception:
                 print(f"{ROBOT_NAME}: BUG hold recheck failed, retry next job")
-        run_once(learning, learned_approved, held_ids,
-                 watches=not watches_done[0])
-        watches_done[0]=True
+        submitted = 0
+        if os.environ.get("ALD_ROBOT_FINDER") != "0" or \
+                os.environ.get("ALD_ROBOT_FINDER_LIVE") == "1":
+            try:
+                submitted = find_news(
+                    known=list(known_rows) + _fetch_pending()) or 0
+            except Exception:
+                print(f"{ROBOT_NAME}: BUG finder check failed, retry next minute")
+        if submitted:
+            run_once(learning, learned_approved, held_ids, watches=False)
     while True:
         started = time.monotonic()
         minute()
