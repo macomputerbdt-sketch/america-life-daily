@@ -774,9 +774,12 @@ new MutationObserver(function(){paint();}).observe(list,{childList:true});
 function placeCard(){
  var b=document.getElementById('ald-gonetap');if(!b)return; /* 9.9.30: place BEFORE show, hidden too */
  var main=document.querySelector('main');if(!main)return;
- var anchor=document.getElementById('latest-news')||document.getElementById('unified-feed');
- if(anchor&&anchor.parentNode){if(b.nextSibling!==anchor)anchor.parentNode.insertBefore(b,anchor);}
- else if(b.parentNode!==main||main.firstChild!==b)main.insertBefore(b,main.firstChild);
+ /* 9.9.35 LOCKED: small sign-in card at very bottom of page flow,
+    below all news, above footer, never overlay */
+ if(b.parentNode!==main||main.lastChild!==b)main.appendChild(b);
+ b.style.setProperty('width','min(320px,92vw)','important');
+ b.style.setProperty('padding','10px 12px 8px','important');
+ b.style.setProperty('border-radius','14px','important');
  b.style.setProperty('position','static','important');
  b.style.setProperty('transform','none','important');
  b.style.setProperty('margin','12px auto','important');
@@ -821,7 +824,8 @@ if(window.MutationObserver)new MutationObserver(function(){dedupeMore();placeCar
 }catch(e){}})();
 
 
-/* Version 9.9.34 LOCKED: sign-in card below hero, above Latest News,
+/* Version 9.9.35 LOCKED: small sign-in card at very bottom of home
+   page flow, below news, above footer,
    in page flow, never overlay. Once signed in OR closed it never
    returns across language change/update/refresh (permanent cookie +
    localStorage, resurrection interval suppressed). */
@@ -839,10 +843,15 @@ function place(){
    if(c&&!b.dataset.aldSuppressed34){b.dataset.aldSuppressed34='1';try{c.click();}catch(e){}}
    b.hidden=true;b.remove();return;
  }
- var anchor=document.getElementById('latest-news')||document.getElementById('unified-feed');
  var main=document.querySelector('main');
- if(anchor&&anchor.parentNode){if(b.nextSibling!==anchor)anchor.parentNode.insertBefore(b,anchor);}
- else if(main&&b.parentNode!==main)main.insertBefore(b,main.firstChild);
+ var foot=document.querySelector('footer');
+ if(main){if(b.parentNode!==main||main.lastChild!==b)main.appendChild(b);}
+ else if(foot&&foot.parentNode&&b.nextSibling!==foot)foot.parentNode.insertBefore(b,foot);
+ b.style.setProperty('width','min(320px,92vw)','important');
+ b.style.setProperty('max-width','92vw','important');
+ b.style.setProperty('padding','10px 12px 8px','important');
+ b.style.setProperty('border-radius','14px','important');
+ b.style.setProperty('box-shadow','0 4px 16px rgba(0,0,0,.18)','important');
  b.style.setProperty('position','static','important');
  b.style.setProperty('transform','none','important');
  b.style.setProperty('margin','12px auto','important');
