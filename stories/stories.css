@@ -890,3 +890,59 @@ html.ald-notif-on #ald-bell-r{display:none!important}
   #cat-btn-r::before{content:"☰ Categories";font-size:12.5px}
 }
 #reader .r-progress{top:46px!important;margin:0 calc(-1*var(--rpad)) 16px!important;z-index:39!important}
+
+/* 9.91.28 WHOLE TOP BAR FITS PHONE LOCK (Tanvir: bar cut on one
+   side): on phones the ENTIRE bar — brightness, ALD logo, News,
+   Stories, Search, Saved, Categories, globe, bell below globe —
+   fits inside the screen width with NO sideways scroll and NO
+   half-cut button at either edge. Compact icon buttons for
+   Search/Saved/Categories on small phones, labels return as width
+   allows. Home = reader = story page = language page (shared CSS,
+   home header copy). LOCKED — never restore overflow-x:auto or
+   big paddings that push buttons off-screen on phones. */
+.top .bar a,.top .bar button,.top .ald-theme-btn,.top .ald-lang-btn{-webkit-tap-highlight-color:transparent}
+.top :focus-visible{outline:none!important;box-shadow:inset 0 0 0 2px #f2c14e!important}
+@media(max-width:640px){
+  .top>.ald-theme-btn{left:6px!important;top:5px!important;width:28px!important;height:28px!important;min-height:28px!important;font-size:13px!important}
+  .top>.ald-lang{right:6px!important;top:5px!important}
+  .top .ald-lang-btn{width:28px!important;height:28px!important;min-height:28px!important;font-size:15px!important}
+  .top .ald-lang-panel{top:34px!important}
+  #ald-bell,#ald-bell-r{top:calc(100% + 6px)!important}
+  .top .bar{overflow:hidden!important;padding:5px 40px!important;gap:2px!important;justify-content:flex-start!important}
+  .top .bar>*{flex:0 1 auto!important;min-width:0!important}
+  .top .bar .spacer{flex:1 1 0!important;min-width:0!important}
+  .top .bar .logo{flex:none!important;margin-right:2px!important;gap:2px!important}
+  .top .bar .logo span{width:15px!important;height:22px!important;font-size:10px!important;border-radius:4px!important}
+  .top .bar a,.top .bar button{padding:5px 5px!important;font-size:11.5px!important;line-height:1.2!important}
+  .top .bar #top-search,.top .bar #top-search-r,
+  .top .bar #top-saved,.top .bar #top-saved-r,
+  .top .bar #cat-btn,.top .bar #cat-btn-r{flex:none!important;width:27px!important;height:27px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+  .top .bar #top-search span,.top .bar #top-search-r span{display:none!important}
+  .top .bar #top-saved,.top .bar #top-saved-r{font-size:0!important}
+  .top .bar #top-saved::before,.top .bar #top-saved-r::before{content:"🔖";font-size:13px}
+  .top .bar #cat-btn,.top .bar #cat-btn-r{font-size:0!important}
+  .top .bar #cat-btn::before,.top .bar #cat-btn-r::before{content:"☰";font-size:14px}
+  .top .catpanel{top:44px!important;right:8px!important}
+  #reader .r-progress{top:38px!important}
+}
+@media(min-width:430px) and (max-width:640px){
+  .top .bar #top-search,.top .bar #top-search-r,
+  .top .bar #top-saved,.top .bar #top-saved-r{width:auto!important;padding:0 7px!important}
+  .top .bar #top-search span,.top .bar #top-search-r span{display:inline!important}
+  .top .bar #top-saved::before,.top .bar #top-saved-r::before{content:"🔖 Saved";font-size:11.5px;font-weight:700}
+}
+@media(min-width:520px) and (max-width:640px){
+  .top .bar #cat-btn,.top .bar #cat-btn-r{width:auto!important;padding:0 8px!important}
+  .top .bar #cat-btn::before,.top .bar #cat-btn-r::before{content:"☰ Categories";font-size:11.5px;font-weight:700}
+}
+@media(max-width:359px){
+  .top>.ald-theme-btn{left:4px!important;width:25px!important;height:25px!important;min-height:25px!important}
+  .top>.ald-lang{right:4px!important}
+  .top .ald-lang-btn{width:25px!important;height:25px!important;min-height:25px!important;font-size:13px!important}
+  .top .bar{padding:5px 34px!important;gap:1px!important}
+  .top .bar .logo span{width:13px!important;height:20px!important;font-size:9px!important}
+  .top .bar a,.top .bar button{padding:4px 3px!important;font-size:10.5px!important}
+  .top .bar #top-search,.top .bar #top-search-r,
+  .top .bar #top-saved,.top .bar #top-saved-r,
+  .top .bar #cat-btn,.top .bar #cat-btn-r{width:24px!important;height:24px!important}
+}
