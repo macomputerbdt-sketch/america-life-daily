@@ -885,7 +885,9 @@ html.ald-notif-on #r-top-bell{display:none!important}
 /* 9.91.26 TOP BAR LAYOUT LOCK (Tanvir screenshot 03:08: reader bar
    scrolled sideways — brightness/logo/News off-screen left, globe
    half-cut at right edge, icon toolbar touching bar/progress):
-   bar is a fixed-height sticky row starting at the LEFT (scrollLeft
+   bar is a SMALL/thin fixed-height sticky row exactly like the home
+   bar (40px, same padding/button size — Tanvir: "ভার টা খোট হবে হোম
+   এর মতো"), starting at the LEFT (scrollLeft
    reset on open/load in stories.js + ald-stories-topbar.js), one
    line, sideways scroll with snap + scroll padding so no button is
    left half-cut at an edge and the globe is fully reachable at the
@@ -894,19 +896,20 @@ html.ald-notif-on #r-top-bell{display:none!important}
    Same home / reader / story page / language pages (shared CSS +
    generator). LOCKED — never remove, never let the row wrap. */
 .top{position:sticky!important;top:0!important;z-index:60!important}
-.top .bar{height:46px!important;min-height:46px!important;align-items:center!important;gap:4px!important;scroll-snap-type:x proximity!important;scroll-padding-inline:10px!important;overscroll-behavior-x:contain!important}
+.top .bar{height:40px!important;min-height:40px!important;padding-top:3px!important;padding-bottom:3px!important;align-items:center!important;gap:4px!important;scroll-snap-type:x proximity!important;scroll-padding-inline:10px!important;overscroll-behavior-x:contain!important}
 .top .bar>*{scroll-snap-align:start!important}
 .top:not(.reader-top) .bar{padding-left:52px!important;padding-right:52px!important}
-.top>.ald-theme-btn,.top>.ald-lang{top:6px!important}
+.top>.ald-theme-btn,.top>.ald-lang{top:3px!important}
 #reader .reader-top{margin-bottom:0!important;z-index:60!important}
 #reader .reader-top .bar{padding-left:10px!important;padding-right:14px!important}
-#reader .r-progress{position:sticky!important;top:46px!important;height:4px!important;margin:0 calc(-1*var(--rpad)) 14px!important;z-index:39!important}
-#reader .r-tools{position:sticky!important;top:58px!important;z-index:38!important;margin:8px calc(-1*var(--rpad)) 16px!important;padding:8px var(--rpad)!important;background:var(--card)!important}
+#reader .r-progress{position:sticky!important;top:40px!important;height:4px!important;margin:0 calc(-1*var(--rpad)) 14px!important;z-index:39!important}
+#reader .r-tools{position:sticky!important;top:52px!important;z-index:38!important;margin:8px calc(-1*var(--rpad)) 16px!important;padding:8px var(--rpad)!important;background:var(--card)!important}
 #reader.comfort-sepia .r-tools{background:#f4ecd8!important}
 #reader.comfort-night .r-tools{background:#0b1020!important}
 html[data-theme="dark"] #reader:not(.comfort-sepia):not(.comfort-night) .r-tools{background:#171208!important}
 html[data-theme="light"] #reader:not(.comfort-sepia):not(.comfort-night) .r-tools{background:#ffffff!important}
 @media(max-width:640px){
   .top .bar{gap:3px!important}
-  #reader .reader-round{width:32px!important;height:32px!important;min-height:32px!important}
+  #reader .reader-round{width:30px!important;height:30px!important;min-height:30px!important;font-size:14px!important}
+  .top .bar a,.top .bar button{padding-top:4px!important;padding-bottom:4px!important}
 }
