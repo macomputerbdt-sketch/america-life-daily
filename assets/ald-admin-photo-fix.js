@@ -1,6 +1,6 @@
-/* Version 9.9.41 LOCKED Admin photo credit presets (Tanvir): Replace Photo
-   on Waiting/Hold/Rejected/Published. Own-picture credit chips click to
-   fill, still editable. Unlock only this section, then re-lock. */
+/* Version 9.9.42 LOCKED Replace Photo modal exit (Tanvir): clear top ✕,
+   bottom Cancel, tap outside, phone Back and Escape close; panel scrolls
+   inside. Credit presets from 9.9.41 kept. Unlock only modal, re-lock. */
 (function(){
 "use strict";
 var KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo";
@@ -56,8 +56,16 @@ function openFix(row,card){
  var box=el("div");box.id="ald-photo-fix";
  box.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box";
  var panel=el("div");
- panel.style.cssText="background:#fff;color:#14213d;max-width:520px;width:100%;max-height:92vh;overflow:auto;border-radius:20px;padding:20px;box-sizing:border-box;font-family:Arial,sans-serif";
- panel.appendChild(el("h3",null,"🖼️ ছবি বদলান / Replace Photo"));
+ panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");
+ panel.style.cssText="background:#fff;color:#14213d;max-width:520px;width:100%;max-height:92vh;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;border-radius:20px;padding:0 20px 20px;box-sizing:border-box;font-family:Arial,sans-serif";
+ var head=el("div");
+ head.style.cssText="position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;padding:14px 0 10px;margin:0 -4px";
+ var title=el("h3",null,"🖼️ ছবি বদলান / Replace Photo");
+ title.style.cssText="margin:0;font-size:21px;line-height:1.25";
+ var topClose=el("button",null,"✕");topClose.type="button";
+ topClose.setAttribute("aria-label","Close / বন্ধ করুন");
+ topClose.style.cssText="flex:none;width:48px;height:48px;border:0;border-radius:50%;background:#e8112d;color:#fff;font-size:24px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 6px 16px rgba(232,17,45,.35)";
+ head.appendChild(title);head.appendChild(topClose);panel.appendChild(head);
  panel.appendChild(el("p",null,row.title||""));
  var preview=document.createElement("img");
  preview.alt="Photo preview";
@@ -95,7 +103,7 @@ function openFix(row,card){
  save.type="button";
  save.style.cssText="width:100%;min-height:54px;margin-top:10px;border:0;border-radius:999px;background:#0a7d2c;color:#fff;font-weight:900;font-size:17px";
  panel.appendChild(save);
- var close=el("button",null,"✕ Close / বন্ধ করুন");close.type="button";
+ var close=el("button",null,"✕ Cancel / বাতিল করুন");close.type="button";
  close.style.cssText="width:100%;min-height:48px;margin-top:8px;border:0;border-radius:999px;background:#e2e8f0;font-weight:800";
  panel.appendChild(close);
  box.appendChild(panel);document.body.appendChild(box);
@@ -163,7 +171,26 @@ function openFix(row,card){
   }).catch(function(e){
    msg.textContent="❌ "+e.message;save.disabled=false;});
  });
- close.addEventListener("click",function(){box.remove();});
+ var closed=false,pushed=false;
+ function cleanup(){
+  window.removeEventListener("popstate",onPop);
+  document.removeEventListener("keydown",onKey,true);
+  document.body.style.overflow="";
+ }
+ function closeModal(fromBack){
+  if(closed)return;closed=true;cleanup();box.remove();
+  if(pushed&&!fromBack){try{history.back();}catch(e){}}
+ }
+ function onPop(){closeModal(true);}
+ function onKey(e){if(e.key==="Escape"){e.preventDefault();closeModal(false);}}
+ close.addEventListener("click",function(){closeModal(false);});
+ topClose.addEventListener("click",function(){closeModal(false);});
+ box.addEventListener("click",function(e){if(e.target===box)closeModal(false);});
+ document.addEventListener("keydown",onKey,true);
+ window.addEventListener("popstate",onPop);
+ try{history.pushState({aldPhotoFix:1},"",location.href);pushed=true;}catch(e){}
+ document.body.style.overflow="hidden";
+ setTimeout(function(){try{topClose.focus();}catch(e){}},50);
 }
 function scan(){
  if(!pw())return;
