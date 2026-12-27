@@ -9,10 +9,14 @@ var CFG=window.ALD_STORIES_SUPABASE||{},pw='',who='',role='';
 var SESSION_KEY='ald-stories-admin-session-v1';
 function saveSession(){try{localStorage.setItem(SESSION_KEY,JSON.stringify({who:who,pw:pw}));
   if(role==='owner')sessionStorage.setItem('ald-admin-session-pw',pw);}catch(e){}}
-function clearSession(){try{localStorage.removeItem(SESSION_KEY);
-  sessionStorage.removeItem('ald-admin-session-pw');}catch(e){}}
+function clearSession(keepShared){try{localStorage.removeItem(SESSION_KEY);
+  if(!keepShared)sessionStorage.removeItem('ald-admin-session-pw');}catch(e){}}
 function savedSession(){try{var j=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');
-  return (j&&j.pw)?j:null;}catch(e){return null;}}
+  if(j&&j.pw)return j;
+  /* 9.91.48 LOCKED one Admin: password entered once at Choose Admin
+     carries here — no second password for Stories. Server validates. */
+  var shared=sessionStorage.getItem('ald-admin-session-pw');
+  return shared?{who:'',pw:shared}:null;}catch(e){return null;}}
 function $(id){return document.getElementById(id);}
 function errText(r,fallback){
   if(!r)return fallback;
@@ -238,7 +242,7 @@ function load(isRestore){
       $('tab-messages').hidden=role!=='owner';
       if($('tab-sharelog'))$('tab-sharelog').hidden=role!=='owner';
       window.__aldStoriesPending=r.items||[];render(r);loadAdmins();loadVisitors();loadMessages();loadShareLog();var hf=(location.hash||'').slice(1);if(hf&&document.querySelector('[data-section="'+hf+'"]')&&(role==='owner'||['pending','hold','approved','rejected','allstories','versions'].indexOf(hf)>=0))openFolder(hf);if(window.__aldStoriesRobotBind)window.__aldStoriesRobotBind();}
-    else{if(isRestore)clearSession();
+    else{if(isRestore)clearSession(true);
       $('review-login').hidden=false;$('admin-panel').hidden=true;
       $('review-msg').textContent=isRestore?'Saved login expired — please log in again.':errText(r,'Wrong name or password.');}
   }).catch(function(e){if(isRestore){$('review-login').hidden=false;}
