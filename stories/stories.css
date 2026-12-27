@@ -802,7 +802,7 @@ html[data-theme="light"] .storypage p,html[data-theme="light"] .storypage li,htm
 
 /* 9.91.10 SHARE BUTTONS BOTTOM: complete share bar at story bottom,
    always visible/clickable in dark/light/sepia/night, reader + story page */
-.ald-share.ald-share-end{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;flex-wrap:wrap!important;justify-content:center!important;position:relative;z-index:2}
+.ald-share.ald-share-end{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;flex-wrap:nowrap!important;justify-content:center!important;position:relative;z-index:2}
 .ald-share.ald-share-end button,.ald-share.ald-share-end a{display:inline-flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;color:#fff!important;flex:0 0 36px}
 .ald-share.ald-share-end .ald-save-btn{color:#14213d!important}
 .ald-share.ald-share-end svg{display:block!important;width:19px;height:19px}
@@ -810,7 +810,7 @@ html[data-theme="light"] .storypage p,html[data-theme="light"] .storypage li,htm
 /* 9.91.11 SAVE + SHARE ALL SHOW/WORK: every share bar (card/featured/
    reader end/story page) + every Save button visible & clickable in
    dark/light/sepia/night; saved state clearly gold. */
-.ald-share{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;flex-wrap:wrap!important;justify-content:center!important;position:relative;z-index:2}
+.ald-share{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;flex-wrap:nowrap!important;justify-content:center!important;position:relative;z-index:2}
 .ald-share button,.ald-share a{display:inline-flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;color:#fff!important;flex:0 0 36px;width:36px;height:36px}
 .ald-share .ald-save-btn{color:#14213d!important}
 .ald-share .ald-save-btn.saved{background:linear-gradient(135deg,#e8a90c,#c47f02)!important;box-shadow:0 0 0 2px #fff3c4,0 2px 6px rgba(20,33,61,.25)}
@@ -1030,4 +1030,33 @@ header.top{width:100%!important;max-width:none!important;margin-left:0!important
   .top .bar{padding:5px 36px!important;gap:1px!important}
   .top .bar .logo span{width:12px!important}
   .top .bar #top-search,.top .bar #top-search-r{min-width:48px!important;padding:0 6px!important}
+}
+
+
+/* 9.91.32 SHARE ONE LINE ROOT FIX LOCK (Tanvir Newton screenshot:
+   Copy on second line again). Root cause: the 9.91.10 end-bar rule
+   .ald-share.ald-share-end{flex-wrap:wrap!important} has HIGHER
+   specificity (0,2,0) than the 9.91.16 lock .ald-share{nowrap}
+   (0,1,0), so wrap won despite later order. Old wrap rules are now
+   nowrap, and this FINAL high-specificity block wins everywhere:
+   card/featured/reader-end/per-story/standalone/language share bars
+   are ONE line, never wrap. Phone buttons shrink to fit all 7
+   centred; sideways scroll only as fallback, never half-cut.
+   LOCKED — never add flex-wrap:wrap to any .ald-share selector,
+   and never style .ald-share-end without this lock. Top bar
+   untouched by this block. */
+.ald-share,.ald-share.ald-share-end,dialog .ald-share,dialog .ald-share.ald-share-end,.storypage .ald-share,.storypage .ald-share.ald-share-end{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;justify-content:flex-start!important;align-items:center!important;max-width:100%!important;box-sizing:border-box!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior-x:contain}
+.ald-share::-webkit-scrollbar,.ald-share.ald-share-end::-webkit-scrollbar{display:none}
+.ald-share>*,.ald-share.ald-share-end>*{flex:0 0 auto!important}
+.ald-share>:first-child,.ald-share.ald-share-end>:first-child{margin-left:auto!important}
+.ald-share>:last-child,.ald-share.ald-share-end>:last-child{margin-right:auto!important}
+@media(max-width:640px){
+  .ald-share,.ald-share.ald-share-end{gap:4px!important}
+  .ald-share.ald-share-end{padding:10px 6px!important}
+  .ald-share button,.ald-share a,.ald-share.ald-share-end button,.ald-share.ald-share-end a{flex:0 0 38px!important;width:38px!important;height:38px!important}
+  .ald-share svg,.ald-share.ald-share-end svg{width:18px!important;height:18px!important}
+}
+@media(max-width:359px){
+  .ald-share,.ald-share.ald-share-end{gap:3px!important}
+  .ald-share button,.ald-share a,.ald-share.ald-share-end button,.ald-share.ald-share-end a{flex:0 0 36px!important;width:36px!important;height:36px!important}
 }
