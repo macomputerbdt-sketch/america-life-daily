@@ -156,6 +156,12 @@ date, attribution, what is not confirmed yet, the everyday-life angle, and an
 update/correction line. This still cannot read meaning like Mohammad: when
 the rules cannot tell, it holds and says why.
 
+Wrong-news guard (9.9.33 LOCKED, Tanvir): ভুল খবর upload হবে না.
+Approve only with trusted source + corroboration when link/source is
+doubtful, headline/story numbers, quotes and dates matching source,
+original own words, duplicate/copy check passed. Sensitive news always
+Hold, never guess-approve, photo rescue never bypasses sensitive Hold.
+
 Auto-merge rule (41.5): one ALD STAFF, all rules merged in one place.
 Same core event is not automatically thrown away: exact duplicate (same
 source, same headline/story, no new fact) rejects; same event WITH a genuine
@@ -2650,6 +2656,11 @@ def try_photo_rescue(sub):
     representative photo and approve. False -> caller Holds with a
     clear reason (never rejects for missing credit alone)."""
     if not LIVE or not TOKEN or not isinstance(sub, dict) or not sub.get("id"):
+        return False
+    # 9.9.33 LOCKED: photo rescue never bypasses sensitive/editorial
+    # Hold (death/war/election/health). Photo fixed, human decides.
+    if editorial_hold_reason(sub.get("title") or "", sub.get("story") or "",
+                             sub.get("category") or ""):
         return False
     item = {"title": sub.get("title") or "",
             "summary": sub.get("story") or "",

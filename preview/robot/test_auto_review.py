@@ -786,3 +786,11 @@ _got,_why=R.judge({**GOOD,"has_photo":True,"story":GOOD["story"].replace(
 assert _got=="hold" and R._photo_only_problem(_why),(_got,_why)
 print("PASS 9.9.32 missing credit replace-not-reject")
 print("ALL PASS 9.9.32")
+# --- Version 9.9.33 LOCKED wrong-news + sensitive photo rescue guard ---
+assert "photo rescue never bypasses sensitive" in _src
+assert "guess-approves sensitive/doubtful" in _src
+assert "numbers/quotes/date" in _src or "Headline numbers do not match" in _src
+R.LIVE=True; R.TOKEN="test"
+assert R.try_photo_rescue({"id":"x","title":"Chief killed in strike","story":"A chief was killed in a missile strike near the city.","category":"world"}) is False
+print("PASS 9.9.33 sensitive photo rescue blocked, wrong-news checks present")
+print("ALL PASS 9.9.33")
