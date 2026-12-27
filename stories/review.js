@@ -238,27 +238,38 @@ function loadMessages(){
       c.appendChild(el('h3',m.subject));
       c.appendChild(el('p',m.name+' · '+m.email+' · '+new Date(m.created_at).toLocaleString()));
       c.appendChild(el('div',m.message,'body'));
+      /* 9.91.42: EXACT News method (Tanvir: আগে নিউজ এর টা দেখো) — reply
+         subject+message box, Reply in Gmail = location.href mailto: which
+         opens the Gmail app compose ready (same Gmail account sends).
+         Never mail.google.com web compose (lands in inbox). LOCKED. */
+      var rSubject=document.createElement('input');rSubject.type='text';rSubject.maxLength=200;
+      rSubject.value='Re: '+(m.subject||'Your message to America Life Daily');
+      rSubject.setAttribute('aria-label','Reply subject');
+      rSubject.style.cssText='width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border-radius:10px';
+      var rText=document.createElement('textarea');rText.rows=5;rText.maxLength=5000;
+      rText.placeholder='Write your reply here…';rText.setAttribute('aria-label','Reply message');
+      rText.style.cssText='width:100%;box-sizing:border-box;margin:0 0 8px;padding:10px;border-radius:10px';
+      c.appendChild(el('label','✍️ Reply subject'));c.appendChild(rSubject);
+      c.appendChild(el('label','💬 Reply message'));c.appendChild(rText);
+      var note=el('p',null,'visitor-note');note.setAttribute('role','status');
       var act=el('div',null,'review-actions');
-      var subj='Re: '+m.subject;
-      var body='\n\n---\nYour message:\n'+m.message;
-      /* 9.91.41: mobile Gmail web ignores view=cm and lands in inbox;
-         extsrc=mailto compose endpoint opens compose prefilled. LOCKED. */
-      var gmail='https://mail.google.com/mail/?extsrc=mailto&url='
-        +encodeURIComponent('mailto:'+m.email+'?subject='+encodeURIComponent(subj)
-        +'&body='+encodeURIComponent(body));
-      var rep=el('a','✉️ Reply in Gmail','btn-approve');
-      rep.href=gmail;rep.target='_blank';rep.rel='noopener';
-      rep.style.cssText='text-decoration:none;display:inline-block;padding:9px 16px;border-radius:999px;font-weight:800';
+      var rep=el('button','✉️ Reply in Gmail','btn-approve');rep.type='button';
+      rep.style.cssText='padding:9px 16px;border-radius:999px;font-weight:800';
+      rep.addEventListener('click',function(){
+        var body=rText.value.trim()||('Hello '+(m.name||'')+',\n\nThank you for your message to America Life Daily.\n\n');
+        location.href='mailto:'+encodeURIComponent(m.email||'')+'?subject='+encodeURIComponent(rSubject.value.trim())+'&body='+encodeURIComponent(body);
+        note.textContent='Gmail opened with your reply ready.';
+      });
       var mailto=el('a','Reply by email app','btn-approve');
-      mailto.href='mailto:'+encodeURIComponent(m.email)+'?subject='+encodeURIComponent(subj)
-        +'&body='+encodeURIComponent(body);
+      mailto.href='mailto:'+encodeURIComponent(m.email)+'?subject='+encodeURIComponent(rSubject.value)
+        +'&body='+encodeURIComponent('\n\n---\nYour message:\n'+m.message);
       mailto.style.cssText='text-decoration:none;display:inline-block;padding:9px 16px;border-radius:999px;font-weight:800';
       var del=el('button','🗑 Delete','btn-delete');
       del.addEventListener('click',function(){
         if(confirm('Delete this message permanently?'))
           rpc('ald_stories_contact_delete',{p_password:pw,p_id:m.id})
             .then(loadMessages).catch(function(e){alert(e.message||'Failed');});});
-      act.append(rep,mailto,del);c.appendChild(act);box.appendChild(c);});
+      act.append(rep,mailto,del);c.appendChild(act);c.appendChild(note);box.appendChild(c);});
   }).catch(function(e){
     $('count-messages').textContent='!';
     $('messages-msg').textContent='Messages setup pending: run stories-contact-setup.sql in the separate Stories Supabase. ('+((e&&e.message)||'error')+')';});
