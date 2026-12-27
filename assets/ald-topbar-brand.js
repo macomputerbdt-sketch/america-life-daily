@@ -315,7 +315,7 @@
           e.textContent=line+' ';
           var v=document.createElement('span');
           v.className='ald-version-beside notranslate';v.setAttribute('translate','no');
-          v.textContent='· Version 9.9.13';
+          v.textContent='· Version 9.9.18';
           v.style.cssText='font-size:10px;opacity:.55;white-space:nowrap';
           e.appendChild(v);
         }
