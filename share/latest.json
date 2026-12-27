@@ -2,6 +2,30 @@
  "count": 200,
  "posts": [
   {
+   "id": "d8e478c0-9c09-4d04-ab96-26630fb688af",
+   "title": "China Completes Probes Into United States Trade Barriers, Holds Back Findings",
+   "category": "money-benefits",
+   "story": "China said on Sunday it has finished two investigations into United States trade barriers, but it has not yet published the findings. The commerce ministry said final conclusions were reached under the law and would be a",
+   "credit": "Photo: Yangshan container port, Shanghai, China (file photo, illustrative) by Bruno Corpet (Quoique), CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0), v",
+   "name": "Hannan",
+   "source_url": "https://www.reuters.com/world/china/china-completes-us-trade-barrier-probes-holds-back-findings-2026-12-27/",
+   "photo": "assets/share/d8e478c0-9c09-4d04-ab96-26630fb688af.svg",
+   "created_at": "2026-12-27T16:33:34.841387+00:00",
+   "approved_at": "2026-12-27T16:34:20.066378+00:00"
+  },
+  {
+   "id": "5ed1c3ad-1ebc-4c08-aea7-ae87ad048d00",
+   "title": "Japan's SMFG Plans Majority Stake in India's Yes Bank",
+   "category": "money-benefits",
+   "story": "Japan's Sumitomo Mitsui Financial Group plans to raise its stake in India's Yes Bank to a majority 51%, Reuters reported on Sunday, citing two people familiar with the matter. The group currently holds 24.99% through Sum",
+   "credit": "",
+   "name": "Mojib",
+   "source_url": "https://www.reuters.com/world/india/japans-smfg-plans-buy-indias-yes-bank-sources-say-2026-12-27/",
+   "photo": "assets/share/5ed1c3ad-1ebc-4c08-aea7-ae87ad048d00.svg",
+   "created_at": "2026-12-27T16:19:39.289876+00:00",
+   "approved_at": "2026-12-27T16:20:19.243725+00:00"
+  },
+  {
    "id": "2113a598-6464-489c-b1f3-b61398ce0227",
    "title": "SpaceX to Give Two Shares to More U.S. Child Accounts",
    "category": "money-benefits",
@@ -2376,30 +2400,6 @@
    "photo": "assets/share/25957241-7ffb-4bbb-a693-cbbdf4022477.svg",
    "created_at": "2026-12-22T19:46:51.586861+00:00",
    "approved_at": "2026-12-22T19:59:15.390845+00:00"
-  },
-  {
-   "id": "e79233b8-cfa3-4ad5-baeb-d4fcfaf04b4c",
-   "title": "UK Pound Edges Higher After Lower Borrowing and Revised Growth",
-   "category": "money-benefits",
-   "story": "The British pound moved slightly higher against the US dollar on Tuesday, while easing a little against the euro in quiet trading before the Christmas holidays. Sterling was up 0.08% at $1.2780, holding near 19-month low",
-   "credit": "Photo: Diliff, CC BY-SA 3.0, via Wikimedia Commons.",
-   "name": "Md Najmul Hosayn",
-   "source_url": "https://www.reuters.com/world/uk/sterling-nudges-higher-traders-process-latest-uk-data-2026-12-22/",
-   "photo": "assets/share/e79233b8-cfa3-4ad5-baeb-d4fcfaf04b4c.svg",
-   "created_at": "2026-12-22T19:45:40.500784+00:00",
-   "approved_at": "2026-12-22T19:59:14.902175+00:00"
-  },
-  {
-   "id": "2b4e8d15-ce18-4eb2-a60a-382176f5c22f",
-   "title": "Japan Lifts Evacuation Orders in Two Fukushima Districts After Nearly 16 Years",
-   "category": "world",
-   "story": "Japan has lifted evacuation orders in two districts of Futaba, a town in Fukushima Prefecture that hosts the damaged Fukushima Daiichi nuclear plant. The orders for the Sanaza and Hatori districts ended on Monday morning",
-   "credit": "",
-   "name": "Md",
-   "source_url": "https://www.nhk.or.jp/nhkworld/news/20261221de95171/",
-   "photo": null,
-   "created_at": "2026-12-22T19:18:02.382274+00:00",
-   "approved_at": "2026-12-22T19:28:53.268489+00:00"
   }
  ]
 }
