@@ -3,7 +3,7 @@
 // revalidate) so the phone shows saved data with no buffering, while new
 // community news still arrives live from Supabase on every visit.
 // Images/CSS/JS = cache-first + background refresh. Admin/submit = fresh.
-var VERSION = 'ald-v349'; // Version 9.9.21 live: Staff secret publish without GitHub Allow, locked layout unchanged
+var VERSION = 'ald-v350'; // Version 9.9.22 live: owner delete robot posts + All posts, locked layout unchanged
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var DATA = 'ald-data-v1'; // latest news list: survives updates
