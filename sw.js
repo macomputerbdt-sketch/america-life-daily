@@ -3,7 +3,7 @@
 // revalidate) so the phone shows saved data with no buffering, while new
 // community news still arrives live from Supabase on every visit.
 // Images/CSS/JS = cache-first + background refresh. Admin/submit = fresh.
-var VERSION = 'ald-v347'; // Version 9.9.19 live: robot gzip RPC queue fix, never delete old news
+var VERSION = 'ald-v348'; // Version 9.9.20 live: robot small-page queue fix, never delete old news
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var DATA = 'ald-data-v1'; // latest news list: survives updates

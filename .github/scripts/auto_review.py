@@ -2369,7 +2369,7 @@ def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
     if known is None:
         known = []
         try:
-            known += rpc("ald_approved_light", {"p_limit": 200}) or []
+            known += rpc("ald_approved_light", {"p_limit": 20}) or []  # 9.9.20 small reply
         except Exception:
             pass
         known += _fetch_pending() if TOKEN else []
@@ -2518,16 +2518,16 @@ def run_once(learning, learned_approved, held_ids, watches=True):
         print(f"{ROBOT_NAME}: pending={len(pending)} new=0")
         return
     approved = []
-    for offset in (0, 50, 100, 150):
+    for offset in range(0, 200, 20):  # 9.9.20 small pages, no truncation
         try:
             page = rpc("ald_approved_light_page",
-                       {"p_limit": 50, "p_offset": offset}) or []
+                       {"p_limit": 20, "p_offset": offset}) or []
         except Exception:
-            page = rpc("ald_approved_light", {"p_limit": 50}) or []
+            page = rpc("ald_approved_light", {"p_limit": 20}) or []
             approved += page
             break
         approved += page
-        if len(page) < 50:
+        if len(page) < 20:
             break
     # Learned approved history adds photo fingerprints for duplicate checks.
     seen_ids = {str(a.get("id")) for a in approved if isinstance(a, dict)}

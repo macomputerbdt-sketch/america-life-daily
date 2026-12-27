@@ -730,3 +730,9 @@ assert '"Accept-Encoding": "gzip"' in _src
 assert '"Accept-Encoding": "identity"' not in _src
 print("PASS gzip RPC: large Waiting reply not truncated")
 print("ALL PASS 9.9.19")
+
+# --- Version 9.9.20: small approved pages ---
+_src=open("auto_review.py").read()
+assert "range(0, 200, 20)" in _src and '"p_limit": 200' not in _src
+print("PASS small-page approved fetch")
+print("ALL PASS 9.9.20")
