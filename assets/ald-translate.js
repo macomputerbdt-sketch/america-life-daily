@@ -164,10 +164,18 @@ document.head.appendChild(s);
   'article.body>p:not(.ald-article-date),article.body .listen-text p,'+
   'article.body figcaption';
  var st=document.createElement('style');
+ /* Version 9.9.16: /ar/ blank-headline root cause - visibility:hidden
+    with !important defeats the aldTrReveal animation (author
+    !important beats animations), so any headline whose translation
+    was slow/failed stayed blank forever. Hidden is now normal
+    priority so the 2.5s reveal animation always wins, and job()
+    adds a JS fallback timer: original headline shows if translation
+    has not arrived, late translation still swaps in. Headlines
+    must never be blank. */
  st.textContent='html.ald-fast-tr '+SEL.split(',').join(':not(.ald-tr-done),html.ald-fast-tr ')+
-  ':not(.ald-tr-done){visibility:hidden!important;animation:aldTrReveal 0s linear 2.5s forwards}'+
+  ':not(.ald-tr-done){visibility:hidden;animation:aldTrReveal 0s linear 2.5s forwards}'+
   '@keyframes aldTrReveal{to{visibility:visible}}'+
-  '.ald-tr-done{visibility:visible!important;animation:none!important}'+'html.ald-fast-tr .ald-tr-front:not(.ald-tr-done){animation-delay:6s}'+'html.ald-fast-tr article.body h1,html.ald-fast-tr article.body>p,html.ald-fast-tr article.body .listen-text p{visibility:visible!important;animation:none!important}';
+  '.ald-tr-done{visibility:visible!important;animation:none!important}'+'html.ald-fast-tr article.body h1,html.ald-fast-tr article.body>p,html.ald-fast-tr article.body .listen-text p{visibility:visible!important;animation:none!important}';
  (document.head||document.documentElement).appendChild(st);
  document.documentElement.classList.add('ald-fast-tr');
  function hash(x){var h=5381;for(var i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return h.toString(36);}
@@ -207,6 +215,12 @@ document.head.appendChild(s);
   if(c){reveal(node,c);return;}
   node.classList.remove('ald-tr-done');
   var _ff=document.querySelector('#unified-feed [data-feed-item]');var pri=(node.closest&&(node.closest('.feed-top')||node.closest('article.body')||(_ff&&_ff.contains(node))))?0:1;if(pri===0)node.classList.add('ald-tr-front');if(node.closest&&node.closest('article.body')){node.classList.add('ald-tr-story');(function(n,o){setTimeout(function(){if(n.isConnected&&!n.classList.contains('ald-tr-done')&&((n.textContent||'').replace(/\s+/g,' ').trim()===o))reveal(n,o);},2500);})(node,orig);}
+  if(!node.getAttribute('data-ald-tr-fallback')){
+   node.setAttribute('data-ald-tr-fallback','1');
+   (function(n,o){setTimeout(function(){
+    if(n.isConnected&&!n.classList.contains('ald-tr-done')&&
+       (n.textContent||'').replace(/\s+/g,' ').trim()===o)reveal(n,o);
+   },3000);})(node,orig);}
   if(queue[orig]&&queue[orig].nodes.indexOf(node)>=0)return;
   if(!queue[orig]){queue[orig]={nodes:[],pri:pri};order.push(orig);}
   if(pri<queue[orig].pri)queue[orig].pri=pri;
