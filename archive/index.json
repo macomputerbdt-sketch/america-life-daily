@@ -1,6 +1,33 @@
 {
- "count": 279,
+ "count": 282,
  "posts": [
+  {
+   "id": "4ecaf30d-9b9d-4dc4-b16e-d543f5999b97",
+   "title": "India Completes Deep-Dive Trials of Autonomous Underwater Vehicle",
+   "category": "world",
+   "date": "2026-12-27",
+   "author": "Jobayer",
+   "url": "community.html?id=4ecaf30d-9b9d-4dc4-b16e-d543f5999b97",
+   "archive_url": "archive/4ecaf30d-9b9d-4dc4-b16e-d543f5999b97.html"
+  },
+  {
+   "id": "546cfdf8-47fd-412e-aed2-e68218df4827",
+   "title": "Modi Says India's Economy Grew Nearly 8% in 2026",
+   "category": "money-benefits",
+   "date": "2026-12-27",
+   "author": "Rakib",
+   "url": "community.html?id=546cfdf8-47fd-412e-aed2-e68218df4827",
+   "archive_url": "archive/546cfdf8-47fd-412e-aed2-e68218df4827.html"
+  },
+  {
+   "id": "f1d6fa6d-a8e5-4070-91ba-1ef7abd522cd",
+   "title": "Lebanon: Hezbollah Confirms Military Chief Killed in Israeli Strike Near Beirut",
+   "category": "world",
+   "date": "2026-12-27",
+   "author": "Raju",
+   "url": "community.html?id=f1d6fa6d-a8e5-4070-91ba-1ef7abd522cd",
+   "archive_url": "archive/f1d6fa6d-a8e5-4070-91ba-1ef7abd522cd.html"
+  },
   {
    "id": "540f59d2-2de8-4f17-b029-d2817f824b5a",
    "title": "Trump Says He Will Ban Money Transfers From US to Somalia",
