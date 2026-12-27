@@ -72,8 +72,8 @@ _shuffled = " ".join(" ".join(_chunks[i:i+5]) for i in range(len(_chunks) - 5, -
 check("copied phrases shuffled", {**GOOD, "story": _shuffled + " " + _shuffled}, SRC, "reject")
 check("exact copied headline held", {**GOOD,
       "title": "Central Bank Held Interest Rates Steady on Tuesday"}, SRC, "hold")
-check("bare photo credit held", {**GOOD, "story": GOOD["story"].replace(
-      "Photo: Wikimedia Commons, public domain.", "Photo: John Smith.")}, SRC, "hold")
+check("bare photo credit accepted 9.9.32", {**GOOD, "story": GOOD["story"].replace(
+      "Photo: Wikimedia Commons, public domain.", "Photo: John Smith.")}, SRC, "approve")
 check("google image held", {**GOOD, "story": GOOD["story"].replace(
       "Photo: Wikimedia Commons, public domain.", "Image from Google.")}, SRC, "hold")
 check("social media photo held", {**GOOD, "story": GOOD["story"].replace(
@@ -774,3 +774,15 @@ _dup_titles=[dict(_staff,title="Saudi Arabia Two Women Killed Missile Debris"),
 assert any("near-duplicate" in w for w in R.check_site_light(fetch=_light_fetch(_dup_titles)))
 print("PASS 9.9.30 Hold photo-licence reject + sign-in/duplicate prevention")
 print("ALL PASS 9.9.30")
+# --- Version 9.9.32 LOCKED simple photo fix ---
+assert R._photo_only_problem("Photo licence/credit not stated")
+assert R._photo_only_problem("Hotlinked photo URL - licence not proven")
+assert not R._photo_only_problem("Sensitive claim (deaths/injuries)")
+assert "ald_robot_replace_photo_approve" in _src
+assert "never rejects" in _src
+assert "bank building" in str(R._PHOTO_TOPIC_BANK)
+_got,_why=R.judge({**GOOD,"has_photo":True,"story":GOOD["story"].replace(
+ " Photo: Wikimedia Commons, public domain.","")},APPROVED,source_text=SRC)
+assert _got=="hold" and R._photo_only_problem(_why),(_got,_why)
+print("PASS 9.9.32 missing credit replace-not-reject")
+print("ALL PASS 9.9.32")

@@ -3,7 +3,7 @@
 // revalidate) so the phone shows saved data with no buffering, while new
 // community news still arrives live from Supabase on every visit.
 // Images/CSS/JS = cache-first + background refresh. Admin/submit = fresh.
-var VERSION = 'ald-v356'; // Version 9.9.31: indexing fix - sitemap canonical URLs only, noindex out of sitemap
+var VERSION = 'ald-v357'; // Version 9.9.32: simple photo fix - replace credited photo, Admin Replace Photo, locked layout unchanged
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var DATA = 'ald-data-v1'; // latest news list: survives updates

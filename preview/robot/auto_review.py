@@ -598,7 +598,12 @@ def photo_problems(sub, title, story, learning=None):
                    "preview image", "comp image", "do not use")
     if any(k in low for k in _hard_photo):
         return "Photo may be AI/file/screenshot/watermarked - human check needed"
-    _credited = any(k in low for k in PHOTO_OK)
+    # 9.9.32 LOCKED simple photo rule (Tanvir): any credit/source
+    # note from the contributor is accepted. No credit is never a
+    # reject by itself - run_once/recheck replace the photo with a
+    # credited Wikimedia representative photo and approve clear news.
+    _credited = any(k in low for k in PHOTO_OK) or bool(re.search(
+        r"\b(photo|image|picture|credit|source)\s*[:\-]\s*\S+", low))
     if not _credited and any(k in low for k in PHOTO_MISLEADING):
         return "Photo licence/credit not stated for file/representative photo"
     if re.search(r"https?://\S+\.(?:jpe?g|png|webp)\b", low):
@@ -614,7 +619,7 @@ def photo_problems(sub, title, story, learning=None):
         return "Agency photo - licence not proven"
     if any(k in low for k in PHOTO_RISK):
         return "Photo source/licence not proven"
-    if any(k in low for k in PHOTO_OK) or \
+    if _credited or any(k in low for k in PHOTO_OK) or \
             any(k in low for k in learn.get("photo_ok_terms", ())):
         return None
     return "Photo licence/credit not stated"
@@ -2230,14 +2235,42 @@ def _staff_today_count(known):
 # phrases ("city skyline street") return zero files. Simple
 # one/two-word fallbacks, tried in order, always labelled
 # "Representative photo" with credit.
+# 9.9.32 LOCKED approved topic photo bank: small, licence-checked
+# Wikimedia queries only (licence verified per file in finder_photo).
 _PHOTO_FALLBACK = {
     "Money & Benefits": ["bank building", "city bank", "money"],
+    "money-benefits": ["bank building", "city bank", "money"],
     "Weather & Health": ["storm clouds", "rain clouds", "sky"],
+    "weather-health": ["storm clouds", "rain clouds", "sky"],
     "Jobs & Immigration": ["airport travellers", "airport queue",
                            "airport"],
+    "jobs-immigration": ["airport travellers", "airport queue",
+                         "airport"],
     "Consumer Alerts": ["supermarket aisle", "supermarket", "shopping"],
+    "consumer-alerts": ["supermarket aisle", "supermarket", "shopping"],
     "World": ["city skyline", "city street", "skyline"],
+    "world": ["city skyline", "city street", "skyline"],
+    "top-headlines": ["city skyline", "city street", "skyline"],
+    "others": ["city skyline", "city street", "skyline"],
 }
+_PHOTO_TOPIC_BANK = (
+    (("econom", "gdp", "inflation", "bank", "market", "trade",
+      "export", "agriculture", "farm"), ["bank building", "farm field",
+                                         "city bank"]),
+    (("weather", "storm", "rain", "flood", "snow", "heat"),
+     ["storm clouds", "rain clouds", "sky"]),
+    (("health", "hospital", "doctor", "vaccine", "disease"),
+     ["hospital building", "doctor", "health"]),
+    (("education", "school", "student", "university", "exam"),
+     ["school building", "students classroom", "university"]),
+    (("technology", "computer", "phone", "internet", "software"),
+     ["computer", "smartphone", "technology"]),
+    (("city", "town", "street", "traffic"),
+     ["city skyline", "city street", "skyline"]),
+    (("flag", "country", "nation"), ["flag", "city skyline"]),
+    (("map", "border", "region"), ["map", "city skyline"]),
+)
+_PHOTO_BANK_CACHE = {}
 
 def _photo_queries(item):
     ent = []
@@ -2298,10 +2331,10 @@ def _shrink_photo(raw):
                 pw = img.width // 3
                 img = img.crop((pw, 0, 2 * pw, img.height))
         img.thumbnail((850, 850))
-        for quality in (78, 68, 58, 48, 40):
+        for quality in (72, 62, 52, 44, 38, 32):
             buf = io.BytesIO()
             img.save(buf, "JPEG", quality=quality, optimize=True)
-            if buf.tell() <= 100000:
+            if buf.tell() <= 65000:  # 9.9.32 light photo ~60KB
                 return ("data:image/jpeg;base64," +
                         base64.b64encode(buf.getvalue()).decode())
         return None
@@ -2331,8 +2364,19 @@ def finder_photo(item, opener=None):
     # labelled representative category photo (never passed off as
     # the event itself), so a finder post is never photo-less.
     queries = [(q, False) for q in _photo_queries(item)]
+    _low = (item.get("title", "") + " " + item.get("summary", "")).lower()
+    for _keys, _bank in _PHOTO_TOPIC_BANK:
+        if any(k in _low for k in _keys):
+            queries += [(q, True) for q in _bank]
+            break
     queries += [(q, True) for q in _PHOTO_FALLBACK.get(
-        finder_category(item), ["city skyline", "skyline"])]
+        item.get("category") or finder_category(item),
+        ["city skyline", "skyline"])]
+    _seen_q, _uniq = set(), []
+    for _q, _rep in queries:
+        if _q.lower() not in _seen_q:
+            _seen_q.add(_q.lower()); _uniq.append((_q, _rep))
+    queries = _uniq
     for query, representative in queries:
         api = ("https://commons.wikimedia.org/w/api.php?action=query"
                "&format=json&generator=search&gsrnamespace=6&gsrlimit=12"
@@ -2360,7 +2404,7 @@ def finder_photo(item, opener=None):
             title = str(page.get("title") or "")
             low_title = title.lower()
             if any(k in low_title for k in (
-                    "logo", "icon", "screenshot", "map of", "flag of",
+                    "logo", "icon", "screenshot",
                     "coat of arms", "seal of", "diagram", "chart",
                     # 9.9.29: never a triptych/collage panel photo
                     "collage", "triptych", "montage", "composite",
@@ -2591,6 +2635,47 @@ def _fetch_pending():
     print(f"{ROBOT_NAME}: BUG pending check failed, will retry next minute")
     return []
 
+def _photo_only_problem(reason):
+    """9.9.32: photo is the only blocker -> replace, never reject."""
+    low = str(reason or "").lower()
+    return any(k in low for k in (
+        "photo licence/credit not stated", "hotlinked photo",
+        "agency photo", "photo source/licence not proven",
+        "photo may be ai/file/screenshot/watermarked",
+        "photo credit contradicts", "private location data",
+        "photo file", "photo is too", "ald staff news has no photo"))
+
+def try_photo_rescue(sub):
+    """Replace unsafe/uncredited photo with credited Wikimedia
+    representative photo and approve. False -> caller Holds with a
+    clear reason (never rejects for missing credit alone)."""
+    if not LIVE or not TOKEN or not isinstance(sub, dict) or not sub.get("id"):
+        return False
+    item = {"title": sub.get("title") or "",
+            "summary": sub.get("story") or "",
+            "category": sub.get("category") or ""}
+    cache_key = (item["category"], tuple(
+        k for keys, _b in _PHOTO_TOPIC_BANK for k in keys
+        if k in item["title"].lower())[:1])
+    photo, credit = _PHOTO_BANK_CACHE.get(cache_key, (None, None))
+    if not photo:
+        photo, credit = finder_photo(item)
+        if photo:
+            _PHOTO_BANK_CACHE[cache_key] = (photo, credit)  # duplicate reuse
+    if not photo:
+        return False
+    try:
+        rpc("ald_robot_replace_photo_approve", {
+            "p_token": TOKEN, "p_id": sub["id"],
+            "p_photo_data": photo, "p_credit": credit})
+        print(f"{ROBOT_NAME}: photo replaced with credited "
+              "representative photo, approved")
+        return True
+    except Exception:
+        print(f"{ROBOT_NAME}: BUG photo replace failed "
+              "(run 9.9.32 SQL), item held not rejected")
+        return False
+
 def run_once(learning, learned_approved, held_ids, watches=True):
     """One minute of work: review new pending news FIRST (9.9.5: the
     site watches took minutes before any review, so 30 items stuck);
@@ -2647,6 +2732,13 @@ def run_once(learning, learned_approved, held_ids, watches=True):
                 verdict, reason = "hold", "Possible duplicate (same core event) - needs human check"
             elif _src:
                 _batch_approved_sources.add(_src)
+        if verdict == "hold" and _photo_only_problem(reason) \
+                and try_photo_rescue(sub):
+            verdict, reason = "approve", "Photo replaced with credited representative photo"
+            counts[verdict] += 1
+            print(f"{ROBOT_NAME}: approve (photo replaced, credited)")
+            seen.append(sub)
+            continue
         counts[verdict] += 1
         print(f"{ROBOT_NAME}: {verdict} ({redact_secrets(reason)})")  # no title/name/email/secret ever
         if isinstance(sub, dict):
@@ -2682,6 +2774,33 @@ def recheck_held(known_rows, learning=None, approved=None,
     a link problem alone must not hold it. Sensitive news and anything
     unconfirmed stays held for a human, reason updated."""
     done=0
+    # 9.9.32: rescue recent Rejected news rejected only for photo
+    # credit (Modi economy case) - verify again, replace photo,
+    # approve. Sensitive/duplicate/other rejects stay rejected.
+    _rescued=0
+    for sub in (known_rows or []):
+        if _rescued>=5 or not isinstance(sub,dict):
+            continue
+        if str(sub.get("status") or "").lower()!="rejected" \
+                or not sub.get("id"):
+            continue
+        if "photo licence/credit" not in str(
+                sub.get("reject_note") or "").lower():
+            continue
+        item=dict(sub); item.setdefault("category","world")
+        _others=[r for r in (known_rows or []) if isinstance(r,dict)
+                 and r.get("id")!=sub.get("id")
+                 and str(r.get("status") or "").lower()=="approved"]
+        try:
+            verdict,new_reason=judge(item,(approved or [])+_others,
+                                     learning=learning,
+                                     corroboration=corroboration)
+        except Exception:
+            continue
+        if verdict=="approve" or (verdict=="hold"
+                                  and _photo_only_problem(new_reason)):
+            if try_photo_rescue(sub):
+                _rescued+=1; done+=1
     for sub in (known_rows or []):
         if done>=30 or not isinstance(sub,dict):
             continue
@@ -2707,18 +2826,17 @@ def recheck_held(known_rows, learning=None, approved=None,
             verdict,new_reason="hold","Bug: robot could not recheck this submission"
         if _dup_hold and verdict!="approve":
             verdict,new_reason="reject","Duplicate: same source/core news already in Hold; no new information."
-        if verdict=="hold" and ("photo licence/credit not stated" in new_reason.lower()
-                or "hotlinked photo" in new_reason.lower()):
-            # 9.9.30 (Mohammad Hold check): uncredited/hotlinked photo
-            # cannot publish and licence must never be invented.
-            # Clear photo-licence Hold auto-rejects to private
-            # Rejected (restore/resubmit with credited photo or none).
-            verdict="reject"
-            new_reason=("Photo licence/credit not stated for the attached "
-                        "photo - uncredited photo cannot publish. "
-                        "Restore/resubmit with credited photo or no photo.")
-        if verdict=="reject" and "uplicate" not in new_reason \
-                and "photo licence" not in new_reason.lower():
+        if verdict=="hold" and _photo_only_problem(new_reason):
+            # 9.9.32 LOCKED: missing credit never rejects. Replace
+            # with credited representative photo and approve clear
+            # news; if replace fails, Hold with clear reason.
+            if try_photo_rescue(sub):
+                done+=1
+                continue
+            new_reason=("Photo credit missing/unsafe - robot will "
+                        "replace it with a credited representative "
+                        "photo; held, not rejected.")
+        if verdict=="reject" and "uplicate" not in new_reason:
             # Only clear duplicates/photo-licence auto-reject from
             # Hold; sensitive/other rejects stay for a human.
             verdict="hold"
