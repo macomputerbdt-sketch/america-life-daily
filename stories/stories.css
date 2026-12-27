@@ -1102,3 +1102,24 @@ header.top{width:100%!important;max-width:none!important;margin-left:0!important
 .stay:empty,.islamic-corner:empty{display:none!important}
 .stay{margin:18px 0!important}
 .featured{margin:16px 0 4px!important}
+/* 9.91.46 DESKTOP CARD PHOTO + GRID FILL LOCK (Tanvir desktop screenshot:
+   card photos missing/cut at top, right side big blank column).
+   Cause: .card is flex-column, photo figure could flex-shrink/collapse;
+   sidebar was static, so after its boxes ended the right column stayed
+   blank beside the long grid. ONLY desktop card/photo/grid-fill unlock;
+   mobile, locked top/share bars, language untouched. Relocked. */
+.grid .card .ph,.featured .feature .ph{flex:0 0 auto!important;align-self:stretch!important;overflow:hidden!important}
+.grid .card .ph{width:calc(100% + 44px)!important;aspect-ratio:16/9!important;margin:-22px -22px 16px!important}
+.grid .card .ph img,.featured .feature .ph img{display:block!important;width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:16/9!important;object-fit:cover!important;object-position:center!important}
+.featured .feature .ph{aspect-ratio:16/9!important}
+@media(min-width:1024px){
+  main{max-width:1400px!important}
+  .layout{display:grid!important;grid-template-columns:minmax(0,1fr) 320px!important;gap:20px!important;align-items:start!important;width:100%!important}
+  .layout-main{min-width:0!important;width:100%!important}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))!important;width:100%!important}
+  /* sidebar stays beside the grid while scrolling (internal scroll
+     reaches every box) — right column is never a blank gap */
+  .sidebar{display:flex!important;flex-direction:column!important;gap:16px!important;position:sticky!important;top:64px!important;max-height:calc(100vh - 80px)!important;overflow-y:auto!important;overflow-x:hidden!important;margin-top:22px!important;padding-right:2px;scrollbar-width:thin}
+  body.islamic-view .sidebar{display:none!important}
+  body.islamic-view .layout{grid-template-columns:minmax(0,1fr)!important}
+}

@@ -312,7 +312,7 @@ function renderStay(){
     var box=document.createElement('div');box.className='ic-list';
     list.slice(0,8).forEach(function(it){
       var b=document.createElement('button');b.type='button';b.className='ic-row';
-      if(it.image){var img=document.createElement('img');img.src='/stories/'+it.image;img.alt='';img.loading='lazy';b.appendChild(img);}
+      if(it.image){var img=document.createElement('img');img.src=/^(data:|https?:)/.test(it.image)?it.image:'/stories/'+it.image;img.alt='';img.loading='lazy';b.appendChild(img);}
       var tx=document.createElement('span');var bb=document.createElement('b');bb.textContent=it.title;
       var sm=document.createElement('small');sm.textContent=(readSet().has(it.slug)?'✓ Read · ':'')+it.when;tx.append(bb,sm);b.appendChild(tx);
       b.addEventListener('click',function(){openStory(it.slug);});
@@ -364,7 +364,7 @@ function renderSidebarFill(){
     var h=document.createElement('h2');h.textContent=title;sec.appendChild(h);
     list.forEach(function(it){
       var b=document.createElement('button');b.type='button';b.className='side-row';
-      if(it.image){var img=document.createElement('img');img.src='/stories/'+it.image;img.alt='';img.loading='lazy';b.appendChild(img);}
+      if(it.image){var img=document.createElement('img');img.src=/^(data:|https?:)/.test(it.image)?it.image:'/stories/'+it.image;img.alt='';img.loading='lazy';b.appendChild(img);}
       var tx=document.createElement('span');var bb=document.createElement('b');bb.textContent=it.title;
       var sm=document.createElement('small');sm.textContent=it.when||it.category||'';tx.append(bb,sm);b.appendChild(tx);
       b.addEventListener('click',function(){openStory(it.slug);});
@@ -581,7 +581,7 @@ document.querySelectorAll('.allstories li a').forEach(function(a){
   var it=items.filter(function(x){return x.slug===m[1];})[0];if(!it||!it.image)return;
   a.classList.add('rowlink');
   var img=document.createElement('img');img.className='rowphoto';img.loading='lazy';img.alt='';
-  img.src='/stories/'+it.image;a.insertBefore(img,a.firstChild);
+  img.src=/^(data:|https?:)/.test(it.image)?it.image:'/stories/'+it.image;a.insertBefore(img,a.firstChild);
 });render();
   });
 });
