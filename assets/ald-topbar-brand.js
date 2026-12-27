@@ -188,7 +188,7 @@
     var f=document.querySelector('footer'); if(!f)return false;
     var d=document.createElement('div');
     d.id='ald-version-bottom'; d.className='notranslate'; d.setAttribute('translate','no');
-    d.textContent='Version 9.9.33';
+    d.textContent='Version 9.9.34';
     d.style.cssText='text-align:center;font:10px Arial,sans-serif;opacity:.55;padding:6px 0 10px';
     f.appendChild(d); return true;
   }
@@ -473,4 +473,42 @@
   }
   fix();
   var n=0,t=setInterval(function(){n++;fix();if(n>20)clearInterval(t);},250);
+}catch(e){}})();
+
+
+/* Version 9.9.34 LOCKED top bars: no jitter/shaking on language
+   switch, scroll or translate. Stable fixed heights, one date bar,
+   one slide row, no duplicate HOME/ALD/search row, date is
+   Asia/Riyadh Day Month Year. Layout/button sizes unchanged. */
+(function(){try{if(window.__aldTop34)return;window.__aldTop34=1;
+var st=document.createElement('style');
+st.textContent=
+ '.topbar{min-height:40px!important;height:40px!important;overflow:hidden!important;contain:layout style!important}'+
+ '.topbar .wrap{height:40px!important;min-height:40px!important;align-items:center!important;flex-wrap:nowrap!important;overflow:hidden!important}'+
+ '.topbar .ald-topbar-center{height:40px!important;align-items:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}'+
+ 'nav.cats{min-height:56px!important;height:56px!important;overflow:hidden!important;contain:layout style!important}'+
+ 'nav.cats .wrap{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;height:56px!important;min-height:56px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important}'+
+ 'nav.cats .wrap::-webkit-scrollbar{display:none!important}'+
+ 'nav.cats .wrap>*{flex:none!important;position:static!important;left:auto!important;transform:none!important}'+
+ '#ald-today{white-space:nowrap!important}';
+document.head.appendChild(st);
+function dedupe(sel){var els=document.querySelectorAll(sel);for(var i=1;i<els.length;i++)els[i].remove();}
+function fix(){
+ dedupe('.topbar');dedupe('nav.cats');
+ ['ald-topbar-brand','ald-topbar-stories','ald-today','ald-bell'].forEach(function(id){dedupe('#'+id);});
+ dedupe('.topbar .ald-lang');dedupe('.topbar .ald-theme-btn');dedupe('.topbar .ald-topbar-center');
+ document.querySelectorAll('nav.cats .wrap a').forEach(function(a){
+  var href=(a.getAttribute('href')||'').replace(/\?.*$/,'');
+  if(a.id!=='ald-topbar-brand'&&/^(?:\/|\/index\.html|index\.html|\.\.\/index\.html|\.\/index\.html)$/.test(href))a.remove();
+ });
+ var d=document.getElementById('ald-today');
+ if(d){d.classList.add('notranslate');d.setAttribute('translate','no');
+  try{var txt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Riyadh',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+  if(d.textContent!==txt)d.textContent=txt;}catch(e){}}
+}
+fix();
+var n=0,t=setInterval(function(){fix();if(++n>120)clearInterval(t);},250);
+if(window.MutationObserver)new MutationObserver(function(){fix();})
+ .observe(document.body,{childList:true,subtree:true});
+window.addEventListener('load',fix);
 }catch(e){}})();

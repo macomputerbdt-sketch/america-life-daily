@@ -774,7 +774,9 @@ new MutationObserver(function(){paint();}).observe(list,{childList:true});
 function placeCard(){
  var b=document.getElementById('ald-gonetap');if(!b)return; /* 9.9.30: place BEFORE show, hidden too */
  var main=document.querySelector('main');if(!main)return;
- if(b.parentNode!==main||main.firstChild!==b)main.insertBefore(b,main.firstChild);
+ var anchor=document.getElementById('latest-news')||document.getElementById('unified-feed');
+ if(anchor&&anchor.parentNode){if(b.nextSibling!==anchor)anchor.parentNode.insertBefore(b,anchor);}
+ else if(b.parentNode!==main||main.firstChild!==b)main.insertBefore(b,main.firstChild);
  b.style.setProperty('position','static','important');
  b.style.setProperty('transform','none','important');
  b.style.setProperty('margin','12px auto','important');
@@ -816,4 +818,44 @@ scan();
 var n=0,t=setInterval(function(){scan();if(++n>120)clearInterval(t);},500);
 if(window.MutationObserver)new MutationObserver(function(){dedupeMore();placeCard();})
  .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','style']});
+}catch(e){}})();
+
+
+/* Version 9.9.34 LOCKED: sign-in card below hero, above Latest News,
+   in page flow, never overlay. Once signed in OR closed it never
+   returns across language change/update/refresh (permanent cookie +
+   localStorage, resurrection interval suppressed). */
+(function(){try{if(window.__aldSign34)return;window.__aldSign34=1;
+var KEYS=['ald-signed-v12','ald-signed-in','ald-gonetap-done','ald-gonetap-done2','ald-gmail-stored-v1','ald-reader','ald-news-optin'];
+function signed(){try{return /(?:^|; )ald_google_signed=1(?:;|$)/.test(document.cookie)||KEYS.some(function(k){return !!localStorage.getItem(k);});}catch(e){return false;}}
+function closed(){try{return /(?:^|; )ald_gonetap_closed=1(?:;|$)/.test(document.cookie)||!!localStorage.getItem('ald-gonetap-closed-at')||sessionStorage.getItem('ald-gonetap-session-done')==='1';}catch(e){return false;}}
+function rememberClose(){try{localStorage.setItem('ald-gonetap-closed-at',String(Date.now()));sessionStorage.setItem('ald-gonetap-session-done','1');document.cookie='ald_gonetap_closed=1; Max-Age=34560000; Path=/; SameSite=Lax; Secure';}catch(e){}}
+function place(){
+ var cards=document.querySelectorAll('#ald-gonetap');
+ for(var i=1;i<cards.length;i++)cards[i].remove();
+ var b=cards[0];if(!b)return;
+ if((signed()||closed())&&!/\/subscribe\.html$/.test(location.pathname)){
+   var c=document.getElementById('ald-gonetap-close');
+   if(c&&!b.dataset.aldSuppressed34){b.dataset.aldSuppressed34='1';try{c.click();}catch(e){}}
+   b.hidden=true;b.remove();return;
+ }
+ var anchor=document.getElementById('latest-news')||document.getElementById('unified-feed');
+ var main=document.querySelector('main');
+ if(anchor&&anchor.parentNode){if(b.nextSibling!==anchor)anchor.parentNode.insertBefore(b,anchor);}
+ else if(main&&b.parentNode!==main)main.insertBefore(b,main.firstChild);
+ b.style.setProperty('position','static','important');
+ b.style.setProperty('transform','none','important');
+ b.style.setProperty('margin','12px auto','important');
+ b.style.setProperty('left','auto','important');b.style.setProperty('right','auto','important');
+ b.style.setProperty('top','auto','important');b.style.setProperty('bottom','auto','important');
+}
+document.addEventListener('click',function(e){
+ if(e.target&&e.target.id==='ald-gonetap-close'){rememberClose();setTimeout(place,30);}
+},true);
+place();
+var n=0,t=setInterval(function(){place();if(++n>240)clearInterval(t);},250);
+if(window.MutationObserver)new MutationObserver(function(){place();})
+ .observe(document.body,{childList:true,subtree:true});
+window.addEventListener('storage',place);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)place();});
 }catch(e){}})();

@@ -2260,6 +2260,14 @@ _PHOTO_FALLBACK = {
     "others": ["city skyline", "city street", "skyline"],
 }
 _PHOTO_TOPIC_BANK = (
+    # 9.9.34 photo-topic match: specific topics before generic bank,
+    # so an underwater-vehicle story never reuses a leaders/flag photo.
+    (("underwater vehicle", "autonomous underwater", "submersible",
+      "submarine", "deep-dive", "deep dive", "naval", "warship"),
+     ["autonomous underwater vehicle", "underwater vehicle",
+      "submersible", "submarine sea"]),
+    (("sea", "ocean", "ship", "port", "coast"),
+     ["sea ship", "ocean waves", "port ship"]),
     (("econom", "gdp", "inflation", "bank", "market", "trade",
       "export", "agriculture", "farm"), ["bank building", "farm field",
                                          "city bank"]),
@@ -2361,7 +2369,7 @@ def _shrink_photo(raw):
         return None
     return "data:image/jpeg;base64," + base64.b64encode(bytes(out)).decode()
 
-def finder_photo(item, opener=None):
+def finder_photo(item, opener=None, allow_generic=True):
     """(photo_data, credit) from Wikimedia Commons, free license only.
     (None, None) when no safe, relevant, credited photo is found -
     the finder then skips that story and keeps looking."""
@@ -2375,9 +2383,10 @@ def finder_photo(item, opener=None):
         if any(k in _low for k in _keys):
             queries += [(q, True) for q in _bank]
             break
-    queries += [(q, True) for q in _PHOTO_FALLBACK.get(
-        item.get("category") or finder_category(item),
-        ["city skyline", "skyline"])]
+    if allow_generic:
+        queries += [(q, True) for q in _PHOTO_FALLBACK.get(
+            item.get("category") or finder_category(item),
+            ["city skyline", "skyline"])]
     _seen_q, _uniq = set(), []
     for _q, _rep in queries:
         if _q.lower() not in _seen_q:
@@ -2420,9 +2429,11 @@ def finder_photo(item, opener=None):
             _meta0 = info.get("extmetadata") or {}
             _desc = _strip_html(
                 (_meta0.get("ImageDescription") or {}).get("value") or "")
-            if not representative and \
-                    len(want & set(words(title + " " + _desc))) < 1:
+            _file_words = set(words(title + " " + _desc))
+            if not representative and len(want & _file_words) < 1:
                 continue  # not visibly about this story
+            if representative and not (set(words(query)) & _file_words):
+                continue  # 9.9.34 representative must match topic
             if info.get("mime") not in ("image/jpeg", "image/png"):
                 continue
             meta = info.get("extmetadata") or {}
@@ -2665,14 +2676,16 @@ def try_photo_rescue(sub):
     item = {"title": sub.get("title") or "",
             "summary": sub.get("story") or "",
             "category": sub.get("category") or ""}
-    cache_key = (item["category"], tuple(
-        k for keys, _b in _PHOTO_TOPIC_BANK for k in keys
-        if k in item["title"].lower())[:1])
+    cache_key = tuple(sorted(set(words(item["title"])) &
+        {"underwater","submarine","submersible","sea","ocean","ship",
+         "economy","bank","weather","storm","health","hospital",
+         "education","school","technology","computer","city","flag",
+         "map"})) or tuple(sorted(set(words(item["title"])))[:4])
     photo, credit = _PHOTO_BANK_CACHE.get(cache_key, (None, None))
     if not photo:
-        photo, credit = finder_photo(item)
+        photo, credit = finder_photo(item, allow_generic=False)
         if photo:
-            _PHOTO_BANK_CACHE[cache_key] = (photo, credit)  # duplicate reuse
+            _PHOTO_BANK_CACHE[cache_key] = (photo, credit)  # same-topic reuse only
     if not photo:
         return False
     try:
