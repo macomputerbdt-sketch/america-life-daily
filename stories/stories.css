@@ -869,15 +869,24 @@ html[data-theme="light"] .storypage p,html[data-theme="light"] .storypage li,htm
    LOCKED — never store 800x450-cropped photos again. */
 dialog.ald-stories-lightbox img{width:100vw!important;height:100dvh!important;max-width:100vw!important;max-height:100dvh!important;object-fit:contain!important;object-position:center!important;aspect-ratio:auto!important}
 
-/* 9.91.25 READER TOP BAR LOCK (Tanvir: story page top bar missing):
-   full-page reader dialog covered the home header; reader carries its
-   OWN same one-line scrollable top bar, sticky at reader top.
-   header.top can never be hidden. LOCKED — never remove. */
+/* 9.91.27 READER BAR = HOME BAR COPY LOCK (Tanvir: delete reader menu
+   bar, copy home bar): reader header is the HOME <header class="top">
+   copied verbatim by the generator — same classes/CSS/height/buttons.
+   Only placement differs: sticky at reader top, full-bleed. The -r id
+   rules below mirror the home id rules so sizing is identical.
+   LOCKED — never build a separate reader bar again. */
 header.top{display:block!important;visibility:visible!important;opacity:1!important}
 #reader{--rpad:max(20px,calc((100vw - 860px)/2));padding-top:0!important}
 @media(max-width:640px){#reader{--rpad:18px}}
-#reader .reader-top{position:sticky!important;top:0!important;z-index:40!important;margin:0 calc(-1*var(--rpad)) 14px!important}
-#reader .reader-top .bar{max-width:none!important;padding-left:8px!important;padding-right:8px!important}
-#reader .reader-round{flex:0 0 auto!important;width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;border-radius:50%!important;background:#14213d!important;color:#fff!important;border:2px solid #f2c14e!important;font-size:15px!important;line-height:1!important;cursor:pointer}
-html.ald-notif-on #r-top-bell{display:none!important}
+#reader>header.top{position:sticky!important;top:0!important;z-index:40!important;margin:0 calc(-1*var(--rpad)) 14px!important}
+#top-search-r{padding:5px 12px}
+#ald-bell-r{position:absolute;right:0;left:auto;top:calc(100% + 8px);z-index:999;display:flex;align-items:center;justify-content:center;font-size:15px}
+#ald-bell-r.ald-bell-hide{display:none!important}
+html.ald-notif-on #ald-bell-r{display:none!important}
+.top .bar #top-saved-r{display:inline-block!important}
+@media(max-width:640px){
+  #top-search-r{padding:4px 8px;font-size:12.5px}
+  #cat-btn-r{font-size:0;padding:5px 9px}
+  #cat-btn-r::before{content:"☰ Categories";font-size:12.5px}
+}
 #reader .r-progress{top:46px!important;margin:0 calc(-1*var(--rpad)) 16px!important;z-index:39!important}
