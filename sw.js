@@ -3,7 +3,7 @@
 // revalidate) so the phone shows saved data with no buffering, while new
 // community news still arrives live from Supabase on every visit.
 // Images/CSS/JS = cache-first + background refresh. Admin/submit = fresh.
-var VERSION = 'ald-v363'; // Version 9.9.38: Google button revert to pre-9.9.36 spinning G, locked
+var VERSION = 'ald-v364'; // Version 9.9.39: Admin Published one-button Most Viewed/Latest toggle, locked
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var DATA = 'ald-data-v1'; // latest news list: survives updates

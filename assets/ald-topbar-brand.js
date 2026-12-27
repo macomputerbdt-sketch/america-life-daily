@@ -54,7 +54,7 @@
   try{new MutationObserver(function(){removeHome();var w=document.querySelector('nav.cats .wrap');if(w)placeStories(w);}).observe(document.body,{childList:true,subtree:true});}catch(e){}
 }catch(e){}})();
 
-/* Version 9.9.38 LOCKED translate button REVERT (Tanvir):
+/* Version 9.9.39 LOCKED translate button REVERT (Tanvir):
    Google button update বাদ — back to pre-9.9.36 state.
    Normal globe; while translating/loading, white round
    Google G with coloured ring spinning; globe returns after.
@@ -145,7 +145,7 @@
     var f=document.querySelector('footer'); if(!f)return false;
     var d=document.createElement('div');
     d.id='ald-version-bottom'; d.className='notranslate'; d.setAttribute('translate','no');
-    d.textContent='Version 9.9.38';
+    d.textContent='Version 9.9.39';
     d.style.cssText='text-align:center;font:10px Arial,sans-serif;opacity:.55;padding:6px 0 10px';
     f.appendChild(d); return true;
   }
@@ -272,7 +272,7 @@
           e.textContent=line+' ';
           var v=document.createElement('span');
           v.className='ald-version-beside notranslate';v.setAttribute('translate','no');
-          v.textContent='· Version 9.9.38';
+          v.textContent='· Version 9.9.39';
           v.style.cssText='font-size:10px;opacity:.55;white-space:nowrap';
           e.appendChild(v);
         }
