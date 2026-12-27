@@ -75,20 +75,18 @@ function apply(){
  var cur=document.getElementById("ald-site-current");
  if(cur)cur.textContent=m==="stories"?"📖 Stories Admin":(m==="newspaper"?"📰 Newspaper Admin":"");
  if(m==="choice")refreshViews();
- if(m==="stories"){
-  var sec=document.getElementById("admin-stories");
-  if(sec&&panel.style.display!=="none"&&!sec.dataset.aldSiteLoaded){
-   sec.dataset.aldSiteLoaded="1";
-   var t=document.getElementById("tab-stories");if(t)t.click();
-   panel.classList.add("ald-mode-stories");
-  }
+ if(m==="stories"&&panel.style.display!=="none"){
+  /* Stories 9.91.47 LOCKED: no duplicate upper panel grid; Stories choice
+     opens the real Stories Admin (review.html) directly. */
+  location.href="/stories/review.html";return;
  }
 }
 document.getElementById("ald-choose-newspaper").addEventListener("click",function(){location.hash="/site-newspaper";});
 document.getElementById("ald-choose-stories").addEventListener("click",function(){
- var sec=document.getElementById("admin-stories");if(sec)delete sec.dataset.aldSiteLoaded;
- location.hash="/site-stories";setTimeout(apply,30);
+ location.href="/stories/review.html";
 });
+var _st=document.getElementById("tab-stories");
+if(_st)_st.addEventListener("click",function(ev){ev.preventDefault();ev.stopImmediatePropagation();location.href="/stories/review.html";},true);
 document.getElementById("ald-site-back").addEventListener("click",function(){location.hash="/site-choice";});
 window.addEventListener("hashchange",function(){setTimeout(apply,40);});
 new MutationObserver(function(){apply();}).observe(panel,{attributes:true,attributeFilter:["style"]});
