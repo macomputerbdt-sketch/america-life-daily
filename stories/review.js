@@ -241,8 +241,11 @@ function loadMessages(){
       var act=el('div',null,'review-actions');
       var subj='Re: '+m.subject;
       var body='\n\n---\nYour message:\n'+m.message;
-      var gmail='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(m.email)
-        +'&su='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+      /* 9.91.41: mobile Gmail web ignores view=cm and lands in inbox;
+         extsrc=mailto compose endpoint opens compose prefilled. LOCKED. */
+      var gmail='https://mail.google.com/mail/?extsrc=mailto&url='
+        +encodeURIComponent('mailto:'+m.email+'?subject='+encodeURIComponent(subj)
+        +'&body='+encodeURIComponent(body));
       var rep=el('a','✉️ Reply in Gmail','btn-approve');
       rep.href=gmail;rep.target='_blank';rep.rel='noopener';
       rep.style.cssText='text-decoration:none;display:inline-block;padding:9px 16px;border-radius:999px;font-weight:800';
