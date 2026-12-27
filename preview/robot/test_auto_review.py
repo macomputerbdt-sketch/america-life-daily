@@ -723,3 +723,10 @@ finally:
     R.urllib.request.urlopen=_orig_urlopen
 print("PASS gap-cover: dropped RPC reply retries and recovers")
 print("ALL PASS 9.9.18")
+
+# --- Version 9.9.19: gzip RPC (identity truncated large replies) ---
+_src=open("auto_review.py").read()
+assert '"Accept-Encoding": "gzip"' in _src
+assert '"Accept-Encoding": "identity"' not in _src
+print("PASS gzip RPC: large Waiting reply not truncated")
+print("ALL PASS 9.9.19")

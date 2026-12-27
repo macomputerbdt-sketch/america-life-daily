@@ -611,7 +611,9 @@ def rpc(name, payload):
     # were dying with IncompleteRead, so the robot saw no pending
     # news and never reviewed/published. Ask for identity encoding,
     # decompress gzip if sent anyway, and retry once on a dropped
-    # connection.
+    # connection. 9.9.19: gzip - identity encoding truncated
+    # large pending/approved replies (IncompleteRead), robot saw
+    # no Waiting news and queue stuck; gzip reply decompresses below.
     last = None
     for _attempt in range(4):  # 9.9.18: dropped large replies retry more
         req = urllib.request.Request(
@@ -620,7 +622,7 @@ def rpc(name, payload):
             headers={"apikey": SUPABASE_KEY,
                      "Authorization": f"Bearer {SUPABASE_KEY}",
                      "Content-Type": "application/json",
-                     "Accept-Encoding": "identity"})
+                     "Accept-Encoding": "gzip"})  # 9.9.19: identity truncated large RPC replies
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
                 raw = r.read()
