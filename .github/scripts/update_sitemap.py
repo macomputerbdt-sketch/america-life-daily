@@ -267,18 +267,36 @@ def lang_sitemap_name(lang):
     return "share/sitemap-" + lang.lower() + ".xml"
 
 
-def entry_for_lang(entry, lang):
-    """Same entry, but <loc> is that language's URL (from its own
-    hreflang alternate; English keeps the plain URL)."""
+def clean_entry(entry):
+    """9.9.31 LOCKED indexing: drop ?lang= hreflang alternates (they
+    canonicalize to the English page -> Search Console "alternate
+    page with proper canonical"); keep en/x-default and /xx/ homes."""
     entry = re.sub(r">\s+<", "><", entry.strip())
+    entry = re.sub(r'<xhtml:link rel="alternate" hreflang="[^"]+" '
+                   r'href="[^"]*\?lang=[^"]*"/>', "", entry)
+    return entry
+
+
+def entry_for_lang(entry, lang):
+    """Language homepage entry: <loc> is the /xx/ homepage, the only
+    non-English URL whose canonical is itself."""
+    entry = clean_entry(entry)
     if lang == "en":
         return entry
-    alt = re.search(r'hreflang="' + re.escape(lang) + r'" href="([^"]+)"', entry)
     loc = re.search(r"<loc>([^<]+)</loc>", entry)
     if not loc:
         return entry
-    target = alt.group(1) if alt else loc.group(1) + "?lang=" + lang
-    return entry[:loc.start(1)] + target + entry[loc.end(1):]
+    target = BASE + lang.lower() + "/"
+    entry = entry[:loc.start(1)] + target + entry[loc.end(1):]
+    # Full reciprocal hreflang set for the language homepages.
+    entry = re.sub(r'<xhtml:link rel="alternate"[^>]*/>', "", entry)
+    alts = "".join(
+        f'<xhtml:link rel="alternate" hreflang="{l}" '
+        f'href="{BASE if l == "en" else BASE + l.lower() + "/"}"/>'
+        for l in HREFLANG_LANGS)
+    alts += (f'<xhtml:link rel="alternate" hreflang="x-default" '
+             f'href="{BASE}"/>')
+    return entry.replace("</url>", alts + "</url>")
 
 
 def write_language_sitemaps(entries, fresh):
@@ -292,7 +310,10 @@ def write_language_sitemaps(entries, fresh):
               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
               'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" '
               'xmlns:xhtml="http://www.w3.org/1999/xhtml">']
-        sm += [pretty_url(entry_for_lang(e, lang)) for e in entries]
+        # 9.9.31: non-English sitemaps hold only the /xx/ homepage;
+        # ?lang= story URLs are not canonical/indexable.
+        use = entries if lang == "en" else entries[:1]
+        sm += [pretty_url(entry_for_lang(e, lang)) for e in use]
         sm.append("</urlset>")
         changed = write_if_changed(lang_sitemap_name(lang),
                                    "\n".join(sm) + "\n") or changed
@@ -332,6 +353,13 @@ def update_sitemap(rows):
                 continue
         loc = re.search(r"<loc>([^<]+)</loc>", line)
         url = loc.group(1) if loc else ""
+        # 9.9.31: noindex/private pages never belong in the sitemap.
+        if url.rsplit("/", 1)[-1] in ("unsubscribe.html", "subscribe.html",
+                                      "admin.html", "robot.html",
+                                      "search.html", "saved.html",
+                                      "offline.html", "404.html"):
+            continue
+        line = clean_entry(line)
         # Version 18: language links (/bn/ /ar/ ...) are intentional
         # (Version 4) and stay in the sitemap for Google discovery.
         if url in (BASE, BASE + "all-news.html") or "/categories/" in url:
@@ -345,10 +373,8 @@ def update_sitemap(rows):
         cu = BASE + "share/" + str(r["id"]) + ".html"
         entry = (f"<url><loc>{xesc(cu)}</loc>"
                  f"<lastmod>{xesc(story_date(r) or fresh)}</lastmod>")
-        for lang in HREFLANG_LANGS:
-            alt = cu if lang == "en" else cu + "?lang=" + lang
-            entry += (f'<xhtml:link rel="alternate" hreflang="{lang}" '
-                      f'href="{xesc(alt)}"/>')
+        entry += (f'<xhtml:link rel="alternate" hreflang="en" '
+                  f'href="{xesc(cu)}"/>')
         entry += (f'<xhtml:link rel="alternate" hreflang="x-default" '
                   f'href="{xesc(cu)}"/>')
         # Version 18: story photo in sitemap (Google Images/News).
@@ -375,10 +401,8 @@ def update_sitemap(rows):
         entry = (f"<url><loc>{xesc(cu)}</loc>"
                  f"<lastmod>{xesc(str(post.get('date') or fresh)[:10])}"
                  f"</lastmod>")
-        for lang in HREFLANG_LANGS:
-            alt = cu if lang == "en" else cu + "?lang=" + lang
-            entry += (f'<xhtml:link rel="alternate" hreflang="{lang}" '
-                      f'href="{xesc(alt)}"/>')
+        entry += (f'<xhtml:link rel="alternate" hreflang="en" '
+                  f'href="{xesc(cu)}"/>')
         entry += (f'<xhtml:link rel="alternate" hreflang="x-default" '
                   f'href="{xesc(cu)}"/></url>')
         entries.append(entry)
