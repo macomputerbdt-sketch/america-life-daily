@@ -135,8 +135,12 @@ check2("hashtag stuffing held", {**GOOD, "story": GOOD["story"] +
 check2("ai photo held", {**GOOD, "story": GOOD["story"].replace(
        "Photo: Wikimedia Commons, public domain.", "AI-generated image.")},
        APPROVED, SRC, "hold")
-check2("file photo held", {**GOOD, "story": GOOD["story"].replace(
-       "Photo: Wikimedia Commons, public domain.", "File photo, own photo.")},
+check2("credited file photo ok 9.9.24", {**GOOD, "story": GOOD["story"].replace(
+       "Photo: Wikimedia Commons, public domain.",
+       "File photo: factory by MNXANL, CC BY-SA 4.0, via Wikimedia Commons.")},
+       APPROVED, SRC, "approve")
+check2("uncredited file photo held", {**GOOD, "story": GOOD["story"].replace(
+       "Photo: Wikimedia Commons, public domain.", "File photo.")},
        APPROVED, SRC, "hold")
 check2("contradictory photo credit held", {**GOOD, "story": GOOD["story"].replace(
        "Photo: Wikimedia Commons, public domain.", "Own photo. Photo: Getty Images.")},
