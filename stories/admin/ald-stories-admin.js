@@ -4,7 +4,8 @@
 var tab=document.getElementById("tab-stories"),sec=document.getElementById("admin-stories"),panel=document.getElementById("admin-panel");
 if(!tab||!sec)return;
 var pw="",timer=null,busy=false;
-function cap(){var i=document.getElementById("a-pw");if(i&&i.value)pw=i.value;}
+function cap(){var i=document.getElementById("a-pw");if(i&&i.value){pw=i.value;return;}
+ try{pw=sessionStorage.getItem("ald-admin-session-pw")||pw;}catch(e){}}
 var lb=document.getElementById("login-btn");if(lb)lb.addEventListener("click",cap,true);
 var lf=document.getElementById("admin-login");if(lf)lf.addEventListener("submit",cap,true);
 function set(id,v){var e=document.getElementById(id);if(e)e.textContent=(v==null?"—":v);}
@@ -33,22 +34,51 @@ function items(){
    hidden.forEach(function(s){if(slugs[s]||seen[s])hid++;});
    set("stories-items",Math.max(0,base+extra-hid)||"—");});
  }).catch(function(){set("stories-items","—");});}
-function refresh(){cap();items();var CFG=window.ALD_STORIES_SUPABASE||{};
+function msgBox(){if(document.getElementById("stories-messages-box"))return;
+ var h=sec.querySelector("h3");var d=document.createElement("div");d.id="stories-messages-box";
+ d.style.cssText="margin:14px 0";
+ var a=document.createElement("a");a.href="/stories/review.html#messages";
+ a.style.cssText="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;padding:16px;border-radius:16px;background:linear-gradient(135deg,#0f766e,#0066ff);color:#fff;font-size:19px;font-weight:900;text-decoration:none";
+ a.innerHTML="💬 Messages <span id=\"stories-messages-count\" style=\"background:rgba(255,255,255,.25);border-radius:999px;padding:2px 12px;font-size:15px\">…</span>";
+ d.appendChild(a);
+ var n=document.createElement("p");n.className="visitor-note";
+ n.textContent="Contact messages — tap to open Stories Admin Messages (owner login, then reply).";
+ d.appendChild(n);
+ if(h)h.parentNode.insertBefore(d,h);else sec.appendChild(d);}
+function msgCount(CFG){if(!pw)return;
+ fetch(CFG.url+"/rest/v1/rpc/ald_stories_contact_list",{method:"POST",headers:{"apikey":CFG.publishableKey,"Authorization":"Bearer "+CFG.publishableKey,"Content-Type":"application/json"},body:JSON.stringify({p_password:pw})})
+ .then(function(r){return r.ok?r.json():null;})
+ .then(function(j){var e=document.getElementById("stories-messages-count");if(e)e.textContent=(j&&j.ok&&j.messages)?j.messages.length:"—";})
+ .catch(function(){var e=document.getElementById("stories-messages-count");if(e)e.textContent="—";});}
+function refresh(){cap();msgBox();items();var CFG=window.ALD_STORIES_SUPABASE||{};
  if(!CFG.url||!CFG.publishableKey){["stories-today","stories-yesterday","stories-month","stories-total"].forEach(function(id){set(id,"—");});
   set("count-stories","Today —");countries(null);
   var n0=document.getElementById("stories-visitor-note");
   if(n0)n0.textContent="Stories visitor counting is being activated in its own separate database — counts will appear here. News visitors are never mixed into this count.";
   return;}
- if(busy||!pw)return;busy=true;
- fetch(CFG.url+"/rest/v1/rpc/ald_admin_stories_counts",{method:"POST",headers:{"apikey":CFG.publishableKey,"Authorization":"Bearer "+CFG.publishableKey,"Content-Type":"application/json"},body:JSON.stringify({pass:pw})})
+ if(!pw){["stories-today","stories-yesterday","stories-month","stories-total"].forEach(function(id){set(id,"—");});
+  set("count-stories","Today —");countries(null);
+  var np=document.getElementById("stories-visitor-note");
+  if(np)np.textContent="Counts need the admin login in this tab — please log in again, then tap Stories. News visitors are never mixed into this count.";
+  return;}
+ msgCount(CFG);
+ if(busy)return;busy=true;
+ var ctl=("AbortController" in window)?new AbortController():null;
+ var to=ctl?setTimeout(function(){ctl.abort();},12000):null;
+ fetch(CFG.url+"/rest/v1/rpc/ald_admin_stories_counts",{method:"POST",headers:{"apikey":CFG.publishableKey,"Authorization":"Bearer "+CFG.publishableKey,"Content-Type":"application/json"},body:JSON.stringify({pass:pw}),signal:ctl?ctl.signal:undefined})
  .then(function(r){if(!r.ok)throw 0;return r.json();})
- .then(function(j){set("stories-today",j.today);set("stories-yesterday",j.yesterday);set("stories-month",j.month);set("stories-total",j.total);
+ .then(function(j){if(!j||!("countries_total" in j)){["stories-today","stories-yesterday","stories-month","stories-total"].forEach(function(id){set(id,"—");});
+   set("count-stories","Today —");countries(null);
+   var nw=document.getElementById("stories-visitor-note");
+   if(nw)nw.textContent="Stories counts need the Stories owner password — this login password did not match Stories. News visitors are never mixed into this count.";
+   return;}
+  set("stories-today",j.today);set("stories-yesterday",j.yesterday);set("stories-month",j.month);set("stories-total",j.total);
    set("count-stories","Today "+(j.today==null?"0":j.today));countries(j.countries_total);})
  .catch(function(){["stories-today","stories-yesterday","stories-month","stories-total"].forEach(function(id){set(id,"—");});
    set("count-stories","Today —");countries(null);
    var note=document.getElementById("stories-visitor-note");
-   if(note)note.textContent="Stories visitor counting is being activated — counts will appear here. News visitors are never mixed into this count.";})
- .then(function(){busy=false;});}
+   if(note)note.textContent="Stories counts could not load just now — tap Refresh Stories data to try again. News visitors are never mixed into this count.";})
+ .then(function(){if(to)clearTimeout(to);busy=false;});}
 tab.addEventListener("click",function(){
  document.querySelectorAll(".admin-section").forEach(function(x){x.style.display="none";});
  document.querySelectorAll(".admin-tab").forEach(function(x){x.setAttribute("aria-selected","false");});
