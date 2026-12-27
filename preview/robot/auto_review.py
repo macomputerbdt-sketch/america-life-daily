@@ -2441,12 +2441,41 @@ def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
         cand["story"] = cand["story"].rstrip() + " " + credit
         if live:
             try:
-                (submit or (lambda c: rpc("ald_submit_news", {
-                    "p_title": c["title"], "p_category": c["category"],
-                    "p_story": c["story"], "p_name": FINDER_NAME,
-                    "p_email": FINDER_EMAIL, "p_source_url": c["source_url"],
-                    "p_website": "",
-                    "p_photo_data": c.get("photo_data")})))(cand)
+                if submit:
+                    submit(cand)
+                elif TOKEN:
+                    # 9.9.21 secret publish option: clear finder news
+                    # publishes via token-validated backend RPC
+                    # ald_robot_publish into the separate newspaper
+                    # Supabase - NO GitHub push/Allow for daily writing.
+                    # Token only from the GitHub Secret, never in
+                    # code/chat. Until the one-time SQL is run, fall back
+                    # to Waiting + same-minute token review (also no
+                    # GitHub push).
+                    try:
+                        rpc("ald_robot_publish", {
+                            "p_token": TOKEN, "p_title": cand["title"],
+                            "p_category": cand["category"],
+                            "p_story": cand["story"],
+                            "p_source_url": cand["source_url"],
+                            "p_photo_data": cand.get("photo_data")})
+                    except Exception:
+                        rpc("ald_submit_news", {
+                            "p_title": cand["title"],
+                            "p_category": cand["category"],
+                            "p_story": cand["story"], "p_name": FINDER_NAME,
+                            "p_email": FINDER_EMAIL,
+                            "p_source_url": cand["source_url"],
+                            "p_website": "",
+                            "p_photo_data": cand.get("photo_data")})
+                else:
+                    rpc("ald_submit_news", {
+                        "p_title": cand["title"],
+                        "p_category": cand["category"],
+                        "p_story": cand["story"], "p_name": FINDER_NAME,
+                        "p_email": FINDER_EMAIL,
+                        "p_source_url": cand["source_url"], "p_website": "",
+                        "p_photo_data": cand.get("photo_data")})
             except Exception as exc:
                 _skip("submit_failed_" + type(exc).__name__)
                 print(f"{ROBOT_NAME}: finder submit failed "
