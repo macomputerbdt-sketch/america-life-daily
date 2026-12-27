@@ -763,3 +763,57 @@ new MutationObserver(function(){paint();}).observe(list,{childList:true});
   window.addEventListener('orientationchange',later);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)later();});
 }catch(e){}})();
+
+/* Version 9.9.29 UNLOCKED named small problems only, re-locked:
+   (1) sign-in card never overlays hero/story/source: it moves into
+   page flow at top of <main> (static), signed/closed still never
+   returns (9.9.14 guard). (2) "More News" heading once only.
+   (3) triptych/collage photo (white seams at thirds) center-crops
+   to one clean panel for card/story/lightbox. Layout sizes locked. */
+(function(){try{if(window.__aldFix29)return;window.__aldFix29=1;
+function placeCard(){
+ var b=document.getElementById('ald-gonetap');if(!b||b.hidden)return;
+ var main=document.querySelector('main');if(!main)return;
+ if(b.parentNode!==main||main.firstChild!==b)main.insertBefore(b,main.firstChild);
+ b.style.setProperty('position','static','important');
+ b.style.setProperty('transform','none','important');
+ b.style.setProperty('margin','12px auto','important');
+ b.style.setProperty('left','auto','important');
+ b.style.setProperty('bottom','auto','important');
+}
+function dedupeMore(){
+ var seen=false;
+ document.querySelectorAll('h2,h3').forEach(function(h){
+  if((h.textContent||'').trim().toLowerCase()!=='more news')return;
+  if(seen){h.remove();}else seen=true;});
+}
+function fixTriptych(img){
+ if(!img||img.dataset.aldTrip||!img.naturalWidth)return;
+ img.dataset.aldTrip='1';
+ var w=img.naturalWidth,h=img.naturalHeight;
+ if(w<300||w/h<1.8)return;
+ try{
+  var c=document.createElement('canvas');c.width=w;c.height=h;
+  var x=c.getContext('2d');x.drawImage(img,0,0);
+  function seam(sx){var d=x.getImageData(sx,0,1,h).data,white=0;
+   for(var i=0;i<d.length;i+=16){if(d[i]>235&&d[i+1]>235&&d[i+2]>235)white++;}
+   return white/(d.length/16)>0.75;}
+  if(seam(Math.round(w/3))&&seam(Math.round(2*w/3))){
+   var pw=Math.round(w/3),o=document.createElement('canvas');
+   o.width=pw;o.height=h;
+   o.getContext('2d').drawImage(c,pw,0,pw,h,0,0,pw,h);
+   img.src=o.toDataURL('image/jpeg',0.85);
+  }
+ }catch(e){}
+}
+function scan(){
+ placeCard();dedupeMore();
+ document.querySelectorAll('main img,.community-card img,article.body img').forEach(function(img){
+  if(img.complete)fixTriptych(img);
+  else img.addEventListener('load',function(){fixTriptych(img);},{once:true});});
+}
+scan();
+var n=0,t=setInterval(function(){scan();if(++n>120)clearInterval(t);},500);
+if(window.MutationObserver)new MutationObserver(function(){dedupeMore();placeCard();})
+ .observe(document.body,{childList:true,subtree:true});
+}catch(e){}})();

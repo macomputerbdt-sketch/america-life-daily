@@ -740,3 +740,26 @@ _src=open("auto_review.py").read()
 assert "range(0, 200, 20)" in _src and '"p_limit": 200' not in _src
 print("PASS small-page approved fetch")
 print("ALL PASS 9.9.20")
+
+# --- Version 9.9.29: small-problem prevention ---
+_dup_staff = [_staff, dict(_staff, id="s2", photo="assets/share/s2.svg")]
+assert any("duplicate ALD STAFF title" in w
+           for w in R.check_site_light(fetch=_light_fetch(_dup_staff)))
+print("PASS 9.9.29 duplicate Staff title warns")
+try:
+    import io as _io
+    from PIL import Image as _Im
+    _trip = _Im.new("RGB", (640, 251), (30, 60, 90))
+    for _sx in (213, 426):
+        for _y in range(251):
+            _trip.putpixel((_sx, _y), (255, 255, 255))
+    _buf = _io.BytesIO(); _trip.save(_buf, "JPEG", quality=90)
+    _photo = R._shrink_photo(_buf.getvalue())
+    assert _photo and _photo.startswith("data:image/jpeg;base64,")
+    _out = _Im.open(_io.BytesIO(__import__("base64").b64decode(
+        _photo.split(",", 1)[1])))
+    assert _out.width < 300, _out.size  # centre panel only
+    print("PASS 9.9.29 triptych photo centre-cropped", _out.size)
+except ImportError:
+    print("SKIP 9.9.29 triptych (no Pillow)")
+print("ALL PASS 9.9.29")

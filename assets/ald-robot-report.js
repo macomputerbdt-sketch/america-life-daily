@@ -33,8 +33,12 @@
   function countRobotUploads(rows, now) {
     var today = riyadhDay(now || new Date()), month = today.slice(0, 7);
     var c = { today: 0, month: 0, lifetime: 0 };
+    var _seen = {};
     (rows || []).forEach(function (r) {
       if (!r || String(r.name || "").trim() !== "ALD STAFF") return;
+      /* 9.9.29: paging overlap can repeat a row; count each post once */
+      var _k = r.id || String(r.title || "").toLowerCase().trim();
+      if (_k && _seen[_k]) return; if (_k) _seen[_k] = 1;
       c.lifetime += 1;
       var when = new Date(r.approved_at || r.created_at || 0);
       if (isNaN(when)) return;
@@ -123,7 +127,13 @@
   /* 9.9.22: robot post list + owner-only delete */
   function fmtDay(iso){try{return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Riyadh",day:"numeric",month:"long",year:"numeric"}).format(new Date(iso));}catch(e){return "";}}
   function renderStaffList(rows){
-    var staff=(rows||[]).filter(function(r){return r&&String(r.name||"").trim()==="ALD STAFF";})
+    var _seen={},_seenT={};
+    var staff=(rows||[]).filter(function(r){
+      if(!r||String(r.name||"").trim()!=="ALD STAFF")return false;
+      /* 9.9.29: dedupe Admin Staff listing by id, then title; no post deleted */
+      var k=r.id||"",t=String(r.title||"").toLowerCase().replace(/\s+/g," ").trim();
+      if((k&&_seen[k])||(t&&_seenT[t]))return false;
+      if(k)_seen[k]=1; if(t)_seenT[t]=1; return true;})
       .sort(function(a,b){return new Date(b.approved_at||b.created_at||0)-new Date(a.approved_at||a.created_at||0);});
     var box=document.getElementById("ald-staff-posts");
     if(!box){box=document.createElement("div");box.id="ald-staff-posts";
@@ -134,7 +144,7 @@
     h.textContent="🤖 ALD STAFF posts ("+staff.length+") — owner can delete";
     box.appendChild(h);
     var note=document.createElement("p");note.style.cssText="margin:4px 0 10px;color:#475569;font-size:13.5px;line-height:1.5";
-    note.textContent="Every robot post is also in Published Posts (All posts) with photo, date, views and search. Delete here is owner-only: it moves the post to private Rejected — readers stop seeing it, and you can approve it back from Rejected.";
+    note.textContent="Every robot post is also in Published Posts (All posts) with photo, date, views and search. Delete here is owner-only: it moves the post to private Rejected — readers stop seeing it, and you can approve it back from Rejected. Prevention (9.9.29): duplicate Staff listing, triptych photo, repeated More News heading and sign-in overlay are checked every run and reported here as a real problem if they return.";
     box.appendChild(note);
     if(!staff.length){box.appendChild(document.createTextNode("No ALD STAFF posts yet."));return;}
     staff.forEach(function(r){

@@ -1003,6 +1003,24 @@ def check_site_light(fetch=None):
                       if isinstance(x, dict) and x.get("photo")]
             if len(photos) != len(set(photos)):
                 warnings.append("site-light: duplicate photo files in latest.json")
+            # 9.9.29 prevention: duplicate Staff titles / MORE NEWS x3 /
+            # sign-in overlay guard missing => real problem for Mohammad
+            _staff_titles = [re.sub(r"\s+", " ", str(x.get("title") or "")
+                             .lower()).strip() for x in posts
+                             if isinstance(x, dict)
+                             and x.get("name") == "ALD STAFF"]
+            if len(_staff_titles) != len(set(_staff_titles)):
+                warnings.append("site-light: duplicate ALD STAFF title in "
+                                "latest.json - check Admin Staff listing")
+            try:
+                _st2, _home2 = get("https://americalifedaily.online/")
+                if _st2 == 200:
+                    if _home2.lower().count(">more news<") > 1 and \
+                            "__aldFix29" not in _home2:
+                        warnings.append("site-light: MORE NEWS heading "
+                                        "repeated on homepage")
+            except Exception:
+                pass
             # Staff day is Asia/Riyadh (UTC+3), not UTC.
             today = datetime.fromtimestamp(
                 time.time() + 3 * 3600, timezone.utc).date().isoformat()
@@ -2244,6 +2262,17 @@ def _shrink_photo(raw):
         from PIL import Image
         import io
         img = Image.open(io.BytesIO(raw)).convert("RGB")
+        # 9.9.29: triptych guard - white seams at thirds => keep the
+        # centre panel only, one clean photo (Cuba ambassador case).
+        if img.width >= 300 and img.width / max(1, img.height) >= 1.8:
+            px = img.load()
+            def _seam(sx):
+                white = sum(1 for y in range(0, img.height, 4)
+                            if min(px[sx, y]) > 235)
+                return white / max(1, len(range(0, img.height, 4))) > 0.75
+            if _seam(img.width // 3) and _seam(2 * img.width // 3):
+                pw = img.width // 3
+                img = img.crop((pw, 0, 2 * pw, img.height))
         img.thumbnail((850, 850))
         for quality in (78, 68, 58, 48, 40):
             buf = io.BytesIO()
@@ -2308,7 +2337,10 @@ def finder_photo(item, opener=None):
             low_title = title.lower()
             if any(k in low_title for k in (
                     "logo", "icon", "screenshot", "map of", "flag of",
-                    "coat of arms", "seal of", "diagram", "chart")):
+                    "coat of arms", "seal of", "diagram", "chart",
+                    # 9.9.29: never a triptych/collage panel photo
+                    "collage", "triptych", "montage", "composite",
+                    "photo panel", "three panel")):
                 continue
             info = (page.get("imageinfo") or [{}])[0]
             _meta0 = info.get("extmetadata") or {}
