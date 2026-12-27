@@ -20,6 +20,8 @@
 .admin-bar .refresh{background:linear-gradient(135deg,#0066ff,#003d99)}
 .admin-bar .logout{background:linear-gradient(135deg,#e8112d,#b3001b)}
 .admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}
+.admin-tab[hidden]{display:none!important}
+#tab-messages{flex:1 1 100%;min-width:200px;font-size:17px}
 .admin-tab{flex:1;min-width:170px;border:2px solid #5b3a1e;background:#fff;color:#14213d;border-radius:999px;
   padding:13px 18px;font:700 15px Arial,sans-serif;cursor:pointer;transition:background .18s,color .18s}
 .admin-tab .count{display:inline-block;min-width:26px;padding:1px 7px;margin-left:6px;border-radius:999px;
@@ -59,13 +61,13 @@
 </style>
 <script>(function(){try{var pref=localStorage.getItem('ald-theme-pref-v2');if(pref!=='dark'&&pref!=='light')pref='system';var mq=window.matchMedia('(prefers-color-scheme: dark)');function apply(){var dark=pref==='dark'||(pref==='system'&&mq.matches);var el=document.documentElement;el.setAttribute('data-theme',dark?'dark':'light');el.setAttribute('data-theme-pref',pref);el.style.colorScheme=dark?'dark':'light';}apply();if(mq.addEventListener)mq.addEventListener('change',apply);window.__aldSetTheme=function(p){pref=(p==='dark'||p==='light')?p:'system';try{if(pref==='system')localStorage.removeItem('ald-theme-pref-v2');else localStorage.setItem('ald-theme-pref-v2',pref);}catch(e){}apply();};}catch(e){}})();</script>
 <script>(function(){try{if(localStorage.getItem('ald-stories-notif-on')==='1'||(window.Notification&&Notification.permission==='granted'))document.documentElement.classList.add('ald-notif-on');}catch(e){}})();</script>
-<link rel="stylesheet" href="/stories/stories.css?v=9.91.37">
-<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.91.37">
-<script src="/stories/data.js?v=9.91.37" defer></script>
-<script src="/stories/ald-stories-bell-autohide.js?v=9.91.37" defer></script>
-<script src="/stories/ald-stories-topbar.js?v=9.91.37" defer></script>
-<script src="/stories/ald-stories-lang-sync.js?v=9.91.37" defer></script>
-<script src="/stories/ald-stories-translate.js?v=9.91.37" defer></script>
+<link rel="stylesheet" href="/stories/stories.css?v=9.91.38">
+<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.91.38">
+<script src="/stories/data.js?v=9.91.38" defer></script>
+<script src="/stories/ald-stories-bell-autohide.js?v=9.91.38" defer></script>
+<script src="/stories/ald-stories-topbar.js?v=9.91.38" defer></script>
+<script src="/stories/ald-stories-lang-sync.js?v=9.91.38" defer></script>
+<script src="/stories/ald-stories-translate.js?v=9.91.38" defer></script>
 </head><body>
 <header class="top">
   <button type="button" class="ald-theme-btn notranslate" translate="no" id="ald-theme-btn" aria-label="Theme: system. Tap to change"></button>
@@ -117,13 +119,13 @@
     </div>
     <div class="admin-tabs" id="folder-tabs" role="tablist" aria-label="Stories admin folders">
       <button type="button" class="admin-tab" data-folder="pending">⏳ Pending<span class="count" id="count-pending">0</span></button>
+      <button type="button" class="admin-tab" data-folder="messages" id="tab-messages" style="background:linear-gradient(135deg,#0f766e,#0066ff);color:#fff;border-color:#0f766e">💬 Messages<span class="count" id="count-messages">…</span></button>
       <button type="button" class="admin-tab" data-folder="hold" style="background:linear-gradient(135deg,#b45309,#92400e);color:#fff;border-color:#b45309">✋ Hold<span class="count" id="count-hold">0</span></button>
       <button type="button" class="admin-tab" data-folder="approved">✅ Approved<span class="count" id="count-approved">0</span></button>
       <button type="button" class="admin-tab" data-folder="rejected">✕ Rejected<span class="count" id="count-rejected">0</span></button>
       <button type="button" class="admin-tab admins" data-folder="admins" id="tab-admins">👥 Review Admins<span class="count" id="count-admins">…</span></button>
       <button type="button" class="admin-tab visitors" data-folder="visitors" id="tab-visitors">👁 Visitors<span class="count" id="count-visitors">Today …</span></button>
       <button type="button" class="admin-tab allstories" data-folder="allstories">📖 All Stories<span class="count" id="count-allstories">…</span></button>
-      <button type="button" class="admin-tab" data-folder="messages" id="tab-messages" style="background:linear-gradient(135deg,#0f766e,#0066ff);color:#fff;border-color:#0f766e">💬 Messages<span class="count" id="count-messages">…</span></button>
       <button type="button" class="admin-tab" data-folder="versions">🕘 Versions</button>
       <button type="button" class="admin-tab" data-folder="sharelog" id="tab-sharelog" style="background:linear-gradient(135deg,#0e7490,#155e75);color:#fff;border-color:#0e7490">📣 Share Log<span class="count" id="count-sharelog">…</span></button>
       <button type="button" class="admin-tab" data-folder="robot" id="tab-robot" style="background:linear-gradient(135deg,#071a33,#0066ff);color:#fff;border-color:#0066ff;box-shadow:0 6px 16px rgba(0,102,255,.35)">🤖 Stories Staff</button>
