@@ -48,7 +48,7 @@ function progressMap(){return readJSON('ald-stories-progress',{});}
 function saveProgress(ratio){if(!currentSlug)return;var m=progressMap();
   if(ratio>0.92)delete m[currentSlug];else if(ratio>0.03)m[currentSlug]={ratio:ratio,ts:Date.now()};
   writeJSON('ald-stories-progress',m);}
-function shareUrl(it){return it.community?'https://americalifedaily.online/stories/?story='+encodeURIComponent(it.slug):'https://americalifedaily.online/stories/'+encodeURIComponent(it.slug)+'.html';}
+function shareUrl(it){return (it.community||it.backend)?'https://americalifedaily.online/stories/?story='+encodeURIComponent(it.slug):'https://americalifedaily.online/stories/'+encodeURIComponent(it.slug)+'.html';}
 function copyStoryLink(url){
   function done(){toast('Link copied — share it anywhere.');}
   function fallback(){var t=document.createElement('textarea');t.value=url;

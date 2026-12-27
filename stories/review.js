@@ -40,7 +40,10 @@ function dupOf(s,pool){var best=null,score=0;pool.forEach(function(o){
 
 function riyadhDay(d){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);}catch(e){return d.toISOString().slice(0,10);}}
 function robotCounts(data){
-  var staff=(window.ALD_STORIES||[]).filter(function(x){return x.author==='Staff';});
+  /* 9.91.36: backend robot Staff stories count too (today/month/lifetime) */
+  var backendRobot=(data.approved||[]).filter(function(x){return x.is_robot||x.author_name==='Staff';})
+    .map(function(x){return {published:x.published_date||(x.reviewed_at?riyadhDay(new Date(x.reviewed_at)):null)};});
+  var staff=(window.ALD_STORIES||[]).filter(function(x){return x.author==='Staff';}).concat(backendRobot);
   var today=riyadhDay(new Date()),yest=riyadhDay(new Date(Date.now()-864e5));
   var weekAgo=riyadhDay(new Date(Date.now()-6*864e5));
   function cnt(list,fn){return list.filter(fn).length;}

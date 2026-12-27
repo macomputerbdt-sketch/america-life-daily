@@ -32,13 +32,19 @@ if(READY){
   rpc('ald_stories_approved',{}).then(function(rows){
     if(!Array.isArray(rows)||!rows.length)return;
     var items=rows.map(function(r){
-      return {slug:'reader-'+r.id,community:true,type:'story',
+      /* 9.91.36 robot Staff stories (is_robot) show exactly like built-in:
+         own slug, aka search, summary, credit/caption, deep link ?story=slug.
+         Reader stories keep reader-<id>. */
+      return {slug:r.slug||('reader-'+r.id),community:!r.is_robot,backend:true,type:'story',
         category:/islamic/i.test(r.category||'')?'Islamic Corner':(r.category==='Other'?'Kindness':r.category), /* 9.69 approved Islamic post -> Islamic Corner */
-        title:r.title,when:fmtDate(r.reviewed_at),
+        title:r.title,aka:r.aka||'',when:r.when_text||fmtDate(r.reviewed_at),
         year:new Date(r.reviewed_at).getFullYear(),added:r.reviewed_at,
-        summary:excerpt(r.body),body:r.body,author:r.author_name,
-        image:r.photo_data||null,imageAlt:r.title,
-        imageCredit:r.author_name,source:r.source_url||null};
+        published:r.published_date||null,
+        summary:r.summary||excerpt(r.body),body:r.body,author:r.author_name,
+        image:r.photo_data||r.photo_url||null,imageAlt:r.image_alt||r.title,
+        imageCaption:r.image_caption||null,
+        imageCredit:r.image_credit||r.author_name,source:r.source_url||null,
+        sources:r.sources||null,ogImage:r.photo_url||null};
     });
     document.dispatchEvent(new CustomEvent('ald-stories-approved',{detail:items}));
   }).catch(function(){});
