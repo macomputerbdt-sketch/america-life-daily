@@ -220,7 +220,7 @@ function load(){
       $('tab-robot').hidden=role!=='owner';
       $('tab-messages').hidden=role!=='owner';
       if($('tab-sharelog'))$('tab-sharelog').hidden=role!=='owner';
-      window.__aldStoriesPending=r.items||[];render(r);loadAdmins();loadVisitors();loadMessages();loadShareLog();if(location.hash==='#messages'&&role==='owner')openFolder('messages');if(window.__aldStoriesRobotBind)window.__aldStoriesRobotBind();}
+      window.__aldStoriesPending=r.items||[];render(r);loadAdmins();loadVisitors();loadMessages();loadShareLog();var hf=(location.hash||'').slice(1);if(hf&&document.querySelector('[data-section="'+hf+'"]')&&(role==='owner'||['pending','hold','approved','rejected','allstories','versions'].indexOf(hf)>=0))openFolder(hf);if(window.__aldStoriesRobotBind)window.__aldStoriesRobotBind();}
     else $('review-msg').textContent=errText(r,'Wrong name or password.');
   }).catch(function(e){$('review-msg').textContent=(e&&e.message)||'Could not connect.';});
 }

@@ -44,6 +44,19 @@ function msgBox(){if(document.getElementById("stories-messages-box"))return;
  var n=document.createElement("p");n.className="visitor-note";
  n.textContent="Contact messages — tap to open Stories Admin Messages (owner login, then reply).";
  d.appendChild(n);
+ var t=document.createElement("h3");t.textContent="🗂️ Stories Admin";d.appendChild(t);
+ var g=document.createElement("div");
+ g.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0";
+ [["⏳ Pending","pending"],["✋ Hold","hold"],["✅ Approved","approved"],["✕ Rejected","rejected"],
+  ["📖 All Stories","allstories"],["🤖 Stories Staff","robot"],["📣 Share Log","sharelog"],
+  ["👁 Visitors","visitors"],["👥 Review Admins","admins"],["🕘 Versions","versions"]].forEach(function(x){
+  var b=document.createElement("a");b.href="/stories/review.html#"+x[1];b.textContent=x[0];
+  b.style.cssText="display:block;text-align:center;padding:14px 8px;border-radius:14px;background:linear-gradient(135deg,#1e3a5f,#0066ff);color:#fff;font-weight:900;text-decoration:none";
+  g.appendChild(b);});
+ d.appendChild(g);
+ var n2=document.createElement("p");n2.className="visitor-note";
+ n2.textContent="This is your Stories Admin home. Tap a folder — owner login opens it (approve/reject/delete/reply). Stories data only, separate from News.";
+ d.appendChild(n2);
  if(h)h.parentNode.insertBefore(d,h);else sec.appendChild(d);}
 function msgCount(CFG){if(!pw)return;
  fetch(CFG.url+"/rest/v1/rpc/ald_stories_contact_list",{method:"POST",headers:{"apikey":CFG.publishableKey,"Authorization":"Bearer "+CFG.publishableKey,"Content-Type":"application/json"},body:JSON.stringify({p_password:pw})})
