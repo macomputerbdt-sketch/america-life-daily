@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://americalifedaily.online/share/2113a598-6464-489c-b1f3-b61398ce0227.html</loc>
+    <news:news>
+    <news:publication>
+    <news:name>America Life Daily</news:name>
+    <news:language>en</news:language>
+    </news:publication>
+    <news:publication_date>2026-12-27T11:01:34.643561+00:00</news:publication_date>
+    <news:title>SpaceX to Give Two Shares to More U.S. Child Accounts</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://americalifedaily.online/share/f2b99651-7548-47e7-81c2-7556358efa3f.html</loc>
     <news:news>
     <news:publication>
@@ -636,50 +647,6 @@
     </news:publication>
     <news:publication_date>2026-12-25T11:38:42.622891+00:00</news:publication_date>
     <news:title>Japan Cabinet Approves Record $937 Billion Budget for Next Fiscal Year</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://americalifedaily.online/share/e9a888a1-e9dc-417b-8b5d-9376f784ef9b.html</loc>
-    <news:news>
-    <news:publication>
-    <news:name>America Life Daily</news:name>
-    <news:language>en</news:language>
-    </news:publication>
-    <news:publication_date>2026-12-25T11:21:15.751837+00:00</news:publication_date>
-    <news:title>China Plans Higher Government Spending in 2027 to Support Growth</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://americalifedaily.online/share/2cf59fd2-abea-41dd-9f6f-5787cf00d4a3.html</loc>
-    <news:news>
-    <news:publication>
-    <news:name>America Life Daily</news:name>
-    <news:language>en</news:language>
-    </news:publication>
-    <news:publication_date>2026-12-25T11:21:12.955973+00:00</news:publication_date>
-    <news:title>China Plans Higher Spending in 2027 to Support Growth</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://americalifedaily.online/share/f7dbf892-3190-4194-a968-589e5a734929.html</loc>
-    <news:news>
-    <news:publication>
-    <news:name>America Life Daily</news:name>
-    <news:language>en</news:language>
-    </news:publication>
-    <news:publication_date>2026-12-25T11:21:09.402968+00:00</news:publication_date>
-    <news:title>'Big Short' Investor Michael Burry Buys Stake in UK Housebuilder Barratt</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://americalifedaily.online/share/1c9554a0-56a3-4cfe-80f2-03451619f59d.html</loc>
-    <news:news>
-    <news:publication>
-    <news:name>America Life Daily</news:name>
-    <news:language>en</news:language>
-    </news:publication>
-    <news:publication_date>2026-12-25T11:21:06.345792+00:00</news:publication_date>
-    <news:title>'Big Short' Investor Michael Burry Buys Stake in UK Housebuilder Barratt</news:title>
     </news:news>
   </url>
 </urlset>
