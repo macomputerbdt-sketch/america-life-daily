@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 Sitemap: https://americalifedaily.online/sitemap.xml
 Sitemap: https://americalifedaily.online/share/news-sitemap.xml
+Sitemap: https://americalifedaily.online/stories/sitemap.xml
