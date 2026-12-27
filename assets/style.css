@@ -786,7 +786,6 @@ html[data-theme="dark"] nav.cats .ald-cat-panel a:hover{background:#1c2a44}
 .ald-lightbox img{max-width:100%;max-height:92vh;width:auto;height:auto;object-fit:contain;border-radius:12px;box-shadow:0 18px 60px rgba(0,0,0,.55);cursor:zoom-out;animation:aldZoom .18s ease-out}
 @keyframes aldZoom{from{transform:scale(.96);opacity:.6}to{transform:scale(1);opacity:1}}
 .ald-lightbox figcaption{position:absolute;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));color:#fff;font:600 14px/1.45 system-ui,Arial,sans-serif;text-shadow:0 2px 8px #000}
-
 /* Version 42 live: Arabic RTL + after Gmail sign-in layout guard.
    Separate file: do not touch translate files. */
 html,body{width:100%!important;max-width:100%!important;overflow-x:clip!important}
@@ -802,3 +801,65 @@ iframe[src*="accounts.google.com"]{max-width:100vw!important}
  .cards{grid-template-columns:minmax(0,1fr)!important}
  [dir=rtl] .wrap,[dir=rtl] .grid,[dir=rtl] .cards{margin-left:0!important;margin-right:0!important;width:100%!important}
 }
+
+/* ============================================================
+   LOCKED LAYOUT — Version 9.9.13 (Tanvir: all locked)
+   Newspaper sizes/layout below are LOCKED. Future updates must
+   NOT move, resize, reorder or restyle these named parts unless
+   Tanvir explicitly says unlock that named thing. Unlock only
+   that named thing, edit, then re-lock. This final block wins
+   over earlier rules so an unrelated update cannot drift them.
+   Locked: (1) top slide bar one layout scrolling left as a
+   whole — ALD logo, Stories, Search News, Categories, order/
+   sizes/spacing; (2) date bar — brightness left, date + Clear
+   News for Everyday Decisions one line middle, translate globe
+   right, bell below globe only while notification off;
+   (3) share bar one line, small round logo-only 34px buttons,
+   scroll if needed, Save gold; (4) reader buttons brightness/
+   translate/bell/install/scroll/submit sizes and places, nothing
+   covering content; (5) card/story photo 16:9, date, headline/
+   summary, footer copyright+version bottom small.
+   Translate logic files are NOT touched; only globe size/place
+   is locked here in site CSS.
+   ============================================================ */
+/* LOCKED 1: top slide bar, one layout, scrolls left as whole */
+nav.cats .wrap{display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:center!important;direction:ltr!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;scrollbar-width:none!important;gap:2px!important;padding-top:4px!important;padding-bottom:4px!important}
+nav.cats .wrap::-webkit-scrollbar{display:none!important}
+nav.cats .wrap>*{flex:none!important;position:static!important;left:auto!important}
+nav.cats a{min-height:44px!important;padding:8px 10px!important;font-size:12.5px!important;white-space:nowrap!important;flex:none!important}
+#ald-topbar-brand{position:static!important;left:auto!important;flex:none!important;display:inline-flex!important;align-items:center!important;gap:7px!important;min-height:44px!important;padding:5px 9px!important;margin-right:4px!important;border-radius:999px!important;box-shadow:none!important}
+#ald-topbar-brand .ald-tb-blocks{display:inline-flex!important;gap:2px!important}
+#ald-topbar-brand .ald-tb-blocks span{display:grid!important;place-items:center!important;width:24px!important;height:24px!important;border-radius:5px!important;font-size:15px!important;font-weight:900!important;line-height:1!important}
+#ald-topbar-stories{position:static!important;left:auto!important;flex:none!important;display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;white-space:nowrap!important;box-shadow:none!important}
+/* LOCKED 2: date bar sides + one-line middle; bell below globe */
+.topbar .wrap{display:flex!important;direction:ltr!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:6px!important;box-sizing:border-box!important;padding-left:8px!important;padding-right:8px!important;max-width:100vw!important}
+.topbar .ald-theme-btn{order:1!important;position:static!important;flex:none!important;width:28px!important;height:28px!important;min-height:28px!important;max-height:28px!important;padding:0!important;margin:0!important;font-size:13px!important;border-radius:50%!important;box-shadow:none!important;opacity:1!important;transform:none!important}
+.topbar .ald-topbar-center{order:2!important;flex:1 1 auto!important;min-width:0!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;flex-wrap:nowrap!important;white-space:nowrap!important;overflow:hidden!important;text-align:center!important}
+.topbar .ald-topbar-center>span{display:inline!important;white-space:nowrap!important;flex:none!important}
+.topbar .ald-lang{order:3!important;position:relative!important;flex:none!important;margin:0!important;overflow:visible!important}
+.topbar .ald-lang-btn{width:28px!important;height:28px!important;min-height:28px!important;max-height:28px!important;padding:0!important;margin:0!important;font-size:15px!important;border-radius:50%!important;box-shadow:none!important;flex:none!important}
+.topbar #ald-bell{position:absolute!important;right:0!important;left:auto!important;top:calc(100% + 8px)!important;width:28px!important;height:28px!important;min-height:28px!important;max-height:28px!important;padding:0!important;margin:0!important;font-size:14px!important;border-radius:50%!important;box-shadow:none!important;z-index:999!important}
+@media(max-width:640px){.topbar .ald-topbar-center{font-size:11px!important;gap:5px!important;letter-spacing:-.2px!important}}
+@media(max-width:380px){.topbar .ald-topbar-center{font-size:10px!important;gap:4px!important}}
+/* LOCKED 3: share bar one line, 34px round logo-only, Save gold */
+.ald-share,.ald-share.ald-share-end{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:5px!important;overflow-x:auto!important;overflow-y:hidden!important;max-width:100%!important;box-sizing:border-box!important;scrollbar-width:none!important}
+.ald-share::-webkit-scrollbar{display:none!important}
+.ald-share .ald-share-grid{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:5px!important;align-items:center!important;justify-content:center!important;width:auto!important;max-width:100%!important}
+.ald-share button,.ald-share a,.ald-share.ald-share-end button,.ald-share.ald-share-end a{width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important;flex:0 0 34px!important;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}
+.ald-share svg{width:18px!important;height:18px!important;flex:none!important}
+.ald-share button span,.ald-share a span,.ald-share-head,.ald-share-total,.ald-share-count{display:none!important}
+.ald-share .ald-save-btn{background:linear-gradient(135deg,#f6c945,#e8a90c)!important;color:#14213d!important}
+/* LOCKED 4: reader floating buttons sizes/places */
+.ald-install-wrap{position:fixed!important;left:10px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;z-index:60!important}
+.ald-install,#ald-install-btn{width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;padding:0!important;border-radius:50%!important}
+#ald-install-btn{position:fixed!important;left:10px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;z-index:998!important}
+.ald-scroll-fab{position:fixed!important;right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;padding:0!important;border-radius:50%!important;z-index:999!important}
+.ald-submit-fab{position:fixed!important;right:10px!important;bottom:calc(64px + env(safe-area-inset-bottom))!important;width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;padding:0!important;border-radius:50%!important;z-index:60!important}
+[dir=rtl] .ald-scroll-fab,[dir=rtl] .ald-submit-fab{right:auto!important;left:10px!important}
+@media(max-width:640px){.ald-scroll-fab{right:8px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important}[dir=rtl] .ald-scroll-fab{right:auto!important;left:8px!important}.ald-submit-fab{right:8px!important;bottom:calc(62px + env(safe-area-inset-bottom))!important}[dir=rtl] .ald-submit-fab{right:auto!important;left:8px!important}}
+/* LOCKED 5: card/story photo 16:9, footer copyright+version */
+.card img.thumb,.lead img.heroimg,.unified-feed>.card .thumb,.community-card img,.ald-result img{width:100%!important;height:auto!important;aspect-ratio:16/9!important;object-fit:cover!important;display:block!important}
+.community-photo,figure.hero img,article.body img:not(.ald):not(.qr){width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:16/9!important;object-fit:cover!important;display:block!important}
+.footer-bottom{font-size:13px!important;line-height:1.6!important}
+.ald-version-beside{font-size:10px!important;opacity:.55!important;white-space:nowrap!important}
+/* END LOCKED LAYOUT 9.9.13 — re-lock after any named unlock. */
