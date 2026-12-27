@@ -7,6 +7,26 @@
 (function(){
   function $(id){return document.getElementById(id);}
   function items(){return window.ALD_STORIES||[];}
+/* 9.91.34 ANY-LANGUAGE SEARCH (LOCKED): normalize query + index —
+   case, Latin/Arabic diacritics, Arabic letter variants, Bangla/
+   Arabic-Indic digits, punctuation. aka aliases carry Bangla/Arabic
+   names so e.g. আদম / হযরত আদম finds Hazrat Adam (AS). */  function aldNorm(s){s=String(s||'').toLowerCase();
+  try{s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');}catch(e){}
+  s=s.replace(/[\u064b-\u0652\u0670\u0640\u200c\u200d]/g,'')
+     .replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+     .replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d);})
+     .replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);})
+     .replace(/[^\p{L}\p{N}]+/gu,' ').replace(/\s+/g,' ').trim();
+  return s;}  var ALD_CAT_AKA={'Kindness':'দয়া সদয়তা kindness','Courage & Heroes':'সাহস বীর courage heroes','Inventions & Discovery':'আবিষ্কার উদ্ভাবন invention discovery','Great Lives':'মহান জীবনী great lives biography','World Events':'বিশ্ব ঘটনা ইতিহাস world events history','Islamic Corner':'ইসলামিক কর্নার ইসলাম মুসলিম islamic corner islam'};  function aldHay(it){return aldNorm((it.title||'')+' '+(it.aka||'')+' '+(it.category||'')+' '+(ALD_CAT_AKA[it.category]||'')+' '+(it.summary||'')+' '+(it.author||'')+' '+(it.when||'')+' '+(it.body||''));}  function aldScore(it,words){var title=aldNorm(it.title),aka=aldNorm(it.aka),cat=aldNorm((it.category||'')+' '+(ALD_CAT_AKA[it.category]||'')),sum=aldNorm(it.summary),rest=aldNorm((it.when||'')+' '+(it.author||'')+' '+(it.body||'')),score=0;var _ph=words.join(' ');if(words.length>1){if(aka.indexOf(_ph)>=0)score+=200;else if(title.indexOf(_ph)>=0)score+=180;}
+  for(var i=0;i<words.length;i++){var w=words[i];
+    if(title.indexOf(w)>=0)score+=title.indexOf(w)===0?100:60;
+    else if(aka.indexOf(w)>=0)score+=aka.indexOf(w)===0?95:70;
+    else if(cat.indexOf(w)>=0)score+=40;
+    else if(sum.indexOf(w)>=0)score+=25;
+    else if(rest.indexOf(w)>=0)score+=10;
+    else return -1;}
+  return score;}
+
   /* Brightness: same shared key + cycle as home */
   (function(){
     var b=$('ald-theme-btn');if(!b)return;
@@ -55,7 +75,7 @@
       r.addEventListener('click',function(){location.href='/stories/'+it.slug+'.html';});
       res.appendChild(r);
     }
-    function render(){build(inp.value.trim().toLowerCase(),res,row);}
+    function render(){build(aldNorm(inp.value),res,row);}
     inp.addEventListener('input',render);render();
     pop.querySelector('.search-pop-x').addEventListener('click',closePop);
     pop.addEventListener('click',function(e){if(e.target===pop)closePop();});
@@ -67,11 +87,10 @@
     openPop('Search stories',function(v,res,row){
       res.innerHTML='';
       if(!v){res.innerHTML='<p class="search-pop-hint">Type to search — results appear instantly.</p>';return;}
-      var hits=items().filter(function(it){
-        return (it.title+' '+it.category+' '+it.summary+' '+(it.author||'')).toLowerCase().indexOf(v)>=0;
-      }).sort(function(a,b){
-        return (b.title.toLowerCase().indexOf(v)>=0)-(a.title.toLowerCase().indexOf(v)>=0);
-      }).slice(0,12);
+      var _w=v.split(/\s+/);
+      var hits=items().map(function(it){return{it:it,s:aldScore(it,_w)};})
+        .filter(function(x){return x.s>=0;}).sort(function(a,b){return b.s-a.s;})
+        .slice(0,12).map(function(x){return x.it;});
       if(!hits.length){res.innerHTML='<p class="search-pop-hint">No story found. Try another word.</p>';return;}
       hits.forEach(row);
     });
@@ -85,7 +104,7 @@
         else{var m=document.cookie.match(/(?:^|; *)ald-stories-saved=([^;]*)/);
           if(m&&m[1])saved=decodeURIComponent(m[1]).split(',');}}catch(e){}
       var list=items().filter(function(it){return saved.indexOf(it.slug)>=0&&
-        (!v||it.title.toLowerCase().indexOf(v)>=0);});
+        (!v||aldScore(it,v.split(/\s+/))>=0);});
       if(!list.length){res.innerHTML='<p class="search-pop-hint">No saved stories yet. Tap 🔖 Save on a story.</p>';return;}
       list.forEach(row);
     });
@@ -110,7 +129,7 @@
           res.innerHTML='';
           var list=items().filter(function(it){
             var inCat=(cat==='Islamic Corner')?/islamic/i.test(it.category||''):it.category===cat;
-            return inCat&&(!v||it.title.toLowerCase().indexOf(v)>=0);
+            return inCat&&(!v||aldScore(it,v.split(/\s+/))>=0);
           });
           if(!list.length){res.innerHTML='<p class="search-pop-hint">No story here yet.</p>';return;}
           list.slice(0,20).forEach(row);

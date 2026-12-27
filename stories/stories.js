@@ -386,12 +386,37 @@ function islamicOrder(a,b){var pa=partNum(a),pb=partNum(b);
   if(pa!==null&&pb!==null)return pa-pb;
   if(pa!==null)return -1; if(pb!==null)return 1;
   return (b._seq||0)-(a._seq||0);} /* newest approved Islamic first after Parts */
+
+/* 9.91.34 ANY-LANGUAGE SEARCH (LOCKED): normalize query + index —
+   case, Latin/Arabic diacritics, Arabic letter variants, Bangla/
+   Arabic-Indic digits, punctuation. aka aliases carry Bangla/Arabic
+   names so e.g. আদম / হযরত আদম finds Hazrat Adam (AS). */
+function aldNorm(s){s=String(s||'').toLowerCase();
+  try{s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');}catch(e){}
+  s=s.replace(/[\u064b-\u0652\u0670\u0640\u200c\u200d]/g,'')
+     .replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+     .replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d);})
+     .replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);})
+     .replace(/[^\p{L}\p{N}]+/gu,' ').replace(/\s+/g,' ').trim();
+  return s;}
+var ALD_CAT_AKA={'Kindness':'দয়া সদয়তা kindness','Courage & Heroes':'সাহস বীর courage heroes','Inventions & Discovery':'আবিষ্কার উদ্ভাবন invention discovery','Great Lives':'মহান জীবনী great lives biography','World Events':'বিশ্ব ঘটনা ইতিহাস world events history','Islamic Corner':'ইসলামিক কর্নার ইসলাম মুসলিম islamic corner islam'};
+function aldHay(it){return aldNorm((it.title||'')+' '+(it.aka||'')+' '+(it.category||'')+' '+(ALD_CAT_AKA[it.category]||'')+' '+(it.summary||'')+' '+(it.author||'')+' '+(it.when||'')+' '+(it.body||''));}
+function aldScore(it,words){var title=aldNorm(it.title),aka=aldNorm(it.aka),cat=aldNorm((it.category||'')+' '+(ALD_CAT_AKA[it.category]||'')),sum=aldNorm(it.summary),rest=aldNorm((it.when||'')+' '+(it.author||'')+' '+(it.body||'')),score=0;var _ph=words.join(' ');if(words.length>1){if(aka.indexOf(_ph)>=0)score+=200;else if(title.indexOf(_ph)>=0)score+=180;}
+  for(var i=0;i<words.length;i++){var w=words[i];
+    if(title.indexOf(w)>=0)score+=title.indexOf(w)===0?100:60;
+    else if(aka.indexOf(w)>=0)score+=aka.indexOf(w)===0?95:70;
+    else if(cat.indexOf(w)>=0)score+=40;
+    else if(sum.indexOf(w)>=0)score+=25;
+    else if(rest.indexOf(w)>=0)score+=10;
+    else return -1;}
+  return score;}
+
 function filtered(){
   /* Instant search (9.20): from the FIRST letter, related stories
      appear as you type — title, category, summary, author and body.
      Every typed word must match somewhere; title matches rank first.
      Clearing the box restores all stories. */
-  var term=(q.value||'').trim().toLowerCase(),saved=savedSet();
+  var term=aldNorm(q.value||''),saved=savedSet();
   var words=term?term.split(/\s+/):[];
   var scored=[];
   items.forEach(function(it){
@@ -402,17 +427,7 @@ function filtered(){
     if(['Kindness','Courage & Heroes','Inventions & Discovery','Great Lives','World Events'].indexOf(state.f)>=0&&it.category!==state.f)return;
     if(!eraMatch(it))return;
     if(!words.length){scored.push({it:it,score:0});return;}
-    var title=(it.title||'').toLowerCase(),cat=(it.category||'').toLowerCase(),
-        sum=(it.summary||'').toLowerCase(),
-        rest=((it.when||'')+' '+(it.author||'')+' '+(it.body||'')).toLowerCase();
-    var score=0;
-    for(var i=0;i<words.length;i++){var w=words[i];
-      if(title.indexOf(w)>=0)score+=title.indexOf(w)===0?100:60;
-      else if(cat.indexOf(w)>=0)score+=40;
-      else if(sum.indexOf(w)>=0)score+=25;
-      else if(rest.indexOf(w)>=0)score+=10;
-      else return;
-    }
+    var score=aldScore(it,words);if(score<0)return;
     scored.push({it:it,score:score});
   });
   var list=scored.map(function(x){return x.it;});
@@ -592,10 +607,11 @@ function openSearchPop(){
   document.body.appendChild(searchPop);
   var inp=searchPop.querySelector('#search-pop-q'),res=searchPop.querySelector('#search-pop-results');
   function render(){
-    var v=inp.value.trim().toLowerCase();res.innerHTML='';
+    var v=aldNorm(inp.value);res.innerHTML='';
     if(!v){res.innerHTML='<p class="search-pop-hint">Type to search — results appear instantly.</p>';return;}
-    var hits=items.filter(function(it){return (it.title+' '+it.category+' '+it.summary+' '+(it.author||'')).toLowerCase().indexOf(v)>=0;})
-      .sort(function(a,b){return (b.title.toLowerCase().indexOf(v)>=0)-(a.title.toLowerCase().indexOf(v)>=0);}).slice(0,12);
+    var _w=v.split(/\s+/);
+    var hits=items.map(function(it){return{it:it,s:aldScore(it,_w)};}).filter(function(x){return x.s>=0;})
+      .sort(function(a,b){return b.s-a.s;}).slice(0,12).map(function(x){return x.it;});
     if(!hits.length){res.innerHTML='<p class="search-pop-hint">No story found. Try another word.</p>';return;}
     hits.forEach(function(it){
       var r=document.createElement('button');r.type='button';r.className='search-pop-row-item';
