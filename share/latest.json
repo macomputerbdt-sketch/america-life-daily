@@ -2,6 +2,18 @@
  "count": 200,
  "posts": [
   {
+   "id": "41895b20-a113-456f-a763-086fbea5c387",
+   "title": "US ambassador reports Cuba is the ‘most isolated’ it has ever been",
+   "category": "world",
+   "story": "US ambassador reports Cuba is the ‘most isolated’ it has ever been, according to reporting checked by ALD STAFF. US Ambassador to according to reports, the UN Mike Waltz reported Cuba is ‘the most diplomatically isolated",
+   "credit": "Photo: Jay Godwin / Wikimedia Commons (Public domain).",
+   "name": "ALD STAFF",
+   "source_url": "https://www.aljazeera.com/video/newsfeed/2026/12/27/us-ambassador-says-cuba-is-the-most-isolated-it-has-ever-been?traffic_source=rss",
+   "photo": "assets/share/41895b20-a113-456f-a763-086fbea5c387.svg",
+   "created_at": "2026-12-27T07:06:25.319015+00:00",
+   "approved_at": "2026-12-27T07:06:28.394178+00:00"
+  },
+  {
    "id": "91c3ff1c-e958-4728-881d-0ec7e04e711c",
    "title": "Ukraine blames Russia of launching North Korean missiles at Kyiv power plant",
    "category": "world",
@@ -2388,18 +2400,6 @@
    "photo": "assets/share/37d03b4a-c46f-4c90-bb6a-754ef5be7581.svg",
    "created_at": "2026-12-22T14:48:42.325971+00:00",
    "approved_at": "2026-12-22T14:59:06.102279+00:00"
-  },
-  {
-   "id": "b4c7ab6f-da1c-42b3-b3e5-ec0aa50172e9",
-   "title": "Maruti Suzuki Expects 35,000-Vehicle Production Hit After Supplier Fire",
-   "category": "money-benefits",
-   "story": "India's largest carmaker, Maruti Suzuki, says a fire at a component supplier will reduce its production by about 35,000 vehicles in the 2026-27 financial year. The company reported the fire at the supplier's facility in ",
-   "credit": "",
-   "name": "Tk",
-   "source_url": "https://www.reuters.com/world/india/indias-maruti-suzuki-flags-35000-units-production-hit-after-fire-supplier-2026-12-22/",
-   "photo": "assets/share/b4c7ab6f-da1c-42b3-b3e5-ec0aa50172e9.svg",
-   "created_at": "2026-12-22T14:47:52.21751+00:00",
-   "approved_at": "2026-12-22T14:59:05.714985+00:00"
   }
  ]
 }
