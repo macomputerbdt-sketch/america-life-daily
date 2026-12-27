@@ -36,10 +36,4 @@ html[dir="rtl"] .ald-lang-item{text-align:right}
 html[dir="rtl"] .bar{direction:rtl}
 html[dir="rtl"] .card,html[dir="rtl"] .feature,html[dir="rtl"] #reader{text-align:right}
 
-/* 9.91.51 LOCKED: 🌐 clickable during Google spinning/loading.
-   GT spinner/banner overlay must never intercept taps; button+panel
-   always receive pointer events and open immediately mid-translate.
-   Layout/place/size unchanged. Relocked. */
-.goog-te-spinner-pos,.goog-te-spinner,.goog-te-banner-frame,.skiptranslate iframe{pointer-events:none!important}
-.ald-lang-btn,.ald-lang-panel,.ald-lang-panel button,.ald-lang-panel input{pointer-events:auto!important}
-.ald-lang{z-index:100000!important}
+/* REVERTED 9.91.52: Google/language button back to 9.91.50 state. Relocked. */

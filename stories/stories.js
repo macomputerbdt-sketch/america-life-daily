@@ -878,7 +878,7 @@ $('r-close').addEventListener('click',closeReader);
     a.addEventListener('click',function(e){e.preventDefault();closeReader();window.scrollTo(0,0);});});
   var sb=$('top-search-r');if(sb)sb.addEventListener('click',function(){go('top-search');});
   var sv=$('top-saved-r');if(sv)sv.addEventListener('click',function(){go('top-saved');});
-  var lb=$('ald-lang-btn-r');if(lb)lb.addEventListener('click',function(){closeReader();setTimeout(function(){var p=$('ald-lang-panel'),b=$('ald-lang-btn');if(b&&(!p||p.hidden))b.click();},60);}); /* 9.91.51 reader 🌐 opens panel immediately, even mid-translate */
+  var lb=$('ald-lang-btn-r');if(lb)lb.addEventListener('click',function(){closeReader();setTimeout(function(){var p=$('ald-lang-panel'),b=$('ald-lang-btn');if(b&&(!p||p.hidden))b.click();},60);}); /* reader globe: 9.91.50 state restored 9.91.52, relocked */
   var bb=$('ald-bell-r');
   if(bb){if(!$('ald-bell'))bb.classList.add('ald-bell-hide');
     bb.addEventListener('click',function(){go('ald-bell');});}

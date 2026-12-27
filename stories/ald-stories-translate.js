@@ -424,7 +424,6 @@ var dimT=null;
 function scheduleDim(){clearTimeout(dimT);dimT=setTimeout(function(){if(panel.hidden)btn.classList.add('ald-lang-dim');},3500);}
 function wake(){btn.classList.remove('ald-lang-dim');scheduleDim();}
 function setOpen(open){
-  btn.disabled=false; /* 9.91.51: clickable even while GT spinning/loading */
   panel.hidden=!open;
   btn.setAttribute('aria-expanded',String(open));
   if(open){wake();markActive();preload();}
@@ -556,11 +555,9 @@ function selectLang(code){
   setStatus('');
   setCookie('/en/'+code,'/stories/');
   ensureGT().then(function(){
-    if(current!==code)return; /* 9.91.51: changed mid-load, newest wins */
     applyToGT(code);
     scheduleScope(code);
   }).catch(function(){
-    if(current!==code)return;
     setOpen(true);
     setStatus('Language service could not load. Check your connection and tap your language again.');
   });
@@ -617,7 +614,6 @@ window.addEventListener('languagechange',function(){
   setCookie('/en/'+current,'/stories/');
   var want=current;
   ensureGT().then(function(){
-    if(current!==want)return; /* 9.91.51 stale guard */
     applyToGT(want);
     scheduleScope(want);
   }).catch(function(){});
@@ -633,7 +629,6 @@ if(current!=='en'){
   setCookie('/en/'+current,'/stories/');
   var want=current;
   ensureGT().then(function(){
-    if(current!==want)return; /* 9.91.51 stale guard */
     applyToGT(want);
     scheduleScope(want);
   }).catch(function(){});
