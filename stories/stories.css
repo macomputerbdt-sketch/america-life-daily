@@ -1123,3 +1123,13 @@ header.top{width:100%!important;max-width:none!important;margin-left:0!important
   body.islamic-view .sidebar{display:none!important}
   body.islamic-view .layout{grid-template-columns:minmax(0,1fr)!important}
 }
+
+/* 9.91.49 PORTRAIT CARD PHOTO LOCK (Galileo home photo too cropped):
+   portrait faces sit in upper part — card/feature/mini/related photos
+   anchor top so face/subject stays visible in 16:9 display crop.
+   Stored photo whole uncropped; tap lightbox whole full-screen unchanged.
+   Only this unlock; locked bars/language/share untouched. Relocked. */
+.grid .card .ph img,.featured .feature .ph img,.mini-card .ph img,
+#continue-reading .mini-card .ph img,#bookshelf .mini-card .ph img,
+.related .ph-thumb img,.small-row .ph img,.ic-row img,.sidebar .side-row img{
+  object-position:center 18%!important}

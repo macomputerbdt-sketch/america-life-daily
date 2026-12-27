@@ -76,11 +76,11 @@ function robotCounts(data){
   if($('posted-today'))$('posted-today').textContent=postedToday;
   if($('posted-month'))$('posted-month').textContent=postedMonth;
   if($('posted-lifetime'))$('posted-lifetime').textContent=allBuilt.length+appr.length;
-  if($('robot-home-count'))$('robot-home-count').textContent='🤖 Robot today: '+t+' post · ✅ Approved today: '+at;
+  if($('robot-home-count'))$('robot-home-count').textContent='🧑‍💼 Stories Staff today: '+t+' post · ✅ Approved today: '+at;
   var box=$('robot-by-date');if(box){box.textContent='';
     var by={};staff.forEach(function(x){if(x.published)by[x.published]=(by[x.published]||0)+1;});
     Object.keys(by).sort().reverse().slice(0,14).forEach(function(d){
-      box.appendChild(el('p','📅 '+d+' — 🤖 '+by[d]+' post','review-card'));});}
+      box.appendChild(el('p','📅 '+d+' — 🧑‍💼 '+by[d]+' post','review-card'));});}
 }
 function render(data){
   robotCounts(data);
@@ -172,7 +172,7 @@ function render(data){
       box.appendChild(c);});
     (data.approved||[]).forEach(function(s){var c=el('article',null,'review-card');
       c.appendChild(el('b',s.title));
-      c.appendChild(el('p',(s.is_robot||s.author_name==='Staff'?'🤖 Staff story · by Staff':'Approved reader story · by '+s.author_name)+(s.category?' · '+s.category:'')));
+      c.appendChild(el('p',(s.is_robot||s.author_name==='Staff'?'🧑‍💼 Staff story · by Staff':'Approved reader story · by '+s.author_name)+(s.category?' · '+s.category:'')));
       if(role==='owner'){var act=el('div',null,'review-actions');
         var del=el('button','🗑 Delete post','btn-delete');
         del.addEventListener('click',function(){
