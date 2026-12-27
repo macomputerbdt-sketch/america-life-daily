@@ -454,7 +454,7 @@ print("PASS finder never re-uploads a held story")
 assert R.FINDER_NAME == "ALD STAFF" and R.ROBOT_NAME == "ALD STAFF"
 print("PASS finder uploads under name ALD STAFF, reviewer stays ALD STAFF")
 _src = open("auto_review.py").read()
-assert "def minute():" in _src and "find_news(" in _src and "known=list(known_rows)" in _src
+assert "def minute():" in _src and "find_news(" in _src and "known=session_known" in _src
 assert _src.index("def minute():") < _src.index("minute()", _src.index("while True:"))
 print("PASS immediate action: finder + review every minute, same minute")
 assert "ald_robot_power_check" in _src and "stopped by Admin" in _src
@@ -701,3 +701,25 @@ assert any("storage-save: sitemap.xml heavy" in w for w in _ws), _ws
 assert any("storage-save:" in w and "photo" in w for w in _ws), _ws
 assert all("delete" not in w.lower() or "never delete" in w.lower() for w in _ws)
 print("PASS storage-save: heavy generated/photo warns, never delete old news")
+
+# --- Version 9.9.18: gap-cover rpc retry ---
+import http.client as _http
+class _Resp:
+    def __enter__(self): return self
+    def __exit__(self,*a): return False
+    def read(self): return b'{"ok":true}'
+_calls={"n":0}
+_orig_urlopen=R.urllib.request.urlopen
+def _flaky_urlopen(req,timeout=30):
+    _calls["n"]+=1
+    if _calls["n"]<3:
+        raise _http.IncompleteRead(b"partial")
+    return _Resp()
+R.urllib.request.urlopen=_flaky_urlopen
+try:
+    assert R.rpc("ald_share_last",{})=={"ok":True}
+    assert _calls["n"]==3
+finally:
+    R.urllib.request.urlopen=_orig_urlopen
+print("PASS gap-cover: dropped RPC reply retries and recovers")
+print("ALL PASS 9.9.18")

@@ -65,8 +65,14 @@ preview URLs, and that the latest approved story is in the sitemap
 (sitemap itself still auto-updates every 15 minutes by its own workflow -
 the robot watches and reports, it does not rewrite the repo); and checks
 Supabase storage percent (token-gated, counts only) plus GitHub repo
-size, warning at 75/90/95%. It never deletes news itself - the existing
-95% one-old-per-new rule stays in charge. Submissions carrying passwords,
+size, warning at 75/90/95%. Storage-save duty (9.9.17, Tanvir: storage
+save so it does not grow fast, both sites): daily storage check, photos
+compressed light (~60KB) with credit, reuse the SAME photo file when the
+same image is used again (no duplicate photo/file storage), light cache,
+generated share/sitemap files kept light, Supabase light stubs only,
+monthly GitHub archive as existing. High storage = REPORT to owner in
+Admin; NEVER delete old news/history to save space, no 95% delete-oldest
+rule. Submissions carrying passwords,
 one-time codes, API keys, seed phrases or executable download links are
 rejected/held.
 
@@ -93,10 +99,12 @@ no account, no group spam. It rotates Ping-O-Matic and Wayback Save,
 never retries in the same run, and logs only success/failure. Sharing
 cannot guarantee visitors or income.
 
-Every minute (41.2): GitHub Actions cron cannot run every minute (its
-minimum is 5 minutes and starts can be delayed), so one GitHub job starts
-every 5 minutes and the robot loops inside it, reviewing + speed-watching
-every 60 seconds for 4 minutes. That is as close to every-minute work as
+Every minute (41.2, gap-cover 9.9.18): GitHub Actions cron cannot run
+every minute (its minimum is 5 minutes and scheduled starts are often
+delayed/dropped - observed ~44-minute gaps on 2026-12-27), so one GitHub
+job loops inside itself for 50 minutes, reviewing + finder-checking every
+60 seconds, covering the gap until the next job. Concurrency keeps one
+job running and one queued, so coverage stays continuous. That is as close to every-minute work as
 free GitHub allows; a delayed GitHub start can still leave a short gap.
 Held items are not re-judged every minute inside one job (no hammering
 source sites); new pending items are picked up on the next minute.
@@ -605,7 +613,7 @@ def rpc(name, payload):
     # decompress gzip if sent anyway, and retry once on a dropped
     # connection.
     last = None
-    for _attempt in range(2):
+    for _attempt in range(4):  # 9.9.18: dropped large replies retry more
         req = urllib.request.Request(
             f"{SUPABASE_URL}/rest/v1/rpc/{name}",
             data=json.dumps(payload).encode(),
@@ -623,8 +631,10 @@ def rpc(name, payload):
             last = exc
             if type(exc).__name__ not in ("IncompleteRead",
                                           "RemoteDisconnected",
-                                          "ConnectionResetError"):
+                                          "ConnectionResetError",
+                                          "TimeoutError", "URLError"):
                 raise
+            time.sleep(min(8, 2 ** _attempt))  # brief backoff, then retry
     raise last
 
 def _source_variants(url):
@@ -897,7 +907,7 @@ def check_security(fetch=None):
     return warnings
 
 def storage_warnings(stats=None, github_size_kb=None):
-    """Warn at 75/90/95% storage. Never deletes - 95% rule stays in charge."""
+    """Warn at 75/90/95% storage. Report owner; never delete old news/history."""
     warnings = []
     if isinstance(stats, dict) and stats.get("limit_bytes"):
         pct = 100.0 * float(stats.get("db_bytes") or 0) / float(stats["limit_bytes"])
@@ -1002,6 +1012,39 @@ def check_site_light(fetch=None):
                     "photo, photo credit or source")
     except Exception:
         warnings.append("site-light: latest.json unreachable/invalid")
+    # Storage-save (9.9.17): generated files + photo weight stay light.
+    for _name, _url, _max in (
+            ("sitemap.xml", "https://americalifedaily.online/sitemap.xml", 600_000),
+            ("feed.xml", "https://americalifedaily.online/feed.xml", 300_000)):
+        try:
+            _st, _body = get(_url)
+            if _st == 200 and len(_body) > _max:
+                warnings.append(
+                    f"storage-save: {_name} heavy {len(_body)//1024}KB - "
+                    "keep generated files light, report owner, never delete old news")
+        except Exception:
+            pass
+    try:
+        _st, _body = get("https://americalifedaily.online/share/latest.json")
+        if _st == 200:
+            _posts = (json.loads(_body) or {}).get("posts") or []
+            _heavy = 0
+            for _x in _posts[:10]:
+                _ph = str((_x or {}).get("photo") or "")
+                if not _ph or _ph.startswith("http"):
+                    continue
+                try:
+                    _pst, _pbody = get("https://americalifedaily.online/" + _ph.lstrip("/"))
+                    if _pst == 200 and len(_pbody) > 90_000:
+                        _heavy += 1
+                except Exception:
+                    pass
+            if _heavy:
+                warnings.append(
+                    f"storage-save: {_heavy} latest photo(s) over ~90KB - "
+                    "compress light (~60KB) with credit, reuse same photo file")
+    except Exception:
+        pass
     try:
         status, sw = get("https://americalifedaily.online/sw.js")
         if status == 200:
@@ -2606,8 +2649,14 @@ def main():
     held_ids = set()
     hold_rechecked=[False]
     watches_done=[False]
+    session_known=list(known_rows or [])  # 9.9.18: remember finder
+    # submissions across the long loop so the same event is never
+    # brought twice while GitHub schedule gaps are covered.
     # GitHub cron minimum is 5 minutes; loop inside the job every minute.
-    loop_minutes = int(os.environ.get("ALD_ROBOT_LOOP_MINUTES", "0") or 0)
+    # 9.9.18: at least 50 minutes even if workflow env still says 4
+    # (workflow file needs browser edit; code enforces gap-cover).
+    loop_minutes = max(50, int(os.environ.get(
+        "ALD_ROBOT_LOOP_MINUTES", "0") or 0))
     interval = int(os.environ.get("ALD_ROBOT_INTERVAL_SECONDS", "60") or 60)
     deadline = time.monotonic() + max(0, loop_minutes) * 60
     def robot_enabled():
@@ -2630,9 +2679,23 @@ def main():
         # (2) finder brings new corroborated news as ALD STAFF
         # (daily minimum 2, credited photo), (3) review again in
         # the same minute so clear finder news publishes at once.
-        run_once(learning, learned_approved, held_ids,
-                 watches=not watches_done[0])
-        watches_done[0]=True
+        # 9.9.18 auto-repair: review FIRST, each stage isolated - one
+        # dropped connection/stage failure never kills the loop or
+        # stops later minutes; it retries next minute.
+        try:
+            run_once(learning, learned_approved, held_ids, watches=False)
+        except Exception:
+            print(f"{ROBOT_NAME}: BUG review failed, retry next minute")
+        if not watches_done[0]:
+            watches_done[0]=True
+            try:
+                _warnings, _actions = auto_repair_watches(learned_approved)
+                for _action in _actions:
+                    print(f"{ROBOT_NAME}: AUTO-REPAIR {_action}")
+                for warning in _warnings:
+                    print(f"{ROBOT_NAME}: AUTO-REPAIR {redact_secrets(warning)}")
+            except Exception:
+                print(f"{ROBOT_NAME}: BUG watch failed, retry next job")
         if not hold_rechecked[0]:
             hold_rechecked[0]=True
             try:
@@ -2643,12 +2706,17 @@ def main():
         if os.environ.get("ALD_ROBOT_FINDER") != "0" or \
                 os.environ.get("ALD_ROBOT_FINDER_LIVE") == "1":
             try:
-                submitted = find_news(
-                    known=list(known_rows) + _fetch_pending()) or 0
+                for _row in _fetch_pending():
+                    if isinstance(_row, dict) and _row not in session_known:
+                        session_known.append(_row)
+                submitted = find_news(known=session_known) or 0
             except Exception:
                 print(f"{ROBOT_NAME}: BUG finder check failed, retry next minute")
         if submitted:
-            run_once(learning, learned_approved, held_ids, watches=False)
+            try:
+                run_once(learning, learned_approved, held_ids, watches=False)
+            except Exception:
+                print(f"{ROBOT_NAME}: BUG review failed, retry next minute")
     while True:
         started = time.monotonic()
         minute()
