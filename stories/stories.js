@@ -789,12 +789,6 @@ function openStory(slug,push,resumeRatio){
   if(push!==false){try{history.pushState({story:slug},'','/stories/?story='+encodeURIComponent(slug));}catch(e){}}
   if(!dlg.open&&dlg.showModal)dlg.showModal();
   dlg.scrollTop=0;updateProgress();
-  /* 9.91.26: reader top bar always starts at the LEFT (brightness/
-     logo/News/Stories first) — reset sideways scroll on every open,
-     again after focus/translation settles. LOCKED. */
-  var rbar=dlg.querySelector('.reader-top .bar');
-  if(rbar){rbar.scrollLeft=0;requestAnimationFrame(function(){rbar.scrollLeft=0;});
-    setTimeout(function(){rbar.scrollLeft=0;},80);}
   if(resumeRatio){setTimeout(function(){dlg.scrollTop=resumeRatio*(dlg.scrollHeight-dlg.clientHeight);},60);}
   renderStay();
   notifyRendered();
@@ -818,10 +812,6 @@ function closeReader(){
 $('r-close').addEventListener('click',closeReader);
 /* 9.91.25 reader top bar wiring (LOCKED): same buttons as home */
 (function(){
-  /* 9.91.26: home top bar also starts at the LEFT on load/back. */
-  function resetHomeBar(){var b=document.querySelector('header.top:not(.reader-top) .bar');if(b)b.scrollLeft=0;}
-  resetHomeBar();requestAnimationFrame(resetHomeBar);
-  window.addEventListener('pageshow',resetHomeBar);
   function go(id){closeReader();setTimeout(function(){var b=$(id);if(b)b.click();},60);}
   var home=$('r-top-home'),st=$('r-top-stories');
   [home,st].forEach(function(a){if(a)a.addEventListener('click',function(e){e.preventDefault();closeReader();window.scrollTo(0,0);});});

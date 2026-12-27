@@ -6,11 +6,6 @@
    Language/globe stays owned by ald-stories-translate.js (frozen). */
 (function(){
   function $(id){return document.getElementById(id);}
-  /* 9.91.26: story-page top bar starts at the LEFT on load/back —
-     brightness/logo/News/Stories visible first. LOCKED. */
-  function resetBar(){var b=document.querySelector('header.top .bar');if(b)b.scrollLeft=0;}
-  resetBar();requestAnimationFrame(resetBar);
-  window.addEventListener('pageshow',resetBar);
   function items(){return window.ALD_STORIES||[];}
   /* Brightness: same shared key + cycle as home */
   (function(){
