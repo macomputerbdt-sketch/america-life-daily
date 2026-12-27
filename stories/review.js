@@ -1,10 +1,18 @@
-/* Stories Version 9.91.37 owner delete robot/Staff stories: All/Approved Delete (owner only, confirm title) moves backend story to private Rejected (restore: Rejected > Approve back); built-in Staff/Islamic hide + Restore list (ald_stories_unhide_story). Review admins cannot delete. 9.91.19 admin Share Log counters (shared today/month/lifetime, Asia/Riyadh; server counts preferred, client fallback from rows); 9.91.18 admin Share Log (owner-only view + one-click delete all share data with confirm; review admins cannot see/delete); 9.31 admin delete+duplicates; 9.10 admin (folder buttons like News Admin, needed only): separate Stories Supabase only.
+/* Stories Version 9.91.43 ADMIN LOGIN LOCKED: autofilled name + owner password accepted as Owner (named admin tried first, then owner blank-name fallback); password once remembered -> direct Admin; logout requires password. Only login unlock, relocked. 9.91.37 owner delete robot/Staff stories: All/Approved Delete (owner only, confirm title) moves backend story to private Rejected (restore: Rejected > Approve back); built-in Staff/Islamic hide + Restore list (ald_stories_unhide_story). Review admins cannot delete. 9.91.19 admin Share Log counters (shared today/month/lifetime, Asia/Riyadh; server counts preferred, client fallback from rows); 9.91.18 admin Share Log (owner-only view + one-click delete all share data with confirm; review admins cannot see/delete); 9.31 admin delete+duplicates; 9.10 admin (folder buttons like News Admin, needed only): separate Stories Supabase only.
    Password checked server-side (bcrypt hash), memory-only here.
    First-run claim: if no password is set yet, show the set-password
    form (ald_stories_set_admin); Tanvir claims immediately after setup. */
 (function(){
 "use strict";
 var CFG=window.ALD_STORIES_SUPABASE||{},pw='',who='',role='';
+/* 9.91.43 LOCKED login session: remember once on this device only */
+var SESSION_KEY='ald-stories-admin-session-v1';
+function saveSession(){try{localStorage.setItem(SESSION_KEY,JSON.stringify({who:who,pw:pw}));
+  if(role==='owner')sessionStorage.setItem('ald-admin-session-pw',pw);}catch(e){}}
+function clearSession(){try{localStorage.removeItem(SESSION_KEY);
+  sessionStorage.removeItem('ald-admin-session-pw');}catch(e){}}
+function savedSession(){try{var j=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');
+  return (j&&j.pw)?j:null;}catch(e){return null;}}
 function $(id){return document.getElementById(id);}
 function errText(r,fallback){
   if(!r)return fallback;
@@ -209,9 +217,18 @@ function loadAdmins(){
       row.appendChild(rm);box.appendChild(row);});
   }).catch(function(e){$('admin-msg').textContent=(e&&e.message)||'Could not connect.';});
 }
-function load(){
+function load(isRestore){
+  /* 9.91.43 LOCKED: saved login may autofill a name for the owner.
+     Try named admin first (review admins unchanged); if that fails and a
+     name was filled, retry as owner with blank name + same password. */
   rpc('ald_stories_review_pending',{p_name:who,p_password:pw}).then(function(r){
-    if(r&&r.ok){role=r.role||(who?'admin':'owner');
+    if((!r||!r.ok)&&who){
+      return rpc('ald_stories_review_pending',{p_name:'',p_password:pw})
+        .then(function(r2){if(r2&&r2.ok){who='';return r2;}return r;});
+    }
+    return r;
+  }).then(function(r){
+    if(r&&r.ok){role=r.role||(who?'admin':'owner');saveSession();
       $('review-login').hidden=true;$('review-claim').hidden=true;
       $('admin-panel').hidden=false;
       $('admin-who').textContent='✓ Logged in as '+(role==='owner'?'Owner':who);
@@ -221,8 +238,11 @@ function load(){
       $('tab-messages').hidden=role!=='owner';
       if($('tab-sharelog'))$('tab-sharelog').hidden=role!=='owner';
       window.__aldStoriesPending=r.items||[];render(r);loadAdmins();loadVisitors();loadMessages();loadShareLog();var hf=(location.hash||'').slice(1);if(hf&&document.querySelector('[data-section="'+hf+'"]')&&(role==='owner'||['pending','hold','approved','rejected','allstories','versions'].indexOf(hf)>=0))openFolder(hf);if(window.__aldStoriesRobotBind)window.__aldStoriesRobotBind();}
-    else $('review-msg').textContent=errText(r,'Wrong name or password.');
-  }).catch(function(e){$('review-msg').textContent=(e&&e.message)||'Could not connect.';});
+    else{if(isRestore)clearSession();
+      $('review-login').hidden=false;$('admin-panel').hidden=true;
+      $('review-msg').textContent=isRestore?'Saved login expired — please log in again.':errText(r,'Wrong name or password.');}
+  }).catch(function(e){if(isRestore){$('review-login').hidden=false;}
+    $('review-msg').textContent=(e&&e.message)||'Could not connect.';});
 }
 function loadMessages(){
   if(role!=='owner')return;
@@ -355,7 +375,11 @@ if($('share-delete-all'))$('share-delete-all').addEventListener('click',function
   }).catch(function(e){alert('Share log setup pending: run stories-share-log-setup.sql in the separate Stories Supabase. ('+((e&&e.message)||'error')+')');});
 });
 $('admin-refresh').addEventListener('click',load);
-$('admin-logout').addEventListener('click',function(){location.reload();});
+$('admin-logout').addEventListener('click',function(){
+  var entered=prompt('Enter your password to log out:');
+  if(entered===null)return;
+  if(entered!==pw){alert('Wrong password — still logged in.');return;}
+  clearSession();pw='';who='';role='';location.reload();});
 $('review-login').addEventListener('submit',function(e){
   e.preventDefault();
   if(!CFG.url||!CFG.publishableKey){
@@ -385,7 +409,13 @@ $('admin-add').addEventListener('submit',function(e){
 if(CFG.url&&CFG.publishableKey){
   rpc('ald_stories_admin_claimed',{}).then(function(claimed){
     if(claimed===false){
-      $('review-login').hidden=true;$('review-claim').hidden=false;}
-  }).catch(function(){});
+      $('review-login').hidden=true;$('review-claim').hidden=false;return;}
+    var saved=savedSession();
+    if(saved){who=saved.who||'';pw=saved.pw;
+      $('review-msg').textContent='✓ Remembered — opening Admin…';load(true);}
+  }).catch(function(){
+    var saved=savedSession();
+    if(saved){who=saved.who||'';pw=saved.pw;load(true);}
+  });
 }
 })();
