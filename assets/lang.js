@@ -496,47 +496,47 @@
   setTimeout(function(){clearInterval(noteObs);},20000);
 }catch(e){}})();
 
-/* Version 35: ALL story-reading photos click/tap enlarge full uncropped;
-   scroll down (wheel/swipe/scrollbar/keys) shrinks back to original size and
-   reading continues; no cross button. Generic template: current+future
-   community/static stories automatic. List/sidebar/linked thumbs excluded. */
-(function(){try{if(window.__aldPhoto35)return;window.__aldPhoto35=1;
-var SEL="article.body img,figure.hero img,.community-photo,main article img";
-var box=document.createElement("div");box.className="ald-lightbox";
-box.setAttribute("role","dialog");box.setAttribute("aria-label","Enlarged photo. Scroll down to close and keep reading.");
-box.innerHTML='<img alt=""><figcaption></figcaption>';document.body.appendChild(box);
-var big=box.querySelector("img"),cap=box.querySelector("figcaption"),touchY=null,openY=0,openedAt=0;
-function isOpen(){return box.classList.contains("open");}
-function close(){if(!isOpen())return;box.classList.remove("open");big.removeAttribute("src");touchY=null;}
-function open(img){big.src=img.currentSrc||img.src;big.alt=img.alt||"";cap.textContent=img.alt||"";
- openY=window.scrollY||0;openedAt=Date.now();box.classList.add("open");}
-function isStoryImg(img){return !!(img&&img.matches&&img.matches(SEL)&&
- !img.classList.contains("ald")&&!img.classList.contains("qr")&&!img.classList.contains("thumb")&&
- !img.closest("a,aside,nav,header,footer,.ald-result,.ald-autofill,.side-list,.ald-lightbox,.ald-share,.share-row"));}
+/* Version 9.9.27: photo enlarge like Stories — ONE click/tap on any
+   news photo (card or story) opens its OWN modal <dialog> (top layer,
+   solid background, whole uncropped photo full screen); tap/scroll
+   returns to previous size, no cross button. Locked layout unchanged. */
+(function(){try{if(window.__aldPhoto27)return;window.__aldPhoto27=1;
+var SEL=".card img,.community-card img,.lead img,article.body img,figure.hero img,.community-photo,main article img,.side-list img,.ald-result img,.unified-feed img";
+var box=null,openedAt=0,touchY=null;
+function isOpen(){return box&&box.open;}
+function close(){if(isOpen()){try{box.close();}catch(e){box.removeAttribute("open");}}}
+function open(img){
+ if(!box){box=document.createElement("dialog");box.className="ald-lightbox";
+  box.setAttribute("aria-label","Enlarged photo. Tap or scroll to close.");
+  box.innerHTML='<img alt=""><figcaption></figcaption>';
+  box.addEventListener("click",function(e){e.stopPropagation();if(Date.now()-openedAt>300)close();});
+  box.addEventListener("cancel",function(e){e.preventDefault();close();});
+  document.body.appendChild(box);}
+ var big=box.querySelector("img");
+ var src=img.currentSrc||img.src;
+ if(src.indexOf("-thumb.svg")>-1)src=src.replace("-thumb.svg",".svg");
+ big.src=src;big.alt=img.alt||"";
+ box.querySelector("figcaption").textContent=img.alt||"";
+ openedAt=Date.now();touchY=null;
+ if(!box.open){try{box.showModal();}catch(e){box.setAttribute("open","");}}}
+function ok(img){return !!(img&&img.matches&&img.matches(SEL)&&
+ !img.classList.contains("ald")&&!img.classList.contains("qr")&&
+ !img.closest("nav,header,footer,.ald-share,.share-row,.ald-lightbox"));}
 function mark(){document.querySelectorAll(SEL).forEach(function(img){
- if(!isStoryImg(img))return;img.dataset.aldZoom="35";img.title="Tap to enlarge";
- img.tabIndex=0;img.setAttribute("role","button");img.setAttribute("aria-label","Enlarge photo");});}
+ if(!ok(img))return;img.title="Tap to enlarge";});}
 mark();new MutationObserver(mark).observe(document.body,{childList:true,subtree:true});
 document.addEventListener("click",function(e){
  var img=e.target.closest&&e.target.closest(SEL);
- if(isStoryImg(img)){e.preventDefault();e.stopPropagation();open(img);}},true);
-box.addEventListener("click",function(){if(Date.now()-openedAt>250)close();});
-document.addEventListener("wheel",function(e){if(isOpen()&&e.deltaY>0)close();},{passive:true,capture:true});
-window.addEventListener("scroll",function(){
- if(isOpen()&&Math.abs((window.scrollY||0)-openY)>6)close();},{passive:true});
-document.addEventListener("touchstart",function(e){
- if(isOpen()&&e.touches.length===1)touchY=e.touches[0].clientY;},{passive:true,capture:true});
+ if(ok(img)){e.preventDefault();e.stopPropagation();open(img);}},true);
+function scrollClose(){if(isOpen()&&Date.now()-openedAt>300)close();}
+document.addEventListener("wheel",function(e){if(e.deltaY||e.deltaX)scrollClose();},{passive:true,capture:true});
+document.addEventListener("scroll",scrollClose,{passive:true,capture:true});
+document.addEventListener("touchstart",function(e){if(isOpen()&&e.touches[0])touchY=e.touches[0].clientY;},{passive:true,capture:true});
 document.addEventListener("touchmove",function(e){
- if(!isOpen()||touchY===null||e.touches.length!==1)return;
- var dy=touchY-e.touches[0].clientY;
- if(dy>18||dy<-42){close();touchY=null;}
- else if(e.cancelable)e.preventDefault();
-},{passive:false,capture:true});
-document.addEventListener("touchend",function(){touchY=null;},{passive:true,capture:true});
-document.addEventListener("keydown",function(e){
- if(isOpen()&&(e.key==="Escape"||e.key==="ArrowDown"||e.key==="PageDown"||e.key===" ")){close();return;}
- var img=e.target.closest&&e.target.closest(SEL);
- if(isStoryImg(img)&&(e.key==="Enter"||e.key===" ")){e.preventDefault();open(img);}});
+ if(!isOpen()||Date.now()-openedAt<=300)return;
+ var y=e.touches[0]?e.touches[0].clientY:null;
+ if(touchY===null||y===null||Math.abs(y-touchY)>12)close();},{passive:true,capture:true});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
 }catch(e){}})();
 /* Version 36.1: ApproveAll views MostRead live */
 /* Version 36 preview: story view ping, one phone once */

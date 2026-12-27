@@ -3,7 +3,7 @@
 // revalidate) so the phone shows saved data with no buffering, while new
 // community news still arrives live from Supabase on every visit.
 // Images/CSS/JS = cache-first + background refresh. Admin/submit = fresh.
-var VERSION = 'ald-v351'; // Version 9.9.25 live: Advertise cards go to Contact form, no underline
+var VERSION = 'ald-v352'; // Version 9.9.27: photo enlarge like Stories, entity+grammar fix
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var DATA = 'ald-data-v1'; // latest news list: survives updates

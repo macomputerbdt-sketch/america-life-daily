@@ -463,9 +463,17 @@ def fmt_day(iso):
     except Exception:
         return str(iso or "")[:10]
 
+def clean_story(t):
+    # 9.9.27: decode entities + drop awkward robot attribution inserts
+    t = html.unescape(html.unescape(str(t or "")))
+    t = t.replace(", according to reporting checked by ALD STAFF.", ".")
+    t = re.sub(r"\s+according to reports,", "", t)
+    t = re.sub(r", reports noted,", ",", t)
+    return t
+
 def story_page(r, og_img, has_photo):
     rid=str(r["id"]); url=BASE+"share/"+rid+".html"
-    title=str(r.get("title") or "News"); story=str(r.get("story") or "")
+    title=clean_story(r.get("title") or "News"); story=clean_story(r.get("story") or "")
     desc=re.sub(r"\s+"," ",story)[:200]
     when=str(r.get("approved_at") or r.get("created_at") or "")
     cat=CATNAME.get(r.get("category"),"Community News")

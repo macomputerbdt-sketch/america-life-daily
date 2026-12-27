@@ -199,7 +199,7 @@ Never logged. Logs print counts + reason codes only - never titles,
 names, emails or story text (the repo and its logs are public).
 Default is DRY-RUN: set ALD_ROBOT_LIVE=1 to actually decide.
 """
-import base64, gzip, hashlib, json, os, re, sys, time
+import base64, gzip, hashlib, html as _html, json, os, re, sys, time
 import xml.etree.ElementTree as ET
 import urllib.request, urllib.parse, urllib.error
 from concurrent.futures import ThreadPoolExecutor
@@ -1785,7 +1785,10 @@ _CATEGORY_ANGLE = {
 }
 
 def _strip_html(t):
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t or "")).strip()
+    # 9.9.27: decode entities (&#039; -> ') even double-encoded, so
+    # story text never shows raw HTML entities to readers.
+    t = _html.unescape(_html.unescape(t or ""))
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t)).strip()
 
 def parse_feed(xml_text, source_name):
     """Parse RSS/RDF/Atom into plain items. Returns [] on any bad feed."""
@@ -2058,18 +2061,10 @@ def _paraphrase(text, insert=True):
     out = re.sub(r"[A-Za-z]+", swap, _strip_html(text or ""))
     out = re.sub(r"\s+", " ", out).strip(" .")
     out = re.sub(r"\ba ([aeiou])", r"an \1", out)
-    # Break any copied run with an attribution insert (own structure).
-    parts = out.split(" ")
-    if insert and len(parts) > 8 and "," not in " ".join(parts[:5]):
-        parts = parts[:3] + ["according", "to", "reports,"] + parts[3:]
-    if insert and len(parts) > 16:
-        # Parenthetical at a clause boundary near the middle.
-        mid = len(parts) // 2
-        for j in range(mid, min(len(parts) - 3, mid + 6)):
-            if parts[j].endswith(",") or parts[j].lower() in ("and", "as", "with", "while"):
-                parts = parts[:j + 1] + ["reports", "noted,"] + parts[j + 1:]
-                break
-    out = " ".join(parts)
+    # 9.9.27: natural attribution at sentence END only — never insert
+    # "according to reports," mid-sentence (broke grammar).
+    if insert and len(out.split()) > 8:
+        out = out + ", reports say"
     return out
 
 def compose_candidate(item, others):
@@ -2105,8 +2100,7 @@ def compose_candidate(item, others):
         uniq.pop()
     lead = headline
     story = (
-        f"{lead[0].upper() + lead[1:] if lead else lead}, according to "
-        f"reporting checked by ALD STAFF. "
+        f"{lead[0].upper() + lead[1:] if lead else lead}. "
         + (". ".join(uniq[:3]) + ". " if uniq else "")
         + ("Figures differ between sources and are not confirmed yet, "
            "so this brief does not choose one number over another. "

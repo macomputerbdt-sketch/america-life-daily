@@ -115,24 +115,37 @@ ready(function(){
 });
 })();
 
-/* Version 35: story photo enlarge, scroll shrinks, no cross (share pages) */
-(function(){try{if(window.__aldPhoto35)return;window.__aldPhoto35=1;
-var img=document.querySelector("main img,article.body img,figure.hero img,.community-photo");
-if(!img)return;var box=document.createElement("div");box.className="ald-lightbox";box.style.touchAction="none";
-box.innerHTML='<img alt="">';document.body.appendChild(box);
-var big=box.querySelector("img"),ty=null,openY=0,openedAt=0;
-function isOpen(){return box.classList.contains("open");}
-function close(){if(!isOpen())return;box.classList.remove("open");big.removeAttribute("src");ty=null;}
-img.title="Tap to enlarge";
-img.addEventListener("click",function(){big.src=img.currentSrc||img.src;big.alt=img.alt||"";
- openY=window.scrollY||0;openedAt=Date.now();box.classList.add("open");});
-box.addEventListener("click",function(){if(Date.now()-openedAt>250)close();});
-document.addEventListener("wheel",function(e){if(isOpen()&&e.deltaY>0)close();},{passive:true,capture:true});
-window.addEventListener("scroll",function(){if(isOpen()&&Math.abs((window.scrollY||0)-openY)>6)close();},{passive:true});
-document.addEventListener("touchstart",function(e){if(isOpen()&&e.touches.length===1)ty=e.touches[0].clientY;},{passive:true,capture:true});
-document.addEventListener("touchmove",function(e){if(!isOpen()||ty===null||e.touches.length!==1)return;
- var dy=ty-e.touches[0].clientY;if(dy>18||dy<-42){close();ty=null;}else if(e.cancelable)e.preventDefault();},{passive:false,capture:true});
-document.addEventListener("keydown",function(e){if(isOpen()&&(e.key==="Escape"||e.key==="ArrowDown"||e.key==="PageDown"))close();});
+/* Version 9.9.27: photo enlarge like Stories (share pages) — one
+   click, modal dialog, whole uncropped, tap/scroll returns. */
+(function(){try{if(window.__aldPhoto27)return;window.__aldPhoto27=1;
+var SEL="main img,article.body img,figure.hero img,.community-photo,.card img";
+var box=null,openedAt=0,touchY=null;
+function isOpen(){return box&&box.open;}
+function close(){if(isOpen()){try{box.close();}catch(e){box.removeAttribute("open");}}}
+function open(img){
+ if(!box){box=document.createElement("dialog");box.className="ald-lightbox";
+  box.setAttribute("aria-label","Enlarged photo. Tap or scroll to close.");
+  box.innerHTML='<img alt="">';
+  box.addEventListener("click",function(e){e.stopPropagation();if(Date.now()-openedAt>300)close();});
+  box.addEventListener("cancel",function(e){e.preventDefault();close();});
+  document.body.appendChild(box);}
+ var big=box.querySelector("img");var src=img.currentSrc||img.src;
+ if(src.indexOf("-thumb.svg")>-1)src=src.replace("-thumb.svg",".svg");
+ big.src=src;big.alt=img.alt||"";openedAt=Date.now();touchY=null;
+ if(!box.open){try{box.showModal();}catch(e){box.setAttribute("open","");}}}
+document.addEventListener("click",function(e){
+ var img=e.target.closest&&e.target.closest(SEL);
+ if(img&&!img.classList.contains("ald")&&!img.closest(".ald-share,.ald-lightbox")){
+  e.preventDefault();e.stopPropagation();open(img);}},true);
+function scrollClose(){if(isOpen()&&Date.now()-openedAt>300)close();}
+document.addEventListener("wheel",function(e){if(e.deltaY||e.deltaX)scrollClose();},{passive:true,capture:true});
+document.addEventListener("scroll",scrollClose,{passive:true,capture:true});
+document.addEventListener("touchstart",function(e){if(isOpen()&&e.touches[0])touchY=e.touches[0].clientY;},{passive:true,capture:true});
+document.addEventListener("touchmove",function(e){
+ if(!isOpen()||Date.now()-openedAt<=300)return;
+ var y=e.touches[0]?e.touches[0].clientY:null;
+ if(touchY===null||y===null||Math.abs(y-touchY)>12)close();},{passive:true,capture:true});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
 }catch(e){}})();
 /* Version 36.1: story view ping, one phone once */
 /* Version 36 preview: story view ping, one phone once */
@@ -148,3 +161,4 @@ document.addEventListener("keydown",function(e){if(isOpen()&&(e.key==="Escape"||
   fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_story_view_ping",{method:"POST",keepalive:true,headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_hash:h,p_post_key:key})})
   .then(function(r){if(r.ok)localStorage.setItem(seen,"1");}).catch(function(){});
  });}catch(e){}})();
+

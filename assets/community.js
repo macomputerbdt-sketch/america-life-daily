@@ -27,7 +27,11 @@ function cacheStory(r){
  try{localStorage.setItem("ald-story-"+r.id,JSON.stringify({id:r.id,title:r.title,category:r.category,story:r.story||"",name:r.name,approved_at:r.approved_at,created_at:r.created_at,source_url:r.source_url||"",photo_data:(r.photo_data&&r.photo_data.length<220000)?r.photo_data:""}));}catch(e){}
 }
 function cacheStories(rows){(rows||[]).forEach(cacheStory);}
-function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function aldDecode(t){if(t==null)return t;var s=String(t);
+ for(var i=0;i<2&&/&(#\d+|#x[0-9a-fA-F]+|[a-zA-Z]+);/.test(s);i++){
+  var ta=document.createElement("textarea");ta.innerHTML=s;s=ta.value;}
+ return s;}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=aldDecode(text);return e;}
 function photoImg(r,cls){var src=null;if(r.photo_data&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo_data))src=r.photo_data;else if(r.photo&&/^assets\/share\/[A-Za-z0-9-]+\.svg$/.test(r.photo))src=(typeof PREFIX!=="undefined"?PREFIX:"")+r.photo;if(!src)return null;var i=document.createElement("img");i.className=cls||"";i.src=src;i.alt=r.title||"Reader photo";i.loading="lazy";i.decoding="async";i.onerror=function(){i.remove();};return i;}
 /* GitHub primary store (Tanvir 2026-12-23): approved story+photo live
    on GitHub (news/latest.json + archive/YYYY-MM.json + assets/share);

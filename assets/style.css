@@ -781,9 +781,12 @@ html[data-theme="dark"] nav.cats .ald-cat-panel a:hover{background:#1c2a44}
    (lang.js lightbox, no cross button), scroll down closes. */
 .community-photo,figure.hero img,article.body img:not(.ald):not(.qr){width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:16/9!important;object-fit:cover!important;object-position:center 22%!important;display:block;border-radius:16px;margin:14px 0 18px!important;border:1px solid rgba(20,33,61,.14);box-shadow:0 12px 32px rgba(11,30,58,.20);background:#eef2f7;cursor:zoom-in}
 @media(max-width:640px){.community-photo,figure.hero img,article.body img:not(.ald):not(.qr){border-radius:13px;margin:12px 0 16px!important;box-shadow:0 8px 22px rgba(11,30,58,.18)}}
-.ald-lightbox{touch-action:none;position:fixed;inset:0;z-index:99999;background:rgba(3,8,20,.94);display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
-.ald-lightbox.open{display:flex}
-.ald-lightbox img{max-width:100%;max-height:92vh;width:auto;height:auto;object-fit:contain;border-radius:12px;box-shadow:0 18px 60px rgba(0,0,0,.55);cursor:zoom-out;animation:aldZoom .18s ease-out}
+/* 9.9.27 UNLOCKED photo-enlarge only, re-locked: Stories modal-dialog method, solid bg, whole uncropped photo. */
+dialog.ald-lightbox{touch-action:none;position:fixed;inset:0;width:100vw;height:100svh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;z-index:99999;background:#030814;color:#fff;display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;overflow:hidden}
+dialog.ald-lightbox[open]{display:flex}
+dialog.ald-lightbox::backdrop{background:#030814}
+.ald-lightbox img{max-width:100%;max-height:92svh;width:auto;height:auto;object-fit:contain;border-radius:12px;box-shadow:0 18px 60px rgba(0,0,0,.55);cursor:zoom-out;animation:aldZoom .18s ease-out}
+.card img,.community-card img,.lead img{cursor:zoom-in}
 @keyframes aldZoom{from{transform:scale(.96);opacity:.6}to{transform:scale(1);opacity:1}}
 .ald-lightbox figcaption{position:absolute;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));color:#fff;font:600 14px/1.45 system-ui,Arial,sans-serif;text-shadow:0 2px 8px #000}
 /* Version 42 live: Arabic RTL + after Gmail sign-in layout guard.
