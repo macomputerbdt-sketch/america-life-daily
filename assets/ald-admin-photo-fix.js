@@ -1,6 +1,6 @@
-/* Version 9.9.32 LOCKED Admin photo fix (Tanvir): Replace Photo on
-   Waiting/Hold/Rejected/Published. Unlock only this section to edit,
-   then re-lock. Layout/buttons elsewhere unchanged. */
+/* Version 9.9.41 LOCKED Admin photo credit presets (Tanvir): Replace Photo
+   on Waiting/Hold/Rejected/Published. Own-picture credit chips click to
+   fill, still editable. Unlock only this section, then re-lock. */
 (function(){
 "use strict";
 var KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo";
@@ -74,6 +74,19 @@ function openFix(row,card){
  panel.appendChild(auto);
  panel.appendChild(el("label",null,"✍️ Photo credit / ছবির credit"));
  var credit=document.createElement("input");
+ var presets=el("div");presets.className="ald-credit-presets notranslate";
+ presets.setAttribute("translate","no");
+ presets.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0";
+ ["Representative photo: America Life Daily.",
+  "Photo: America Life Daily.",
+  "Illustration: America Life Daily.",
+  "Representative illustration: America Life Daily."].forEach(function(t){
+  var chip=el("button","ald-credit-chip",t);chip.type="button";
+  chip.style.cssText="min-height:44px;padding:9px 13px;border:1.5px solid #0066ff;border-radius:999px;background:#eaf2ff;color:#003d99;font-weight:800;font-size:14px;cursor:pointer";
+  chip.addEventListener("click",function(){credit.value=t;credit.focus();
+   msg.textContent="✅ Credit বসেছে। দরকার হলে বদলাতে পারবেন।";});
+  presets.appendChild(chip);});
+ panel.appendChild(presets);
  credit.type="text";credit.placeholder="Photo: Name / Wikimedia Commons (CC BY 4.0).";
  credit.style.cssText="width:100%;min-height:48px;font-size:16px;padding:10px;box-sizing:border-box;border-radius:12px;border:1.5px solid #94a3b8";
  panel.appendChild(credit);
