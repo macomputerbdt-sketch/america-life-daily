@@ -65,8 +65,14 @@ preview URLs, and that the latest approved story is in the sitemap
 (sitemap itself still auto-updates every 15 minutes by its own workflow -
 the robot watches and reports, it does not rewrite the repo); and checks
 Supabase storage percent (token-gated, counts only) plus GitHub repo
-size, warning at 75/90/95%. It never deletes news itself - the existing
-95% one-old-per-new rule stays in charge. Submissions carrying passwords,
+size, warning at 75/90/95%. Storage-save duty (9.9.17, Tanvir: storage
+save so it does not grow fast, both sites): daily storage check, photos
+compressed light (~60KB) with credit, reuse the SAME photo file when the
+same image is used again (no duplicate photo/file storage), light cache,
+generated share/sitemap files kept light, Supabase light stubs only,
+monthly GitHub archive as existing. High storage = REPORT to owner in
+Admin; NEVER delete old news/history to save space, no 95% delete-oldest
+rule. Submissions carrying passwords,
 one-time codes, API keys, seed phrases or executable download links are
 rejected/held.
 
@@ -897,7 +903,7 @@ def check_security(fetch=None):
     return warnings
 
 def storage_warnings(stats=None, github_size_kb=None):
-    """Warn at 75/90/95% storage. Never deletes - 95% rule stays in charge."""
+    """Warn at 75/90/95% storage. Report owner; never delete old news/history."""
     warnings = []
     if isinstance(stats, dict) and stats.get("limit_bytes"):
         pct = 100.0 * float(stats.get("db_bytes") or 0) / float(stats["limit_bytes"])
@@ -1002,6 +1008,39 @@ def check_site_light(fetch=None):
                     "photo, photo credit or source")
     except Exception:
         warnings.append("site-light: latest.json unreachable/invalid")
+    # Storage-save (9.9.17): generated files + photo weight stay light.
+    for _name, _url, _max in (
+            ("sitemap.xml", "https://americalifedaily.online/sitemap.xml", 600_000),
+            ("feed.xml", "https://americalifedaily.online/feed.xml", 300_000)):
+        try:
+            _st, _body = get(_url)
+            if _st == 200 and len(_body) > _max:
+                warnings.append(
+                    f"storage-save: {_name} heavy {len(_body)//1024}KB - "
+                    "keep generated files light, report owner, never delete old news")
+        except Exception:
+            pass
+    try:
+        _st, _body = get("https://americalifedaily.online/share/latest.json")
+        if _st == 200:
+            _posts = (json.loads(_body) or {}).get("posts") or []
+            _heavy = 0
+            for _x in _posts[:10]:
+                _ph = str((_x or {}).get("photo") or "")
+                if not _ph or _ph.startswith("http"):
+                    continue
+                try:
+                    _pst, _pbody = get("https://americalifedaily.online/" + _ph.lstrip("/"))
+                    if _pst == 200 and len(_pbody) > 90_000:
+                        _heavy += 1
+                except Exception:
+                    pass
+            if _heavy:
+                warnings.append(
+                    f"storage-save: {_heavy} latest photo(s) over ~90KB - "
+                    "compress light (~60KB) with credit, reuse same photo file")
+    except Exception:
+        pass
     try:
         status, sw = get("https://americalifedaily.online/sw.js")
         if status == 200:

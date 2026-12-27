@@ -684,3 +684,20 @@ _warn2, _acts2 = R.auto_repair_watches(fetch=_broken)
 assert _warn2 and all("reported for Mohammad" in w for w in _warn2)
 print("PASS auto-repair: real breakage reported, never claimed fixed")
 print("ALL PASS 9.9.12")
+
+# --- Version 9.9.17: storage-save duty ---
+def _heavy_fetch(url):
+    if url.endswith("share/latest.json"):
+        return 200, _json.dumps({"posts": [_staff]})
+    if url.endswith("sitemap.xml"):
+        return 200, "x" * 700_000
+    if url.endswith(".svg"):
+        return 200, "x" * 120_000
+    if url.endswith("sw.js"):
+        return 200, "var MAX_NEWS = 12; trimCache(PAGES, 40);"
+    return 200, "America Life Daily " + "x" * 100
+_ws = R.check_site_light(fetch=_heavy_fetch)
+assert any("storage-save: sitemap.xml heavy" in w for w in _ws), _ws
+assert any("storage-save:" in w and "photo" in w for w in _ws), _ws
+assert all("delete" not in w.lower() or "never delete" in w.lower() for w in _ws)
+print("PASS storage-save: heavy generated/photo warns, never delete old news")
