@@ -347,7 +347,34 @@ function renderBookshelf(){
       row.appendChild(card);
     });sec.appendChild(row);
   });
-  if(!any){var p=document.createElement('p');p.className='stay-sub';p.textContent='Tap 🔖 Save on any story and it will appear here on your shelf.';sec.appendChild(p);}
+  if(!any){var p=document.createElement('p');p.className='stay-sub';p.textContent='Tap 🔖 Save on any story and it will appear here. Start with these:';sec.appendChild(p);
+    var srow=document.createElement('div');srow.className='shelf-row';
+    items.slice().reverse().slice(0,4).forEach(function(it){srow.appendChild(miniCard(it,'Start reading'));});
+    sec.appendChild(srow);}
+}
+
+
+/* 9.91.45 NO BLANK GAP (Tanvir: website কোথাও ফাঁকা থাকবে না): desktop
+   sidebar filled with story rows so right column is never empty. */
+function renderSidebarFill(){
+  var sb=document.querySelector('.sidebar');if(!sb||sb.querySelector('.side-fill'))return;
+  function box(title,list){
+    if(!list.length)return;
+    var sec=document.createElement('section');sec.className='side-box side-fill';
+    var h=document.createElement('h2');h.textContent=title;sec.appendChild(h);
+    list.forEach(function(it){
+      var b=document.createElement('button');b.type='button';b.className='side-row';
+      if(it.image){var img=document.createElement('img');img.src='/stories/'+it.image;img.alt='';img.loading='lazy';b.appendChild(img);}
+      var tx=document.createElement('span');var bb=document.createElement('b');bb.textContent=it.title;
+      var sm=document.createElement('small');sm.textContent=it.when||it.category||'';tx.append(bb,sm);b.appendChild(tx);
+      b.addEventListener('click',function(){openStory(it.slug);});
+      sec.appendChild(b);});
+    sb.appendChild(sec);
+  }
+  box('🆕 Latest Stories',items.slice().reverse().slice(0,8));
+  box('🕌 Islamic Corner — Parts',items.filter(function(x){return /islamic/i.test(x.category||'');}).slice().sort(islamicOrder).slice(0,6));
+  box('🌟 Great Lives',items.filter(function(x){return x.category==='Great Lives';}).slice(0,6));
+  box('🎧 Listen & Read',items.slice().reverse().slice(8,14));
 }
 
 /* 9.84 audio list: tap Listen, story opens and speaks in selected language */
@@ -365,7 +392,7 @@ function renderAudio(){
     row.appendChild(card);
   });sec.appendChild(row);
 }
-  renderBookshelf();renderAudio();
+  renderBookshelf();renderAudio();renderSidebarFill();
   notifyRendered();
 }
 /* ---------- Filtering / sorting / cards ---------- */

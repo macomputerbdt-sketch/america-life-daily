@@ -1090,3 +1090,15 @@ header.top{width:100%!important;max-width:none!important;margin-left:0!important
   #bookshelf .mini-actions .iconbtn{padding:6px 7px!important;font-size:11px!important}
 }
 @media(max-width:480px){#bookshelf .shelf-row{grid-template-columns:1fr!important}}
+
+/* 9.91.45 NO BLANK GAP LOCK (Tanvir: কোথাও ফাঁকা থাকবে না): sidebar
+   story rows compact, empty sections collapse, tight section spacing.
+   Only layout-fill; locked bars/language/share untouched. */
+.sidebar .side-row{display:flex!important;align-items:center;gap:9px;width:100%;text-align:left;padding:6px!important;margin:0 0 6px!important}
+.sidebar .side-row img{width:64px;height:40px;object-fit:cover;border-radius:8px;flex:0 0 64px}
+.sidebar .side-row span{min-width:0}
+.sidebar .side-row b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.3}
+.sidebar .side-row small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stay:empty,.islamic-corner:empty{display:none!important}
+.stay{margin:18px 0!important}
+.featured{margin:16px 0 4px!important}
