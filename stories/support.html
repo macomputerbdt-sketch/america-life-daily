@@ -8,9 +8,40 @@
 <link rel="manifest" href="/stories/manifest.webmanifest">
 <meta name="description" content="Enjoyed our stories? Support America Life Daily — Stories with a voluntary donation via Bitcoin, USDT (BSC) or Binance Pay. Free to read, no paywall.">
 <link rel="canonical" href="https://americalifedaily.online/stories/support.html">
-<link rel="stylesheet" href="/stories/stories.css?v=9.12">
 <style>.page{max-width:760px;margin:0 auto;padding:24px 16px 60px;line-height:1.7}.donate-box{border:1.5px solid rgba(127,127,127,.35);border-radius:16px;padding:18px;margin:18px 0;text-align:center}.donate-box img.qr{max-width:min(280px,80vw);height:auto;background:#fff;border-radius:12px;padding:8px}.addr{word-break:break-all;font-family:monospace;background:rgba(127,127,127,.12);padding:10px;border-radius:10px;margin:10px 0}.copy-btn{padding:10px 18px;border-radius:999px;border:0;background:#b3001b;color:#fff;font-weight:700;cursor:pointer}.amounts span{display:inline-block;border:1.5px solid rgba(127,127,127,.4);border-radius:999px;padding:4px 14px;margin:2px;font-weight:700}.warn{border:1.5px solid rgba(179,0,27,.5);border-radius:14px;padding:14px 18px}</style>
-</head><body><main class="page">
+<script>(function(){try{var pref=localStorage.getItem('ald-theme-pref-v2');if(pref!=='dark'&&pref!=='light')pref='system';var mq=window.matchMedia('(prefers-color-scheme: dark)');function apply(){var dark=pref==='dark'||(pref==='system'&&mq.matches);var el=document.documentElement;el.setAttribute('data-theme',dark?'dark':'light');el.setAttribute('data-theme-pref',pref);el.style.colorScheme=dark?'dark':'light';}apply();if(mq.addEventListener)mq.addEventListener('change',apply);window.__aldSetTheme=function(p){pref=(p==='dark'||p==='light')?p:'system';try{if(pref==='system')localStorage.removeItem('ald-theme-pref-v2');else localStorage.setItem('ald-theme-pref-v2',pref);}catch(e){}apply();};}catch(e){}})();</script>
+<script>(function(){try{if(localStorage.getItem('ald-stories-notif-on')==='1'||(window.Notification&&Notification.permission==='granted'))document.documentElement.classList.add('ald-notif-on');}catch(e){}})();</script>
+<link rel="stylesheet" href="/stories/stories.css?v=9.91.30">
+<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.91.30">
+<script src="/stories/data.js?v=9.91.30" defer></script>
+<script src="/stories/ald-stories-bell-autohide.js?v=9.91.30" defer></script>
+<script src="/stories/ald-stories-topbar.js?v=9.91.30" defer></script>
+<script src="/stories/ald-stories-lang-sync.js?v=9.91.30" defer></script>
+<script src="/stories/ald-stories-translate.js?v=9.91.30" defer></script>
+</head><body>
+<header class="top">
+  <button type="button" class="ald-theme-btn notranslate" translate="no" id="ald-theme-btn" aria-label="Theme: system. Tap to change"></button>
+  <div class="ald-lang notranslate" translate="no" id="ald-lang-wrap">
+    <button type="button" id="ald-bell" class="ald-lang-btn notranslate" translate="no" aria-label="Get news notifications" title="Get news notifications">🔔</button>
+  </div>
+  <nav class="bar" aria-label="Sections">
+    <a class="logo" href="/stories/" aria-label="America Life Daily — Stories home"><span>A</span><span class="l">L</span><span>D</span></a>
+    <a href="/" data-ald-news="1">📰 News</a>
+    <a class="active" aria-current="page" href="/stories/">📖 Stories</a>
+    <button type="button" id="top-search" aria-label="Search stories" title="Search stories">🔍 <span>Search</span></button>
+    <button type="button" id="top-saved" aria-label="Saved stories">🔖 Saved</button>
+    <span class="spacer"></span>
+    <span class="catwrap"><button type="button" id="cat-btn" aria-haspopup="true" aria-expanded="false">☰ Categories ▾</button>
+    <span class="catpanel" id="cat-panel" hidden>
+      <button type="button" data-cat="Kindness">❤️ Kindness</button>
+      <button type="button" data-cat="Courage &amp; Heroes">🦸 Courage &amp; Heroes</button>
+      <button type="button" data-cat="Inventions &amp; Discovery">💡 Inventions &amp; Discovery</button>
+      <button type="button" data-cat="Great Lives">🌟 Great Lives</button>
+      <button type="button" data-cat="World Events">🌍 World Events</button>
+      <button type="button" data-cat="Islamic Corner">🕌 Islamic Corner</button>
+    </span></span>
+  </nav>
+</header><main class="page">
 <h1>❤️ Donate — Support Stories</h1>
 <p><strong>Dear reader, thank you for reading our stories.</strong> Stories is free for every reader — no paywall, no subscription, and readers always come before income. If a story here touched your heart or taught you something, please consider a small voluntary gift to help us keep writing and keep this site free for everyone, including readers who cannot give.</p>
 <p>Even a small amount helps. Please consider giving the equivalent of:</p>
@@ -41,7 +72,7 @@
 <li>Donations are voluntary gifts, <strong>not tax-deductible</strong>, and do not buy influence over our stories.</li></ul></div>
 <p>From the bottom of our hearts: <strong>thank you</strong> — for reading, for sharing, and, if you choose to give, for helping keep these stories free for everyone. 🤲</p>
 <p><a href="/stories/">← Back to Stories</a> · <a href="/stories/privacy.html">Privacy</a> · <a href="/stories/contact.html">Contact</a> · <a href="/stories/support.html">Support</a></p>
-<p>America Life Daily — Stories · Version 9.12</p>
+<p>America Life Daily — Stories · Version 9.91.30</p>
 <script>
 document.querySelectorAll('[data-copy-target]').forEach(function(btn){
  var addr=document.getElementById(btn.getAttribute('data-copy-target')).textContent.trim();

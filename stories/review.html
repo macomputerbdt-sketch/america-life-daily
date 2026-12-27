@@ -7,7 +7,6 @@
 <meta name="apple-mobile-web-app-title" content="ALD Stories">
 <meta property="og:site_name" content="America Life Daily — Stories">
 <link rel="manifest" href="/stories/manifest.webmanifest">
-<link rel="stylesheet" href="/stories/stories.css?v=9.16">
 <link rel="stylesheet" href="/stories/submit.css?v=9.16">
 <link rel="stylesheet" href="/stories/robot.css?v=9.16">
 <style>
@@ -57,7 +56,40 @@
   background:linear-gradient(135deg,#5b3a1e,#b45309);color:#fff;font:900 16px Arial,sans-serif;cursor:pointer;margin-top:8px}
 @media(max-width:640px){.admin-tab{min-width:140px;font-size:14px;padding:12px 10px}}
 .dup-badge{color:#b45309;font-weight:800}
-</style></head><body>
+</style>
+<script>(function(){try{var pref=localStorage.getItem('ald-theme-pref-v2');if(pref!=='dark'&&pref!=='light')pref='system';var mq=window.matchMedia('(prefers-color-scheme: dark)');function apply(){var dark=pref==='dark'||(pref==='system'&&mq.matches);var el=document.documentElement;el.setAttribute('data-theme',dark?'dark':'light');el.setAttribute('data-theme-pref',pref);el.style.colorScheme=dark?'dark':'light';}apply();if(mq.addEventListener)mq.addEventListener('change',apply);window.__aldSetTheme=function(p){pref=(p==='dark'||p==='light')?p:'system';try{if(pref==='system')localStorage.removeItem('ald-theme-pref-v2');else localStorage.setItem('ald-theme-pref-v2',pref);}catch(e){}apply();};}catch(e){}})();</script>
+<script>(function(){try{if(localStorage.getItem('ald-stories-notif-on')==='1'||(window.Notification&&Notification.permission==='granted'))document.documentElement.classList.add('ald-notif-on');}catch(e){}})();</script>
+<link rel="stylesheet" href="/stories/stories.css?v=9.91.30">
+<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.91.30">
+<script src="/stories/data.js?v=9.91.30" defer></script>
+<script src="/stories/ald-stories-bell-autohide.js?v=9.91.30" defer></script>
+<script src="/stories/ald-stories-topbar.js?v=9.91.30" defer></script>
+<script src="/stories/ald-stories-lang-sync.js?v=9.91.30" defer></script>
+<script src="/stories/ald-stories-translate.js?v=9.91.30" defer></script>
+</head><body>
+<header class="top">
+  <button type="button" class="ald-theme-btn notranslate" translate="no" id="ald-theme-btn" aria-label="Theme: system. Tap to change"></button>
+  <div class="ald-lang notranslate" translate="no" id="ald-lang-wrap">
+    <button type="button" id="ald-bell" class="ald-lang-btn notranslate" translate="no" aria-label="Get news notifications" title="Get news notifications">🔔</button>
+  </div>
+  <nav class="bar" aria-label="Sections">
+    <a class="logo" href="/stories/" aria-label="America Life Daily — Stories home"><span>A</span><span class="l">L</span><span>D</span></a>
+    <a href="/" data-ald-news="1">📰 News</a>
+    <a class="active" aria-current="page" href="/stories/">📖 Stories</a>
+    <button type="button" id="top-search" aria-label="Search stories" title="Search stories">🔍 <span>Search</span></button>
+    <button type="button" id="top-saved" aria-label="Saved stories">🔖 Saved</button>
+    <span class="spacer"></span>
+    <span class="catwrap"><button type="button" id="cat-btn" aria-haspopup="true" aria-expanded="false">☰ Categories ▾</button>
+    <span class="catpanel" id="cat-panel" hidden>
+      <button type="button" data-cat="Kindness">❤️ Kindness</button>
+      <button type="button" data-cat="Courage &amp; Heroes">🦸 Courage &amp; Heroes</button>
+      <button type="button" data-cat="Inventions &amp; Discovery">💡 Inventions &amp; Discovery</button>
+      <button type="button" data-cat="Great Lives">🌟 Great Lives</button>
+      <button type="button" data-cat="World Events">🌍 World Events</button>
+      <button type="button" data-cat="Islamic Corner">🕌 Islamic Corner</button>
+    </span></span>
+  </nav>
+</header>
 <main class="review-wrap">
   <h1>📖 Stories Admin</h1>
   <p>Stories only — separate Stories database. Approve publishes on Stories; reject needs a reason.</p>
@@ -210,7 +242,6 @@
   <p><a href="/stories/">← Back to Stories</a></p>
 </main>
 <script src="/stories/submit-config.js?v=9.16"></script>
-<script src="/stories/data.js?v=9.54"></script>
 <script src="/stories/review.js?v=9.91.19"></script>
 <script src="/stories/robot.js?v=9.91.18"></script>
 <script>
