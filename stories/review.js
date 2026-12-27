@@ -1,4 +1,4 @@
-/* Stories Version 9.91.43 ADMIN LOGIN LOCKED: autofilled name + owner password accepted as Owner (named admin tried first, then owner blank-name fallback); password once remembered -> direct Admin; logout requires password. Only login unlock, relocked. 9.91.37 owner delete robot/Staff stories: All/Approved Delete (owner only, confirm title) moves backend story to private Rejected (restore: Rejected > Approve back); built-in Staff/Islamic hide + Restore list (ald_stories_unhide_story). Review admins cannot delete. 9.91.19 admin Share Log counters (shared today/month/lifetime, Asia/Riyadh; server counts preferred, client fallback from rows); 9.91.18 admin Share Log (owner-only view + one-click delete all share data with confirm; review admins cannot see/delete); 9.31 admin delete+duplicates; 9.10 admin (folder buttons like News Admin, needed only): separate Stories Supabase only.
+/* Stories Version 9.91.50 PHOTO-CREDIT EASY + ADMIN REPLACE PHOTO (LOCKED): owner Replace Photo on backend stories (whole jpeg <=100KB + credit prompt); robot auto credited representative photo, never reject clear story solely photo credit. Relocked. 9.91.43 ADMIN LOGIN LOCKED: autofilled name + owner password accepted as Owner (named admin tried first, then owner blank-name fallback); password once remembered -> direct Admin; logout requires password. Only login unlock, relocked. 9.91.37 owner delete robot/Staff stories: All/Approved Delete (owner only, confirm title) moves backend story to private Rejected (restore: Rejected > Approve back); built-in Staff/Islamic hide + Restore list (ald_stories_unhide_story). Review admins cannot delete. 9.91.19 admin Share Log counters (shared today/month/lifetime, Asia/Riyadh; server counts preferred, client fallback from rows); 9.91.18 admin Share Log (owner-only view + one-click delete all share data with confirm; review admins cannot see/delete); 9.31 admin delete+duplicates; 9.10 admin (folder buttons like News Admin, needed only): separate Stories Supabase only.
    Password checked server-side (bcrypt hash), memory-only here.
    First-run claim: if no password is set yet, show the set-password
    form (ald_stories_set_admin); Tanvir claims immediately after setup. */
@@ -39,6 +39,39 @@ function el(tag,text,cls){var e=document.createElement(tag);
 function decide(id,decision,reason){
   rpc('ald_stories_review_decide',{p_name:who,p_password:pw,p_id:id,p_decision:decision,p_reason:reason||null})
     .then(function(r){if(r&&r.ok)load();else alert(errText(r,'Failed'));});
+}
+
+/* 9.91.50 LOCKED owner Replace Photo: whole photo, compress <=100KB, credit required */
+function replacePhotoBtn(s){
+  var b=el('button','📷 Replace Photo','btn-approve');b.type='button';
+  b.addEventListener('click',function(){
+    var inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+    inp.addEventListener('change',function(){
+      var f=inp.files&&inp.files[0];if(!f)return;
+      var credit=prompt('Photo credit (photographer · licence · source):',s.image_credit||'');
+      if(!credit||credit.trim().length<3){alert('Photo credit is required.');return;}
+      var url=URL.createObjectURL(f),img=new Image();
+      img.onload=function(){URL.revokeObjectURL(url);
+        var scale=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight));
+        var cv=document.createElement('canvas');
+        cv.width=Math.max(1,Math.round(img.naturalWidth*scale));
+        cv.height=Math.max(1,Math.round(img.naturalHeight*scale));
+        cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+        var data='',q=0.82;
+        do{data=cv.toDataURL('image/jpeg',q);q-=0.08;}while(data.length>136000&&q>0.25);
+        if(data.length>140000){alert('Photo is still over 100KB — please choose a smaller photo.');return;}
+        rpc('ald_stories_admin_replace_photo',{p_password:pw,p_id:s.id,p_photo:data,
+          p_credit:credit.trim(),p_caption:s.image_caption||s.title,p_alt:s.image_alt||s.title})
+        .then(function(r){if(r&&r.ok){alert('Photo replaced.');load();}
+          else alert(errText(r,'Replace failed.'));})
+        .catch(function(e){alert('Replace Photo setup pending: run stories-admin-replace-photo-setup.sql in the separate Stories Supabase. ('+(e.message||'')+')');});
+      };
+      img.onerror=function(){URL.revokeObjectURL(url);alert('That photo could not be read.');};
+      img.src=url;
+    });
+    inp.click();
+  });
+  return b;
 }
 
 function norm(t){return String(t||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
@@ -115,7 +148,7 @@ function render(data){
       if(reason&&reason.trim().length>=3)decide(s.id,'rejected',reason.trim());
       else if(reason!==null)alert('A rejection reason is required.');});
     act.append(ap,rj);
-    if(role==='owner'){var del2=el('button','🗑 Delete','btn-delete');
+    if(role==='owner'){act.appendChild(replacePhotoBtn(s));var del2=el('button','🗑 Delete','btn-delete');
       del2.addEventListener('click',function(){
         if(confirm('Delete this story permanently?'))
           rpc('ald_stories_admin_delete',{p_password:pw,p_id:s.id}).then(load).catch(function(e){alert(e.message||'Failed');});});
@@ -134,7 +167,7 @@ function render(data){
       var act=el('div',null,'review-actions');
       if(extra){var ap=el('button','✓ Approve back','btn-approve');
         ap.addEventListener('click',function(){decide(s.id,'approved');});act.appendChild(ap);}
-      if(role==='owner'&&!extra){
+      if(role==='owner'&&!extra){act.appendChild(replacePhotoBtn(s));
         var del=el('button','🗑 Delete','btn-delete');
         del.addEventListener('click',function(){
           if(confirm('Delete this story?\n'+s.title+'\nReaders will no longer see it. It goes to private Rejected — restore with Approve back there.'))
@@ -173,7 +206,7 @@ function render(data){
     (data.approved||[]).forEach(function(s){var c=el('article',null,'review-card');
       c.appendChild(el('b',s.title));
       c.appendChild(el('p',(s.is_robot||s.author_name==='Staff'?'🧑‍💼 Staff story · by Staff':'Approved reader story · by '+s.author_name)+(s.category?' · '+s.category:'')));
-      if(role==='owner'){var act=el('div',null,'review-actions');
+      if(role==='owner'){var act=el('div',null,'review-actions');act.appendChild(replacePhotoBtn(s));
         var del=el('button','🗑 Delete post','btn-delete');
         del.addEventListener('click',function(){
           if(confirm('Delete this post from Stories?\n'+s.title+'\nReaders will no longer see it. It goes to private Rejected — restore with Approve back there.'))
