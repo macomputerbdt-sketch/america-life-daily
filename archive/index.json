@@ -1,6 +1,141 @@
 {
- "count": 255,
+ "count": 270,
  "posts": [
+  {
+   "id": "91c3ff1c-e958-4728-881d-0ec7e04e711c",
+   "title": "Ukraine blames Russia of launching North Korean missiles at Kyiv power plant",
+   "category": "world",
+   "date": "2026-12-27",
+   "author": "ALD STAFF",
+   "url": "community.html?id=91c3ff1c-e958-4728-881d-0ec7e04e711c",
+   "archive_url": "archive/91c3ff1c-e958-4728-881d-0ec7e04e711c.html"
+  },
+  {
+   "id": "b1847428-4501-4aa7-81e0-b30beee45e97",
+   "title": "Brazil's Lula to Return to Davos After 20 Years",
+   "category": "world",
+   "date": "2026-12-27",
+   "author": "Rakib",
+   "url": "community.html?id=b1847428-4501-4aa7-81e0-b30beee45e97",
+   "archive_url": "archive/b1847428-4501-4aa7-81e0-b30beee45e97.html"
+  },
+  {
+   "id": "ba35e1a6-345f-43c6-90f0-f0a54ae3aa0b",
+   "title": "Thousands of Hasina Supporters Protest in Bangladesh Ahead of Planned Return",
+   "category": "world",
+   "date": "2026-12-27",
+   "author": "Rakib",
+   "url": "community.html?id=ba35e1a6-345f-43c6-90f0-f0a54ae3aa0b",
+   "archive_url": "archive/ba35e1a6-345f-43c6-90f0-f0a54ae3aa0b.html"
+  },
+  {
+   "id": "194722e0-ab2a-430b-9b17-49f5a48d03f4",
+   "title": "Pakistan Super League Owner Defends Big Spending on Overseas Cricketers",
+   "category": "world",
+   "date": "2026-12-27",
+   "author": "Md Najmul Hosayn",
+   "url": "community.html?id=194722e0-ab2a-430b-9b17-49f5a48d03f4",
+   "archive_url": "archive/194722e0-ab2a-430b-9b17-49f5a48d03f4.html"
+  },
+  {
+   "id": "1539085e-f238-49b8-aa9e-2f097532693b",
+   "title": "Saudi Arabia: Two Women Killed by Missile Debris in Riyadh Region, Officials Say",
+   "category": "world",
+   "date": "2026-12-27",
+   "author": "Hannan",
+   "url": "community.html?id=1539085e-f238-49b8-aa9e-2f097532693b",
+   "archive_url": "archive/1539085e-f238-49b8-aa9e-2f097532693b.html"
+  },
+  {
+   "id": "6aa41666-d0ee-43a9-a776-025ed583b71b",
+   "title": "Two Women Killed by Falling Missile Debris Near Riyadh, Saudi Officials Say",
+   "category": "world",
+   "date": "2026-12-27",
+   "author": "শুভ",
+   "url": "community.html?id=6aa41666-d0ee-43a9-a776-025ed583b71b",
+   "archive_url": "archive/6aa41666-d0ee-43a9-a776-025ed583b71b.html"
+  },
+  {
+   "id": "1def1312-680a-4aba-a99c-db79c6d90f7e",
+   "title": "Bangladesh May Not Need Rice Imports Next Season, Minister Says",
+   "category": "money-benefits",
+   "date": "2026-12-27",
+   "author": "Tk",
+   "url": "community.html?id=1def1312-680a-4aba-a99c-db79c6d90f7e",
+   "archive_url": "archive/1def1312-680a-4aba-a99c-db79c6d90f7e.html"
+  },
+  {
+   "id": "6f311e5d-b316-4e17-bf54-672b30bde9b5",
+   "title": "UK to Ban Unlicensed Gambling Sponsors From Premier League",
+   "category": "consumer-alerts",
+   "date": "2026-12-27",
+   "author": "Jobayer",
+   "url": "community.html?id=6f311e5d-b316-4e17-bf54-672b30bde9b5",
+   "archive_url": "archive/6f311e5d-b316-4e17-bf54-672b30bde9b5.html"
+  },
+  {
+   "id": "4d70d158-a1ab-4171-9673-0e3a06ca348c",
+   "title": "Ukraine Capital Kyiv Hit by Missiles After Christmas Truce Ends",
+   "category": "world",
+   "date": "2026-12-27",
+   "author": "md",
+   "url": "community.html?id=4d70d158-a1ab-4171-9673-0e3a06ca348c",
+   "archive_url": "archive/4d70d158-a1ab-4171-9673-0e3a06ca348c.html"
+  },
+  {
+   "id": "b33c2d70-c3fc-4938-8f31-608f2be0f52e",
+   "title": "Heavy Snow in Japan Cancels 117 Flights and Suspends Over 400 Trains",
+   "category": "world",
+   "date": "2026-12-27",
+   "author": "Rabbe",
+   "url": "community.html?id=b33c2d70-c3fc-4938-8f31-608f2be0f52e",
+   "archive_url": "archive/b33c2d70-c3fc-4938-8f31-608f2be0f52e.html"
+  },
+  {
+   "id": "0bb7fdfc-384f-4471-860d-0c386e33f765",
+   "title": "Avalanche and Falling Boulder Kill Seven in Indian Kashmir After Heavy Snow",
+   "category": "world",
+   "date": "2026-12-27",
+   "author": "Rabbe",
+   "url": "community.html?id=0bb7fdfc-384f-4471-860d-0c386e33f765",
+   "archive_url": "archive/0bb7fdfc-384f-4471-860d-0c386e33f765.html"
+  },
+  {
+   "id": "cfeeb502-0308-4115-a528-8c1c21ee2fa9",
+   "title": "China Warns of Countermeasures Over New United States Chip Controls",
+   "category": "world",
+   "date": "2026-12-27",
+   "author": "Shahadat",
+   "url": "community.html?id=cfeeb502-0308-4115-a528-8c1c21ee2fa9",
+   "archive_url": "archive/cfeeb502-0308-4115-a528-8c1c21ee2fa9.html"
+  },
+  {
+   "id": "1a305e12-4762-4bde-9432-bad0493947ed",
+   "title": "Pakistan Shuts Al Jazeera's Islamabad Bureau Over Permit Dispute",
+   "category": "world",
+   "date": "2026-12-27",
+   "author": "Shahadat",
+   "url": "community.html?id=1a305e12-4762-4bde-9432-bad0493947ed",
+   "archive_url": "archive/1a305e12-4762-4bde-9432-bad0493947ed.html"
+  },
+  {
+   "id": "0b284355-fc93-4f73-b2d1-038ef415603a",
+   "title": "United Kingdom to Ban Unlicensed Gambling Firms From Premier League Sponsorship",
+   "category": "world",
+   "date": "2026-12-27",
+   "author": "Hannan",
+   "url": "community.html?id=0b284355-fc93-4f73-b2d1-038ef415603a",
+   "archive_url": "archive/0b284355-fc93-4f73-b2d1-038ef415603a.html"
+  },
+  {
+   "id": "f422c1d2-8eed-45d8-8149-17f7265de951",
+   "title": "Avalanche and Falling Boulder Kill Seven in India's Kashmir After Heavy Snow",
+   "category": "weather-health",
+   "date": "2026-12-27",
+   "author": "Js",
+   "url": "community.html?id=f422c1d2-8eed-45d8-8149-17f7265de951",
+   "archive_url": "archive/f422c1d2-8eed-45d8-8149-17f7265de951.html"
+  },
   {
    "id": "80a3e7f0-5810-4df5-b9e3-5e8643a44d53",
    "title": "China Warns US Chip Law Could Cause Global Supply Chain Chaos",
