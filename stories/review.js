@@ -1,4 +1,4 @@
-/* Stories Version 9.91.19 admin Share Log counters (shared today/month/lifetime, Asia/Riyadh; server counts preferred, client fallback from rows); 9.91.18 admin Share Log (owner-only view + one-click delete all share data with confirm; review admins cannot see/delete); 9.31 admin delete+duplicates; 9.10 admin (folder buttons like News Admin, needed only): separate Stories Supabase only.
+/* Stories Version 9.91.37 owner delete robot/Staff stories: All/Approved Delete (owner only, confirm title) moves backend story to private Rejected (restore: Rejected > Approve back); built-in Staff/Islamic hide + Restore list (ald_stories_unhide_story). Review admins cannot delete. 9.91.19 admin Share Log counters (shared today/month/lifetime, Asia/Riyadh; server counts preferred, client fallback from rows); 9.91.18 admin Share Log (owner-only view + one-click delete all share data with confirm; review admins cannot see/delete); 9.31 admin delete+duplicates; 9.10 admin (folder buttons like News Admin, needed only): separate Stories Supabase only.
    Password checked server-side (bcrypt hash), memory-only here.
    First-run claim: if no password is set yet, show the set-password
    form (ald_stories_set_admin); Tanvir claims immediately after setup. */
@@ -122,12 +122,18 @@ function render(data){
       var act=el('div',null,'review-actions');
       if(extra){var ap=el('button','✓ Approve back','btn-approve');
         ap.addEventListener('click',function(){decide(s.id,'approved');});act.appendChild(ap);}
-      if(role==='owner'){
+      if(role==='owner'&&!extra){
         var del=el('button','🗑 Delete','btn-delete');
         del.addEventListener('click',function(){
-          if(confirm('Delete this story permanently?'))
-            rpc('ald_stories_admin_delete',{p_password:pw,p_id:s.id}).then(load).catch(function(e){alert(e.message||'Failed');});});
+          if(confirm('Delete this story?\n'+s.title+'\nReaders will no longer see it. It goes to private Rejected — restore with Approve back there.'))
+            decide(s.id,'rejected','Deleted by owner (moved to Rejected).');});
         act.appendChild(del);}
+      if(role==='owner'&&extra){
+        var delp=el('button','🗑 Delete permanently','btn-delete');
+        delp.addEventListener('click',function(){
+          if(confirm('Delete this rejected story permanently?\n'+s.title))
+            rpc('ald_stories_admin_delete',{p_password:pw,p_id:s.id}).then(load).catch(function(e){alert(e.message||'Failed');});});
+        act.appendChild(delp);}
       c.appendChild(act);box.appendChild(c);
     });
   }
@@ -145,7 +151,7 @@ function render(data){
       if(role==='owner'){var act=el('div',null,'review-actions');
         var del=el('button','🗑 Delete post','btn-delete');
         del.addEventListener('click',function(){
-          if(confirm('Delete this post from Stories? Readers will no longer see it.'))
+          if(confirm('Delete this post from Stories?\n'+s.title+'\nReaders will no longer see it. Restore it below in Deleted/Hidden stories.'))
             rpc('ald_stories_hide_story',{p_password:pw,p_slug:s.slug})
               .then(function(r){if(r&&r.ok){c.remove();alert('Deleted.');}
                 else alert(errText(r,'Delete setup pending: run stories-delete-setup.sql in Stories Supabase.'));})
@@ -154,17 +160,34 @@ function render(data){
       box.appendChild(c);});
     (data.approved||[]).forEach(function(s){var c=el('article',null,'review-card');
       c.appendChild(el('b',s.title));
-      c.appendChild(el('p','Approved reader story · by '+s.author_name));
+      c.appendChild(el('p',(s.is_robot||s.author_name==='Staff'?'🤖 Staff story · by Staff':'Approved reader story · by '+s.author_name)+(s.category?' · '+s.category:'')));
       if(role==='owner'){var act=el('div',null,'review-actions');
         var del=el('button','🗑 Delete post','btn-delete');
         del.addEventListener('click',function(){
-          if(confirm('Delete this post from Stories? Readers will no longer see it.'))
-            rpc('ald_stories_admin_delete',{p_password:pw,p_id:s.id})
-              .then(function(r){if(r&&r.ok){c.remove();load();}else alert(errText(r,'Failed'));})
-              .catch(function(e){alert(e.message||'Failed');});});
+          if(confirm('Delete this post from Stories?\n'+s.title+'\nReaders will no longer see it. It goes to private Rejected — restore with Approve back there.'))
+            decide(s.id,'rejected','Deleted by owner (moved to Rejected).');});
         act.appendChild(del);c.appendChild(act);}
       box.appendChild(c);});
   })();
+  if(role==='owner'){(function(){var box=$('all-list');if(!box)return;
+    rpc('ald_stories_hidden',{}).then(function(hidden){
+      hidden=Array.isArray(hidden)?hidden:[];
+      if(!hidden.length)return;
+      var head=el('h3','🗑 Deleted/Hidden stories ('+hidden.length+') — Restore');box.appendChild(head);
+      var bySlug={};(window.ALD_STORIES||[]).forEach(function(x){bySlug[x.slug]=x;});
+      hidden.forEach(function(slug){var st=bySlug[slug]||{title:slug,category:'',author:'Staff'};
+        var c=el('article',null,'review-card');
+        c.appendChild(el('b',st.title));
+        c.appendChild(el('p',(st.category||'')+' · by '+(st.author||'Staff')+' · hidden from readers'));
+        var act=el('div',null,'review-actions');
+        var rs=el('button','↩ Restore','btn-approve');
+        rs.addEventListener('click',function(){
+          rpc('ald_stories_unhide_story',{p_password:pw,p_slug:slug})
+            .then(function(r){if(r&&r.ok){c.remove();alert('Restored.');}
+              else alert(errText(r,'Restore setup pending: run stories-owner-delete-restore-v99137.sql in Stories Supabase.'));})
+            .catch(function(e){alert('Restore setup pending: run stories-owner-delete-restore-v99137.sql in Stories Supabase. ('+(e.message||'')+')');});});
+        act.appendChild(rs);c.appendChild(act);box.appendChild(c);});
+    }).catch(function(){});})();}
   simple('rejected-list',null,data.rejected||[],true);
 }
 function loadAdmins(){
