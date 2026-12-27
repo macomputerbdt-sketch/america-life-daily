@@ -54,13 +54,16 @@
   try{new MutationObserver(function(){removeHome();var w=document.querySelector('nav.cats .wrap');if(w)placeStories(w);}).observe(document.body,{childList:true,subtree:true});}catch(e){}
 }catch(e){}})();
 
-/* Version 9.9.36 LOCKED translate button (Tanvir): normal globe
-   always, no spinning Google G, no white background/shadow.
-   Button size/place unchanged; panel/logic untouched. */
+/* Version 9.9.37 LOCKED translate button (Tanvir): normal globe
+   always, no white background/shadow, and CLICKABLE even while
+   translating/spinning/loading — tap opens language panel at
+   once so language can change mid-translate. Size/place locked. */
 (function(){try{
   var st=document.createElement('style');
   st.textContent=
-    '.ald-lang{opacity:1!important;visibility:visible!important}'+
+    '.ald-lang{opacity:1!important;visibility:visible!important;pointer-events:auto!important}'+
+    '.ald-lang-btn{pointer-events:auto!important;cursor:pointer!important;z-index:1002!important}'+
+    '.ald-lang-panel{pointer-events:auto!important;z-index:1003!important}'+
     '.ald-lang-btn{position:relative;width:28px!important;height:28px!important;min-height:28px!important;background:transparent!important;border:none!important;opacity:1!important;transform:none!important;box-shadow:none!important;display:grid!important;place-items:center}'+
     '.ald-lang-btn.ald-lang-dim{opacity:1!important;transform:none!important}'+
     '.ald-lang-btn.ald-translating{animation:none!important}'+
@@ -69,12 +72,26 @@
   function paint(){
     var b=document.querySelector('.ald-lang-btn');if(!b)return false;
     b.classList.remove('ald-lang-dim','ald-translating');
-    b.removeAttribute('aria-busy');
+    b.removeAttribute('aria-busy');b.removeAttribute('aria-disabled');
+    if(b.disabled)b.disabled=false;
+    b.style.setProperty('pointer-events','auto','important');
     b.classList.add('notranslate');b.setAttribute('translate','no');
     if(b.textContent.trim()!=='\uD83C\uDF10')b.innerHTML='\uD83C\uDF10';
     return true;
   }
   paint();
+  /* 9.9.37: capture tap before Google overlay/handlers can swallow
+     it; toggle panel immediately, even mid-translate. */
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('.ald-lang-btn'):null;
+    if(!b||b.id==='ald-bell')return;
+    var wrap=b.closest('.ald-lang');if(!wrap)return;
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    var open=!wrap.classList.contains('open');
+    wrap.classList.toggle('open',open);
+    b.setAttribute('aria-expanded',open?'true':'false');
+    b.classList.remove('ald-lang-dim','ald-translating');
+  },true);
   var n=0,t=setInterval(function(){n++;paint();if(n>40)clearInterval(t);},250);
   try{new MutationObserver(function(){paint();}).observe(document.documentElement,{attributes:true,childList:true,subtree:true,attributeFilter:['class']});}catch(e){}
 }catch(e){}})();
@@ -132,7 +149,7 @@
     var f=document.querySelector('footer'); if(!f)return false;
     var d=document.createElement('div');
     d.id='ald-version-bottom'; d.className='notranslate'; d.setAttribute('translate','no');
-    d.textContent='Version 9.9.36';
+    d.textContent='Version 9.9.37';
     d.style.cssText='text-align:center;font:10px Arial,sans-serif;opacity:.55;padding:6px 0 10px';
     f.appendChild(d); return true;
   }

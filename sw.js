@@ -3,7 +3,7 @@
 // revalidate) so the phone shows saved data with no buffering, while new
 // community news still arrives live from Supabase on every visit.
 // Images/CSS/JS = cache-first + background refresh. Admin/submit = fresh.
-var VERSION = 'ald-v361'; // Version 9.9.36: normal globe translate button, no spinning Google G, no white background/shadow, locked layout unchanged
+var VERSION = 'ald-v362'; // Version 9.9.37: translate button clickable while translating, panel opens at once, locked layout unchanged
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var DATA = 'ald-data-v1'; // latest news list: survives updates
