@@ -1019,6 +1019,30 @@ def check_site_light(fetch=None):
                             "__aldFix29" not in _home2:
                         warnings.append("site-light: MORE NEWS heading "
                                         "repeated on homepage")
+                    if 'id="ald-gonetap"' in _home2 and \
+                            "position:fixed" in _home2.split(
+                                'id="ald-gonetap"',1)[1][:300]:
+                        warnings.append("site-light: sign-in card is "
+                                        "fixed/overlay again - must stay "
+                                        "in-flow, never cover hero/story")
+                    _titles=[str(x.get("title") or "") for x in posts[:40]
+                             if isinstance(x,dict)]
+                    _stop={"the","a","an","of","in","on","to","for",
+                           "after","over","says","say","said","by","at"}
+                    def _core(t):
+                        return {w for w in re.findall(r"[a-z0-9]+",t.lower())
+                                if w not in _stop}
+                    _dup=False
+                    for _i in range(len(_titles)):
+                        for _j in range(_i+1,len(_titles)):
+                            _a,_b=_core(_titles[_i]),_core(_titles[_j])
+                            if _a and _b and len(_a&_b)>=4 and \
+                                    len(_a&_b)/min(len(_a),len(_b))>=0.62:
+                                _dup=True
+                    if _dup:
+                        warnings.append("site-light: near-duplicate "
+                                        "cards in latest news - home "
+                                        "dedupe must keep newest only")
             except Exception:
                 pass
             # Staff day is Asia/Riyadh (UTC+3), not UTC.
@@ -2683,9 +2707,20 @@ def recheck_held(known_rows, learning=None, approved=None,
             verdict,new_reason="hold","Bug: robot could not recheck this submission"
         if _dup_hold and verdict!="approve":
             verdict,new_reason="reject","Duplicate: same source/core news already in Hold; no new information."
-        if verdict=="reject" and "uplicate" not in new_reason:
-            # Only clear duplicates auto-reject from Hold; other
-            # rejects stay for a human decision.
+        if verdict=="hold" and ("photo licence/credit not stated" in new_reason.lower()
+                or "hotlinked photo" in new_reason.lower()):
+            # 9.9.30 (Mohammad Hold check): uncredited/hotlinked photo
+            # cannot publish and licence must never be invented.
+            # Clear photo-licence Hold auto-rejects to private
+            # Rejected (restore/resubmit with credited photo or none).
+            verdict="reject"
+            new_reason=("Photo licence/credit not stated for the attached "
+                        "photo - uncredited photo cannot publish. "
+                        "Restore/resubmit with credited photo or no photo.")
+        if verdict=="reject" and "uplicate" not in new_reason \
+                and "photo licence" not in new_reason.lower():
+            # Only clear duplicates/photo-licence auto-reject from
+            # Hold; sensitive/other rejects stay for a human.
             verdict="hold"
             new_reason=("Rechecked: " + new_reason +
                         " - held news needs a human decision")

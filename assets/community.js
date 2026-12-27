@@ -77,13 +77,18 @@ var feed=document.getElementById("unified-feed");
    stay. Nothing is deleted from the site/history. */
 function aldNormTitle(t){return (t||"").toLowerCase().replace(/[^a-z0-9\u0980-\u09ff ]+/g," ").replace(/\s+/g," ").trim();}
 function aldNearDup(a,b){
+ /* 9.9.30: core-word containment (stopwords out), >=62% of the
+    shorter headline and >=4 shared core words = same core story.
+    Exact normalized title always duplicate. Genuine updates with
+    mostly different core words stay. */
  var na=aldNormTitle(a),nb=aldNormTitle(b);
  if(!na||!nb)return false;
  if(na===nb)return true;
- var wa=na.split(" "),wb=nb.split(" "),set={},both=0;
- wa.forEach(function(w){set[w]=1;});
- wb.forEach(function(w){if(set[w])both++;});
- return both/Math.max(wa.length,wb.length)>=0.85;
+ var stop={the:1,a:1,an:1,of:1,in:1,on:1,to:1,for:1,after:1,over:1,says:1,say:1,said:1,by:1,at:1,as:1,is:1,are:1,was:1,were:1,with:1,from:1,into:1,more:1,than:1};
+ function core(t){var o={};t.split(" ").forEach(function(w){if(w&&!stop[w])o[w]=1;});return o;}
+ var ca=core(na),cb=core(nb),ka=Object.keys(ca),kb=Object.keys(cb),both=0;
+ ka.forEach(function(w){if(cb[w])both++;});
+ return both>=4&&both/Math.min(ka.length,kb.length)>=0.62;
 }
 function sortFeed(){
  if(!feed)return;
@@ -97,13 +102,13 @@ function sortFeed(){
  items.forEach(function(it){
   var id=it.getAttribute("data-id")||"";
   var h=it.querySelector("h3");var title=h?h.textContent:"";
-  var day=(it.getAttribute("data-ts")||"").slice(0,10);
+  var ts=new Date(it.getAttribute("data-ts")||0).getTime()||0;
   var dup=id&&_seenIds[id];
   if(!dup)for(var i=0;i<_kept.length;i++){
-   if(_kept[i].day===day&&aldNearDup(_kept[i].title,title)){dup=true;break;}}
+   if(Math.abs(_kept[i].ts-ts)<=3*24*3600*1000&&aldNearDup(_kept[i].title,title)){dup=true;break;}}
   if(dup){it.remove();return;}
   if(id)_seenIds[id]=1;
-  _kept.push({title:title,day:day});});
+  _kept.push({title:title,ts:ts});});
  items=items.filter(function(it){return it.isConnected;});
  var _shown=window.__aldHomeShown||20;
  items.forEach(function(it,idx){it.style.display=idx<_shown?"":"none";it.classList.toggle("feed-top",idx===0);feed.appendChild(it);});

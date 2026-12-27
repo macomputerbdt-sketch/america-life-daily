@@ -641,7 +641,8 @@ assert R._photo_credit_of({"story": "No credit here"}) == ""
 print("PASS photo credit read from credit field and representative line")
 import json as _json, time as _time
 _today_utc = __import__("datetime").datetime.fromtimestamp(
-    _time.time() + 3 * 3600, __import__("datetime").timezone.utc).isoformat()
+    _time.time(), __import__("datetime").timezone(
+        __import__("datetime").timedelta(hours=3))).isoformat()
 def _light_fetch(posts):
     def fetch(url):
         if url.endswith("share/latest.json"):
@@ -763,3 +764,13 @@ try:
 except ImportError:
     print("SKIP 9.9.29 triptych (no Pillow)")
 print("ALL PASS 9.9.29")
+
+# --- Version 9.9.30: Hold photo-licence reject + prevention warnings ---
+_src=open("auto_review.py").read()
+assert "photo licence/credit not stated" in _src.lower()
+assert "sign-in card is " in _src and "near-duplicate " in _src
+_dup_titles=[dict(_staff,title="Saudi Arabia Two Women Killed Missile Debris"),
+             dict(_staff,id="s3",title="Two Women Killed Saudi Missile Debris Attack")]
+assert any("near-duplicate" in w for w in R.check_site_light(fetch=_light_fetch(_dup_titles)))
+print("PASS 9.9.30 Hold photo-licence reject + sign-in/duplicate prevention")
+print("ALL PASS 9.9.30")
