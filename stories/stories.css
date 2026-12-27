@@ -1060,3 +1060,33 @@ header.top{width:100%!important;max-width:none!important;margin-left:0!important
   .ald-share,.ald-share.ald-share-end{gap:3px!important}
   .ald-share button,.ald-share a,.ald-share.ald-share-end button,.ald-share.ald-share-end a{flex:0 0 36px!important;width:36px!important;height:36px!important}
 }
+
+/* 9.91.44 CONTINUE/BOOKSHELF CARDS LOCK (Tanvir screenshot: tall narrow
+   cards, stacked titles, empty space). ONLY #continue-reading and
+   #bookshelf cards: wider neat grid, 16:9 photo, title max 3 lines,
+   progress + Continue/Save/Share compact ONE line. Listen row and all
+   other locked layout untouched. */
+#continue-reading .mini-row,#bookshelf .shelf-row{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important;gap:14px!important;overflow:visible!important;padding:4px 0 10px!important}
+#continue-reading .mini-card{max-width:520px!important}
+#bookshelf .shelf-row .mini-card{min-width:0!important;max-width:none!important}
+#continue-reading .mini-card,#bookshelf .mini-card{padding:12px!important;height:auto!important}
+#continue-reading .mini-card .ph,#bookshelf .mini-card .ph{margin:-12px -12px 10px!important}
+#continue-reading .mini-card .ph img,#bookshelf .mini-card .ph img{width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:16/9!important;object-fit:cover!important}
+#continue-reading .mini-card h3,#bookshelf .mini-card h3{font-size:17px!important;line-height:1.3!important;display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#continue-reading .mini-card p,#bookshelf .mini-card p{margin:0 0 8px!important;font-size:13px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#continue-reading .mini-actions,#bookshelf .mini-actions{flex-wrap:nowrap!important;gap:6px!important;padding-top:8px!important}
+#continue-reading .mini-actions .more,#bookshelf .mini-actions .more{flex:1 1 auto!important;white-space:nowrap!important;padding:8px 10px!important;font-size:13px!important}
+#continue-reading .mini-actions .iconbtn,#bookshelf .mini-actions .iconbtn{flex:0 0 auto!important;white-space:nowrap!important;padding:7px 9px!important;font-size:12px!important;min-height:34px!important}
+#continue-reading .cont-bar,#bookshelf .cont-bar{margin-top:10px!important}
+@media(max-width:640px){
+  #continue-reading .mini-row{grid-template-columns:1fr!important}
+  #bookshelf .shelf-row{grid-template-columns:1fr 1fr!important;gap:9px!important}
+  #bookshelf .mini-card{padding:9px!important;border-radius:14px!important}
+  #bookshelf .mini-card .ph{margin:-9px -9px 8px!important}
+  #bookshelf .mini-card h3{font-size:14.5px!important}
+  #bookshelf .mini-card p{font-size:11.5px!important}
+  #bookshelf .mini-actions{gap:4px!important}
+  #bookshelf .mini-actions .more{padding:7px 6px!important;font-size:12px!important}
+  #bookshelf .mini-actions .iconbtn{padding:6px 7px!important;font-size:11px!important}
+}
+@media(max-width:480px){#bookshelf .shelf-row{grid-template-columns:1fr!important}}
