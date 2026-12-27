@@ -205,7 +205,7 @@ Never logged. Logs print counts + reason codes only - never titles,
 names, emails or story text (the repo and its logs are public).
 Default is DRY-RUN: set ALD_ROBOT_LIVE=1 to actually decide.
 """
-import base64, gzip, hashlib, html as _html, json, os, re, sys, time
+import base64, gzip, hashlib, html as _html, json, os, pathlib, re, sys, time
 import xml.etree.ElementTree as ET
 import urllib.request, urllib.parse, urllib.error
 from concurrent.futures import ThreadPoolExecutor
@@ -2285,6 +2285,46 @@ _PHOTO_TOPIC_BANK = (
     (("map", "border", "region"), ["map", "city skyline"]),
 )
 _PHOTO_BANK_CACHE = {}
+# 9.9.40 LOCKED reusable ALD default news photo (Tanvir): used ONLY
+# after story-specific + topic-matched credited photos fail. Relevant
+# credited photo always wins; this never replaces a specific topic
+# photo when one is available.
+ALD_DEFAULT_PHOTO_CREDIT = "Representative photo: America Life Daily."
+_ALD_DEFAULT_PHOTO_CACHE = None
+def _default_news_photo(opener=None):
+    global _ALD_DEFAULT_PHOTO_CACHE
+    if _ALD_DEFAULT_PHOTO_CACHE:
+        return _ALD_DEFAULT_PHOTO_CACHE, ALD_DEFAULT_PHOTO_CREDIT
+    svg = ""
+    here = pathlib.Path(__file__).resolve()
+    for cand in (here.parents[2] / "assets/ald-default-news.svg",
+                 here.parents[1] / "assets/ald-default-news.svg",
+                 pathlib.Path("assets/ald-default-news.svg")):
+        try:
+            if cand.is_file():
+                svg = cand.read_text(); break
+        except Exception:
+            pass
+    if not svg:
+        try:
+            req = urllib.request.Request(
+                "https://americalifedaily.online/assets/ald-default-news.svg",
+                headers={"User-Agent": "AmericaLifeDaily-ALDSTAFF/1.0"})
+            raw = opener(req) if opener else urllib.request.urlopen(req, timeout=12).read(200000)
+            svg = raw.decode() if isinstance(raw, bytes) else str(raw)
+        except Exception:
+            return None, None
+    m = re.search(r"data:image/jpeg;base64,([A-Za-z0-9+/=]+)", svg)
+    if not m:
+        return None, None
+    try:
+        raw = base64.b64decode(m.group(1), validate=True)
+    except Exception:
+        return None, None
+    if len(raw) > 65000 or raw[:3] != b"\xff\xd8\xff":
+        return None, None
+    _ALD_DEFAULT_PHOTO_CACHE = "data:image/jpeg;base64," + m.group(1)
+    return _ALD_DEFAULT_PHOTO_CACHE, ALD_DEFAULT_PHOTO_CREDIT
 
 def _photo_queries(item):
     ent = []
@@ -2369,7 +2409,7 @@ def _shrink_photo(raw):
         return None
     return "data:image/jpeg;base64," + base64.b64encode(bytes(out)).decode()
 
-def finder_photo(item, opener=None, allow_generic=True):
+def finder_photo(item, opener=None, allow_generic=True, allow_default=True):
     """(photo_data, credit) from Wikimedia Commons, free license only.
     (None, None) when no safe, relevant, credited photo is found -
     the finder then skips that story and keeps looking."""
@@ -2472,6 +2512,9 @@ def finder_photo(item, opener=None, allow_generic=True):
                           (f"Photo: {artist} / Wikimedia Commons "
                            f"({licence})."))
                 return photo, credit
+    # 9.9.40: last fallback only - reusable ALD default photo.
+    if allow_default:
+        return _default_news_photo(opener=opener)
     return None, None
 
 def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
