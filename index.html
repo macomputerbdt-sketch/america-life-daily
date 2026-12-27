@@ -266,8 +266,17 @@ function rpc(name,body){
  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});
 }
 function appendRows(rows){
- var seen={};items().forEach(function(it){seen[it.getAttribute("data-id")]=1;});
- rows.forEach(function(r){if(r&&r.id&&r.title&&!seen[r.id])feed.appendChild(card(r));});
+ /* Version 9.9.15: Load More must not append near-duplicate cards. */
+ var seen={},titles=[];
+ items().forEach(function(it){seen[it.getAttribute("data-id")]=1;
+  var h=it.querySelector("h3");if(h)titles.push(h.textContent);});
+ function norm(t){return (t||"").toLowerCase().replace(/[^a-z0-9\u0980-\u09ff ]+/g," ").replace(/\s+/g," ").trim();}
+ rows.forEach(function(r){
+  if(!r||!r.id||!r.title||seen[r.id])return;
+  var n=norm(r.title),dup=false;
+  for(var i=0;i<titles.length;i++){if(norm(titles[i])===n){dup=true;break;}}
+  if(dup)return;
+  seen[r.id]=1;titles.push(r.title);feed.appendChild(card(r));});
 }
 btn.addEventListener("click",function(ev){
  ev.preventDefault(); /* next news stays on homepage, never All News */
@@ -525,18 +534,23 @@ function sortPool(items){
  return items;
 }
 function photos(){var m={};try{JSON.parse(localStorage.getItem("ald-community-cache-v1")||"[]").forEach(function(r){if(r&&r.id&&r.photo_data)m[r.id]=r.photo_data;});}catch(e){}return m;}
+function normTitle(t){return (t||"").toLowerCase().replace(/[^a-z0-9\u0980-\u09ff ]+/g," ").replace(/\s+/g," ").trim();}
+var mainHrefSet={};
 function buildItems(rows){
  var ph=photos(),items=[],seen={},cur=location.pathname+location.search;
- var mainHrefs={};mainCol.querySelectorAll("a[href]").forEach(function(a){mainHrefs[a.getAttribute("href")]=1;});
+ mainHrefSet={};mainCol.querySelectorAll("a[href]").forEach(function(a){mainHrefSet[a.getAttribute("href")]=1;});
  var sideHrefs={};aside.querySelectorAll("a[href]").forEach(function(a){sideHrefs[a.getAttribute("href")]=1;});
  (rows||[]).forEach(function(r){if(!r||!r.id||!r.title)return;
   items.push({id:r.id,comm:true,t:r.title,u:PREFIX+"community.html?id="+encodeURIComponent(r.id),c:catLabel(r.category),
    s:(r.story||"").replace(/\s+/g," ").slice(0,170),img:ph[r.id]||"",ts:r.approved_at||r.created_at||""});});
  SITE.forEach(function(a){items.push({t:a.t,u:a.u,c:a.c,s:a.s||"",img:a.img||"",ts:a.ts||"",d:a.d||""});});
+ /* Version 9.9.15: sidebar pool keeps newest community news even when
+    it is also in the main feed (filtering it out left only the old
+    18-19 Dec static set, which then repeated). Dedupe by url and
+    normalized title; grid add() still skips main-feed duplicates. */
  items=items.filter(function(r){
   if(cur.indexOf(r.u.replace(PREFIX,""))>=0)return false;
-  if(mainHrefs[r.u])return false;
-  var k=r.t.trim().toLowerCase();if(seen[k])return false;seen[k]=1;return true;});
+  var k=normTitle(r.t);if(seen[r.u]||seen[k])return false;seen[r.u]=1;seen[k]=1;return true;});
  return sortPool(items);
 }
 function fmtD(r){if(r.d)return r.d;try{return r.ts?new Date(r.ts).toLocaleDateString("en-GB",{year:"numeric",month:"long",day:"numeric"}):"";}catch(e){return "";}}
@@ -584,7 +598,7 @@ function add(n){
  ensureWrap();
  var added=0;
  for(var i=0;i<pool.length&&added<n&&shown<60;i++){
-  var r=pool[i];if(used[r.u])continue;used[r.u]=1;shown++;
+  var r=pool[i];if(used[r.u]||used[normTitle(r.t)]||mainHrefSet[r.u])continue;used[r.u]=1;used[normTitle(r.t)]=1;shown++;
   gridEl.appendChild(card(r));added++;}
 }
 /* Sidebar auto-fill (Tanvir 2026-12-22): wherever blank, there news.
@@ -629,12 +643,17 @@ function ensureSide(){
  aside.style.position="static"; /* tall filled sidebar must not stick/blank */
 }
 function nextUnused(){
- for(var i=0;i<pool.length;i++){if(!sideUsed[pool[i].u]&&!used[pool[i].u]){sideUsed[pool[i].u]=1;return pool[i];}}
- /* Pool exhausted but main column is still much taller (homepage big
-    cards): cycle through the pool at once, never wait for a fetch that
-    may hang and block filling forever (Tanvir 2026-12-22 18:42). */
- sideUsed={};
- for(var j=0;j<pool.length;j++){if(!sideUsed[pool[j].u]&&!used[pool[j].u]){sideUsed[pool[j].u]=1;return pool[j];}}
+ /* Version 9.9.15: each story once in sidebar, newest/relevant first
+    (pool order). Never cycle the same set again when exhausted -
+    fillSidebar fetches the next unique page instead; if no more
+    unique news exists, stop rather than repeat old cards. */
+ var inSide={};
+ aside.querySelectorAll("a[href]").forEach(function(a){
+  if(sideList&&sideList.contains(a))return;
+  inSide[a.getAttribute("href")]=1;});
+ for(var i=0;i<pool.length;i++){var r=pool[i],k=normTitle(r.t);
+  if(!sideUsed[r.u]&&!sideUsed[k]&&!used[r.u]&&!inSide[r.u]){
+   sideUsed[r.u]=1;sideUsed[k]=1;return r;}}
  return null;
 }
 function fetchExtra(cb){

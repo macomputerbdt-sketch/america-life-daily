@@ -63,6 +63,21 @@ var CATS={"top-headlines":"Top Headlines","money-benefits":"Money & Benefits","j
    whichever post is newest overall sits at the very top. No per-card
    community badge (Tanvir 2026-12-20). No separate community section. */
 var feed=document.getElementById("unified-feed");
+/* Version 9.9.15: home near-duplicate cards (same core story submitted
+   twice under slightly different headlines) showed twice. Keep the
+   newest card only when normalized titles match or share >=85% of
+   title words on the same day; genuine updates (different title/day)
+   stay. Nothing is deleted from the site/history. */
+function aldNormTitle(t){return (t||"").toLowerCase().replace(/[^a-z0-9\u0980-\u09ff ]+/g," ").replace(/\s+/g," ").trim();}
+function aldNearDup(a,b){
+ var na=aldNormTitle(a),nb=aldNormTitle(b);
+ if(!na||!nb)return false;
+ if(na===nb)return true;
+ var wa=na.split(" "),wb=nb.split(" "),set={},both=0;
+ wa.forEach(function(w){set[w]=1;});
+ wb.forEach(function(w){if(set[w])both++;});
+ return both/Math.max(wa.length,wb.length)>=0.85;
+}
 function sortFeed(){
  if(!feed)return;
  var items=Array.prototype.slice.call(feed.querySelectorAll("[data-feed-item]"));
@@ -71,6 +86,18 @@ function sortFeed(){
     Old static articles never show in this feed (they stay in All News /
     categories / search). */
  items=items.filter(function(it){if(it.getAttribute("data-type")==="community")return true;it.remove();return false;});
+ var _seenIds={},_kept=[];
+ items.forEach(function(it){
+  var id=it.getAttribute("data-id")||"";
+  var h=it.querySelector("h3");var title=h?h.textContent:"";
+  var day=(it.getAttribute("data-ts")||"").slice(0,10);
+  var dup=id&&_seenIds[id];
+  if(!dup)for(var i=0;i<_kept.length;i++){
+   if(_kept[i].day===day&&aldNearDup(_kept[i].title,title)){dup=true;break;}}
+  if(dup){it.remove();return;}
+  if(id)_seenIds[id]=1;
+  _kept.push({title:title,day:day});});
+ items=items.filter(function(it){return it.isConnected;});
  var _shown=window.__aldHomeShown||20;
  items.forEach(function(it,idx){it.style.display=idx<_shown?"":"none";it.classList.toggle("feed-top",idx===0);feed.appendChild(it);});
 }
@@ -89,9 +116,9 @@ function feedCard(r){
  badges.appendChild(el("span","community-badge new feed-newest","★ Newest"));
  c.appendChild(badges);
  c.appendChild(el("div","kicker",CATS[r.category]||"Community"));
- var im=photoImg(r);if(im){var _ia=el("a");_ia.href=(location.pathname.indexOf("/preview/")===0?"/preview/community.html?id=":"community.html?id=")+encodeURIComponent(r.id);_ia.appendChild(im);c.appendChild(_ia);}
- var h=el("h3");var a=el("a",null,r.title);a.href=(location.pathname.indexOf("/preview/")===0?"/preview/community.html?id=":"community.html?id=")+encodeURIComponent(r.id);trNode(a,true);h.appendChild(a);c.appendChild(h);
- var _ep=el("p");var _ea=el("a","excerpt-link",(r.story||"").slice(0,180)+((r.story||"").length>180?"…":""));_ea.href=(location.pathname.indexOf("/preview/")===0?"/preview/community.html?id=":"community.html?id=")+encodeURIComponent(r.id);_ep.appendChild(trNode(_ea,true));c.appendChild(_ep);
+ var im=photoImg(r);if(im){var _ia=el("a");_ia.href="community.html?id="+encodeURIComponent(r.id);_ia.appendChild(im);c.appendChild(_ia);}
+ var h=el("h3");var a=el("a",null,r.title);a.href="community.html?id="+encodeURIComponent(r.id);trNode(a,true);h.appendChild(a);c.appendChild(h);
+ var _ep=el("p");var _ea=el("a","excerpt-link",(r.story||"").slice(0,180)+((r.story||"").length>180?"…":""));_ea.href="community.html?id="+encodeURIComponent(r.id);_ep.appendChild(trNode(_ea,true));c.appendChild(_ep);
  c.appendChild(el("p","meta",fmtDate(r.approved_at||r.created_at)+" · By "+(r.name||"Reader")));
  return c;
 }
@@ -299,10 +326,8 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
  function setCount(id,n){var e=document.getElementById(id);if(e)e.textContent=n;}
  function applySearch(){
   var q=search?search.value.trim().toLowerCase():"";
-  /* Version 38.9 live: Published search is owned by the Version 38
-     search script (word/prefix match, best match first). This older
-     exact-phrase filter must not hide its matches, so pub is excluded. */
-  [list,contacts,rej].forEach(function(box){if(!box)return;var sec=box.closest?box.closest("section"):null;if(sec&&sec.style.display==="none")return; /* Version 38.9: hidden lists are not scanned per keystroke (phone hang) */
+  /* Version 38.9 live: Published search owned by Version 38 search script; older exact-phrase filter must not hide matches. */
+  [list,contacts,rej].forEach(function(box){if(!box)return;var sec=box.closest?box.closest("section"):null;if(sec&&sec.style.display==="none")return;
    var cards=box.querySelectorAll(".review-card"),shown=0;
    cards.forEach(function(c){var hit=!q||(c.getAttribute("data-search")||"").indexOf(q)>-1;c.style.display=hit?"":"none";if(hit)shown++;});
    var empty=box.querySelector(".admin-empty");
@@ -347,7 +372,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
   aldPublishedAll().then(function(rows){rows=rows||[];
    pub.textContent="";setCount("count-published",rows.length);aldRememberPhotos(rows);
    if(!rows.length){pub.appendChild(el("p","admin-empty","No published community news yet."));retranslate();return;}
-   var frag=document.createDocumentFragment(); /* Version 38.9: build off-DOM, one insert (no per-card layout/observer churn) */
+   var frag=document.createDocumentFragment(); /* Version 38.9: one insert */
    rows.forEach(function(r){var c=el("div","review-card pub-card");stampSearch(c,r);
     var pim=photoImg(r,"photo");
     function pubPlaceholder(){var ph=el("div","pub-photo-placeholder");var bl=el("div","ald-blocks");["A","L","D"].forEach(function(x){bl.appendChild(el("span",null,x));});ph.appendChild(bl);ph.appendChild(el("div",null,"📰 America Life Daily"));return ph;}
@@ -429,7 +454,7 @@ rpc("ald_admin_contacts",{p_password:pw},60000).then(function(rows){rows=rows||[
    contacts.appendChild(el("p",null,"Contacts could not load. Check internet and tap Refresh above. ("+e.message+")"));});}
  function load(){list.textContent="Loading…";
   rpc("ald_admin_pending",{p_password:pw}).then(function(rows){
-   showLogged(true);if(window.__aldWhoami)window.__aldWhoami(pw);var _lb=document.querySelector("#admin-login button[type=submit]");if(_lb){_lb.disabled=false;_lb.textContent="Login & Review";}var _li=document.getElementById("a-pw");if(_li)_li.value="";loadApproved();/* Version 38.9: Contacts/Rejected load after Published paints (login hang fix); tabs still load instantly on tap */setTimeout(function(){if(!pw)return;var tc=document.getElementById("tab-contacts"),tr=document.getElementById("tab-rejected");if(!tc||tc.getAttribute("aria-selected")!=="true")loadContacts();if(!tr||tr.getAttribute("aria-selected")!=="true")loadRejected();},2500);
+   showLogged(true);if(window.__aldWhoami)window.__aldWhoami(pw);var _lb=document.querySelector("#admin-login button[type=submit]");if(_lb){_lb.disabled=false;_lb.textContent="Login & Review";}var _li=document.getElementById("a-pw");if(_li)_li.value="";loadApproved();/* Version 38.9: Contacts/Rejected after Published paints */setTimeout(function(){if(!pw)return;var tc=document.getElementById("tab-contacts"),tr=document.getElementById("tab-rejected");if(!tc||tc.getAttribute("aria-selected")!=="true")loadContacts();if(!tr||tr.getAttribute("aria-selected")!=="true")loadRejected();},2500);
    list.textContent="";setCount("count-pending",rows.length);aldRememberPhotos(rows);st2.className="form-status ok";st2.textContent=rows.length?rows.length+" submission(s) waiting for review.":"No submissions waiting. All clear!";
    if(!rows.length)list.appendChild(el("p","admin-empty","🎉 No submissions waiting. All clear!"));
    rows.forEach(function(r){var c=el("div","review-card");stampSearch(c,r);
