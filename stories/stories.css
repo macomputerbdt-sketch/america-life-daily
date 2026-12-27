@@ -946,3 +946,46 @@ html.ald-notif-on #ald-bell-r{display:none!important}
   .top .bar #top-saved,.top .bar #top-saved-r,
   .top .bar #cat-btn,.top .bar #cat-btn-r{width:24px!important;height:24px!important}
 }
+
+/* 9.91.29 BIG SEARCH BAR + BAR FIXED LOCK (Tanvir: খালি জায়গায়
+   search bar বড় করো, bar এখানেই fix করে দাও যাতে সব page-এ
+   ঠিক এরকমই দেখায়): Search grows into the empty spacer space as
+   a wide gold pill with visible label + big tap target, while the
+   WHOLE bar still fits phone width, nothing cut, every other
+   button visible. This exact bar is FIXED/LOCKED — home = reader
+   (home header copy) = per-story = language = future robot
+   stories, shared stories.css + generator rule. Search still
+   opens the instant search popup in place. LOCKED — never shrink
+   Search back to a small icon or change this bar layout again
+   without Tanvir asking. */
+.top .bar #top-search,.top .bar #top-search-r{flex:1 1 auto!important;max-width:340px!important;min-width:0!important;display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;border-radius:999px!important;white-space:nowrap!important;overflow:hidden!important}
+.top .bar #top-search span,.top .bar #top-search-r span{display:inline!important}
+@media(max-width:640px){
+  .top .bar{padding:5px 40px!important;gap:2px!important}
+  .top .bar .spacer{flex:0 0 0!important;min-width:0!important}
+  .top .bar .logo span{width:14px!important}
+  .top .bar a,.top .bar button{padding:5px 4px!important;font-size:11px!important}
+  .top .bar #top-search,.top .bar #top-search-r{width:auto!important;height:30px!important;min-height:30px!important;padding:0 10px!important;font-size:11.5px!important}
+  .top .bar #top-saved,.top .bar #top-saved-r,
+  .top .bar #cat-btn,.top .bar #cat-btn-r{flex:none!important;width:25px!important;height:27px!important}
+  .top .bar .catwrap{flex:none!important}
+}
+@media(min-width:430px) and (max-width:640px){
+  .top .bar #top-search,.top .bar #top-search-r{padding:0 12px!important}
+  .top .bar #top-saved,.top .bar #top-saved-r{width:auto!important;padding:0 7px!important}
+}
+@media(min-width:520px) and (max-width:640px){
+  .top .bar #cat-btn,.top .bar #cat-btn-r{width:auto!important;padding:0 8px!important}
+}
+@media(max-width:400px){
+  .top .bar .logo span{width:13px!important}
+  .top .bar a,.top .bar button{font-size:10.5px!important;padding:5px 3px!important}
+  .top .bar #top-search,.top .bar #top-search-r{padding:0 8px!important;font-size:11px!important}
+}
+@media(max-width:359px){
+  .top .bar{padding:5px 34px!important;gap:1px!important}
+  .top .bar a,.top .bar button{padding:4px 3px!important;font-size:10.5px!important}
+  .top .bar #top-search,.top .bar #top-search-r{height:27px!important;min-height:27px!important;padding:0 7px!important;font-size:11px!important}
+  .top .bar #top-saved,.top .bar #top-saved-r,
+  .top .bar #cat-btn,.top .bar #cat-btn-r{width:24px!important;height:24px!important}
+}
