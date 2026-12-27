@@ -989,3 +989,45 @@ html.ald-notif-on #ald-bell-r{display:none!important}
   .top .bar #top-saved,.top .bar #top-saved-r,
   .top .bar #cat-btn,.top .bar #cat-btn-r{width:24px!important;height:24px!important}
 }
+
+/* 9.91.31 READER BAR = HOME BAR, SAME MEASURE LOCK (Tanvir Moon
+   screenshot: reader bar not like main page, not even same size):
+   root cause — reader copy uses -r ids, so home-id rules (gold
+   Search pill) never applied; flex-shrink let News/Stories overlap;
+   reader full-bleed width left a black gap. This final block styles
+   BOTH id sets with identical measures in shared CSS, so home =
+   reader = story = standalone = language, pixel-same height,
+   width, button and font sizes. LOCKED — never style one bar
+   without the other again. */
+header.top{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important;background:#0b1e3a!important}
+#reader>header.top{width:calc(100% + 2*var(--rpad))!important;margin-left:calc(-1*var(--rpad))!important;margin-right:calc(-1*var(--rpad))!important}
+.top .bar{box-sizing:border-box!important;width:100%!important}
+.top .bar a,.top .bar button{flex:none!important;white-space:nowrap!important}
+.top .bar #top-search,.top .bar #top-search-r{flex:1 1 auto!important;min-width:54px!important;max-width:340px!important;background:rgba(242,193,78,.18)!important;border:2px solid #f2c14e!important;color:#fff!important;font-weight:800!important;border-radius:999px!important;display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;overflow:hidden!important}
+.top .bar #top-search:hover,.top .bar #top-search-r:hover{background:rgba(242,193,78,.34)!important}
+.top .bar #top-search span,.top .bar #top-search-r span{display:inline!important}
+.top>.ald-theme-btn,.top .ald-lang-btn{opacity:1!important}
+@media(max-width:640px){
+  .top>.ald-theme-btn{left:6px!important;top:5px!important;width:28px!important;height:28px!important;min-height:28px!important;font-size:13px!important}
+  .top>.ald-lang{right:6px!important;top:5px!important}
+  .top .ald-lang-btn{width:28px!important;height:28px!important;min-height:28px!important;font-size:15px!important}
+  .top .bar{height:40px!important;padding:5px 40px!important;gap:2px!important;overflow:hidden!important;align-items:center!important}
+  .top .bar .spacer{flex:0 0 0!important;min-width:0!important}
+  .top .bar .logo{gap:2px!important;margin-right:2px!important}
+  .top .bar .logo span{width:13px!important;height:22px!important;font-size:10px!important;border-radius:4px!important}
+  .top .bar a,.top .bar button{padding:5px 3px!important;font-size:10.5px!important;line-height:1.2!important}
+  .top .bar #top-search,.top .bar #top-search-r{height:30px!important;min-height:30px!important;padding:0 8px!important;font-size:11px!important}
+  .top .bar #top-saved,.top .bar #top-saved-r,.top .bar #cat-btn,.top .bar #cat-btn-r{width:25px!important;height:27px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+  #reader .r-progress{top:40px!important}
+}
+@media(min-width:430px) and (max-width:640px){
+  .top .bar #top-saved,.top .bar #top-saved-r{width:auto!important;padding:0 7px!important}
+}
+@media(min-width:520px) and (max-width:640px){
+  .top .bar #cat-btn,.top .bar #cat-btn-r{width:auto!important;padding:0 8px!important}
+}
+@media(max-width:359px){
+  .top .bar{padding:5px 36px!important;gap:1px!important}
+  .top .bar .logo span{width:12px!important}
+  .top .bar #top-search,.top .bar #top-search-r{min-width:48px!important;padding:0 6px!important}
+}
