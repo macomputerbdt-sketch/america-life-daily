@@ -2,6 +2,42 @@
  "count": 200,
  "posts": [
   {
+   "id": "f2b99651-7548-47e7-81c2-7556358efa3f",
+   "title": "AI Hackers Hit More Than 50 Payment Firms in China",
+   "category": "money-benefits",
+   "story": "Hackers using artificial intelligence broke into settlement accounts at more than 50 third-party payment companies in China, financial news outlet Caixin reported on Saturday, in what it described as the first case of it",
+   "credit": "Photo: Richard Tanzer Fotografie / VeroPay, CC BY-SA 3.0, via Wikimedia Commons (file photo).",
+   "name": "Md Najmul Hosayn",
+   "source_url": "https://www.reuters.com/legal/government/ai-powered-hack-hits-over-50-chinese-payment-firms-caixin-reports-2026-12-27/",
+   "photo": "assets/share/f2b99651-7548-47e7-81c2-7556358efa3f.svg",
+   "created_at": "2026-12-27T09:38:50.302622+00:00",
+   "approved_at": "2026-12-27T10:16:11.389651+00:00"
+  },
+  {
+   "id": "1b26a70b-8fec-4fcd-b5fc-f4cc863fdab6",
+   "title": "United States Coinbase Says Hackers Stole Corporate Cash Through Platform Bug",
+   "category": "consumer-alerts",
+   "story": "Coinbase said on Friday that hackers used a flaw in its platform to take a small amount of the company's own corporate cash, Reuters reported. The United States cryptocurrency exchange said customer funds were not affect",
+   "credit": "Photo: Bitcoin coin (file photo, illustrative) by Tim Reckmann, CC BY, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Bitcoin_(37329793364).jpg)",
+   "name": "Hannan",
+   "source_url": "https://www.reuters.com/legal/government/coinbase-says-hackers-exploited-bug-steal-corporate-cash-2026-12-26/",
+   "photo": "assets/share/1b26a70b-8fec-4fcd-b5fc-f4cc863fdab6.svg",
+   "created_at": "2026-12-27T04:34:36.878938+00:00",
+   "approved_at": "2026-12-27T10:16:10.804524+00:00"
+  },
+  {
+   "id": "428132e8-cae8-4ecb-8358-a946a83d7a2f",
+   "title": "China Factory Profits Rise 14.8% in First 11 Months of 2026",
+   "category": "money-benefits",
+   "story": "Profits at large industrial companies in China rose 14.8% in the first eleven months of 2026 compared with a year earlier, official figures released on Sunday showed. The National Bureau of Statistics data, reported by R",
+   "credit": "",
+   "name": "Mojib",
+   "source_url": "https://www.reuters.com/markets/asia/chinas-industrial-profits-rise-148-january-november-2026-12-27/",
+   "photo": "assets/share/428132e8-cae8-4ecb-8358-a946a83d7a2f.svg",
+   "created_at": "2026-12-27T04:21:24.125995+00:00",
+   "approved_at": "2026-12-27T10:16:10.025834+00:00"
+  },
+  {
    "id": "41895b20-a113-456f-a763-086fbea5c387",
    "title": "US ambassador reports Cuba is the ‘most isolated’ it has ever been",
    "category": "world",
@@ -2364,42 +2400,6 @@
    "photo": "assets/share/443c98f5-fae2-41a0-8293-300118cdcf97.svg",
    "created_at": "2026-12-22T16:35:29.103513+00:00",
    "approved_at": "2026-12-22T16:58:45.689563+00:00"
-  },
-  {
-   "id": "26bf7511-8e03-4fb2-8d0a-7848f9a4625d",
-   "title": "China Warns US Over Visa Cancellations Linked to Beijing",
-   "category": "world",
-   "story": "China on Tuesday warned the United States not to interfere with its ties with Latin America and the Caribbean, after Washington cancelled the visas of nine people it linked to China's ruling Communist Party. Foreign mini",
-   "credit": "Photo: China's foreign ministry headquarters in Beijing, by EditQ, CC0, via Wikimedia Commons (file photo).",
-   "name": "Mojib",
-   "source_url": "https://www.reuters.com/world/china/china-warns-us-stop-disrupting-its-ties-with-latin-america-after-visa-2026-12-22/",
-   "photo": "assets/share/26bf7511-8e03-4fb2-8d0a-7848f9a4625d.svg",
-   "created_at": "2026-12-22T16:19:34.510646+00:00",
-   "approved_at": "2026-12-22T16:28:29.59737+00:00"
-  },
-  {
-   "id": "7097ea73-6c9e-48d5-8eb1-3e611283d07e",
-   "title": "Japan Plans Curbs on Foreign Use of Its Data Centres",
-   "category": "world",
-   "story": "Japan plans to tighten control over who can use powerful computers inside its data centres from abroad, aiming to stop advanced artificial intelligence work from being turned to military purposes, Reuters reported on Tue",
-   "credit": "Photo: Victor Grigas, CC BY-SA 3.0, via Wikimedia Commons (file photo).",
-   "name": "শুভ",
-   "source_url": "https://www.reuters.com/technology/japan-plans-curbs-overseas-access-data-centre-computing-power-2026-12-22/",
-   "photo": "assets/share/7097ea73-6c9e-48d5-8eb1-3e611283d07e.svg",
-   "created_at": "2026-12-22T15:04:40.527903+00:00",
-   "approved_at": "2026-12-22T15:28:39.765528+00:00"
-  },
-  {
-   "id": "37d03b4a-c46f-4c90-bb6a-754ef5be7581",
-   "title": "Saudi Cabinet Approves Licence for Citibank to Open Branch",
-   "category": "money-benefits",
-   "story": "Saudi Arabia's Cabinet has approved a licence for Citibank to open a branch and conduct banking business in the Kingdom, the Saudi Press Agency reported. The meeting in Riyadh was chaired by Crown Prince and Prime Minist",
-   "credit": "",
-   "name": "Tk",
-   "source_url": "https://www.arabnews.com/business/saudi-cabinet-approves-citibank-branch-license-boosting-banking-sector-3017390",
-   "photo": "assets/share/37d03b4a-c46f-4c90-bb6a-754ef5be7581.svg",
-   "created_at": "2026-12-22T14:48:42.325971+00:00",
-   "approved_at": "2026-12-22T14:59:06.102279+00:00"
   }
  ]
 }
