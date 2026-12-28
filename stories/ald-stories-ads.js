@@ -1,4 +1,4 @@
-/* Stories Version 9.91.57 LOCKED Ads SMALL BANNER (Tanvir screenshot huge cropped poster: ONE small banner per page below story/share, whole visible never cropped, width 100%, height 120px max mobile, object-fit contain, same locked size everywhere incl Admin preview; never big poster again) (Tanvir): separate Stories Admin
+/* Stories Version 9.91.67 LOCKED AdSense CODE PLACE (owner pastes AdSense code ONCE in Stories Admin Ads folder; only ca-pub client + slot numbers extracted/stored in separate Stories Supabase ald_stories_adsense, raw pasted script never stored/run; enabled AdSense fills the ONE small labelled slot on every Stories page, else Admin photo ad, else demo fallback; reader-first below content, never popup/cover, never click own ads) + 9.91.57 LOCKED Ads SMALL BANNER (Tanvir screenshot huge cropped poster: ONE small banner per page below story/share, whole visible never cropped, width 100%, height 120px max mobile, object-fit contain, same locked size everywhere incl Admin preview; never big poster again) (Tanvir): separate Stories Admin
    Ads folder owner-only — photo (light, EXIF stripped) + https link,
    Best photo size 1200x628, Advertisement label, On/Off/Edit/Delete.
    Reader: labelled ad below content on all Stories reader pages,
@@ -28,7 +28,32 @@ function validPhoto(d){return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d
 var DEMO_AD={label:"Advertisement",
  link_url:"https://americalifedaily.online/stories/contact.html?subject=Advertise%20on%20Stories",
  photo_data:"/stories/ald-stories-demo-ad.svg",enabled:true};
-var chosen=null;
+var chosen=null,adsense=null;
+function validClient(c){return /^ca-pub-[0-9]{10,20}$/.test(c||"");}
+function validSlot(x){return /^[0-9]{5,20}$/.test(x||"");}
+function loadAdsenseScript(client){
+ if(document.querySelector('script[src*="pagead2.googlesyndication.com"]'))return;
+ var sc=document.createElement("script");sc.async=true;
+ sc.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+encodeURIComponent(client);
+ sc.crossOrigin="anonymous";document.head.appendChild(sc);}
+function adsenseBox(){
+ var box=el("div");box.className="ald-stories-ad notranslate";
+ box.setAttribute("translate","no");
+ box.style.cssText="margin:14px auto!important;width:100%!important;max-width:640px!important;text-align:center!important;overflow:hidden!important";
+ var lab=el("div","Advertisement");
+ lab.style.cssText="font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.65;margin-bottom:6px;font-weight:700";
+ box.appendChild(lab);
+ var ins=document.createElement("ins");ins.className="adsbygoogle";
+ ins.style.cssText="display:block!important;width:100%!important;max-width:640px!important;height:120px!important;max-height:120px!important;overflow:hidden!important";
+ ins.setAttribute("data-ad-client",adsense.client);
+ ins.setAttribute("data-ad-slot",adsense.slot);
+ ins.setAttribute("data-ad-format","horizontal");
+ ins.setAttribute("data-full-width-responsive","false");
+ box.appendChild(ins);
+ loadAdsenseScript(adsense.client);
+ setTimeout(function(){try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){}},60);
+ return box;
+}
 function adBox(ad){
  var box=el("div");box.className="ald-stories-ad notranslate";
  box.setAttribute("translate","no");
@@ -53,18 +78,22 @@ function fillSlots(){
   s.style.display="";if(s.dataset.aldStoriesAd==="1")return;
   s.dataset.aldStoriesAd="1";s.removeAttribute("style");
   s.style.cssText="border:0!important;background:none!important;opacity:1!important;padding:0!important;margin:0 auto!important;width:100%!important;max-width:640px!important;overflow:hidden!important";
-  s.textContent="";s.appendChild(adBox(chosen));});
+  s.textContent="";s.appendChild(adsense?adsenseBox():adBox(chosen));});
  if(!document.querySelector(".ald-ad-slot,.ad-slot,#ald-stories-ad-slot")){
   var main=document.querySelector("main");
   if(main){var slot=el("div");slot.id="ald-stories-ad-slot";
-   slot.appendChild(adBox(chosen));main.appendChild(slot);}}
+   slot.appendChild(adsense?adsenseBox():adBox(chosen));main.appendChild(slot);}}
 }
 function reader(){
+ rpc("ald_stories_adsense_public",{}).then(function(a){
+  if(a&&a.enabled!==false&&validClient(a.client)&&validSlot(a.slot))adsense=a;
+ }).catch(function(){}).then(function(){
  rpc("ald_stories_ads_public",{}).then(function(ads){
   chosen=(ads||[]).find(function(x){return x&&x.enabled!==false&&
    validLink(x.link_url)&&validPhoto(x.photo_data);})||DEMO_AD;
   fillSlots();
  }).catch(function(){chosen=DEMO_AD;fillSlots();});
+ });
  /* reader dialog ad-slot is created when a story opens */
  setInterval(fillSlots,800);
 }
@@ -104,6 +133,29 @@ function admin(){
  var dir=el("p","📐 Best photo size 1200×628 (সবচেয়ে ভালো ছবির size)। এই size-এর ছবি দিলে সব page-এ সুন্দর দেখাবে। Ad সব Stories reader page-এ content-এর নিচে যাবে।");
  dir.style.cssText="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:12px;padding:12px;font-weight:700;line-height:1.6;color:#14213d";
  sec.appendChild(dir);
+ /* --- AdSense code place (paste once, applies to all Stories slots) --- */
+ var asBox=el("div");
+ asBox.style.cssText="border:2px solid #0a7d2c;border-radius:14px;padding:14px;margin:12px 0;background:rgba(10,125,44,.06)";
+ asBox.appendChild(el("h3","💰 Google AdSense Code / AdSense কোড (একবার বসান)"));
+ asBox.appendChild(el("p","AdSense থেকে পাওয়া পুরো code এখানে paste করে Save করুন — একবারই। তাহলে সব Stories page-এর ad জায়গায় AdSense ad যাবে। Code না থাকলে/Off থাকলে নিচের ছবির ad বা demo ad দেখাবে। নিজের ad-এ নিজে কখনো click করবেন না।"));
+ var asCode=document.createElement("textarea");
+ asCode.placeholder="এখানে AdSense code paste করুন (script + ins code)";
+ asCode.rows=5;
+ asCode.style.cssText="width:100%;font-size:14px;padding:10px;margin:6px 0;box-sizing:border-box;border-radius:12px;border:1.5px solid #94a3b8";
+ var asOnWrap=el("label");var asOn=document.createElement("input");
+ asOn.type="checkbox";asOn.checked=true;asOn.style.cssText="width:22px;height:22px";
+ asOnWrap.appendChild(asOn);
+ asOnWrap.appendChild(document.createTextNode(" ✅ AdSense On / চালু রাখুন"));
+ asOnWrap.style.cssText="display:flex;align-items:center;gap:10px;font-weight:800;min-height:48px";
+ var asMsg=el("p","");var asStatus=el("p","");
+ var asSave=el("button","💾 AdSense Code Save করুন");asSave.type="button";
+ asSave.style.cssText="width:100%;min-height:54px;border:0;border-radius:999px;background:#0a7d2c;color:#fff;font-weight:900;font-size:17px;cursor:pointer;margin:6px 0";
+ var asDel=el("button","🗑 AdSense Code মুছে ফেলুন");asDel.type="button";
+ asDel.style.cssText="width:100%;min-height:48px;border:0;border-radius:999px;background:#fee2e2;color:#b91c1c;font-weight:800;cursor:pointer";
+ asBox.appendChild(asStatus);asBox.appendChild(asCode);
+ asBox.appendChild(asOnWrap);asBox.appendChild(asSave);
+ asBox.appendChild(asDel);asBox.appendChild(asMsg);
+ sec.appendChild(asBox);
  var owner=document.createElement("input");
  owner.type="password";owner.placeholder="Owner password";
  owner.autocomplete="current-password";owner.value=storedPw();
@@ -185,8 +237,47 @@ function admin(){
   });
   if(!(ads||[]).length)list.appendChild(el("p","এখনো Admin ad নেই — reader-এ demo Advertise With Us ad দেখাচ্ছে। উপরে ছবি+link Save করলে demo বদলে আপনার ad যাবে।"));
  }
+ function parseAdsense(code){
+  var c=(code||"").match(/ca-pub-[0-9]{10,20}/);
+  var sl=(code||"").match(/data-ad-slot\s*=\s*["']([0-9]{5,20})["']/);
+  return {client:c?c[0]:"",slot:sl?sl[1]:""};
+ }
+ function loadAdsense(){
+  rpc("ald_stories_admin_adsense_get",{p_password:ownerPw()})
+   .then(function(a){
+    if(a&&validClient(a.client)){
+     asStatus.textContent=(a.enabled?"✅ AdSense চালু আছে":"⏸️ AdSense Off আছে")+" · "+a.client+(a.slot?" · slot "+a.slot:" · slot নেই");
+     asOn.checked=!!a.enabled;
+    }else asStatus.textContent="ℹ️ এখনো AdSense code বসানো নেই — demo/ছবির ad দেখাচ্ছে।";
+   }).catch(function(e){
+    asStatus.textContent="⚠️ AdSense backend চালু হয়নি ("+e.message+") — Stories AdSense SQL run বাকি থাকলে এমন হবে।";});
+ }
+ asSave.addEventListener("click",function(){
+  if(!ownerPw()){asMsg.textContent="❌ নিচে Owner password দিন।";return;}
+  var parsed=parseAdsense(asCode.value);
+  if(!validClient(parsed.client)){
+   asMsg.textContent="❌ Code-এ ca-pub-… পাওয়া যায়নি। AdSense-এর পুরো code paste করুন।";return;}
+  if(!validSlot(parsed.slot)){
+   asMsg.textContent="❌ Code-এ data-ad-slot পাওয়া যায়নি। AdSense-এ ad unit বানিয়ে সেই code paste করুন (শুধু Auto ads script-এ slot থাকে না)।";return;}
+  asSave.disabled=true;asMsg.textContent="⏳ Saving…";
+  rpc("ald_stories_admin_adsense_save",{p_password:ownerPw(),
+   p_client:parsed.client,p_slot:parsed.slot,p_enabled:asOn.checked})
+  .then(function(){asCode.value="";
+   asMsg.textContent="✅ AdSense code saved! সব Stories page-এর ad জায়গায় যাবে (On থাকলে)।";
+   loadAdsense();})
+  .catch(function(e){asMsg.textContent="❌ "+e.message;})
+  .then(function(){asSave.disabled=false;});
+ });
+ asDel.addEventListener("click",function(){
+  if(!ownerPw()){asMsg.textContent="❌ নিচে Owner password দিন।";return;}
+  if(!confirm("AdSense code মুছে ফেলবেন? Demo/ছবির ad ফিরে আসবে।"))return;
+  rpc("ald_stories_admin_adsense_delete",{p_password:ownerPw()})
+   .then(function(){asMsg.textContent="✅ AdSense code মুছে ফেলা হয়েছে।";loadAdsense();})
+   .catch(function(e){asMsg.textContent="❌ "+e.message;});
+ });
  function load(){
   if(!ownerPw()){msg.textContent="🔒 Owner password দিয়ে Save/List দেখুন।";return;}
+  loadAdsense();
   rpc("ald_stories_admin_ads_list",{p_password:ownerPw()})
    .then(render).catch(function(e){
     msg.textContent="❌ "+e.message+" (Stories Ads SQL run বাকি থাকলে এমন হবে)";});
