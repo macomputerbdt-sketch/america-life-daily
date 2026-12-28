@@ -995,7 +995,7 @@ def check_site_light(fetch=None):
         status, home = get("https://americalifedaily.online/")
         if status != 200:
             warnings.append(f"site-light: homepage HTTP {status}")
-        elif len(home) > 400_000:
+        elif len(home) > 180_000:
             warnings.append(f"site-light: homepage heavy {len(home)//1024}KB")
     except Exception:
         warnings.append("site-light: homepage unreachable")
@@ -1004,7 +1004,7 @@ def check_site_light(fetch=None):
         if status != 200:
             warnings.append(f"site-light: latest.json HTTP {status}")
         else:
-            if len(body) > 600_000:
+            if len(body) > 250_000:
                 warnings.append(f"site-light: latest.json heavy {len(body)//1024}KB")
             posts = (json.loads(body) or {}).get("posts") or []
             ids = [str(x.get("id")) for x in posts if isinstance(x, dict) and x.get("id")]
@@ -1082,8 +1082,8 @@ def check_site_light(fetch=None):
         warnings.append("site-light: latest.json unreachable/invalid")
     # Storage-save (9.9.17): generated files + photo weight stay light.
     for _name, _url, _max in (
-            ("sitemap.xml", "https://americalifedaily.online/sitemap.xml", 600_000),
-            ("feed.xml", "https://americalifedaily.online/feed.xml", 300_000)):
+            ("sitemap.xml", "https://americalifedaily.online/sitemap.xml", 300_000),
+            ("feed.xml", "https://americalifedaily.online/feed.xml", 200_000)):
         try:
             _st, _body = get(_url)
             if _st == 200 and len(_body) > _max:
@@ -1113,6 +1113,25 @@ def check_site_light(fetch=None):
                     "compress light (~60KB) with credit, reuse same photo file")
     except Exception:
         pass
+    # 9.9.67 BOTH-SITES fully-light watch (Tanvir): newspaper + Stories
+    # core weight early warning, warnings only, old news/stories NEVER
+    # deleted to save space - lighten/compress/report owner instead.
+    for _name, _url, _max in (
+            ("newspaper style.css", "https://americalifedaily.online/assets/style.css", 130_000),
+            ("Stories homepage", "https://americalifedaily.online/stories/", 90_000),
+            ("Stories data.js", "https://americalifedaily.online/stories/data.js", 220_000),
+            ("Stories sitemap", "https://americalifedaily.online/stories/sitemap.xml", 150_000)):
+        try:
+            _st, _body = get(_url)
+            if _st != 200:
+                warnings.append(f"site-light: {_name} HTTP {_st}")
+            elif len(_body) > _max:
+                warnings.append(
+                    f"site-light: {_name} heavy {len(_body)//1024}KB - "
+                    "keep both sites fully light, report owner, "
+                    "never delete old news/stories/history")
+        except Exception:
+            warnings.append(f"site-light: {_name} unreachable")
     try:
         status, sw = get("https://americalifedaily.online/sw.js")
         if status == 200:

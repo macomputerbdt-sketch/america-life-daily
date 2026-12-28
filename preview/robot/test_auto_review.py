@@ -794,3 +794,15 @@ R.LIVE=True; R.TOKEN="test"
 assert R.try_photo_rescue({"id":"x","title":"Chief killed in strike","story":"A chief was killed in a missile strike near the city.","category":"world"}) is False
 print("PASS 9.9.33 sensitive photo rescue blocked, wrong-news checks present")
 print("ALL PASS 9.9.33")
+
+# --- Version 9.9.67: both sites fully light, robot watch, never delete ---
+_src=open("auto_review.py").read()
+assert "BOTH-SITES fully-light watch" in _src
+assert "never delete old news/stories/history" in _src
+def _stories_heavy(url):
+    if url.endswith("stories/data.js"):
+        return 200, "x" * 300_000
+    return _light_fetch([_staff])(url)
+assert any("Stories data.js heavy" in w for w in R.check_site_light(fetch=_stories_heavy))
+print("PASS 9.9.67 both-sites light watch warns, old news kept")
+print("ALL PASS 9.9.67")
