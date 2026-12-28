@@ -2,6 +2,18 @@
  "count": 200,
  "posts": [
   {
+   "id": "d27cdba9-393d-4a5a-84a8-79cde85be831",
+   "title": "Japan Watches Quiet Mount Fuji Around the Clock for Warning Signs",
+   "category": "world",
+   "story": "Mount Fuji has been quiet for 319 years, but Japan still watches it day and night. Cameras, satellites and ground sensors look for small changes in shaking, tilting or swelling that could warn of an eruption. The Japan M",
+   "credit": "Photo: Suicasmo, CC BY-SA 4.0, via Wikimedia Commons.",
+   "name": "Js",
+   "source_url": "https://www.reuters.com/business/environment/mount-fujis-doctors-monitor-volcanos-vital-signs-2026-12-28/",
+   "photo": "assets/share/d27cdba9-393d-4a5a-84a8-79cde85be831.svg",
+   "created_at": "2026-12-28T14:01:42.03455+00:00",
+   "approved_at": "2026-12-28T14:02:10.452765+00:00"
+  },
+  {
    "id": "f17a7c16-1362-4439-bac9-ebc30f5b76d8",
    "title": "Japan Education Minister Seki Resigns Amid Fundraising Criticism",
    "category": "world",
@@ -2388,18 +2400,6 @@
    "photo": "assets/share/a5d5de89-acd1-4bf6-858a-e0eb3f0305f3.svg",
    "created_at": "2026-12-23T12:23:39.598057+00:00",
    "approved_at": "2026-12-23T12:28:59.94541+00:00"
-  },
-  {
-   "id": "a89f6009-1a2f-4052-8234-1db3dc4b9a92",
-   "title": "Exceptionally Mild Weather Could Break UK Christmas Temperature Records",
-   "category": "weather-health",
-   "story": "Britain could experience one of its warmest Christmases on record, with exceptionally mild, wet and windy weather forecast for Christmas Eve and Christmas Day, forecasters have said. Temperatures may reach 16C in parts o",
-   "credit": "",
-   "name": "Rabbe",
-   "source_url": "https://www.glasgowtimes.co.uk/news/national/26841474.christmas-day-exceptionally-mild-wet-windy-forecasters-say/",
-   "photo": "assets/share/a89f6009-1a2f-4052-8234-1db3dc4b9a92.svg",
-   "created_at": "2026-12-23T12:22:50.918906+00:00",
-   "approved_at": "2026-12-23T12:28:59.576239+00:00"
   }
  ]
 }
