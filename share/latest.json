@@ -2,6 +2,30 @@
  "count": 200,
  "posts": [
   {
+   "id": "2e8abe03-0c20-4192-b43f-f983ccae3e45",
+   "title": "Malaysia Maybank Limits Singapore Web Banking After Cyberattack",
+   "category": "consumer-alerts",
+   "story": "Malaysia's Maybank has restricted access to its Singapore web banking service after a cyber incident led to unauthorised transfers of about S$227,000, the bank said on Sunday. It said unusual activity was spotted on some",
+   "credit": "Photo: Kuala Lumpur skyline at dusk (file photo, illustrative) by Walkerssk, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Kuala_Lumpur_Skyline_",
+   "name": "Hannan",
+   "source_url": "https://www.reuters.com/world/asia-pacific/malaysias-maybank-restricts-web-banking-singapore-after-cyberattack-2026-12-28/",
+   "photo": "assets/share/2e8abe03-0c20-4192-b43f-f983ccae3e45.svg",
+   "created_at": "2026-12-28T10:32:56.722024+00:00",
+   "approved_at": "2026-12-28T10:33:52.063878+00:00"
+  },
+  {
+   "id": "b2c2f68e-4c3e-4510-8627-efa45f77b519",
+   "title": "China’s Big Banks to Raise Cyber Spending as AI Hacking Fears Grow",
+   "category": "money-benefits",
+   "story": "China's largest state-owned banks plan to increase cybersecurity spending by about 10% to 15% in 2027, Reuters reported on 28 December, citing people familiar with the plans. Industrial and Commercial Bank of China, Agri",
+   "credit": "Photo: Servers inside a data centre, by Victor Grigas, CC BY-SA 3.0, via Wikimedia Commons (file photo).",
+   "name": "Mojib",
+   "source_url": "https://www.reuters.com/world/chinese-banks-raise-cybersecurity-spending-2027-ai-hacking-fears-mount-sources-2026-12-28/",
+   "photo": "assets/share/b2c2f68e-4c3e-4510-8627-efa45f77b519.svg",
+   "created_at": "2026-12-28T10:28:22.477671+00:00",
+   "approved_at": "2026-12-28T10:29:15.128715+00:00"
+  },
+  {
    "id": "8f1ad5fd-ef78-4d42-8977-95896d149131",
    "title": "US Court Temporarily Blocks Border Wall on Native American Land in Arizona",
    "category": "top-headlines",
@@ -2376,30 +2400,6 @@
    "photo": "assets/share/f3a10efd-434c-432e-8157-0df0e8485c8f.svg",
    "created_at": "2026-12-23T09:12:47.992137+00:00",
    "approved_at": "2026-12-23T09:28:24.766896+00:00"
-  },
-  {
-   "id": "8a441137-983e-4a8f-afbc-1d4f21439b70",
-   "title": "United States: Trump to Sign First Farm Bill Since 2018",
-   "category": "top-headlines",
-   "story": "President Donald Trump is set to sign a new farm bill on Wednesday at his Mar-a-Lago club in Florida, a White House official said. It will be the first five-year farm bill in the United States since 2018, after years of ",
-   "credit": "",
-   "name": "Md",
-   "source_url": "https://www.reuters.com/world/us/trump-sign-farm-bill-wednesday-white-house-official-says-2026-12-22/",
-   "photo": null,
-   "created_at": "2026-12-23T07:39:51.070031+00:00",
-   "approved_at": "2026-12-23T09:01:50.430413+00:00"
-  },
-  {
-   "id": "4864cc60-9426-4fe4-9e5f-ab11bb5635a8",
-   "title": "Ukraine Says Its New FP-7 Missile Hit a Russian Target",
-   "category": "world",
-   "story": "Ukraine has carried out its first successful strike on a Russian military target with its new home-grown FP-7 ballistic missile, President Volodymyr Zelenskiy said on Tuesday. He posted black-and-white footage on X that ",
-   "credit": "",
-   "name": "Md",
-   "source_url": "https://www.reuters.com/business/aerospace-defense/ukraine-claims-first-successful-fp-7-ballistic-missile-strike-2026-12-22/",
-   "photo": "assets/share/4864cc60-9426-4fe4-9e5f-ab11bb5635a8.svg",
-   "created_at": "2026-12-23T07:24:03.281264+00:00",
-   "approved_at": "2026-12-23T07:28:24.376341+00:00"
   }
  ]
 }

@@ -1,5 +1,27 @@
 [
  {
+  "id": "2e8abe03-0c20-4192-b43f-f983ccae3e45",
+  "title": "Malaysia Maybank Limits Singapore Web Banking After Cyberattack",
+  "category": "consumer-alerts",
+  "story": "Malaysia's Maybank has restricted access to its Singapore web banking service after a cyber incident led to unauthorised transfers of about S$227,000, the bank said on Sunday. It said unusual activity was spotted on some individual accounts on December 24, and access to the Maybank2u SG platform has been limited since December 25. About 1,160 customers were affected, including 138 who saw money moved without permission. Maybank said customers who lost money will be reimbursed. Mobile banking, payments and card services are still working, while transfer limits have been temporarily tightened for extra safety. The bank is investigating with Singapore's financial regulator, the Monetary Authority of Singapore. The cause of the incident and who was behind it are still unclear, Maybank said.\n\nSource: https://www.reuters.com/world/asia-pacific/malaysias-maybank-restricts-web-banking-singapore-after-cyberattack-2026-12-28/\nPhoto: Kuala Lumpur skyline at dusk (file photo, illustrative) by Walkerssk, CC0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Kuala_Lumpur_Skyline_at_dusk_1.jpg) Photo: Andy Mitchell from Glasgow, UK / Wikimedia Commons (CC BY-SA 2.0).",
+  "name": "Hannan",
+  "source_url": "https://www.reuters.com/world/asia-pacific/malaysias-maybank-restricts-web-banking-singapore-after-cyberattack-2026-12-28/",
+  "created_at": "2026-12-28T10:32:56.722024+00:00",
+  "approved_at": "2026-12-28T10:33:52.063878+00:00",
+  "photo": "assets/share/2e8abe03-0c20-4192-b43f-f983ccae3e45.svg"
+ },
+ {
+  "id": "b2c2f68e-4c3e-4510-8627-efa45f77b519",
+  "title": "China’s Big Banks to Raise Cyber Spending as AI Hacking Fears Grow",
+  "category": "money-benefits",
+  "story": "China's largest state-owned banks plan to increase cybersecurity spending by about 10% to 15% in 2027, Reuters reported on 28 December, citing people familiar with the plans. Industrial and Commercial Bank of China, Agricultural Bank of China and China Construction Bank want stronger identity checks, upgraded systems and trials of encryption designed to resist future quantum computers. The move follows concern that artificial intelligence is making it easier for hackers to find software weaknesses. Reuters said hackers using AI tools recently breached settlement accounts linked to more than 50 Chinese payment firms, with one business losing millions of yuan. The banks and regulators did not immediately comment. The plans show how protecting customer money and private financial data is becoming a major cost for banks.\n\nPhoto: Servers inside a data centre, by Victor Grigas, CC BY-SA 3.0, via Wikimedia Commons (file photo).",
+  "name": "Mojib",
+  "source_url": "https://www.reuters.com/world/chinese-banks-raise-cybersecurity-spending-2027-ai-hacking-fears-mount-sources-2026-12-28/",
+  "created_at": "2026-12-28T10:28:22.477671+00:00",
+  "approved_at": "2026-12-28T10:29:15.128715+00:00",
+  "photo": "assets/share/b2c2f68e-4c3e-4510-8627-efa45f77b519.svg"
+ },
+ {
   "id": "8f1ad5fd-ef78-4d42-8977-95896d149131",
   "title": "US Court Temporarily Blocks Border Wall on Native American Land in Arizona",
   "category": "top-headlines",

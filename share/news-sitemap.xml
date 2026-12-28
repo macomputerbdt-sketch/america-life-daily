@@ -1,6 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://americalifedaily.online/share/2e8abe03-0c20-4192-b43f-f983ccae3e45.html</loc>
+    <news:news>
+    <news:publication>
+    <news:name>America Life Daily</news:name>
+    <news:language>en</news:language>
+    </news:publication>
+    <news:publication_date>2026-12-28T10:33:52.063878+00:00</news:publication_date>
+    <news:title>Malaysia Maybank Limits Singapore Web Banking After Cyberattack</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://americalifedaily.online/share/b2c2f68e-4c3e-4510-8627-efa45f77b519.html</loc>
+    <news:news>
+    <news:publication>
+    <news:name>America Life Daily</news:name>
+    <news:language>en</news:language>
+    </news:publication>
+    <news:publication_date>2026-12-28T10:29:15.128715+00:00</news:publication_date>
+    <news:title>China’s Big Banks to Raise Cyber Spending as AI Hacking Fears Grow</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://americalifedaily.online/share/8f1ad5fd-ef78-4d42-8977-95896d149131.html</loc>
     <news:news>
     <news:publication>
@@ -680,17 +702,6 @@
     </news:publication>
     <news:publication_date>2026-12-26T21:47:30.221308+00:00</news:publication_date>
     <news:title>North Korea's Kim launches ski resort in tourism drive</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://americalifedaily.online/share/0a23c005-5a7f-4c5c-b1a4-4521f760d245.html</loc>
-    <news:news>
-    <news:publication>
-    <news:name>America Life Daily</news:name>
-    <news:language>en</news:language>
-    </news:publication>
-    <news:publication_date>2026-12-26T10:22:21.379239+00:00</news:publication_date>
-    <news:title>Some Canadian Bank Branches Run Short of Cash After Cyber Warning</news:title>
     </news:news>
   </url>
 </urlset>
