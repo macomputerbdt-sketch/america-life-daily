@@ -2,6 +2,18 @@
  "count": 200,
  "posts": [
   {
+   "id": "c090ac30-b0ef-4700-8c3b-ddeb7196a4e8",
+   "title": "Indian Airlines Body Urges Urgent Action to Save SpiceJet",
+   "category": "world",
+   "story": "India's airline industry body has urged the government to act urgently to prevent another carrier from collapsing, warning that SpiceJet is fighting to survive. In a December 28 letter to Civil Aviation Minister Ram Moha",
+   "credit": "Photo: SpiceJet Boeing 737 landing at Bengaluru in 2015 (file photo) — Venkat Mangudi, CC0 via Wikimedia Commons.",
+   "name": "শুভ",
+   "source_url": "https://www.reuters.com/world/india/indian-airline-body-urges-action-prevent-another-collapse-spicejet-struggles-2026-12-28/",
+   "photo": "assets/share/c090ac30-b0ef-4700-8c3b-ddeb7196a4e8.svg",
+   "created_at": "2026-12-28T21:11:54.76027+00:00",
+   "approved_at": "2026-12-28T21:12:06.527206+00:00"
+  },
+  {
    "id": "9fb694e0-9256-4b8e-b68c-1d493c8156ad",
    "title": "India Asks State Banks to Strengthen Cyber Security After Breaches",
    "category": "money-benefits",
@@ -2388,18 +2400,6 @@
    "photo": "assets/share/45fb1924-b856-4662-af41-8357f57e24f4.svg",
    "created_at": "2026-12-23T16:19:45.270739+00:00",
    "approved_at": "2026-12-23T16:28:32.076876+00:00"
-  },
-  {
-   "id": "5084f243-bad4-4509-b300-c20341365df8",
-   "title": "China Weighs Wider Rare Earth Curbs in Clash Over US Chip Bill",
-   "category": "world",
-   "story": "China is considering much wider limits on rare earth exports, and possibly a full ban, in response to new United States legislation aimed at restricting its access to advanced artificial intelligence chips and chipmaking",
-   "credit": "",
-   "name": "Ea Munna",
-   "source_url": "https://www.reuters.com/world/china/china-weighs-broader-rare-earth-export-curbs-showdown-over-us-chip-bill-sources-2026-12-23/",
-   "photo": "assets/share/5084f243-bad4-4509-b300-c20341365df8.svg",
-   "created_at": "2026-12-23T16:17:56.091683+00:00",
-   "approved_at": "2026-12-23T16:28:31.616497+00:00"
   }
  ]
 }
