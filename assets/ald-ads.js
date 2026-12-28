@@ -1,7 +1,7 @@
-/* Version 9.9.43 LOCKED Ads (Tanvir): Admin Ads folder owner-only —
+/* Version 9.9.44 LOCKED Ads (Tanvir): Admin Ads folder owner-only —
    upload ad photo (light, EXIF stripped), https link, Advertisement
    label, on/off, preview, save/delete. Reader: small labelled ad
-   below home news / below story, photo click opens link new tab
+   below content on all reader pages (home/story/category/search/language), never Admin/private, photo click opens link new tab
    rel="sponsored noopener", never popup/cover. Unlock only Ads. */
 (function(){
 "use strict";
@@ -33,7 +33,7 @@ function adBox(ad){
  a.setAttribute("aria-label",ad.label||"Advertisement");
  var img=el("img");img.src=ad.photo_data;img.alt=ad.label||"Advertisement";
  img.loading="lazy";img.decoding="async";
- img.style.cssText="width:100%;max-width:640px;aspect-ratio:16/9;object-fit:cover;border-radius:14px;display:block;margin:0 auto";
+ img.style.cssText="width:100%;max-width:640px;aspect-ratio:1200/628;object-fit:cover;border-radius:14px;display:block;margin:0 auto";
  a.appendChild(img);box.appendChild(lab);box.appendChild(a);
  return box;
 }
@@ -52,10 +52,15 @@ function placeReader(ads){
    feed.parentElement.insertBefore(slot,more.nextSibling);
   else feed.parentElement.appendChild(slot);
   return true;}
+ var main=document.querySelector("main")||document.querySelector("article")||document.querySelector(".wrap");
+ if(main){main.appendChild(slot);return true;}
+ var foot=document.querySelector("footer");
+ if(foot&&foot.parentElement){foot.parentElement.insertBefore(slot,foot);return true;}
+ if(document.body){document.body.appendChild(slot);return true;}
  return false;
 }
 function reader(){
- if(/\/admin\.html/.test(location.pathname))return;
+ if(/\/(admin|robot|submit|subscribe|unsubscribe|offline|404)\.html/.test(location.pathname)||/^\/(preview|stories)\//.test(location.pathname))return;
  rpc("ald_ads_public",{}).then(function(ads){
   if(placeReader(ads))return;
   var n=0,t=setInterval(function(){n++;
@@ -89,6 +94,9 @@ function admin(){
  var h=el("h3","📣 Ads / বিজ্ঞাপন (Owner only)");
  h.style.cssText="margin:0 0 6px;font-size:21px";sec.appendChild(h);
  sec.appendChild(el("p","ছবি + link দিন। Reader ছবিতে click করলে link নতুন tab-এ খুলবে। Label: Advertisement."));
+ var dir=el("p","📐 Best photo size 1200×628 (সবচেয়ে ভালো ছবির size)। এই size-এর ছবি দিলে সব page-এ সুন্দর দেখাবে। Ad সব reader page-এ (home, story, category, search, language) content-এর নিচে যাবে।");
+ dir.style.cssText="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:12px;padding:12px;font-weight:700;line-height:1.6";
+ sec.appendChild(dir);
  var owner=document.createElement("input");
  owner.type="password";owner.placeholder="Owner password";
  owner.autocomplete="current-password";
