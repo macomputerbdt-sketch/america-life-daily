@@ -10,12 +10,16 @@
 <meta property="og:title" content="Seselwa Creole French — Stories &amp; World History | America Life Daily">
 <meta property="og:description" content="Heart-touching stories and great events from world history in Seychellois Creole (Seselwa Creole French), in one calm place — separate from the news. Read, search, listen and save your favourites.">
 <meta property="og:url" content="https://americalifedaily.online/stories/crs/">
-<link rel="manifest" href="/manifest.webmanifest">
+<meta name="application-name" content="America Life Daily — Stories">
+<meta name="apple-mobile-web-app-title" content="ALD Stories">
+<meta property="og:site_name" content="America Life Daily — Stories">
+<meta name="twitter:title" content="America Life Daily — Stories">
+<link rel="manifest" href="/stories/manifest.webmanifest">
 <script>(function(){try{var pref=localStorage.getItem('ald-theme-pref-v2');if(pref!=='dark'&&pref!=='light')pref='system';var mq=window.matchMedia('(prefers-color-scheme: dark)');function apply(){var dark=pref==='dark'||(pref==='system'&&mq.matches);var el=document.documentElement;el.setAttribute('data-theme',dark?'dark':'light');el.setAttribute('data-theme-pref',pref);el.style.colorScheme=dark?'dark':'light';}apply();if(mq.addEventListener)mq.addEventListener('change',apply);window.__aldSetTheme=function(p){pref=(p==='dark'||p==='light')?p:'system';try{if(pref==='system')localStorage.removeItem('ald-theme-pref-v2');else localStorage.setItem('ald-theme-pref-v2',pref);}catch(e){}apply();};}catch(e){}})();</script>
 <script>(function(){try{if(localStorage.getItem('ald-stories-notif-on')==='1'||(window.Notification&&Notification.permission==='granted'))document.documentElement.classList.add('ald-notif-on');}catch(e){}})();</script>
-<link rel="stylesheet" href="/stories/stories.css?v=9.35">
-<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.35">
-<link rel="stylesheet" href="/stories/submit.css?v=9.19">
+<link rel="stylesheet" href="/stories/stories.css?v=9.91.64">
+<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.91.64">
+<link rel="stylesheet" href="/stories/submit.css?v=9.91.64">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Seselwa Creole French — Stories & World History | America Life Daily", "url": "https://americalifedaily.online/stories/crs/", "description": "Heart-touching stories and great events from world history in Seychellois Creole (Seselwa Creole French), in one calm place — separate from the news. Read, search, listen and save your favourites.", "inLanguage": "crs", "isPartOf": {"@type": "WebSite", "name": "America Life Daily", "url": "https://americalifedaily.online/"}}</script>
 <link rel="alternate" hreflang="en" href="https://americalifedaily.online/stories/">
 <link rel="alternate" hreflang="bn" href="https://americalifedaily.online/stories/bn/">
@@ -213,9 +217,8 @@
     <button type="button" id="ald-bell" class="ald-lang-btn notranslate" translate="no" aria-label="Get news notifications" title="Get news notifications">🔔</button>
   </div>
   <nav class="bar" aria-label="Sections">
-    <span class="logo" aria-hidden="true"><span>A</span><span class="l">L</span><span>D</span></span>
-    <a href="/" data-ald-news="1">📰 News</a>
-    <a class="active" aria-current="page" href="/stories/">📖 Stories</a>
+    <a class="logo" href="/stories/" aria-label="America Life Daily — Stories home"><span>A</span><span class="l">L</span><span>D</span></a>
+    <a class="active" href="/" data-ald-news="1">📰 News</a>
     <button type="button" id="top-search" aria-label="Search stories" title="Search stories">🔍 <span>Search</span></button>
     <button type="button" id="top-saved" aria-label="Saved stories">🔖 Saved</button>
     <span class="spacer"></span>
@@ -232,10 +235,10 @@
 </header>
 <main>
   <section class="hero">
-    <span class="badge">STORIES — VERSION 9.35</span>
+    <a class="hero-brand notranslate" translate="no" href="/stories/" aria-label="America Life Daily — Stories home"><span class="hero-logo" aria-hidden="true"><span>A</span><span class="l">L</span><span>D</span></span><span class="hero-brand-name">America Life Daily</span></a>
     <p class="kicker">Stories &amp; World History</p>
     <h1>Stories that stay with you</h1>
-    <p>Heart-touching stories and great events from world history — in one calm place, separate from the news. Read, search and enjoy.</p>
+    <p>Stories &amp; world history — read, search and enjoy.</p>
     <div class="ornament" aria-hidden="true"><span></span>❦<span></span></div>
     <div class="timeline" aria-label="Browse by era">
       <button type="button" class="era" data-era="ancient"><b>Ancient</b><small>before 500</small></button>
@@ -246,13 +249,74 @@
       <button type="button" class="era" data-era="tales"><b>📖 Tales</b><small>timeless stories</small></button>
     </div>
   </section>
-  <div class="submit-wrap"><button type="button" class="submit-story-btn" id="submit-story-btn">✍️ Submit Your Story</button></div>
+  <div class="layout"><div class="layout-main">
   <section class="featured" aria-label="Featured today">
     <article class="feature" id="story-of-day"></article>
     <article class="feature" id="on-this-day"></article>
   </section>
   <section class="stay" id="continue-reading" aria-label="Continue reading" hidden></section>
+  <section class="stay bookshelf" id="bookshelf" aria-label="My bookshelf"></section>
+  <section class="stay" id="audio-list" aria-label="Listen to stories"></section>
   <section class="stay" id="recommended" aria-label="Recommended for you"></section>
+  <section class="islamic-corner" id="islamic-corner" aria-label="Islamic Corner"></section>
+  <section class="filter-heading" id="filter-heading" hidden aria-label="Islamic Corner">
+    <h2>🕌 Islamic Corner</h2>
+    <p>Only Islamic stories are shown here.</p>
+    <button type="button" class="back-all" id="back-all">← Back to All Stories</button>
+  </section>
+  <p class="count" id="count" aria-live="polite"></p>
+  <section class="grid" id="grid" aria-live="polite"></section>
+  <div class="morewrap"><button type="button" id="load-more" class="loadmore" hidden>Load More Stories</button></div>
+<!--ALD-ALL-STORIES-START-->
+  <section class="allstories" aria-label="All stories">
+    <h2>All Stories &amp; History</h2>
+    <ul>
+      <li><a class="rowlink" href="/stories/lamp-keeper.html"><img class="rowphoto" src="/stories/images/lamp-keeper.svg" alt="" loading="lazy"><span class="rowtext"><b>The Lamp Keeper of the Quiet Shore</b><span>A timeless tale</span></span></a></li>
+      <li><a class="rowlink" href="/stories/first-footstep-moon.html"><img class="rowphoto" src="/stories/images/first-footstep-moon.svg" alt="" loading="lazy"><span class="rowtext"><b>The First Footstep on the Moon</b><span>20 July 1969</span></span></a></li>
+      <li><a class="rowlink" href="/stories/tree-for-a-stranger.html"><img class="rowphoto" src="/stories/images/tree-for-a-stranger.svg" alt="" loading="lazy"><span class="rowtext"><b>The Tree Planted for a Stranger</b><span>A village story</span></span></a></li>
+      <li><a class="rowlink" href="/stories/printing-press.html"><img class="rowphoto" src="/stories/images/printing-press.svg" alt="" loading="lazy"><span class="rowtext"><b>The Printing Press Changes the World</b><span>c. 1440</span></span></a></li>
+      <li><a class="rowlink" href="/stories/last-train-home.html"><img class="rowphoto" src="/stories/images/last-train-home.svg" alt="" loading="lazy"><span class="rowtext"><b>The Last Train Home</b><span>A city story</span></span></a></li>
+      <li><a class="rowlink" href="/stories/penicillin.html"><img class="rowphoto" src="/stories/images/penicillin.svg" alt="" loading="lazy"><span class="rowtext"><b>Penicillin: The Accidental Discovery</b><span>September 1928</span></span></a></li>
+      <li><a class="rowlink" href="/stories/two-brothers-bridge.html"><img class="rowphoto" src="/stories/images/two-brothers-bridge.svg" alt="" loading="lazy"><span class="rowtext"><b>Two Brothers and One Bridge</b><span>A mountain story</span></span></a></li>
+      <li><a class="rowlink" href="/stories/rosa-parks.html"><img class="rowphoto" src="/stories/images/rosa-parks.svg" alt="" loading="lazy"><span class="rowtext"><b>Rosa Parks and a Seat on the Bus</b><span>1 December 1955</span></span></a></li>
+      <li><a class="rowlink" href="/stories/world-wide-web.html"><img class="rowphoto" src="/stories/images/world-wide-web.svg" alt="" loading="lazy"><span class="rowtext"><b>From First Networks to the World Wide Web</b><span>12 March 1989</span></span></a></li>
+      <li><a class="rowlink" href="/stories/well-at-crossroads.html"><img class="rowphoto" src="/stories/images/well-at-crossroads.svg" alt="" loading="lazy"><span class="rowtext"><b>The Well at the Crossroads</b><span>A desert story</span></span></a></li>
+      <li><a class="rowlink" href="/stories/wright-brothers.html"><img class="rowphoto" src="/stories/images/wright-brothers.svg" alt="" loading="lazy"><span class="rowtext"><b>Twelve Seconds That Opened the Sky</b><span>17 December 1903</span></span></a></li>
+      <li><a class="rowlink" href="/stories/first-telephone.html"><img class="rowphoto" src="/stories/images/first-telephone.svg" alt="" loading="lazy"><span class="rowtext"><b>“Mr Watson, Come Here”</b><span>10 March 1876</span></span></a></li>
+      <li><a class="rowlink" href="/stories/marie-curie.html"><img class="rowphoto" src="/stories/images/marie-curie.svg" alt="" loading="lazy"><span class="rowtext"><b>Marie Curie: Twice a Nobel Laureate</b><span>1903 &amp; 1911</span></span></a></li>
+      <li><a class="rowlink" href="/stories/florence-nightingale.html"><img class="rowphoto" src="/stories/images/florence-nightingale.svg" alt="" loading="lazy"><span class="rowtext"><b>The Lady with the Lamp</b><span>1854–1860</span></span></a></li>
+      <li><a class="rowlink" href="/stories/edison-light.html"><img class="rowphoto" src="/stories/images/edison-light.svg" alt="" loading="lazy"><span class="rowtext"><b>A Light That Lasted</b><span>21 October 1879</span></span></a></li>
+      <li><a class="rowlink" href="/stories/ancient-olympics.html"><img class="rowphoto" src="/stories/images/ancient-olympics.svg" alt="" loading="lazy"><span class="rowtext"><b>The First Olympic Games</b><span>776 BC</span></span></a></li>
+      <li><a class="rowlink" href="/stories/modern-olympics.html"><img class="rowphoto" src="/stories/images/modern-olympics.svg" alt="" loading="lazy"><span class="rowtext"><b>The Olympics Return to Athens</b><span>6 April 1896</span></span></a></li>
+      <li><a class="rowlink" href="/stories/great-wall.html"><img class="rowphoto" src="/stories/images/great-wall.svg" alt="" loading="lazy"><span class="rowtext"><b>The Great Wall of China</b><span>Built over many centuries</span></span></a></li>
+      <li><a class="rowlink" href="/stories/ibn-al-haytham.html"><img class="rowphoto" src="/stories/images/ibn-al-haytham.svg" alt="" loading="lazy"><span class="rowtext"><b>Ibn al-Haytham and the Science of Light</b><span>c. 1011–1021</span></span></a></li>
+      <li><a class="rowlink" href="/stories/helen-keller.html"><img class="rowphoto" src="/stories/images/helen-keller.svg" alt="" loading="lazy"><span class="rowtext"><b>Helen Keller: The Word “Water”</b><span>1887</span></span></a></li>
+      <li><a class="rowlink" href="/stories/amelia-earhart.html"><img class="rowphoto" src="/stories/images/amelia-earhart.svg" alt="" loading="lazy"><span class="rowtext"><b>Amelia Earhart Flies the Atlantic Alone</b><span>20 May 1932</span></span></a></li>
+      <li><a class="rowlink" href="/stories/cup-of-water.html"><img class="rowphoto" src="/stories/images/cup-of-water.svg" alt="" loading="lazy"><span class="rowtext"><b>The Cup of Water</b><span>A summer story</span></span></a></li>
+      <li><a class="rowlink" href="/stories/seed-keeper.html"><img class="rowphoto" src="/stories/images/seed-keeper.svg" alt="" loading="lazy"><span class="rowtext"><b>The Seed Keeper&#x27;s Patience</b><span>A garden story</span></span></a></li>
+      <li><a class="rowlink" href="/stories/lost-wallet.html"><img class="rowphoto" src="/stories/images/lost-wallet.svg" alt="" loading="lazy"><span class="rowtext"><b>Mina and the Lost Wallet</b><span>A school story</span></span></a></li>
+      <li><a class="rowlink" href="/stories/tortoise-and-river.html"><img class="rowphoto" src="/stories/images/tortoise-and-river.svg" alt="" loading="lazy"><span class="rowtext"><b>The Tortoise and the Wide River</b><span>A river story</span></span></a></li>
+      <li><a class="rowlink" href="/stories/isaac-newton.html"><img class="rowphoto" src="/stories/images/isaac-newton.svg" alt="" loading="lazy"><span class="rowtext"><b>Isaac Newton: The Apple and the Moon</b><span>1643–1727</span></span></a></li>
+      <li><a class="rowlink" href="/stories/albert-einstein.html"><img class="rowphoto" src="/stories/images/albert-einstein.svg" alt="" loading="lazy"><span class="rowtext"><b>Albert Einstein: The Year Everything Changed</b><span>1879–1955</span></span></a></li>
+      <li><a class="rowlink" href="/stories/galileo-galilei.html"><img class="rowphoto" src="/stories/images/galileo-galilei.svg" alt="" loading="lazy"><span class="rowtext"><b>Galileo Galilei: The Man Who Looked Up</b><span>1564–1642</span></span></a></li>
+      <li><a class="rowlink" href="/stories/stephen-hawking.html"><img class="rowphoto" src="/stories/images/stephen-hawking.svg" alt="" loading="lazy"><span class="rowtext"><b>Stephen Hawking: A Brief History of Courage</b><span>1942–2018</span></span></a></li>
+      <li><a class="rowlink" href="/stories/nikola-tesla.html"><img class="rowphoto" src="/stories/images/nikola-tesla.svg" alt="" loading="lazy"><span class="rowtext"><b>Nikola Tesla: The Man Who Lit the World</b><span>1856–1943</span></span></a></li>
+      <li><a class="rowlink" href="/stories/ibn-sina.html"><img class="rowphoto" src="/stories/images/ibn-sina.svg" alt="" loading="lazy"><span class="rowtext"><b>Ibn Sina: The Physician Whose Book Taught the World</b><span>980–1037 · Bukhara and Hamadan</span></span></a></li>
+      <li><a class="rowlink" href="/stories/al-khwarizmi.html"><img class="rowphoto" src="/stories/images/al-khwarizmi.svg" alt="" loading="lazy"><span class="rowtext"><b>Al-Khwarizmi: The Man Behind Algebra and the Algorithm</b><span>c. 780–c. 850 · Baghdad</span></span></a></li>
+      <li><a class="rowlink" href="/stories/house-of-wisdom-baghdad.html"><img class="rowphoto" src="/stories/images/house-of-wisdom-baghdad.svg" alt="" loading="lazy"><span class="rowtext"><b>The House of Wisdom: When Baghdad Translated the World</b><span>8th–9th century · Baghdad</span></span></a></li>
+      <li><a class="rowlink" href="/stories/adam-part-1.html"><img class="rowphoto" src="/stories/images/adam-part-1.svg" alt="" loading="lazy"><span class="rowtext"><b>Part 1: Hazrat Adam (AS) — The First Human and First Prophet</b><span>Part 1 · The beginning of mankind</span></span></a></li>
+      <li><a class="rowlink" href="/stories/habil-qabil-part-2.html"><img class="rowphoto" src="/stories/images/habil-qabil-part-2.svg" alt="" loading="lazy"><span class="rowtext"><b>Part 2: Habil and Qabil — Envy, Taqwa and the First Lesson in the Sanctity of Life</b><span>Part 2 · The first family on earth</span></span></a></li>
+      <li><a class="rowlink" href="/stories/idris-part-3.html"><img class="rowphoto" src="/stories/images/idris-part-3.svg" alt="" loading="lazy"><span class="rowtext"><b>Part 3: Hazrat Idris (AS) — The Truthful Prophet Whom Allah Raised High</b><span>Part 3 · A truthful prophet, raised high</span></span></a></li>
+      <li><a class="rowlink" href="/stories/michael-faraday.html"><img class="rowphoto" src="/stories/images/michael-faraday.svg" alt="" loading="lazy"><span class="rowtext"><b>Michael Faraday: The Bookbinder&#x27;s Apprentice Who Gave the World Electricity</b><span>1791–1867</span></span></a></li>
+      <li><a class="rowlink" href="/stories/james-clerk-maxwell.html"><img class="rowphoto" src="/stories/images/james-clerk-maxwell.svg" alt="" loading="lazy"><span class="rowtext"><b>James Clerk Maxwell: The Man Who Showed That Light Is Electricity and Magnetism</b><span>1831–1879</span></span></a></li>
+      <li><a class="rowlink" href="/stories/nuh-part-4.html"><img class="rowphoto" src="/stories/images/nuh-part-4.svg" alt="" loading="lazy"><span class="rowtext"><b>Part 4: Hazrat Nuh (AS) — 950 Years of Patience, the Ark and the Flood</b><span>Part 4 · Patience, the Ark and the Flood</span></span></a></li>
+      <li><a class="rowlink" href="/stories/niels-bohr.html"><img class="rowphoto" src="/stories/images/niels-bohr.svg" alt="" loading="lazy"><span class="rowtext"><b>Niels Bohr: The Atomic Model, Quantum Theory and the Nobel Prize</b><span>1885–1962</span></span></a></li>
+      <li><a class="rowlink" href="/stories/richard-feynman.html"><img class="rowphoto" src="/stories/images/richard-feynman.svg" alt="" loading="lazy"><span class="rowtext"><b>Richard Feynman: Feynman Diagrams, Quantum Electrodynamics and the Nobel Prize</b><span>1918–1988</span></span></a></li>
+    </ul>
+  </section>
+<!--ALD-ALL-STORIES-END-->
+  <section class="browse-box" id="browse-box" aria-label="Browse stories">
+    <h2 class="browse-title">🔍 Browse Stories</h2>
   <section class="stay" id="collections" aria-label="Story collections"></section>
   <div class="tools">
     <input id="q" type="search" placeholder="🔍 Search stories and history…" aria-label="Search stories and history">
@@ -280,77 +344,81 @@
     <button class="chip" data-f="Islamic Corner" type="button">🕌 Islamic Corner</button>
     <button class="chip" data-f="saved" type="button">🔖 Saved</button>
   </div>
-  <p class="count" id="count" aria-live="polite"></p>
-  <section class="grid" id="grid" aria-live="polite"></section>
-  <div class="morewrap"><button type="button" id="load-more" class="loadmore" hidden>Load More Stories</button></div>
-<!--ALD-ALL-STORIES-START-->
-  <section class="allstories" aria-label="All stories">
-    <h2>All Stories &amp; History</h2>
-    <ul>
-      <li><a href="/stories/lamp-keeper.html">The Lamp Keeper of the Quiet Shore</a> <span>A timeless tale</span></li>
-      <li><a href="/stories/first-footstep-moon.html">The First Footstep on the Moon</a> <span>20 July 1969</span></li>
-      <li><a href="/stories/tree-for-a-stranger.html">The Tree Planted for a Stranger</a> <span>A village story</span></li>
-      <li><a href="/stories/printing-press.html">The Printing Press Changes the World</a> <span>c. 1440</span></li>
-      <li><a href="/stories/last-train-home.html">The Last Train Home</a> <span>A city story</span></li>
-      <li><a href="/stories/penicillin.html">Penicillin: The Accidental Discovery</a> <span>September 1928</span></li>
-      <li><a href="/stories/two-brothers-bridge.html">Two Brothers and One Bridge</a> <span>A mountain story</span></li>
-      <li><a href="/stories/rosa-parks.html">Rosa Parks and a Seat on the Bus</a> <span>1 December 1955</span></li>
-      <li><a href="/stories/world-wide-web.html">From First Networks to the World Wide Web</a> <span>12 March 1989</span></li>
-      <li><a href="/stories/well-at-crossroads.html">The Well at the Crossroads</a> <span>A desert story</span></li>
-      <li><a href="/stories/wright-brothers.html">Twelve Seconds That Opened the Sky</a> <span>17 December 1903</span></li>
-      <li><a href="/stories/first-telephone.html">“Mr Watson, Come Here”</a> <span>10 March 1876</span></li>
-      <li><a href="/stories/marie-curie.html">Marie Curie: Twice a Nobel Laureate</a> <span>1903 &amp; 1911</span></li>
-      <li><a href="/stories/florence-nightingale.html">The Lady with the Lamp</a> <span>1854–1860</span></li>
-      <li><a href="/stories/edison-light.html">A Light That Lasted</a> <span>21 October 1879</span></li>
-      <li><a href="/stories/ancient-olympics.html">The First Olympic Games</a> <span>776 BC</span></li>
-      <li><a href="/stories/modern-olympics.html">The Olympics Return to Athens</a> <span>6 April 1896</span></li>
-      <li><a href="/stories/great-wall.html">The Great Wall of China</a> <span>Built over many centuries</span></li>
-      <li><a href="/stories/ibn-al-haytham.html">Ibn al-Haytham and the Science of Light</a> <span>c. 1011–1021</span></li>
-      <li><a href="/stories/helen-keller.html">Helen Keller: The Word “Water”</a> <span>1887</span></li>
-      <li><a href="/stories/amelia-earhart.html">Amelia Earhart Flies the Atlantic Alone</a> <span>20 May 1932</span></li>
-      <li><a href="/stories/cup-of-water.html">The Cup of Water</a> <span>A summer story</span></li>
-      <li><a href="/stories/seed-keeper.html">The Seed Keeper&#x27;s Patience</a> <span>A garden story</span></li>
-      <li><a href="/stories/lost-wallet.html">Mina and the Lost Wallet</a> <span>A school story</span></li>
-      <li><a href="/stories/tortoise-and-river.html">The Tortoise and the Wide River</a> <span>A river story</span></li>
-      <li><a href="/stories/isaac-newton.html">Isaac Newton: The Apple and the Moon</a> <span>1643–1727</span></li>
-      <li><a href="/stories/albert-einstein.html">Albert Einstein: The Year Everything Changed</a> <span>1879–1955</span></li>
-      <li><a href="/stories/galileo-galilei.html">Galileo Galilei: The Man Who Looked Up</a> <span>1564–1642</span></li>
-      <li><a href="/stories/stephen-hawking.html">Stephen Hawking: A Brief History of Courage</a> <span>1942–2018</span></li>
-      <li><a href="/stories/nikola-tesla.html">Nikola Tesla: The Man Who Lit the World</a> <span>1856–1943</span></li>
-      <li><a href="/stories/ibn-sina.html">Ibn Sina: The Physician Whose Book Taught the World</a> <span>980–1037 · Bukhara and Hamadan</span></li>
-      <li><a href="/stories/al-khwarizmi.html">Al-Khwarizmi: The Man Behind Algebra and the Algorithm</a> <span>c. 780–c. 850 · Baghdad</span></li>
-      <li><a href="/stories/house-of-wisdom-baghdad.html">The House of Wisdom: When Baghdad Translated the World</a> <span>8th–9th century · Baghdad</span></li>
-      <li><a href="/stories/adam-part-1.html">Part 1: Hazrat Adam (AS) — The First Human and First Prophet</a> <span>Part 1 · The beginning of mankind</span></li>
-    </ul>
   </section>
-<!--ALD-ALL-STORIES-END-->
   <!-- Reader-first ads: very few, small, labelled, below content only.
        Never popup/interstitial/autoplay/covering, never between paragraphs. -->
   <aside class="ald-ad-slot" aria-label="Advertisement" style="max-width:468px;margin:26px auto 6px;padding:10px;border:1.5px dashed rgba(127,127,127,.4);border-radius:14px;text-align:center;opacity:.7">
     <small style="letter-spacing:.12em;text-transform:uppercase;font-size:11px">Advertisement</small>
     <div style="min-height:40px;display:flex;align-items:center;justify-content:center;font-size:13px">Small family-safe ad space — reading always comes first</div>
   </aside>
+</div>
+  <aside class="sidebar" aria-label="Stories options">
+    <section class="side-box side-islamic">
+      <h2>🕌 Islamic Corner</h2>
+      <p>Only Islamic stories, Part by Part.</p>
+      <button type="button" class="side-main-btn" data-side="islamic">Open Islamic Corner</button>
+    </section>
+    <section class="side-box">
+      <h2>☰ Categories</h2>
+      <button type="button" data-side-cat="Kindness">❤️ Kindness</button>
+      <button type="button" data-side-cat="Courage &amp; Heroes">🦸 Courage &amp; Heroes</button>
+      <button type="button" data-side-cat="Inventions &amp; Discovery">💡 Inventions &amp; Discovery</button>
+      <button type="button" data-side-cat="Great Lives">🌟 Great Lives</button>
+      <button type="button" data-side-cat="World Events">🌍 World Events</button>
+      <button type="button" data-side-cat="Islamic Corner">🕌 Islamic Corner</button>
+    </section>
+    <section class="side-box">
+      <h2>📖 Your Stories</h2>
+      <button type="button" data-side="saved">🔖 Saved</button>
+      <button type="button" data-side="search">🔍 Search</button>
+      <button type="button" data-side="submit">✍️ Submit Your Story</button>
+    </section>
+  </aside>
+  </div>
 </main>
 <footer>
-  <p>About this page: a calm corner of America Life Daily for heart-touching tales and true moments from world history, written in our own words.</p>
+  <p id="about">About this page: a calm corner of America Life Daily for heart-touching tales and true moments from world history, written in our own words.</p>
   <p><a class="backnews" href="/" data-ald-news="1">📰 Back to News</a></p>
-  <p><a href="/stories/privacy.html">Privacy</a> · <a href="/stories/contact.html">Contact</a> ·
-     <a href="/stories/support.html" style="display:inline-block;padding:8px 18px;border-radius:999px;background:#b3001b;color:#fff;font-weight:700;text-decoration:none">❤️ Donate</a> · <a href="/stories/support.html">Support</a></p>
-  <p>America Life Daily — Stories · Version 9.35</p>
+  <nav class="footlegal" aria-label="Legal and support"><a href="/stories/privacy.html">Privacy</a><a href="/stories/contact.html">Contact</a><a class="foot-donate" href="/stories/support.html">❤️ Donate</a><a href="/stories/support.html">Support</a><a href="/stories/review.html" rel="nofollow">🔐 Admin</a></nav>
+    <nav class="footlinks" aria-label="Stories links"><button type="button" data-foot="categories">☰ Categories</button><button type="button" data-foot="islamic">🕌 Islamic Corner</button><button type="button" data-foot="submit">✍️ Submit Story</button><button type="button" data-foot="saved">🔖 Saved</button><button type="button" data-foot="search">🔍 Search</button><a href="#about">ℹ️ About</a></nav>
   <p class="langlinks">🌐 <a href="/stories/bn/" hreflang="bn">বাংলা</a> · <a href="/stories/ar/" hreflang="ar">العربية</a> · <a href="/stories/hi/" hreflang="hi">हिन्दी</a> · <a href="/stories/ur/" hreflang="ur">اردو</a> · <a href="/stories/es/" hreflang="es">Español</a> · <a href="/stories/fr/" hreflang="fr">Français</a> · <a href="/stories/de/" hreflang="de">Deutsch</a> · <a href="/stories/ru/" hreflang="ru">Русский</a> · <a href="/stories/ja/" hreflang="ja">日本語</a> · <a href="/stories/ko/" hreflang="ko">한국어</a> · <a href="/stories/tr/" hreflang="tr">Türkçe</a> · <a href="/stories/id/" hreflang="id">Bahasa Indonesia</a> · <a href="/stories/zh-cn/" hreflang="zh-CN">中文</a></p>
+  <div class="footer-bottom"><p class="copyright">© 2026 America Life Daily — Stories. All rights reserved.</p><p class="foot-version"><small>Version 9.91.64</small></p></div>
 </footer>
 <dialog id="reader" aria-labelledby="r-title">
+  <header class="top">
+  <button type="button" class="ald-theme-btn notranslate" translate="no" id="ald-theme-btn-r" aria-label="Theme: system. Tap to change"></button>
+  <div class="ald-lang notranslate" translate="no" id="ald-lang-wrap-r"><button type="button" id="ald-lang-btn-r" class="ald-lang-btn notranslate" translate="no" aria-label="Choose your language" aria-haspopup="true" aria-expanded="false">🌐</button>
+    <button type="button" id="ald-bell-r" class="ald-lang-btn notranslate" translate="no" aria-label="Get news notifications" title="Get news notifications">🔔</button>
+  </div>
+  <nav class="bar" aria-label="Sections">
+    <a class="logo" href="/stories/" aria-label="America Life Daily — Stories home"><span>A</span><span class="l">L</span><span>D</span></a>
+    <a class="active" href="/" data-ald-news="1">📰 News</a>
+    <button type="button" id="top-search-r" aria-label="Search stories" title="Search stories">🔍 <span>Search</span></button>
+    <button type="button" id="top-saved-r" aria-label="Saved stories">🔖 Saved</button>
+    <span class="spacer"></span>
+    <span class="catwrap"><button type="button" id="cat-btn-r" aria-haspopup="true" aria-expanded="false">☰ Categories ▾</button>
+    <span class="catpanel" id="cat-panel-r" hidden>
+      <button type="button" data-cat="Kindness">❤️ Kindness</button>
+      <button type="button" data-cat="Courage &amp; Heroes">🦸 Courage &amp; Heroes</button>
+      <button type="button" data-cat="Inventions &amp; Discovery">💡 Inventions &amp; Discovery</button>
+      <button type="button" data-cat="Great Lives">🌟 Great Lives</button>
+      <button type="button" data-cat="World Events">🌍 World Events</button>
+      <button type="button" data-cat="Islamic Corner">🕌 Islamic Corner</button>
+    </span></span>
+  </nav>
+</header>
   <div class="r-progress" aria-hidden="true"><span id="r-progress-bar"></span></div>
   <button class="close" id="r-close" aria-label="Close story">✕</button>
   <div class="when" id="r-when"></div>
   <h2 id="r-title"></h2>
   <p class="r-meta" id="r-meta"></p>
   <div class="r-tools">
-    <button type="button" id="r-listen">🔊 Listen</button>
-    <button type="button" id="r-font-down" aria-label="Smaller text">A−</button>
-    <button type="button" id="r-font-up" aria-label="Bigger text">A+</button>
-    <button type="button" id="r-save">🔖 Save</button>
-    <button type="button" id="r-share">↗ Share</button>
+    <button type="button" id="r-listen" aria-label="Listen" title="Listen">🔊</button>
+    <button type="button" id="r-font-down" aria-label="Smaller text" title="Smaller text">A−</button>
+    <button type="button" id="r-font-up" aria-label="Bigger text" title="Bigger text">A+</button>
+    <button type="button" id="r-comfort" aria-label="Eye Comfort" title="Eye Comfort">🌙</button>
+    <button type="button" id="r-save" aria-label="Save" title="Save" aria-pressed="false">🔖</button>
+    <button type="button" id="r-share" aria-label="Share" title="Share">↗</button>
   </div>
   <div id="r-body"></div>
   <div id="r-end"></div>
@@ -374,7 +442,7 @@
         <select id="ss-category">
           <option>Kindness</option><option>Courage &amp; Heroes</option>
           <option>Inventions &amp; Discovery</option><option>Great Lives</option>
-          <option>World Events</option><option>Other</option>
+          <option>World Events</option><option>Islamic Corner</option><option>Other</option>
         </select></label>
       <label class="ss-field">Your story
         <textarea id="ss-body" maxlength="20000" required
@@ -388,8 +456,8 @@
         <input type="url" id="ss-source" maxlength="500" placeholder="https://…"></label>
       <label class="ss-field">Photo (optional)
         <span class="ss-photo-box"><input type="file" id="ss-photo" accept="image/jpeg,image/png,image/webp">
-        <small id="ss-photo-note">Your photo is automatically shrunk to under 100 KB. Only use a photo you have the right to share.</small>
-        <img id="ss-preview" alt="Your photo preview" hidden></span></label>
+        <img id="ss-preview" alt="Your photo preview" hidden></span>
+        <small id="ss-photo-note">Your photo is automatically shrunk to under 100 KB. Only use a photo you have the right to share.</small></label>
       <label class="ss-honey" aria-hidden="true">Website
         <input type="text" id="ss-website" tabindex="-1" autocomplete="off"></label>
       <p class="ss-rules">Original stories only, in your own words — no copied text,
@@ -403,11 +471,13 @@
   </div>
 </dialog>
 <script src="/stories/ald-stories-update.js?v=9.19" defer></script>
-<script src="/stories/data.js?v=9.35" defer></script>
+<script src="/stories/data.js?v=9.91.64" defer></script>
 <script src="/stories/ald-stories-bell-autohide.js?v=9.19" defer></script>
-<script src="/stories/stories.js?v=9.35" defer></script>
-<script src="/stories/ald-stories-translate.js?v=9.35" defer></script>
+<script src="/stories/stories.js?v=9.91.64" defer></script>
+<script src="/stories/ald-stories-lang-sync.js?v=9.91.64" defer></script>
+<script src="/stories/ald-stories-translate.js?v=9.91.64" defer></script>
+<script src="/stories/ald-stories-ads.js?v=9.91.64" defer></script>
 <script src="/stories/submit-config.js?v=9.19" defer></script>
-<script src="/stories/submit.js?v=9.19" defer></script>
+<script src="/stories/submit.js?v=9.91.64" defer></script>
 <script src="/stories/entry.js?v=2" defer></script>
 <script src="/stories/ald-stories-visitor.js?v=9.19" defer></script><script src="/stories/supabase-config.js?v=62.1"></script><script src="/stories/ald-stories-visitor.js?v=62.1" defer></script></body></html>
