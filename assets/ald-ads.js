@@ -1,4 +1,4 @@
-/* Version 9.9.47 LOCKED Ads (Tanvir): Admin Ads folder owner-only —
+/* Version 9.9.48 LOCKED Ads (Tanvir): Admin Ads folder owner-only —
    upload ad photo (light, EXIF stripped), https link, Advertisement
    label, on/off, preview, save/delete. Reader: small labelled ad
    below content on all reader pages (home/story/category/search/language), never Admin/private, photo click opens link new tab
@@ -25,7 +25,7 @@ function validPhoto(d){return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d
 function adBox(ad){
  var box=el("div");box.className="ald-ad notranslate";
  box.setAttribute("translate","no");
- box.style.cssText="margin:22px auto;max-width:640px;text-align:center";
+ box.style.cssText="margin:14px auto;max-width:420px;width:min(420px,92vw);text-align:center";
  var lab=el("div",ad.label||"Advertisement");
  lab.style.cssText="font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.65;margin-bottom:6px;font-weight:700;pointer-events:none";
  var a=el("a");a.href=ad.link_url;
@@ -38,7 +38,7 @@ function adBox(ad){
  var img=el("img");img.src=ad.photo_data;img.alt=ad.label||"Advertisement";
  img.loading="lazy";img.decoding="async";img.draggable=false;
  /* pointer-events none: photo-enlarge handler must not steal ad tap */
- img.style.cssText="width:100%;max-width:640px;aspect-ratio:1200/628;object-fit:cover;border-radius:14px;display:block;margin:0 auto;pointer-events:none";
+ img.style.cssText="width:100%;max-width:420px;aspect-ratio:1200/628;object-fit:cover;border-radius:14px;display:block;margin:0 auto;pointer-events:none";
  a.appendChild(lab);a.appendChild(img);box.appendChild(a);
  return box;
 }
@@ -54,47 +54,25 @@ function after(node,slot){
 }
 function placeReader(ads){
  var ad=(ads||[]).find(function(x){return x&&x.enabled!==false&&validLink(x.link_url)&&validPhoto(x.photo_data);})||DEMO_AD;
- var placed=0;
- function add(id,fn){
-  if(document.getElementById(id)){placed++;return;}
-  if(fn(makeSlot(ad,id)))placed++;
- }
+ /* 9.9.48 LOCKED: ONE small ad per page only — remove any duplicate slot. */
+ ["ald-ad-slot-2","ald-ad-slot-3"].forEach(function(id){
+  var d=document.getElementById(id);if(d)d.remove();});
+ if(document.getElementById("ald-ad-slot-1"))return true;
+ var slot=makeSlot(ad,"ald-ad-slot-1");
  var story=document.getElementById("community-article")||
   document.querySelector("article .article-body")||
   document.querySelector("main article");
- var paras=story?story.querySelectorAll(":scope > p"):[]; 
- if(story&&story.textContent.trim().length>80&&paras.length>=2){
-  add("ald-ad-slot-1",function(slot){return after(paras[Math.min(2,paras.length-1)],slot);});
-  add("ald-ad-slot-2",function(slot){story.appendChild(slot);return true;});
-  return placed>=2;
+ if(story&&story.textContent.trim().length>80){
+  story.appendChild(slot);return true; /* story: end only */
  }
  var feed=document.getElementById("unified-feed");
  var cards=feed?feed.querySelectorAll(":scope > .card"):[];
- if(feed&&cards.length>=2){
-  add("ald-ad-slot-1",function(slot){return after(cards[Math.min(3,cards.length-1)],slot);});
-  add("ald-ad-slot-2",function(slot){
-   var more=document.getElementById("ald-home-load-more");
-   if(more&&more.parentElement)return after(more,slot);
-   if(feed.parentElement)return after(feed,slot);
-   return false;});
-  return placed>=2;
- }
+ if(feed&&cards.length>=2)return after(cards[Math.min(3,cards.length-1)],slot);
  var grid=document.querySelector("main .cards")||document.querySelector(".cards");
  var gcards=grid?grid.querySelectorAll(":scope > .card"):[];
- if(grid&&gcards.length>=2){
-  add("ald-ad-slot-1",function(slot){return after(gcards[Math.min(3,gcards.length-1)],slot);});
-  add("ald-ad-slot-2",function(slot){return after(grid,slot);});
-  return placed>=2;
- }
+ if(grid&&gcards.length>=2)return after(gcards[Math.min(3,gcards.length-1)],slot);
  var main=document.querySelector("main")||document.querySelector(".wrap");
- if(main){
-  add("ald-ad-slot-1",function(slot){
-   var h=main.querySelector("h1,h2");
-   if(h)return after(h,slot);
-   main.insertBefore(slot,main.firstChild);return true;});
-  add("ald-ad-slot-2",function(slot){main.appendChild(slot);return true;});
-  return placed>=2;
- }
+ if(main){main.appendChild(slot);return true;}
  return false;
 }
 function reader(){
