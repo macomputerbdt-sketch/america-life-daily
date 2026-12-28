@@ -1,4 +1,4 @@
-/* Version 9.9.46 LOCKED Ads (Tanvir): Admin Ads folder owner-only —
+/* Version 9.9.47 LOCKED Ads (Tanvir): Admin Ads folder owner-only —
    upload ad photo (light, EXIF stripped), https link, Advertisement
    label, on/off, preview, save/delete. Reader: small labelled ad
    below content on all reader pages (home/story/category/search/language), never Admin/private, photo click opens link new tab
@@ -27,14 +27,19 @@ function adBox(ad){
  box.setAttribute("translate","no");
  box.style.cssText="margin:22px auto;max-width:640px;text-align:center";
  var lab=el("div",ad.label||"Advertisement");
- lab.style.cssText="font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.65;margin-bottom:6px;font-weight:700";
- var a=el("a");a.href=ad.link_url;a.target="_blank";
+ lab.style.cssText="font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.65;margin-bottom:6px;font-weight:700;pointer-events:none";
+ var a=el("a");a.href=ad.link_url;
+ var sameSite=false;
+ try{sameSite=new URL(ad.link_url,location.href).origin===location.origin;}catch(e){}
+ if(!sameSite)a.target="_blank";
  a.rel="sponsored noopener noreferrer";
  a.setAttribute("aria-label",ad.label||"Advertisement");
+ a.style.cssText="display:block;position:relative;z-index:2;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent";
  var img=el("img");img.src=ad.photo_data;img.alt=ad.label||"Advertisement";
- img.loading="lazy";img.decoding="async";
- img.style.cssText="width:100%;max-width:640px;aspect-ratio:1200/628;object-fit:cover;border-radius:14px;display:block;margin:0 auto";
- a.appendChild(img);box.appendChild(lab);box.appendChild(a);
+ img.loading="lazy";img.decoding="async";img.draggable=false;
+ /* pointer-events none: photo-enlarge handler must not steal ad tap */
+ img.style.cssText="width:100%;max-width:640px;aspect-ratio:1200/628;object-fit:cover;border-radius:14px;display:block;margin:0 auto;pointer-events:none";
+ a.appendChild(lab);a.appendChild(img);box.appendChild(a);
  return box;
 }
 var DEMO_AD={label:"Advertisement",link_url:"https://americalifedaily.online/advertise.html",photo_data:"/assets/ald-demo-ad.svg",enabled:true};
