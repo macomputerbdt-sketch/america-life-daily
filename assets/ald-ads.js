@@ -1,0 +1,218 @@
+/* Version 9.9.43 LOCKED Ads (Tanvir): Admin Ads folder owner-only —
+   upload ad photo (light, EXIF stripped), https link, Advertisement
+   label, on/off, preview, save/delete. Reader: small labelled ad
+   below home news / below story, photo click opens link new tab
+   rel="sponsored noopener", never popup/cover. Unlock only Ads. */
+(function(){
+"use strict";
+var KEY="sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo";
+var BASE="https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/";
+function rpc(name,body){
+ return fetch(BASE+name,{method:"POST",headers:{"apikey":KEY,
+  "Authorization":"Bearer "+KEY,"Content-Type":"application/json"},
+  body:JSON.stringify(body||{})}).then(function(r){
+  return r.text().then(function(t){var d=null;
+   try{d=t?JSON.parse(t):null;}catch(e){}
+   if(!r.ok)throw new Error((d&&(d.message||d.hint))||("HTTP "+r.status));
+   return d;});});
+}
+function el(tag,text){var e=document.createElement(tag);
+ if(text!=null)e.textContent=text;return e;}
+function validLink(u){return /^https:\/\/[^\s]+$/i.test(u||"");}
+function validPhoto(d){return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d||"");}
+
+/* ---------- Reader ---------- */
+function adBox(ad){
+ var box=el("div");box.className="ald-ad notranslate";
+ box.setAttribute("translate","no");
+ box.style.cssText="margin:22px auto;max-width:640px;text-align:center";
+ var lab=el("div",ad.label||"Advertisement");
+ lab.style.cssText="font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.65;margin-bottom:6px;font-weight:700";
+ var a=el("a");a.href=ad.link_url;a.target="_blank";
+ a.rel="sponsored noopener noreferrer";
+ a.setAttribute("aria-label",ad.label||"Advertisement");
+ var img=el("img");img.src=ad.photo_data;img.alt=ad.label||"Advertisement";
+ img.loading="lazy";img.decoding="async";
+ img.style.cssText="width:100%;max-width:640px;aspect-ratio:16/9;object-fit:cover;border-radius:14px;display:block;margin:0 auto";
+ a.appendChild(img);box.appendChild(lab);box.appendChild(a);
+ return box;
+}
+function placeReader(ads){
+ if(!ads||!ads.length||document.getElementById("ald-ad-slot"))return true;
+ var ad=ads.find(function(x){return x&&x.enabled!==false&&validLink(x.link_url)&&validPhoto(x.photo_data);});
+ if(!ad)return true;
+ var slot=el("div");slot.id="ald-ad-slot";slot.appendChild(adBox(ad));
+ var story=document.getElementById("community-article");
+ if(story&&story.textContent.trim().length>80){
+  story.appendChild(slot);return true;}
+ var feed=document.getElementById("unified-feed");
+ if(feed&&feed.parentElement){
+  var more=document.getElementById("ald-home-load-more");
+  if(more&&more.parentElement===feed.parentElement)
+   feed.parentElement.insertBefore(slot,more.nextSibling);
+  else feed.parentElement.appendChild(slot);
+  return true;}
+ return false;
+}
+function reader(){
+ if(/\/admin\.html/.test(location.pathname))return;
+ rpc("ald_ads_public",{}).then(function(ads){
+  if(placeReader(ads))return;
+  var n=0,t=setInterval(function(){n++;
+   if(placeReader(ads)||n>30)clearInterval(t);},700);
+ }).catch(function(){});
+}
+
+/* ---------- Admin ---------- */
+function compress(img){
+ var scale=Math.min(1,850/Math.max(img.naturalWidth,img.naturalHeight));
+ var w=Math.max(1,Math.round(img.naturalWidth*scale));
+ var h=Math.max(1,Math.round(img.naturalHeight*scale));
+ var c=document.createElement("canvas");c.width=w;c.height=h;
+ var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);
+ x.drawImage(img,0,0,w,h); /* canvas re-encode strips EXIF/GPS */
+ var qs=[0.72,0.62,0.52,0.44,0.38,0.32],out="";
+ for(var i=0;i<qs.length;i++){out=c.toDataURL("image/jpeg",qs[i]);
+  if(out.length<=90000)break;}
+ return out;
+}
+function admin(){
+ var panel=document.getElementById("admin-panel");
+ var tabs=panel&&panel.querySelector(".admin-tabs");
+ if(!panel||!tabs||document.getElementById("tab-ads"))return false;
+ var tab=el("button","📣 Ads");tab.type="button";tab.id="tab-ads";
+ tab.className="admin-tab";tab.setAttribute("role","tab");
+ tab.style.cssText="background:linear-gradient(135deg,#0a7d2c,#16a34a);color:#fff;border-color:#0a7d2c";
+ tabs.appendChild(tab);
+ var sec=el("section");sec.id="admin-ads";sec.style.display="none";
+ sec.style.cssText="display:none;max-width:640px;margin:14px auto;padding:18px;border-radius:18px;border:1.5px solid #c6d2e6;background:var(--card,#fff);color:inherit;box-sizing:border-box";
+ var h=el("h3","📣 Ads / বিজ্ঞাপন (Owner only)");
+ h.style.cssText="margin:0 0 6px;font-size:21px";sec.appendChild(h);
+ sec.appendChild(el("p","ছবি + link দিন। Reader ছবিতে click করলে link নতুন tab-এ খুলবে। Label: Advertisement."));
+ var owner=document.createElement("input");
+ owner.type="password";owner.placeholder="Owner password";
+ owner.autocomplete="current-password";
+ owner.value=window.__aldOwnerPw||"";
+ var file=document.createElement("input");
+ file.type="file";file.accept="image/jpeg,image/png,image/webp";
+ var link=document.createElement("input");
+ link.type="url";link.placeholder="https://example.com/offer";
+ var label=document.createElement("input");
+ label.type="text";label.value="Advertisement";label.maxLength=60;
+ var onWrap=el("label");var on=document.createElement("input");
+ on.type="checkbox";on.checked=true;on.style.cssText="width:22px;height:22px";
+ onWrap.appendChild(on);onWrap.appendChild(document.createTextNode(" ✅ On / চালু রাখুন"));
+ onWrap.style.cssText="display:flex;align-items:center;gap:10px;font-weight:800;min-height:48px";
+ var preview=el("img");preview.alt="Ad preview";
+ preview.style.cssText="display:none;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin:10px 0";
+ [owner,file,link,label].forEach(function(i){
+  i.style.cssText="width:100%;min-height:50px;font-size:16px;padding:10px;margin:6px 0;box-sizing:border-box;border-radius:12px;border:1.5px solid #94a3b8";});
+ sec.appendChild(el("label","🔒 Owner password"));sec.appendChild(owner);
+ sec.appendChild(el("label","📱 Ad photo / ছবি"));sec.appendChild(file);
+ sec.appendChild(preview);
+ sec.appendChild(el("label","🔗 Link (https)"));sec.appendChild(link);
+ sec.appendChild(el("label","🏷️ Label"));sec.appendChild(label);
+ sec.appendChild(onWrap);
+ var msg=el("p","");sec.appendChild(msg);
+ var save=el("button","💾 Save Ad / Ad Save করুন");save.type="button";
+ save.style.cssText="width:100%;min-height:54px;border:0;border-radius:999px;background:#0a7d2c;color:#fff;font-weight:900;font-size:17px;cursor:pointer";
+ sec.appendChild(save);
+ var list=el("div");list.style.cssText="margin-top:18px";sec.appendChild(list);
+ tabs.parentElement.insertBefore(sec,tabs.nextSibling);
+ var photoData="",editId=null;
+ function ownerPw(){return owner.value||window.__aldOwnerPw||"";}
+ file.addEventListener("change",function(){
+  var f=file.files&&file.files[0];if(!f)return;
+  var img=new Image();
+  img.onload=function(){try{photoData=compress(img);
+    preview.src=photoData;preview.style.display="block";
+    msg.textContent="✅ Preview ready. Link দিয়ে Save করুন।";}
+   catch(e){msg.textContent="❌ Photo could not be read.";}
+   URL.revokeObjectURL(img.src);};
+  img.src=URL.createObjectURL(f);
+ });
+ function render(ads){
+  list.textContent="";
+  (ads||[]).forEach(function(ad){
+   var card=el("div");
+   card.style.cssText="border:1.5px solid #c6d2e6;border-radius:14px;padding:12px;margin:10px 0";
+   if(validPhoto(ad.photo_data)){var im=el("img");im.src=ad.photo_data;
+    im.alt=ad.label||"Advertisement";
+    im.style.cssText="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px";
+    card.appendChild(im);}
+   card.appendChild(el("p",(ad.enabled?"✅ On":"⏸️ Off")+" · "+(ad.label||"Advertisement")));
+   card.appendChild(el("p",ad.link_url||""));
+   var row=el("div");row.style.cssText="display:flex;gap:8px;flex-wrap:wrap";
+   var ed=el("button","✏️ Edit");ed.type="button";
+   var tog=el("button",ad.enabled?"⏸️ Off করুন":"✅ On করুন");tog.type="button";
+   var del=el("button","🗑 Delete");del.type="button";
+   [ed,tog,del].forEach(function(b){
+    b.style.cssText="min-height:48px;padding:10px 16px;border-radius:999px;border:0;font-weight:800;cursor:pointer";});
+   del.style.background="#fee2e2";del.style.color="#b91c1c";
+   ed.addEventListener("click",function(){
+    editId=ad.id;photoData=ad.photo_data||"";
+    preview.src=photoData;preview.style.display=photoData?"block":"none";
+    link.value=ad.link_url||"";label.value=ad.label||"Advertisement";
+    on.checked=!!ad.enabled;
+    msg.textContent="✏️ Edit হচ্ছে — বদলে Save করুন।";
+    sec.scrollIntoView({behavior:"smooth"});});
+   tog.addEventListener("click",function(){
+    rpc("ald_admin_ads_save",{p_owner_password:ownerPw(),p_id:ad.id,
+     p_photo_data:ad.photo_data,p_link_url:ad.link_url,
+     p_label:ad.label||"Advertisement",p_enabled:!ad.enabled})
+    .then(load).catch(function(e){msg.textContent="❌ "+e.message;});});
+   del.addEventListener("click",function(){
+    if(!confirm("এই ad delete করবেন?"))return;
+    rpc("ald_admin_ads_delete",{p_owner_password:ownerPw(),p_id:ad.id})
+    .then(load).catch(function(e){msg.textContent="❌ "+e.message;});});
+   row.appendChild(ed);row.appendChild(tog);row.appendChild(del);
+   card.appendChild(row);list.appendChild(card);
+  });
+  if(!(ads||[]).length)list.appendChild(el("p","এখনো কোনো ad নেই। উপরে ছবি+link দিয়ে Save করুন।"));
+ }
+ function load(){
+  if(!ownerPw()){msg.textContent="🔒 Owner password দিয়ে Save/List দেখুন।";return;}
+  rpc("ald_admin_ads_list",{p_owner_password:ownerPw()})
+   .then(render).catch(function(e){
+    msg.textContent="❌ "+e.message+" (SQL run বাকি থাকলে এমন হবে)";});
+ }
+ save.addEventListener("click",function(){
+  if(!ownerPw()){msg.textContent="❌ Owner password দিন।";return;}
+  if(!photoData){msg.textContent="❌ আগে ad ছবি বেছে নিন।";return;}
+  if(!validLink(link.value.trim())){
+   msg.textContent="❌ সঠিক https link দিন।";return;}
+  save.disabled=true;msg.textContent="⏳ Saving…";
+  rpc("ald_admin_ads_save",{p_owner_password:ownerPw(),p_id:editId,
+   p_photo_data:photoData,p_link_url:link.value.trim(),
+   p_label:label.value.trim()||"Advertisement",p_enabled:on.checked})
+  .then(function(){window.__aldOwnerPw=ownerPw();editId=null;
+   msg.textContent="✅ Ad saved! Reader-এ দেখাবে (On থাকলে)।";load();})
+  .catch(function(e){msg.textContent="❌ "+e.message;})
+  .then(function(){save.disabled=false;});
+ });
+ function show(){
+  var isAds=(location.hash||"").replace(/^#\/?/,"")==="ads";
+  sec.style.display=isAds?"block":"none";
+  if(isAds){
+   var home=document.getElementById("ald-folder-home");
+   if(home)home.style.display="none";
+   var bar=document.getElementById("ald-folder-bar");
+   if(bar)bar.style.display="";
+   var title=document.getElementById("ald-folder-title");
+   if(title)title.textContent="📁 📣 Ads";
+   panel.querySelectorAll("section[id^='admin-']").forEach(function(s){
+    if(s!==sec)s.style.display="none";});
+  }
+ }
+ tab.addEventListener("click",function(){
+  if(location.hash!=="#/ads")location.hash="/ads";
+  setTimeout(function(){show();load();},80);});
+ window.addEventListener("hashchange",function(){setTimeout(show,60);});
+ setInterval(show,700);show();
+ return true;
+}
+if(/\/admin\.html/.test(location.pathname)){
+ if(!admin()){var n=0,t=setInterval(function(){n++;
+  if(admin()||n>40)clearInterval(t);},400);}
+}else reader();
+})();
