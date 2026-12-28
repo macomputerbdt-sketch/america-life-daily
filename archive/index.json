@@ -1,6 +1,24 @@
 {
- "count": 303,
+ "count": 304,
  "posts": [
+  {
+   "id": "f17a7c16-1362-4439-bac9-ebc30f5b76d8",
+   "title": "Japan Education Minister Seki Resigns Amid Fundraising Criticism",
+   "category": "world",
+   "date": "2026-12-28",
+   "author": "Rabbe",
+   "url": "community.html?id=f17a7c16-1362-4439-bac9-ebc30f5b76d8",
+   "archive_url": "archive/f17a7c16-1362-4439-bac9-ebc30f5b76d8.html"
+  },
+  {
+   "id": "2b4721ed-14ba-4fdd-bee3-bf7e0d9ae77b",
+   "title": "India Beat Sri Lanka by 17 Runs to Complete T20 Sweep",
+   "category": "world",
+   "date": "2026-12-28",
+   "author": "Jobayer",
+   "url": "community.html?id=2b4721ed-14ba-4fdd-bee3-bf7e0d9ae77b",
+   "archive_url": "archive/2b4721ed-14ba-4fdd-bee3-bf7e0d9ae77b.html"
+  },
   {
    "id": "51f5e7c0-1632-4ff3-9964-1cda07d9c712",
    "title": "India's Industrial Output Growth Slows Sharply to 2.8% in November",
@@ -207,15 +225,6 @@
    "author": "Rakib",
    "url": "community.html?id=546cfdf8-47fd-412e-aed2-e68218df4827",
    "archive_url": "archive/546cfdf8-47fd-412e-aed2-e68218df4827.html"
-  },
-  {
-   "id": "f1d6fa6d-a8e5-4070-91ba-1ef7abd522cd",
-   "title": "Lebanon: Hezbollah Confirms Military Chief Killed in Israeli Strike Near Beirut",
-   "category": "world",
-   "date": "2026-12-27",
-   "author": "Raju",
-   "url": "community.html?id=f1d6fa6d-a8e5-4070-91ba-1ef7abd522cd",
-   "archive_url": "archive/f1d6fa6d-a8e5-4070-91ba-1ef7abd522cd.html"
   },
   {
    "id": "540f59d2-2de8-4f17-b029-d2817f824b5a",

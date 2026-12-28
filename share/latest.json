@@ -2,6 +2,30 @@
  "count": 200,
  "posts": [
   {
+   "id": "f17a7c16-1362-4439-bac9-ebc30f5b76d8",
+   "title": "Japan Education Minister Seki Resigns Amid Fundraising Criticism",
+   "category": "world",
+   "story": "Japan's education minister, Yoshihiro Seki, said on Monday that he had submitted his resignation to Prime Minister Sanae Takaichi. Seki announced the decision to reporters at the prime minister's office after facing moun",
+   "credit": "",
+   "name": "Rabbe",
+   "source_url": "https://www.reuters.com/world/japanese-education-minister-seki-submits-resignation-2026-12-28/",
+   "photo": "assets/share/f17a7c16-1362-4439-bac9-ebc30f5b76d8.svg",
+   "created_at": "2026-12-28T12:26:00.601089+00:00",
+   "approved_at": "2026-12-28T12:50:11.470766+00:00"
+  },
+  {
+   "id": "2b4721ed-14ba-4fdd-bee3-bf7e0d9ae77b",
+   "title": "India Beat Sri Lanka by 17 Runs to Complete T20 Sweep",
+   "category": "world",
+   "story": "India completed a 3-0 Twenty20 series sweep over Sri Lanka with a 17-run win in Pune on Sunday, in a match full of big hitting. Fifteen-year-old Vaibhav Sooryavanshi gave the hosts a flying start, reaching his half-centu",
+   "credit": "",
+   "name": "Jobayer",
+   "source_url": "https://www.reuters.com/sports/cricket/india-sweep-sri-lanka-t20-series-as-sooryavanshi-shines-pune-runfest-2026-12-27/",
+   "photo": "assets/share/2b4721ed-14ba-4fdd-bee3-bf7e0d9ae77b.svg",
+   "created_at": "2026-12-28T05:40:46.684009+00:00",
+   "approved_at": "2026-12-28T12:49:59.278175+00:00"
+  },
+  {
    "id": "51f5e7c0-1632-4ff3-9964-1cda07d9c712",
    "title": "India's Industrial Output Growth Slows Sharply to 2.8% in November",
    "category": "money-benefits",
@@ -276,18 +300,6 @@
    "photo": "assets/share/546cfdf8-47fd-412e-aed2-e68218df4827.svg",
    "created_at": "2026-12-27T19:58:29.844333+00:00",
    "approved_at": "2026-12-27T21:00:08.408801+00:00"
-  },
-  {
-   "id": "f1d6fa6d-a8e5-4070-91ba-1ef7abd522cd",
-   "title": "Lebanon: Hezbollah Confirms Military Chief Killed in Israeli Strike Near Beirut",
-   "category": "world",
-   "story": "Hezbollah has confirmed that its military chief of staff, Bilal Abu Issa, was killed in an Israeli air strike south of Beirut on Saturday, Al Jazeera reported. Israel said it hit Abu Issa at a hideout in the Mount Lebano",
-   "credit": "Photo: Laura C Ellis, CC BY-SA 4.0, via Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Beirut_skyline.jpg Photo: US Embassy Beirut / Wikimedia Commons (Pu",
-   "name": "Raju",
-   "source_url": "https://www.aljazeera.com/news/2026/12/27/israel-says-hezbollahs-chief-of-staff-targeted-in-strike-near-beirut",
-   "photo": "assets/share/f1d6fa6d-a8e5-4070-91ba-1ef7abd522cd.svg",
-   "created_at": "2026-12-27T08:23:53.918809+00:00",
-   "approved_at": "2026-12-27T20:59:54.94449+00:00"
   },
   {
    "id": "540f59d2-2de8-4f17-b029-d2817f824b5a",
@@ -2388,18 +2400,6 @@
    "photo": "assets/share/a89f6009-1a2f-4052-8234-1db3dc4b9a92.svg",
    "created_at": "2026-12-23T12:22:50.918906+00:00",
    "approved_at": "2026-12-23T12:28:59.576239+00:00"
-  },
-  {
-   "id": "d7c7e617-b03d-453b-8aba-96f750013fb2",
-   "title": "Clint Eastwood, Hollywood Legend and Oscar Winner, Dies at 96",
-   "category": "world",
-   "story": "Clint Eastwood, the American actor and director whose steely screen presence defined generations of Westerns and crime films, has died at the age of 96, Reuters reported on Wednesday. Family spokesperson Susie Arons conf",
-   "credit": "",
-   "name": "Rabbe",
-   "source_url": "https://www.reuters.com/business/media-telecom/clint-eastwood-famed-tough-guy-actor-oscar-winning-director-dies-96-2026-12-23/",
-   "photo": "assets/share/d7c7e617-b03d-453b-8aba-96f750013fb2.svg",
-   "created_at": "2026-12-23T12:21:11.44169+00:00",
-   "approved_at": "2026-12-23T12:28:58.715787+00:00"
   }
  ]
 }
