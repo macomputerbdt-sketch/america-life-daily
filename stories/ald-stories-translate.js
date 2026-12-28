@@ -294,6 +294,43 @@ var current=resolved.code;
 var source=resolved.source; /* 'manual' | 'auto' */
 if(source==='auto'&&!resolved.cached)storeAuto(current,browserLocales());
 
+/* ---------- LANGUAGE URL LOCK (9.91.69, Tanvir language order) ----------
+   Like newspaper: language short code in link — Bangla /stories/bn/,
+   Arabic /stories/ar/, Hindi /stories/hi/, every language its code,
+   English main /stories/ (no code). Manual select changes URL, country
+   auto opens that language link, ?story= preserved, choice synced to
+   newspaper keys. Only language unlock; relocked after. */
+function segFor(code){return code==='en'?'':String(code).toLowerCase();}
+function urlSeg(){
+  var m=location.pathname.match(/^\/stories\/([a-z]{2,3}(?:-[a-z]{2,4})?)\/?$/i);
+  return m?m[1].toLowerCase():null; /* null = not home/language index */
+}
+function isLangIndex(){return location.pathname==='/stories/'||location.pathname==='/stories'||urlSeg()!==null;}
+function langUrl(code){
+  var seg=segFor(code),base='/stories/'+(seg?seg+'/':'');
+  var q=location.search||'';
+  var story=location.pathname.match(/^\/stories\/([a-z0-9-]+)\.html$/i);
+  if(story&&!/^(contact|privacy|support|review|submit)$/i.test(story[1])&&q.indexOf('story=')<0)
+    q='?story='+encodeURIComponent(story[1]);
+  return base+q+(location.hash||'');
+}
+function publishSync(code){ /* sync newspaper choice at once */
+  try{
+    localStorage.setItem('ald-lang-sync',code);
+    localStorage.setItem('ald-lang-sync-ts',String(Date.now()));
+    localStorage.setItem('ald-lang',code);
+    localStorage.setItem('ald-lang-manual-v4','1');
+    localStorage.setItem('ald-lang-manual','1');
+    localStorage.setItem('ald-lang-sync-seen-news',code);
+  }catch(e){}
+}
+/* Auto country / saved manual / newspaper-synced choice opens its
+   language link (English = main). Replace, so Back is not trapped. */
+if(isLangIndex()&&(urlSeg()||'')!==segFor(current)){
+  location.replace(langUrl(current));
+  return;
+}
+
 /* Google Translate sets a root googtrans cookie. Capture whatever was
    there before this module runs so the newspaper's own language state can
    be put back exactly; the Stories choice itself is kept in the separate
@@ -548,6 +585,15 @@ function selectLang(code){
   current=code;
   source='manual'; /* manual choice permanently stops auto */
   save(code);
+  publishSync(code);
+  /* Manual select changes URL to that language link (?story= kept);
+     other pages (contact/admin) translate in place, no fake URL. */
+  var storyPage=/^\/stories\/[a-z0-9-]+\.html$/i.test(location.pathname)&&
+    !/^\/stories\/(contact|privacy|support|review|submit)\.html$/i.test(location.pathname);
+  if((isLangIndex()||storyPage)&&(urlSeg()||'')!==segFor(code)){
+    location.assign(langUrl(code));
+    return;
+  }
   try{localStorage.removeItem(AUTO_KEY);}catch(e){}
   markActive();
   applyDir(code);
@@ -818,6 +864,9 @@ window.addEventListener('languagechange',function(){
   storeAuto(next,locales);
   if(next===current){markActive();return;}
   current=next;
+  if(isLangIndex()&&(urlSeg()||'')!==segFor(current)){
+    location.replace(langUrl(current));return;
+  }
   markActive();
   applyDir(current);
   if(current==='en'){restoreEnglish();return;}
