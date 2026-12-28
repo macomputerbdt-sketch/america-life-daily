@@ -824,9 +824,10 @@ iframe[src*="accounts.google.com"]{max-width:100vw!important}
    Translate logic files are NOT touched; only globe size/place
    is locked here in site CSS.
    ============================================================ */
-/* LOCKED 1: top slide bar, one layout, scrolls left as whole */
-nav.cats .wrap{display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:center!important;direction:ltr!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;scrollbar-width:none!important;gap:2px!important;padding-top:4px!important;padding-bottom:4px!important}
+/* LOCKED 1: 9.9.70 top slide bar options centered as whole; safe center keeps mobile overflow scroll reachable; All News button removed; do not move */
+nav.cats .wrap{display:flex!important;flex-wrap:nowrap!important;justify-content:safe center!important;align-items:center!important;direction:ltr!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;scrollbar-width:none!important;gap:2px!important;padding-top:4px!important;padding-bottom:4px!important}
 nav.cats .wrap::-webkit-scrollbar{display:none!important}
+nav.cats a[href$="all-news.html"]{display:none!important}/*9.9.70 LOCKED All News button removed on every page*/
 nav.cats .wrap>*{flex:none!important;position:static!important;left:auto!important}
 nav.cats a{min-height:44px!important;padding:8px 10px!important;font-size:12.5px!important;white-space:nowrap!important;flex:none!important}
 #ald-topbar-brand{position:static!important;left:auto!important;flex:none!important;display:inline-flex!important;align-items:center!important;gap:7px!important;min-height:44px!important;padding:5px 9px!important;margin-right:4px!important;border-radius:999px!important;box-shadow:none!important}
