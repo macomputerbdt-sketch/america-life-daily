@@ -349,13 +349,14 @@ function renderBookshelf(){
   });
   if(!any){var p=document.createElement('p');p.className='stay-sub';p.textContent='Tap 🔖 Save on any story and it will appear here. Start with these:';sec.appendChild(p);
     var srow=document.createElement('div');srow.className='shelf-row';
-    items.slice().reverse().slice(0,4).forEach(function(it){srow.appendChild(miniCard(it,'Start reading'));});
+    latestFirst().slice(0,4).forEach(function(it){srow.appendChild(miniCard(it,'Start reading'));});
     sec.appendChild(srow);}
 }
 
 
 /* 9.91.45 NO BLANK GAP (Tanvir: website কোথাও ফাঁকা থাকবে না): desktop
    sidebar filled with story rows so right column is never empty. */
+function latestFirst(){return items.slice().sort(function(a,b){return (b._seq||0)-(a._seq||0);});} /* 9.91.54 backend newest first */
 function renderSidebarFill(){
   var sb=document.querySelector('.sidebar');if(!sb||sb.querySelector('.side-fill'))return;
   function box(title,list){
@@ -371,10 +372,10 @@ function renderSidebarFill(){
       sec.appendChild(b);});
     sb.appendChild(sec);
   }
-  box('🆕 Latest Stories',items.slice().reverse().slice(0,8));
+  box('🆕 Latest Stories',latestFirst().slice(0,8));
   box('🕌 Islamic Corner — Parts',items.filter(function(x){return /islamic/i.test(x.category||'');}).slice().sort(islamicOrder).slice(0,6));
   box('🌟 Great Lives',items.filter(function(x){return x.category==='Great Lives';}).slice(0,6));
-  box('🎧 Listen & Read',items.slice().reverse().slice(8,14));
+  box('🎧 Listen & Read',latestFirst().slice(8,14));
 }
 
 /* 9.84 audio list: tap Listen, story opens and speaks in selected language */
@@ -383,7 +384,7 @@ function renderAudio(){
   var h=document.createElement('h2');h.className='stay-title';h.textContent='🎧 Listen to Stories';sec.appendChild(h);
   var sub=document.createElement('p');sub.className='stay-sub';sub.textContent='Audio list — tap Listen and hear the story in your language.';sec.appendChild(sub);
   var saved=Array.from(savedSet()).map(bySlug).filter(Boolean);
-  var list=(saved.length?saved:items.slice().reverse()).slice(0,6);
+  var list=(saved.length?saved:latestFirst()).slice(0,6);
   var row=document.createElement('div');row.className='shelf-row';
   list.forEach(function(it){
     var card=miniCard(it,'🎧 Audio');
@@ -1143,6 +1144,19 @@ document.addEventListener('ald-stories-approved',function(e){
   if(!fresh.length)return;
   fresh.forEach(function(it){it._seq=100000+(Date.parse(it.added||'')||Date.now())/1000;});
   items=fresh.concat(items);
+  /* 9.91.54: backend stories top of All Stories list + sidebar rebuild */
+  var ul=document.querySelector('.allstories ul');
+  if(ul)fresh.slice().sort(function(a,b){return b._seq-a._seq;}).reverse().forEach(function(it){
+    if(ul.querySelector('a[href*="story='+it.slug+'"]'))return;
+    var li=document.createElement('li'),a=document.createElement('a');
+    a.className='rowlink';a.href='/stories/?story='+encodeURIComponent(it.slug);
+    if(it.image){var im=document.createElement('img');im.className='rowphoto';im.loading='lazy';im.alt='';
+      im.src=/^(data:|https?:)/.test(it.image)?it.image:'/stories/'+it.image;a.appendChild(im);}
+    var tx=document.createElement('span');tx.className='rowtext';
+    var bb=document.createElement('b');bb.textContent=it.title;
+    var sm=document.createElement('span');sm.textContent=it.when||it.category||'';
+    tx.append(bb,sm);a.appendChild(tx);li.appendChild(a);ul.insertBefore(li,ul.firstChild);});
+  document.querySelectorAll('.side-fill').forEach(function(e){e.remove();});
   renderFeatured();render();renderStay();
   var slug=new URLSearchParams(location.search).get('story');
   if(slug&&bySlug(slug)&&!dlg.open)openStory(slug,false);
