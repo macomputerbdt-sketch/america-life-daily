@@ -35,7 +35,7 @@ function aldDecode(t){if(t==null)return t;var s=String(t);
      .replace(/, reports noted,/g,",");
  return s;}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=aldDecode(text);return e;}
-function photoImg(r,cls){var src=null;if(r.photo_data&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo_data))src=r.photo_data;else if(r.photo&&/^assets\/share\/[A-Za-z0-9-]+\.svg$/.test(r.photo))src=(typeof PREFIX!=="undefined"?PREFIX:"")+r.photo;if(!src)return null;var i=document.createElement("img");i.className=cls||"";i.src=src;i.alt=r.title||"Reader photo";i.loading="lazy";i.decoding="async";i.onerror=function(){i.remove();};return i;}
+function photoImg(r,cls){var src=null;if(r.photo_data&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo_data))src=r.photo_data;else if(r.photo&&/^assets\/share\/[A-Za-z0-9-]+\.svg$/.test(r.photo))src=(typeof PREFIX!=="undefined"?PREFIX:"")+r.photo;if(!src)src=(typeof PREFIX!=="undefined"?PREFIX:"")+"assets/ald-default-news.svg";var i=document.createElement("img");i.className=cls||"";i.src=src;i.alt=r.title||"Reader photo";i.loading="lazy";i.decoding="async";i.onerror=function(){i.remove();};return i;}
 /* GitHub primary store (Tanvir 2026-12-23): approved story+photo live
    on GitHub (news/latest.json + archive/YYYY-MM.json + assets/share);
    Supabase keeps a light stub. Fill missing story/photo from GitHub. */
