@@ -343,6 +343,7 @@ function load(isRestore){
       $('tab-messages').hidden=role!=='owner';
       if($('tab-sharelog'))$('tab-sharelog').hidden=role!=='owner';
       if($('tab-security'))$('tab-security').hidden=role!=='owner';
+      if($('tab-maintenance'))$('tab-maintenance').hidden=role!=='owner';
       window.__aldStoriesPending=r.items||[];render(r);loadAdmins();loadVisitors();loadMessages();loadShareLog();loadSecurity();var hf=(location.hash||'').slice(1);if(hf&&document.querySelector('[data-section="'+hf+'"]')&&(role==='owner'||['pending','hold','approved','rejected','allstories','versions'].indexOf(hf)>=0))openFolder(hf);if(window.__aldStoriesRobotBind)window.__aldStoriesRobotBind();}
     else{if(isRestore)clearSession(true);
       $('review-login').hidden=false;$('admin-panel').hidden=true;
