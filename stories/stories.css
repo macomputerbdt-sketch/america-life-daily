@@ -1173,3 +1173,6 @@ html[dir="rtl"] .top .ald-lang-panel{right:0!important;left:auto!important}
   html[dir="rtl"] .top>.ald-theme-btn{left:4px!important}
   html[dir="rtl"] .top>.ald-lang{right:4px!important}
 }
+
+/* 9.91.64 TOP BAR NEWS RED LOCK (Tanvir: logo click home, red Stories button unnecessary, News red like Stories was): News button red, no Stories button in top bar, logo home, other top bar unchanged. Only this unlock; relocked. */
+.top .bar a[data-ald-news="1"]{background:#e8112d!important;color:#fff!important}
