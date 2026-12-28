@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://americalifedaily.online/share/6ca1d6aa-5882-4258-b535-c2371149e30a.html</loc>
+    <news:news>
+    <news:publication>
+    <news:name>America Life Daily</news:name>
+    <news:language>en</news:language>
+    </news:publication>
+    <news:publication_date>2026-12-28T21:40:36.507385+00:00</news:publication_date>
+    <news:title>Bedingham's 182 Puts South Africa 385 Ahead of England</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://americalifedaily.online/share/c090ac30-b0ef-4700-8c3b-ddeb7196a4e8.html</loc>
     <news:news>
     <news:publication>
@@ -889,17 +900,6 @@
     </news:publication>
     <news:publication_date>2026-12-26T22:17:15.765982+00:00</news:publication_date>
     <news:title>Has Australia's social media ban actually worked?: What We Know So Far</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://americalifedaily.online/share/c4d33756-9d3f-44da-8f44-a0f9b0241822.html</loc>
-    <news:news>
-    <news:publication>
-    <news:name>America Life Daily</news:name>
-    <news:language>en</news:language>
-    </news:publication>
-    <news:publication_date>2026-12-26T21:47:30.221308+00:00</news:publication_date>
-    <news:title>North Korea's Kim launches ski resort in tourism drive</news:title>
     </news:news>
   </url>
 </urlset>
