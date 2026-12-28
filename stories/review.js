@@ -309,7 +309,24 @@ function loadMessages(){
       c.appendChild(el('label','✍️ Reply subject'));c.appendChild(rSubject);
       c.appendChild(el('label','💬 Reply message'));c.appendChild(rText);
       var note=el('p',null,'visitor-note');note.setAttribute('role','status');
+      if(m.status==='replied')c.appendChild(el('p','✅ Replied'+(m.replied_at?' · '+new Date(m.replied_at).toLocaleString():''),'visitor-note'));
       var act=el('div',null,'review-actions');
+      /* 9.91.58 LOCKED reply like newspaper: site-email (Resend 100/day,
+         separate Stories function, recipient from DB) + Gmail mailto. */
+      var send=el('button','📧 Send reply from site email','btn-approve');send.type='button';
+      send.style.cssText='padding:9px 16px;border-radius:999px;font-weight:800';
+      send.addEventListener('click',function(){
+        var msg=rText.value.trim();
+        if(!msg){note.textContent='✍️ Write your reply message first — nothing was sent.';rText.focus();return;}
+        send.disabled=true;send.textContent='⏳ Sending…';
+        fetch(CFG.url+'/functions/v1/ald-stories-reply-message',{method:'POST',
+          headers:{'apikey':CFG.publishableKey,'Authorization':'Bearer '+CFG.publishableKey,'Content-Type':'application/json'},
+          body:JSON.stringify({password:pw,message_id:m.id,subject:rSubject.value.trim(),message:msg})})
+        .then(function(r){return r.text().then(function(txt){var j=null;try{j=txt?JSON.parse(txt):null;}catch(e){}
+          if(r.ok&&j&&j.ok){note.textContent='✅ Reply sent to their Gmail from site email.';setTimeout(loadMessages,1200);}
+          else{note.textContent='⏳ '+((j&&(j.error||j.message))||'Site-email reply is being activated — nothing was sent.')+' Use ✉️ Reply in Gmail below.';send.disabled=false;send.textContent='📧 Send reply from site email';}});})
+        .catch(function(){note.textContent='⏳ Site-email reply is being activated — nothing was sent. Use ✉️ Reply in Gmail below.';send.disabled=false;send.textContent='📧 Send reply from site email';});
+      });
       var rep=el('button','✉️ Reply in Gmail','btn-approve');rep.type='button';
       rep.style.cssText='padding:9px 16px;border-radius:999px;font-weight:800';
       rep.addEventListener('click',function(){
@@ -326,7 +343,7 @@ function loadMessages(){
         if(confirm('Delete this message permanently?'))
           rpc('ald_stories_contact_delete',{p_password:pw,p_id:m.id})
             .then(loadMessages).catch(function(e){alert(e.message||'Failed');});});
-      act.append(rep,mailto,del);c.appendChild(act);c.appendChild(note);box.appendChild(c);});
+      act.append(send,rep,mailto,del);c.appendChild(act);c.appendChild(note);box.appendChild(c);});
   }).catch(function(e){
     $('count-messages').textContent='!';
     $('messages-msg').textContent='Messages setup pending: run stories-contact-setup.sql in the separate Stories Supabase. ('+((e&&e.message)||'error')+')';});
