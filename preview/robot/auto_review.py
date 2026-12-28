@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ALD STAFF - America Life Daily review + news finder robot (Version 41.5 preview).
+"""ALD STAFF - America Life Daily review + news finder robot (Version 9.9.69 full automation).
 
 Name: ALD STAFF. Every decision it makes is recorded in Admin as
 decided_by = "ALD STAFF" (Review by ALD STAFF), never as Muse review.
@@ -1943,6 +1943,20 @@ def finder_category(item):
             best, score = cat, hit
     return best if score >= 2 else "World"
 
+def corroborators_relaxed(item, all_items):
+    """9.9.69 full automation: below daily minimum, a second trusted
+    feed sharing a named entity + 2 topic words still confirms the
+    core event (sensitive/duplicate/photo checks unchanged)."""
+    mine_e, mine_w = entities(item["title"]), set(_topic_words(item, 10))
+    out = []
+    for other in all_items:
+        if other["source_name"] == item["source_name"] or other["link"] == item["link"]:
+            continue
+        if (mine_e & entities(other["title"])) and len(mine_w & set(_topic_words(other, 10))) >= 2:
+            if other["source_name"] not in [o["source_name"] for o in out]:
+                out.append(other)
+    return out
+
 def corroborators(item, all_items):
     """Other trusted feeds carrying the same core event (entities+topic)."""
     mine_e, mine_w = entities(item["title"]), set(_topic_words(item, 10))
@@ -2622,6 +2636,8 @@ def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
             _skip("same_event_this_run")
             continue  # same core event already brought this run
         others = corroborators(item, all_items)
+        if not others and staff_today + submitted < FINDER_DAILY_MIN:
+            others = corroborators_relaxed(item, all_items)
         if not others:
             _skip("no_second_trusted_source")
             continue
@@ -3005,7 +3021,12 @@ def main():
     held_ids = set()
     hold_rechecked=[False]
     watches_done=[False]
-    session_known=list(known_rows or [])  # 9.9.18: remember finder
+    session_known=list(known_rows or [])
+    try:  # 9.9.69: approved too, so daily-minimum count is true
+        session_known += rpc("ald_approved_light", {"p_limit": 50}) or []
+    except Exception:
+        pass
+    # 9.9.18: remember finder
     # submissions across the long loop so the same event is never
     # brought twice while GitHub schedule gaps are covered.
     # GitHub cron minimum is 5 minutes; loop inside the job every minute.
