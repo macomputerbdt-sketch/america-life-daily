@@ -279,3 +279,13 @@ window.addEventListener('storage',function(e){
   });
   setTimeout(start,2500);
 }catch(e){}})();
+
+/* 9.91.53 LOCKED Ads loader (only Ads unlock): load separate Stories
+   Ads module on every Stories page; module guards duplicates. */
+(function(){try{
+ if(!/^\/stories\//.test(location.pathname))return;
+ if(document.querySelector('script[src*="ald-stories-ads.js"]'))return;
+ var s=document.createElement('script');
+ s.src='/stories/ald-stories-ads.js?v=9.91.53';s.defer=true;
+ document.head.appendChild(s);
+}catch(e){}})();

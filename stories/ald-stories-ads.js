@@ -1,0 +1,219 @@
+/* Stories Version 9.91.53 LOCKED Ads (Tanvir): separate Stories Admin
+   Ads folder owner-only — photo (light, EXIF stripped) + https link,
+   Best photo size 1200x628, Advertisement label, On/Off/Edit/Delete.
+   Reader: labelled ad below content on all Stories reader pages,
+   demo Advertise With Us default, Admin ad overrides, photo click
+   opens link new tab rel="sponsored noopener", never popup/cover.
+   Stories Supabase only, newspaper untouched. Unlock only Ads. */
+(function(){
+"use strict";
+if(window.__aldStoriesAds)return;window.__aldStoriesAds=1;
+var KEY="sb_publishable_fEwdcLPdWTKhmoMWJ2HU5Q_s-UIvcWJ";
+var BASE="https://fvwruafwbvocowxyyjqw.supabase.co/rest/v1/rpc/";
+function rpc(name,body){
+ return fetch(BASE+name,{method:"POST",headers:{"apikey":KEY,
+  "Authorization":"Bearer "+KEY,"Content-Type":"application/json"},
+  body:JSON.stringify(body||{})}).then(function(r){
+  return r.text().then(function(t){var d=null;
+   try{d=t?JSON.parse(t):null;}catch(e){}
+   if(!r.ok)throw new Error((d&&(d.message||d.hint))||("HTTP "+r.status));
+   return d;});});
+}
+function el(tag,text){var e=document.createElement(tag);
+ if(text!=null)e.textContent=text;return e;}
+function validLink(u){return /^https:\/\/[^\s]+$/i.test(u||"");}
+function validPhoto(d){return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d||"");}
+
+/* ---------- Reader ---------- */
+var DEMO_AD={label:"Advertisement",
+ link_url:"https://americalifedaily.online/advertise.html",
+ photo_data:"/stories/ald-stories-demo-ad.svg",enabled:true};
+var chosen=null;
+function adBox(ad){
+ var box=el("div");box.className="ald-stories-ad notranslate";
+ box.setAttribute("translate","no");
+ box.style.cssText="margin:22px auto;max-width:640px;text-align:center";
+ var lab=el("div",ad.label||"Advertisement");
+ lab.style.cssText="font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.65;margin-bottom:6px;font-weight:700";
+ var a=el("a");a.href=ad.link_url;a.target="_blank";
+ a.rel="sponsored noopener noreferrer";
+ a.setAttribute("aria-label",ad.label||"Advertisement");
+ var img=el("img");img.src=ad.photo_data;img.alt=ad.label||"Advertisement";
+ img.loading="lazy";img.decoding="async";img.width=1200;img.height=628;
+ img.style.cssText="width:100%;max-width:640px;aspect-ratio:1200/628;object-fit:cover;border-radius:14px;display:block;margin:0 auto";
+ a.appendChild(img);box.appendChild(lab);box.appendChild(a);
+ return box;
+}
+function fillSlots(){
+ if(!chosen)return;
+ document.querySelectorAll(".ald-ad-slot,.ad-slot").forEach(function(s){
+  if(s.dataset.aldStoriesAd==="1")return;
+  s.dataset.aldStoriesAd="1";s.removeAttribute("style");
+  s.style.cssText="border:0;background:none;opacity:1;padding:0;margin:0 auto";
+  s.textContent="";s.appendChild(adBox(chosen));});
+ if(!document.querySelector(".ald-ad-slot,.ad-slot,#ald-stories-ad-slot")){
+  var main=document.querySelector("main");
+  if(main){var slot=el("div");slot.id="ald-stories-ad-slot";
+   slot.appendChild(adBox(chosen));main.appendChild(slot);}}
+}
+function reader(){
+ rpc("ald_stories_ads_public",{}).then(function(ads){
+  chosen=(ads||[]).find(function(x){return x&&x.enabled!==false&&
+   validLink(x.link_url)&&validPhoto(x.photo_data);})||DEMO_AD;
+  fillSlots();
+ }).catch(function(){chosen=DEMO_AD;fillSlots();});
+ /* reader dialog ad-slot is created when a story opens */
+ setInterval(fillSlots,800);
+}
+
+/* ---------- Admin (Stories review.html) ---------- */
+function compress(img){
+ var scale=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight));
+ var w=Math.max(1,Math.round(img.naturalWidth*scale));
+ var h=Math.max(1,Math.round(img.naturalHeight*scale));
+ var c=document.createElement("canvas");c.width=w;c.height=h;
+ var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);
+ x.drawImage(img,0,0,w,h); /* canvas re-encode strips EXIF/GPS */
+ var qs=[0.72,0.62,0.52,0.44,0.38,0.32],out="";
+ for(var i=0;i<qs.length;i++){out=c.toDataURL("image/jpeg",qs[i]);
+  if(out.length<=120000)break;}
+ return out;
+}
+function storedPw(){
+ try{var s=sessionStorage.getItem("ald-admin-session-pw");if(s)return s;
+  var j=JSON.parse(localStorage.getItem("ald-stories-admin-session-v1")||"null");
+  return (j&&j.pw)||"";}catch(e){return "";}
+}
+function admin(){
+ var panel=document.getElementById("admin-panel");
+ var tabs=document.getElementById("folder-tabs");
+ if(!panel||!tabs||document.getElementById("tab-stories-ads"))return false;
+ var tab=el("button","📣 Ads");tab.type="button";tab.id="tab-stories-ads";
+ tab.className="admin-tab";tab.setAttribute("data-folder","ads");
+ tab.style.cssText="background:linear-gradient(135deg,#0a7d2c,#16a34a);color:#fff;border-color:#0a7d2c";
+ tabs.appendChild(tab);
+ var sec=el("section");sec.className="admin-section";
+ sec.setAttribute("data-section","ads");sec.hidden=true;
+ var back=el("button","← All Admin Folders");back.type="button";
+ back.className="back-folders";sec.appendChild(back);
+ sec.appendChild(el("h2","📣 Ads / বিজ্ঞাপন (Owner only)"));
+ sec.appendChild(el("p","ছবি + link দিন। Reader ছবিতে click করলে link নতুন tab-এ খুলবে। Label: Advertisement."));
+ var dir=el("p","📐 Best photo size 1200×628 (সবচেয়ে ভালো ছবির size)। এই size-এর ছবি দিলে সব page-এ সুন্দর দেখাবে। Ad সব Stories reader page-এ content-এর নিচে যাবে।");
+ dir.style.cssText="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:12px;padding:12px;font-weight:700;line-height:1.6;color:#14213d";
+ sec.appendChild(dir);
+ var owner=document.createElement("input");
+ owner.type="password";owner.placeholder="Owner password";
+ owner.autocomplete="current-password";owner.value=storedPw();
+ var file=document.createElement("input");
+ file.type="file";file.accept="image/jpeg,image/png,image/webp";
+ var link=document.createElement("input");
+ link.type="url";link.placeholder="https://example.com/offer";
+ var label=document.createElement("input");
+ label.type="text";label.value="Advertisement";label.maxLength=60;
+ var onWrap=el("label");var on=document.createElement("input");
+ on.type="checkbox";on.checked=true;on.style.cssText="width:22px;height:22px";
+ onWrap.appendChild(on);
+ onWrap.appendChild(document.createTextNode(" ✅ On / চালু রাখুন"));
+ onWrap.style.cssText="display:flex;align-items:center;gap:10px;font-weight:800;min-height:48px";
+ var preview=el("img");preview.alt="Ad preview";
+ preview.style.cssText="display:none;width:100%;aspect-ratio:1200/628;object-fit:cover;border-radius:14px;margin:10px 0";
+ [owner,file,link,label].forEach(function(i){
+  i.style.cssText="width:100%;min-height:50px;font-size:16px;padding:10px;margin:6px 0;box-sizing:border-box;border-radius:12px;border:1.5px solid #94a3b8";});
+ sec.appendChild(el("label","🔒 Owner password"));sec.appendChild(owner);
+ sec.appendChild(el("label","📱 Ad photo / ছবি"));sec.appendChild(file);
+ sec.appendChild(preview);
+ sec.appendChild(el("label","🔗 Link (https)"));sec.appendChild(link);
+ sec.appendChild(el("label","🏷️ Label"));sec.appendChild(label);
+ sec.appendChild(onWrap);
+ var msg=el("p","");sec.appendChild(msg);
+ var save=el("button","💾 Save Ad / Ad Save করুন");save.type="button";
+ save.style.cssText="width:100%;min-height:54px;border:0;border-radius:999px;background:#0a7d2c;color:#fff;font-weight:900;font-size:17px;cursor:pointer";
+ sec.appendChild(save);
+ var list=el("div");list.style.cssText="margin-top:18px";sec.appendChild(list);
+ panel.appendChild(sec);
+ var photoData="",editId=null;
+ function ownerPw(){return owner.value||storedPw();}
+ file.addEventListener("change",function(){
+  var f=file.files&&file.files[0];if(!f)return;
+  var img=new Image();
+  img.onload=function(){try{photoData=compress(img);
+    preview.src=photoData;preview.style.display="block";
+    msg.textContent="✅ Preview ready. Link দিয়ে Save করুন।";}
+   catch(e){msg.textContent="❌ Photo could not be read.";}
+   URL.revokeObjectURL(img.src);};
+  img.src=URL.createObjectURL(f);
+ });
+ function render(ads){
+  list.textContent="";
+  (ads||[]).forEach(function(ad){
+   var card=el("div");
+   card.style.cssText="border:1.5px solid #c6d2e6;border-radius:14px;padding:12px;margin:10px 0";
+   if(validPhoto(ad.photo_data)){var im=el("img");im.src=ad.photo_data;
+    im.alt=ad.label||"Advertisement";
+    im.style.cssText="width:100%;aspect-ratio:1200/628;object-fit:cover;border-radius:10px";
+    card.appendChild(im);}
+   card.appendChild(el("p",(ad.enabled?"✅ On":"⏸️ Off")+" · "+(ad.label||"Advertisement")));
+   card.appendChild(el("p",ad.link_url||""));
+   var row=el("div");row.style.cssText="display:flex;gap:8px;flex-wrap:wrap";
+   var ed=el("button","✏️ Edit");ed.type="button";
+   var tog=el("button",ad.enabled?"⏸️ Off করুন":"✅ On করুন");tog.type="button";
+   var del=el("button","🗑 Delete");del.type="button";
+   [ed,tog,del].forEach(function(b){
+    b.style.cssText="min-height:48px;padding:10px 16px;border-radius:999px;border:0;font-weight:800;cursor:pointer";});
+   del.style.background="#fee2e2";del.style.color="#b91c1c";
+   ed.addEventListener("click",function(){
+    editId=ad.id;photoData=ad.photo_data||"";
+    preview.src=photoData;preview.style.display=photoData?"block":"none";
+    link.value=ad.link_url||"";label.value=ad.label||"Advertisement";
+    on.checked=!!ad.enabled;
+    msg.textContent="✏️ Edit হচ্ছে — বদলে Save করুন।";
+    sec.scrollIntoView({behavior:"smooth"});});
+   tog.addEventListener("click",function(){
+    rpc("ald_stories_admin_ads_save",{p_password:ownerPw(),p_id:ad.id,
+     p_photo_data:ad.photo_data,p_link_url:ad.link_url,
+     p_label:ad.label||"Advertisement",p_enabled:!ad.enabled})
+    .then(load).catch(function(e){msg.textContent="❌ "+e.message;});});
+   del.addEventListener("click",function(){
+    if(!confirm("এই ad delete করবেন?"))return;
+    rpc("ald_stories_admin_ads_delete",{p_password:ownerPw(),p_id:ad.id})
+    .then(load).catch(function(e){msg.textContent="❌ "+e.message;});});
+   row.appendChild(ed);row.appendChild(tog);row.appendChild(del);
+   card.appendChild(row);list.appendChild(card);
+  });
+  if(!(ads||[]).length)list.appendChild(el("p","এখনো Admin ad নেই — reader-এ demo Advertise With Us ad দেখাচ্ছে। উপরে ছবি+link Save করলে demo বদলে আপনার ad যাবে।"));
+ }
+ function load(){
+  if(!ownerPw()){msg.textContent="🔒 Owner password দিয়ে Save/List দেখুন।";return;}
+  rpc("ald_stories_admin_ads_list",{p_password:ownerPw()})
+   .then(render).catch(function(e){
+    msg.textContent="❌ "+e.message+" (Stories Ads SQL run বাকি থাকলে এমন হবে)";});
+ }
+ save.addEventListener("click",function(){
+  if(!ownerPw()){msg.textContent="❌ Owner password দিন।";return;}
+  if(!photoData){msg.textContent="❌ আগে ad ছবি বেছে নিন।";return;}
+  if(!validLink(link.value.trim())){
+   msg.textContent="❌ সঠিক https link দিন।";return;}
+  save.disabled=true;msg.textContent="⏳ Saving…";
+  rpc("ald_stories_admin_ads_save",{p_password:ownerPw(),p_id:editId,
+   p_photo_data:photoData,p_link_url:link.value.trim(),
+   p_label:label.value.trim()||"Advertisement",p_enabled:on.checked})
+  .then(function(){editId=null;
+   msg.textContent="✅ Ad saved! Reader-এ দেখাবে (On থাকলে)।";load();})
+  .catch(function(e){msg.textContent="❌ "+e.message;})
+  .then(function(){save.disabled=false;});
+ });
+ tab.addEventListener("click",function(){
+  document.querySelectorAll(".admin-section").forEach(function(x){
+   x.hidden=x!==sec;});
+  tabs.hidden=true;window.scrollTo(0,0);
+  if(!owner.value)owner.value=storedPw();
+  load();});
+ back.addEventListener("click",function(){
+  sec.hidden=true;tabs.hidden=false;window.scrollTo(0,0);});
+ return true;
+}
+if(/\/stories\/review\.html/.test(location.pathname)){
+ if(!admin()){var n=0,t=setInterval(function(){n++;
+  if(admin()||n>40)clearInterval(t);},400);}
+}else if(/^\/stories\//.test(location.pathname))reader();
+})();
