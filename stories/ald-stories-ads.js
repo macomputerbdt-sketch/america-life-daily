@@ -1,4 +1,4 @@
-/* Stories Version 9.91.53 LOCKED Ads (Tanvir): separate Stories Admin
+/* Stories Version 9.91.55 LOCKED Ads SMALL BANNER (Tanvir screenshot huge cropped poster: ONE small banner per page below story/share, whole visible never cropped, width 100%, height 120px max mobile, object-fit contain, same locked size everywhere incl Admin preview; never big poster again) (Tanvir): separate Stories Admin
    Ads folder owner-only — photo (light, EXIF stripped) + https link,
    Best photo size 1200x628, Advertisement label, On/Off/Edit/Delete.
    Reader: labelled ad below content on all Stories reader pages,
@@ -32,24 +32,27 @@ var chosen=null;
 function adBox(ad){
  var box=el("div");box.className="ald-stories-ad notranslate";
  box.setAttribute("translate","no");
- box.style.cssText="margin:22px auto;max-width:640px;text-align:center";
+ box.style.cssText="margin:14px auto!important;width:100%!important;max-width:640px!important;text-align:center!important;overflow:hidden!important";
  var lab=el("div",ad.label||"Advertisement");
  lab.style.cssText="font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.65;margin-bottom:6px;font-weight:700";
- var a=el("a");a.href=ad.link_url;a.target="_blank";
+ var a=el("a");a.href=ad.link_url;a.target="_blank";a.style.cssText="display:block!important;width:100%!important;height:120px!important;max-height:120px!important;overflow:hidden!important;border-radius:12px!important;background:linear-gradient(135deg,#14213d,#0a7d2c)!important";
  a.rel="sponsored noopener noreferrer";
  a.setAttribute("aria-label",ad.label||"Advertisement");
  var img=el("img");img.src=ad.photo_data;img.alt=ad.label||"Advertisement";
  img.loading="lazy";img.decoding="async";img.width=1200;img.height=628;
- img.style.cssText="width:100%;max-width:640px;aspect-ratio:1200/628;object-fit:cover;border-radius:14px;display:block;margin:0 auto";
+ img.style.cssText="width:100%!important;height:120px!important;max-width:100%!important;max-height:120px!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;border-radius:12px!important;display:block!important;margin:0 auto!important";
  a.appendChild(img);box.appendChild(lab);box.appendChild(a);
  return box;
 }
 function fillSlots(){
  if(!chosen)return;
- document.querySelectorAll(".ald-ad-slot,.ad-slot").forEach(function(s){
-  if(s.dataset.aldStoriesAd==="1")return;
+ var slots=[].slice.call(document.querySelectorAll(".ald-ad-slot,.ad-slot"));
+ var target=slots.filter(function(s){var d=s.closest("dialog");return (d&&d.open)||s.closest("#r-body,.storypage");})[0]||slots.filter(function(s){return !s.closest("dialog");})[0]||slots[0];
+ slots.forEach(function(s){
+  if(s!==target){s.style.display="none";return;}
+  s.style.display="";if(s.dataset.aldStoriesAd==="1")return;
   s.dataset.aldStoriesAd="1";s.removeAttribute("style");
-  s.style.cssText="border:0;background:none;opacity:1;padding:0;margin:0 auto";
+  s.style.cssText="border:0!important;background:none!important;opacity:1!important;padding:0!important;margin:0 auto!important;width:100%!important;max-width:640px!important;overflow:hidden!important";
   s.textContent="";s.appendChild(adBox(chosen));});
  if(!document.querySelector(".ald-ad-slot,.ad-slot,#ald-stories-ad-slot")){
   var main=document.querySelector("main");
@@ -116,7 +119,7 @@ function admin(){
  onWrap.appendChild(document.createTextNode(" ✅ On / চালু রাখুন"));
  onWrap.style.cssText="display:flex;align-items:center;gap:10px;font-weight:800;min-height:48px";
  var preview=el("img");preview.alt="Ad preview";
- preview.style.cssText="display:none;width:100%;aspect-ratio:1200/628;object-fit:cover;border-radius:14px;margin:10px 0";
+ preview.style.cssText="display:none;width:100%;height:120px;max-height:120px;object-fit:contain;border-radius:12px;margin:10px 0;background:#14213d";
  [owner,file,link,label].forEach(function(i){
   i.style.cssText="width:100%;min-height:50px;font-size:16px;padding:10px;margin:6px 0;box-sizing:border-box;border-radius:12px;border:1.5px solid #94a3b8";});
  sec.appendChild(el("label","🔒 Owner password"));sec.appendChild(owner);
@@ -150,7 +153,7 @@ function admin(){
    card.style.cssText="border:1.5px solid #c6d2e6;border-radius:14px;padding:12px;margin:10px 0";
    if(validPhoto(ad.photo_data)){var im=el("img");im.src=ad.photo_data;
     im.alt=ad.label||"Advertisement";
-    im.style.cssText="width:100%;aspect-ratio:1200/628;object-fit:cover;border-radius:10px";
+    im.style.cssText="width:100%;height:120px;max-height:120px;object-fit:contain;border-radius:10px;background:#14213d";
     card.appendChild(im);}
    card.appendChild(el("p",(ad.enabled?"✅ On":"⏸️ Off")+" · "+(ad.label||"Advertisement")));
    card.appendChild(el("p",ad.link_url||""));

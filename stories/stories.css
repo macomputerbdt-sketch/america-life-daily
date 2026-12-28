@@ -1133,3 +1133,11 @@ header.top{width:100%!important;max-width:none!important;margin-left:0!important
 #continue-reading .mini-card .ph img,#bookshelf .mini-card .ph img,
 .related .ph-thumb img,.small-row .ph img,.ic-row img,.sidebar .side-row img{
   object-position:center 18%!important}
+
+/* 9.91.55 SMALL AD BANNER LOCK (Tanvir: একদম ছোট banner, বড় poster
+   আর না, পুরা website সব ad এক মাপ): ONE ad per page below story/share,
+   width 100%, height 120px max, whole banner contain never cropped.
+   Only Ads unlock; relocked. */
+.ald-stories-ad{width:100%!important;max-width:640px!important;margin:14px auto!important;overflow:hidden!important;text-align:center!important}
+.ald-stories-ad a{display:block!important;width:100%!important;height:120px!important;max-height:120px!important;overflow:hidden!important;border-radius:12px!important;background:linear-gradient(135deg,#14213d,#0a7d2c)!important}
+.ald-stories-ad img,.ad-slot .ald-stories-ad img,.ald-ad-slot .ald-stories-ad img{width:100%!important;height:120px!important;max-width:100%!important;max-height:120px!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;display:block!important;margin:0 auto!important;border-radius:12px!important}
