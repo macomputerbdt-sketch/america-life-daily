@@ -1,5 +1,16 @@
 [
  {
+  "id": "790d60ae-4a29-4dbd-8474-1c9a40e2b75c",
+  "title": "Singapore Charges Megaspeed Over Alleged Nvidia Chip Transfers",
+  "category": "world",
+  "story": "Singapore has charged data centre company Megaspeed International in its investigation into the alleged smuggling of advanced Nvidia chips, Al Jazeera reported. Police say the firm conspired with Aperia International to illegally transfer 576 servers containing Nvidia chips, valued at $161.8 million, to IT hardware company Superphi. Megaspeed faces two charges under Singapore's law on corruption, drug trafficking and other serious crimes, which covers confiscation of benefits from criminal conduct. Authorities have now charged five people and seven companies in the wider case. Singapore is the first jurisdiction to bring criminal proceedings against Megaspeed, which is also under investigation in the United States. The companies did not immediately comment. Representative photo: Alex McGregor / Wikimedia Commons (CC BY-SA 2.0).",
+  "name": "Md",
+  "source_url": "https://www.aljazeera.com/economy/2026/12/28/singapore-charges-megaspeed-with-illegally-transferring-nvidia-chips",
+  "created_at": "2026-12-28T07:23:04.390441+00:00",
+  "approved_at": "2026-12-28T07:45:41.749683+00:00",
+  "photo": "assets/share/790d60ae-4a29-4dbd-8474-1c9a40e2b75c.svg"
+ },
+ {
   "id": "38ac264f-44de-4368-9d8a-32c9e3624add",
   "title": "Stocks Slip as U.S. Bill to Limit China's AI Chip Access Moves Forward",
   "category": "money-benefits",
