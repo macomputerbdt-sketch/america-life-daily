@@ -288,7 +288,7 @@ function loadMessages(){
     if(!r||!r.ok){$('messages-msg').textContent=errText(r,'Messages could not load.');
       $('count-messages').textContent='!';return;}
     $('messages-msg').textContent='';
-    $('count-messages').textContent=r.messages.length;
+    $('count-messages').textContent=r.messages.length;window.__aldStoriesMsgCount=r.messages.length;loadSenders();
     if(!r.messages.length)box.appendChild(el('p','🎉 No messages yet.'));
     r.messages.forEach(function(m){
       var c=el('article',null,'review-card');
@@ -354,6 +354,27 @@ function loadMessages(){
     $('messages-msg').textContent='Messages setup pending: run stories-contact-setup.sql in the separate Stories Supabase. ('+((e&&e.message)||'error')+')';});
 }
 
+/* 9.91.60 LOCKED Messages Delete All + sender Gmail store: owner only,
+   confirm first; sender list private Admin-only, survives delete. */
+function loadSenders(){
+  if(role!=='owner'||!$('senders-list'))return;
+  rpc('ald_stories_contact_senders',{p_password:pw}).then(function(r){
+    var box=$('senders-list');box.textContent='';
+    if(!r||!r.ok){box.appendChild(el('p','Sender list setup pending.'));return;}
+    if(!r.senders.length){box.appendChild(el('p','No sender Gmails stored yet.'));return;}
+    r.senders.forEach(function(x){
+      box.appendChild(el('p','📧 '+(x.name||'')+' · '+x.email+' · '+x.message_count+' message(s) · last '+new Date(x.last_at).toLocaleString()));});
+  }).catch(function(){var b=$('senders-list');if(b)b.textContent='Sender list setup pending: run stories-messages-delete-all-setup.sql in Stories Supabase.';});
+}
+if($('messages-delete-all'))$('messages-delete-all').addEventListener('click',function(){
+  if(role!=='owner'){alert('Owner only.');return;}
+  var n=window.__aldStoriesMsgCount||0;
+  if(!confirm('Delete ALL '+n+' messages permanently? Sender Gmails will stay stored in the private Sender Gmails list. This cannot be undone.'))return;
+  rpc('ald_stories_contact_delete_all',{p_password:pw}).then(function(r){
+    if(r&&r.ok){alert('Deleted '+(r.deleted||0)+' messages. Sender Gmails kept.');loadMessages();}
+    else alert(errText(r,'Delete failed.'));
+  }).catch(function(e){alert('Delete All setup pending: run stories-messages-delete-all-setup.sql in the separate Stories Supabase. ('+((e&&e.message)||'error')+')');});
+});
 var shareTotal=0;
 function loadShareLog(){
   if(role!=='owner')return;
