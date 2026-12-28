@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://americalifedaily.online/share/e42bcef3-2fef-4dc6-ae80-c30be6b5cc71.html</loc>
+    <news:news>
+    <news:publication>
+    <news:name>America Life Daily</news:name>
+    <news:language>en</news:language>
+    </news:publication>
+    <news:publication_date>2026-12-28T22:08:34.344986+00:00</news:publication_date>
+    <news:title>Brazil Sees Public Debt Rising to 92.1% of GDP by 2031</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://americalifedaily.online/share/6ca1d6aa-5882-4258-b535-c2371149e30a.html</loc>
     <news:news>
     <news:publication>
@@ -889,17 +900,6 @@
     </news:publication>
     <news:publication_date>2026-12-26T23:13:44.455077+00:00</news:publication_date>
     <news:title>Beirut suspends all flights as protests close roads again following Christmas pause</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://americalifedaily.online/share/469459a3-17f8-4c43-8563-ef8e947ee01d.html</loc>
-    <news:news>
-    <news:publication>
-    <news:name>America Life Daily</news:name>
-    <news:language>en</news:language>
-    </news:publication>
-    <news:publication_date>2026-12-26T22:17:15.765982+00:00</news:publication_date>
-    <news:title>Has Australia's social media ban actually worked?: What We Know So Far</news:title>
     </news:news>
   </url>
 </urlset>
