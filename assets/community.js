@@ -70,12 +70,7 @@ var CATS={"top-headlines":"Top Headlines","money-benefits":"Money & Benefits","j
    whichever post is newest overall sits at the very top. No per-card
    community badge (Tanvir 2026-12-20). No separate community section. */
 var feed=document.getElementById("unified-feed");
-/* Version 9.9.15: home near-duplicate cards (same core story submitted
-   twice under slightly different headlines) showed twice. Keep the
-   newest card only when normalized titles match or share >=85% of
-   title words on the same day; genuine updates (different title/day)
-   stay. Nothing is deleted from the site/history. */
-function aldNormTitle(t){return (t||"").toLowerCase().replace(/[^a-z0-9\u0980-\u09ff ]+/g," ").replace(/\s+/g," ").trim();}
+function aldNormTitle(t){return (t||"").toLowerCase().replace(/[^a-z0-9ঀ-৿ ]+/g," ").replace(/\s+/g," ").trim();}
 function aldNearDup(a,b){
  /* 9.9.30: core-word containment (stopwords out), >=62% of the
     shorter headline and >=4 shared core words = same core story.
@@ -351,9 +346,9 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
  function stampSearch(card,r){card.setAttribute("data-search",((r.title||"")+" "+(r.name||"")+" "+(CATS[r.category]||r.category||"")+" "+(r.story||"").slice(0,800)).toLowerCase());} /* Version 38.9: light stamp */
  var lo=document.getElementById("admin-logout");if(lo)lo.addEventListener("click",function(){pw="";list.textContent="";if(pub)pub.textContent="";if(contacts)contacts.textContent="";if(rej)rej.textContent="";if(search)search.value="";setCount("count-pending",0);setCount("count-published",0);setCount("count-contacts",0);setCount("count-rejected",0);setTab("none");st2.className="form-status";st2.textContent="";showLogged(false);});
  var rf=document.getElementById("admin-refresh");if(rf)rf.addEventListener("click",function(){if(pw){load();loadRejected();}});
- function loadRejected(tries){if(!rej||!pw)return;if(!window.__aldOwnerPw){rej.textContent="🔒 Owner only. Tap the Rejected tab and enter the owner password.";rpc("ald_admin_rejected_count",{p_password:pw},30000).then(function(n){setCount("count-rejected",typeof n==="number"?n:((n&&n.count)||0));}).catch(function(){});return;}rej.textContent="Loading rejected news… please wait";setCount("count-rejected","…");
+ function loadRejected(tries){if(!rej||!pw)return;if(!window.__aldOwnerPw){rej.textContent="🔒 Owner only. Tap the Rejected tab and enter the owner password.";rpc("ald_admin_rejected_count",{p_password:pw},30000).then(function(n){setCount("count-rejected",typeof n==="number"?n:((n&&n.count)||0));}).catch(function(){});return;}if(window.__aldRejBusy)return;window.__aldRejBusy=1;if(!rej.querySelector(".review-card")){rej.textContent="Loading rejected news… please wait";setCount("count-rejected","…");}
   rpc("ald_admin_rejected",{p_password:pw,p_owner_password:window.__aldOwnerPw},60000).then(function(rows){
-   rows=rows||[];rej.textContent="";setCount("count-rejected",rows.length);rpc("ald_admin_rejected_count",{p_password:pw},30000).then(function(n){setCount("count-rejected",typeof n==="number"?n:((n&&n.count)||rows.length));}).catch(function(){});
+   window.__aldRejBusy=0;rows=rows||[];rej.textContent="";setCount("count-rejected",rows.length);rpc("ald_admin_rejected_count",{p_password:pw},30000).then(function(n){setCount("count-rejected",typeof n==="number"?n:((n&&n.count)||rows.length));}).catch(function(){});
    if(!rows.length){rej.appendChild(el("p","admin-empty","No rejected news. All clear!"));retranslate();return;}
    rows.forEach(function(r){var c=el("div","review-card");stampSearch(c,r);
     c.appendChild(el("div","kicker",CATS[r.category]||r.category));
@@ -370,11 +365,11 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
     del.addEventListener("click",function(){
      window.aldDeleteConfirm("Delete this rejected news permanently?",r.title||"Untitled","This cannot be undone.","🗑 Delete").then(function(yes){if(!yes)return;
      del.disabled=ap.disabled=true;del.textContent="Deleting…";
-     rpc("ald_admin_delete_rejected",{p_password:pw,p_owner_password:window.__aldOwnerPw,p_id:r.id}).then(function(){loadRejected();loadContacts();}).catch(function(e){window.aldAlert(e.message);del.disabled=ap.disabled=false;del.textContent="🗑 Delete";});}); });
+     rpc("ald_admin_delete_rejected",{p_password:pw,p_owner_password:window.__aldOwnerPw,p_id:r.id}).then(function(){/* 9.9.57 LOCKED Admin Rejected: remove only this card, no full heavy reload/loading */var n=rej.querySelectorAll(".review-card").length-1;if(c.parentNode)c.parentNode.removeChild(c);setCount("count-rejected",Math.max(0,n));if(n<=0)rej.appendChild(el("p","admin-empty","No rejected news. All clear!"));}).catch(function(e){window.aldAlert(e.message);del.disabled=ap.disabled=false;del.textContent="🗑 Delete";});}); });
     act.appendChild(ap);act.appendChild(del);c.appendChild(act);rej.appendChild(c);});applySearch();retranslate();
-  }).catch(function(e){
-   if((tries||0)<2){rej.textContent="Connection slow — loading rejected news again…";setTimeout(function(){loadRejected((tries||0)+1);},1500);return;}
-   rej.textContent="";if(/wrong owner/i.test(e.message||"")){window.__aldOwnerPw="";rpc("ald_admin_rejected_count",{p_password:pw},30000).then(function(n){setCount("count-rejected",typeof n==="number"?n:((n&&n.count)||0));}).catch(function(){});rej.appendChild(el("p",null,"❌ Wrong owner password. Tap the Rejected tab to try again."));return;}setCount("count-rejected",0);
+  }).catch(function(e){window.__aldRejBusy=0;
+   if((tries||0)<2&&!rej.querySelector(".review-card")){rej.textContent="Connection slow — loading rejected news again…";setTimeout(function(){loadRejected((tries||0)+1);},1500);return;}
+   if(rej.querySelector(".review-card")&&!/wrong owner/i.test(e.message||""))return;rej.textContent="";if(/wrong owner/i.test(e.message||"")){window.__aldOwnerPw="";rpc("ald_admin_rejected_count",{p_password:pw},30000).then(function(n){setCount("count-rejected",typeof n==="number"?n:((n&&n.count)||0));}).catch(function(){});rej.appendChild(el("p",null,"❌ Wrong owner password. Tap the Rejected tab to try again."));return;}setCount("count-rejected",0);
    rej.appendChild(el("p",null,"Rejected news could not load. Check internet and tap Refresh above. ("+e.message+")"));});}
  function aldPublishedAll(){var all=[],seen={};function page(off){return rpc("ald_approved_light_page",{p_limit:50,p_offset:off},15000).then(function(d){d=Array.isArray(d)?d:[];d.forEach(function(r){if(r&&r.id&&!seen[r.id]){seen[r.id]=r;all.push(r);}});return d.length;}).catch(function(){return 0;});}function batch(off){return Promise.all([page(off),page(off+50),page(off+100),page(off+150),page(off+200)]).then(function(n){if(n[4]===50)return batch(off+250);all.sort(function(a,b){return new Date(b.approved_at||b.created_at||0)-new Date(a.approved_at||a.created_at||0);});all.forEach(function(r){if(!r.photo_data&&!r.photo)r.photo="assets/share/"+r.id+".svg";});return all;});}return batch(0);}
  function loadApproved(tries){if(!pub)return;pub.textContent="Loading published posts… please wait";setCount("count-published","…");
@@ -385,7 +380,7 @@ if(login){var pw="";var list=document.getElementById("pending-list");var st2=doc
    pub.textContent="";setCount("count-published",rows.length);aldRememberPhotos(rows);
    if(!rows.length){pub.appendChild(el("p","admin-empty","No published community news yet."));retranslate();return;}
    var frag=document.createDocumentFragment(); /* Version 38.9: one insert */
-   rows.forEach(function(r){var c=el("div","review-card pub-card");stampSearch(c,r);
+   rows.forEach(function(r){var c=el("div","review-card pub-card");stampSearch(c,r);c.setAttribute("data-ald-date",String(Date.parse(r.approved_at||r.created_at||0)||0));
     var pim=photoImg(r,"photo");
     function pubPlaceholder(){var ph=el("div","pub-photo-placeholder");var bl=el("div","ald-blocks");["A","L","D"].forEach(function(x){bl.appendChild(el("span",null,x));});ph.appendChild(bl);ph.appendChild(el("div",null,"📰 America Life Daily"));return ph;}
     if(pim){pim.onerror=function(){var ph=pubPlaceholder();if(pim.parentNode)pim.parentNode.replaceChild(ph,pim);};c.appendChild(pim);}else c.appendChild(pubPlaceholder());

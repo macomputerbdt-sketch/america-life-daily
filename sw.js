@@ -10,7 +10,7 @@ var DATA = 'ald-data-v1'; // latest news list: survives updates
 var IMAGES = 'ald-images-v1'; // latest news photos: survives updates
 var MAX_NEWS = 30; // light: ~30 photos x ~60KB, phone never fills
 var SHELL = ['/', '/offline.html', '/manifest.webmanifest',
-  '/assets/style.css', '/assets/style.css?v=20261224-scroll37', '/assets/ald-translate.js?v=40.4', '/assets/ald-translate-lang.js?v=40.4', '/assets/ald-translate-community.js?v=40.4', '/assets/community.js?v=9930', '/assets/lang.js?v=9930', '/favicon.svg', '/assets/ald-logo.svg',
+  '/assets/style.css', '/assets/style.css?v=20261224-scroll37', '/assets/ald-translate.js?v=40.4', '/assets/ald-translate-lang.js?v=40.4', '/assets/ald-translate-community.js?v=40.4', '/assets/community.js?v=9957', '/assets/lang.js?v=9930', '/favicon.svg', '/assets/ald-logo.svg',
   '/assets/icon-192.svg', '/assets/icon-512.svg',
   '/categories/money-benefits.html', '/categories/jobs-immigration.html',
   '/categories/weather-health.html', '/categories/consumer-alerts.html',
