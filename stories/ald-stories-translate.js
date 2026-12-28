@@ -516,6 +516,7 @@ function preload(){
      auto-translate Stories before the visitor chooses. The service
      loads on the first non-English selection (or on return visits with
      a saved Stories language). English visitors load nothing. */
+  fastPreconnect();
   if(current!=='en')ensureGT().catch(function(){});
 }
 
@@ -554,6 +555,7 @@ function selectLang(code){
   if(code==='en'){restoreEnglish();return;}
   setStatus('');
   setCookie('/en/'+code,'/stories/');
+  fastStart();
   ensureGT().then(function(){
     applyToGT(code);
     scheduleScope(code);
@@ -564,6 +566,7 @@ function selectLang(code){
 }
 
 function restoreEnglish(){
+  fastRestore();
   clearStoriesCookie();
   var sel=gtSelect();
   var translated=/translated-(ltr|rtl)/.test(document.documentElement.className);
@@ -582,12 +585,219 @@ function restoreEnglish(){
   }
 }
 
+/* ---------- FAST TRANSLATE ENGINE (9.91.66, Tanvir language order) ----------
+   Newspaper method copied to Stories separate module: Google widget alone
+   was slow/not appearing; now story titles/summaries/full body translate
+   via clients5 first (gtx fallback), front/reader first top-down, rest
+   3-parallel batches, localStorage cache (Stories-own key, data separate),
+   auto-retry x3, long paragraphs chunked, text never blank long (card
+   hide max 1.5s failsafe, reader body never hidden). GT widget still
+   handles the rest of the UI; engine nodes are notranslate for GT.
+   LOCKED again after this fix: change only on Tanvir language order. */
+var FAST_SEL='.feature h2,.feature>p,.card h2,.card>p,.small-row h2,.small-row p,'+
+ '.mini-card h3,.mini-card>p,.ic-row b,.side-row b,.reltext b,.next-big b,'+
+ '#r-title,#r-body>p,#r-body figcaption,main h1,.stay-title,.ic-sub';
+var fastQueue={},fastOrder=[],fastFlushT=null,fastSeq=0,fastObs=null;
+function fastHash(x){var h=5381;for(var i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return h.toString(36);}
+function fastCacheKey(lang,orig){return 'ald-stories-tr1-'+lang+'-'+fastHash(orig)+'-'+orig.length;}
+function fastCached(lang,orig){try{var v=localStorage.getItem(fastCacheKey(lang,orig));if(v&&v!==orig)return v;}catch(e){}return null;}
+function fastPreconnect(){
+ ['https://clients5.google.com','https://translate.googleapis.com','https://translate.google.com'].forEach(function(h){
+  if(document.querySelector('link[rel="preconnect"][href="'+h+'"]'))return;
+  var l=document.createElement('link');l.rel='preconnect';l.href=h;document.head.appendChild(l);});
+}
+function fastStyle(){
+ if(document.getElementById('ald-stories-fast-tr-style'))return;
+ var st=document.createElement('style');st.id='ald-stories-fast-tr-style';
+ st.textContent='.ald-str-wait{visibility:hidden;animation:aldStrReveal 0s linear 1.5s forwards}'+
+  '@keyframes aldStrReveal{to{visibility:visible}}'+
+  '.ald-str-done{visibility:visible!important;animation:none!important}';
+ (document.head||document.documentElement).appendChild(st);
+}
+function fastReveal(node,text){
+ if(text)node.textContent=text;
+ node.classList.remove('ald-str-wait');node.classList.add('ald-str-done');}
+function fastPri(node){
+ if(node.closest&&node.closest('#reader,.feature'))return 0;
+ var card=node.closest?node.closest('#grid .card,#grid .small-row'):null;
+ if(card&&card.parentElement){
+  var idx=Array.prototype.indexOf.call(card.parentElement.children,card);
+  if(idx>=0&&idx<4)return 0;}
+ return 1;
+}
+function fastJob(node){
+ if(current==='en'||!node||node.nodeType!==1)return;
+ if(node.closest&&node.closest('.ald-lang-panel,#submit,.ad-slot,header,footer'))return;
+ if(node.querySelector&&node.querySelector('a,button,img'))return;
+ var orig=node.getAttribute('data-ald-str-orig');
+ if(!orig){
+  orig=(node.textContent||'').replace(/\s+/g,' ').trim();
+  if(!orig||!/[A-Za-z]{3}/.test(orig))return;
+  node.setAttribute('data-ald-str-orig',orig);
+ }
+ var lang=current;
+ if(node.getAttribute('data-ald-str-lang')===lang&&node.classList.contains('ald-str-done')){
+  var failedAt=+node.getAttribute('data-ald-str-failed')||0;
+  if(!failedAt||Date.now()-failedAt<10000)return;
+  node.removeAttribute('data-ald-str-failed');
+ }
+ node.setAttribute('data-ald-str-lang',lang);
+ node.classList.add('notranslate');node.setAttribute('translate','no');
+ var c=fastCached(lang,orig);
+ if(c){fastReveal(node,c);return;}
+ node.classList.remove('ald-str-done');
+ var pri=fastPri(node);
+ if(!(node.closest&&node.closest('#reader'))&&node.tagName!=='H1')
+  node.classList.add('ald-str-wait');
+ (function(n,o){setTimeout(function(){
+  if(n.isConnected&&!n.classList.contains('ald-str-done'))fastReveal(n,o);
+ },1800);})(node,orig);
+ var key=lang+'|'+orig;
+ if(!fastQueue[key]){fastQueue[key]={lang:lang,orig:orig,nodes:[],pri:pri,seq:fastSeq++};fastOrder.push(key);}
+ if(pri<fastQueue[key].pri)fastQueue[key].pri=pri;
+ if(fastQueue[key].nodes.indexOf(node)<0)fastQueue[key].nodes.push(node);
+ if(!fastFlushT)fastFlushT=setTimeout(fastFlush,0);
+}
+function fastScan(root){
+ if(current==='en')return;
+ root=root||document.body;
+ if(!root||root.nodeType!==1)return;
+ if(root.matches&&root.matches(FAST_SEL))fastJob(root);
+ if(root.querySelectorAll)root.querySelectorAll(FAST_SEL).forEach(fastJob);
+}
+function fastApply(item,parts,pri,retry){
+ /* item: array of queue keys in one batch */
+ if(item.length>1&&parts.length!==item.length){
+  return Promise.all(item.map(function(k,i){
+   return new Promise(function(res){setTimeout(function(){fastFetchBatch([k],pri,retry).then(res,res);},i*350);});}));}
+ var failed=[];
+ item.forEach(function(k,i){
+  var q=fastQueue[k];if(!q)return;
+  var t=(parts[i]||'').trim();
+  if(!t||t===q.orig){failed.push(k);return;}
+  try{localStorage.setItem(fastCacheKey(q.lang,q.orig),t);}catch(e){}
+  q.nodes.forEach(function(n){if(n.isConnected&&n.getAttribute('data-ald-str-lang')===q.lang)fastReveal(n,t);});
+  delete fastQueue[k];
+ });
+ if(failed.length){
+  if(retry<3)return new Promise(function(res){
+   setTimeout(function(){fastFetchBatch(failed,pri,retry+1).then(res,res);},
+    pri===0?800*(retry+1):3000*(retry+1));});
+  failed.forEach(function(k){
+   var q=fastQueue[k];if(!q)return;
+   q.nodes.forEach(function(n){if(n.isConnected){n.setAttribute('data-ald-str-failed',String(Date.now()));fastReveal(n,q.orig);}});
+   delete fastQueue[k];});
+ }
+ return Promise.resolve();
+}
+function fastFetchVia(texts,lang,via){
+ var q=texts.join('\n@@@ALD@@@\n');
+ var tl=encodeURIComponent(lang==='iw'?'he':lang);
+ var url=via===1
+  ?'https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=en&tl='+tl+'&q='+encodeURIComponent(q)
+  :'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+tl+'&dt=t&q='+encodeURIComponent(q);
+ var ctl=window.AbortController?new AbortController():null;
+ var tm=ctl?setTimeout(function(){ctl.abort();},7000):null;
+ return fetch(url,ctl?{signal:ctl.signal}:undefined)
+ .then(function(r){if(tm)clearTimeout(tm);if(r.status===429)throw 429;if(!r.ok)throw 0;return r.json();})
+ .then(function(d){
+  var out='';
+  if(via===1){(Array.isArray(d)?d:[]).forEach(function(x){if(typeof x==='string')out+=x;});}
+  else ((d&&d[0])||[]).forEach(function(x){if(x&&x[0])out+=x[0];});
+  if(!out)throw 0;
+  return out.split(/\s*@@@ALD@@@\s*/);
+ });
+}
+function fastFetchBatch(keys,pri,retry){
+ keys=keys.filter(function(k){return fastQueue[k];});
+ if(!keys.length)return Promise.resolve();
+ var lang=fastQueue[keys[0]].lang;
+ if(keys.length===1&&fastQueue[keys[0]].orig.length>450){
+  var txt=fastQueue[keys[0]].orig,ch=[],rest=txt;
+  while(rest.length>450){var cut=rest.lastIndexOf('. ',450);
+   if(cut<200)cut=rest.lastIndexOf(' ',450);if(cut<200)cut=450;
+   ch.push(rest.slice(0,cut+1));rest=rest.slice(cut+1);}
+  if(rest)ch.push(rest);
+  var outs=[],seq=Promise.resolve();
+  ch.forEach(function(c){seq=seq.then(function(){
+   return fastFetchVia([c],lang,1).catch(function(){return fastFetchVia([c],lang,0);})
+    .then(function(p){outs.push((p&&p[0])||c);});});});
+  return seq.then(function(){return fastApply(keys,[outs.join(' ')],pri,retry);})
+  .catch(function(){
+   if(retry<3)return new Promise(function(res){
+    setTimeout(function(){fastFetchBatch(keys,pri,retry+1).then(res,res);},900*(retry+1));});
+   return fastApply(keys,[''],pri,3);});
+ }
+ var texts=keys.map(function(k){return fastQueue[k].orig;});
+ return fastFetchVia(texts,lang,1)
+ .catch(function(){return fastFetchVia(texts,lang,0);})
+ .then(function(parts){return fastApply(keys,parts,pri,retry);})
+ .catch(function(){
+  if(retry<3)return new Promise(function(res){
+   setTimeout(function(){fastFetchBatch(keys,pri,retry+1).then(res,res);},
+    pri===0?900*(retry+1):4000*(retry+1));});
+  return fastApply(keys,keys.map(function(){return '';}),pri,3);
+ });
+}
+function fastFlush(){
+ fastFlushT=null;
+ var keys=fastOrder.filter(function(k){return fastQueue[k];});
+ fastOrder=[];
+ if(!keys.length)return;
+ keys.sort(function(a,b){
+  return (fastQueue[a].pri-fastQueue[b].pri)||(fastQueue[a].seq-fastQueue[b].seq);});
+ var batches=[],cur=[],len=0,curPri=fastQueue[keys[0]].pri,curLang=fastQueue[keys[0]].lang;
+ keys.forEach(function(k){
+  var q=fastQueue[k];
+  if(cur.length&&(q.pri!==curPri||q.lang!==curLang||len+q.orig.length>(curPri===0?700:3000))){
+   batches.push({b:cur,pri:curPri});cur=[];len=0;curPri=q.pri;curLang=q.lang;}
+  cur.push(k);len+=q.orig.length+8;});
+ if(cur.length)batches.push({b:cur,pri:curPri});
+ var front=batches.filter(function(x){return x.pri===0;});
+ var rest=batches.filter(function(x){return x.pri!==0;});
+ var started=false;
+ function startRest(){
+  if(started)return;started=true;
+  var ri=0,active=0;
+  (function pump(){
+   while(active<3&&ri<rest.length){
+    var x=rest[ri++];active++;
+    fastFetchBatch(x.b,x.pri,0).then(function(){active--;pump();},function(){active--;pump();});
+   }})();
+ }
+ if(front.length){
+  Promise.all(front.map(function(x){return fastFetchBatch(x.b,x.pri,0);}))
+   .then(startRest,startRest);
+  setTimeout(startRest,5000);
+ }else startRest();
+}
+function fastStart(){
+ if(current==='en')return;
+ fastPreconnect();fastStyle();fastScan(document.body);
+ if(!fastObs&&window.MutationObserver){
+  fastObs=new MutationObserver(function(muts){
+   if(current==='en')return;
+   muts.forEach(function(mu){
+    mu.addedNodes.forEach(function(n){if(n.nodeType===1)fastScan(n);});
+   });});
+  fastObs.observe(document.body,{childList:true,subtree:true});
+ }
+}
+function fastRestore(){
+ document.querySelectorAll('[data-ald-str-orig]').forEach(function(n){
+  n.textContent=n.getAttribute('data-ald-str-orig');
+  n.classList.remove('ald-str-wait','ald-str-done','notranslate');
+  n.removeAttribute('translate');n.removeAttribute('data-ald-str-lang');
+ });
+}
+
 /* Dynamic content: stories.js emits this hook after every render
    (cards, featured, reader, count, empty states). Re-apply the chosen
    language so newly rendered text translates too. Debounced and
    rate-limited so Google Translate's own DOM changes cannot loop it. */
 var reapplyT=null,lastReapply=0;
 document.addEventListener('ald-stories-rendered',function(){
+  fastScan(document.body);
   if(current==='en'||gtState!=='ready')return;
   clearTimeout(reapplyT);
   reapplyT=setTimeout(function(){
@@ -612,6 +822,7 @@ window.addEventListener('languagechange',function(){
   applyDir(current);
   if(current==='en'){restoreEnglish();return;}
   setCookie('/en/'+current,'/stories/');
+  fastStart();
   var want=current;
   ensureGT().then(function(){
     applyToGT(want);
@@ -627,6 +838,7 @@ markActive();
 if(current!=='en'){
   applyDir(current);
   setCookie('/en/'+current,'/stories/');
+  fastStart();
   var want=current;
   ensureGT().then(function(){
     applyToGT(want);
