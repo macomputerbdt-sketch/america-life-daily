@@ -2,6 +2,42 @@
  "count": 200,
  "posts": [
   {
+   "id": "44c33477-1437-4a91-b578-3e336ab9a912",
+   "title": "China Sends Draft AI Law to Top Legislature for First Review",
+   "category": "world",
+   "story": "China has taken a major step towards a dedicated artificial intelligence law, sending a draft bill to the country's top legislature for its first review on Monday, Reuters reported, citing the Xinhua news agency. The pro",
+   "credit": "Photo: The Great Hall of the People in Beijing (file photo). Credit: Philip Nalangan, CC BY via Wikimedia Commons.",
+   "name": "শুভ",
+   "source_url": "https://www.reuters.com/technology/china-submits-draft-ai-bill-top-legislature-first-review-xinhua-reports-2026-12-28/",
+   "photo": "assets/share/44c33477-1437-4a91-b578-3e336ab9a912.svg",
+   "created_at": "2026-12-28T09:04:44.567223+00:00",
+   "approved_at": "2026-12-28T09:04:52.077376+00:00"
+  },
+  {
+   "id": "b20f21da-6f8a-4576-91ec-dd6ae3170350",
+   "title": "Iran Says Its Nuclear Work Will Continue Stronger Than Before",
+   "category": "world",
+   "story": "Iran will continue its nuclear work stronger than before, the head of its Atomic Energy Organisation, Mohammad Eslami, told state media on Sunday, Reuters reported. Eslami said there had been no reduction in the pace or ",
+   "credit": "Photo: ninara, CC BY 2.0, via Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Northern_Tehran_skyline.jpg Photo: Omid Vahabzadeh / Wikimedia Commons (CC BY",
+   "name": "Raju",
+   "source_url": "https://www.reuters.com/world/middle-east/iran-says-it-will-continue-nuclear-activities-stronger-than-before-2026-12-27/",
+   "photo": "assets/share/b20f21da-6f8a-4576-91ec-dd6ae3170350.svg",
+   "created_at": "2026-12-28T08:54:05.444528+00:00",
+   "approved_at": "2026-12-28T08:54:57.260554+00:00"
+  },
+  {
+   "id": "91d7e65f-892b-420a-8a6d-58a889b9332c",
+   "title": "United States Says It Struck Military Facility and Naval Shipyard in Cuba",
+   "category": "top-headlines",
+   "story": "United States President Donald Trump said on Monday that American forces had carried out a precision strike against Cuba, Reuters reported. In a Truth Social post, Trump claimed the attack destroyed a military facility a",
+   "credit": "Photo: Angelo Lucia, CC BY-SA 3.0, via Wikimedia Commons. https://commons.wikimedia.org/wiki/File:El_Morro.jpg Photo: Paramount Pictures / Wikimedia Commons (Public d",
+   "name": "Raju",
+   "source_url": "https://www.reuters.com/world/americas/trump-says-us-military-launched-precision-strike-against-cuba-2026-12-28/",
+   "photo": "assets/share/91d7e65f-892b-420a-8a6d-58a889b9332c.svg",
+   "created_at": "2026-12-28T08:47:35.03435+00:00",
+   "approved_at": "2026-12-28T08:50:07.207516+00:00"
+  },
+  {
    "id": "790d60ae-4a29-4dbd-8474-1c9a40e2b75c",
    "title": "Singapore Charges Megaspeed Over Alleged Nvidia Chip Transfers",
    "category": "world",
@@ -2364,42 +2400,6 @@
    "photo": "assets/share/067f5531-eabb-4d14-ad41-68eae3c01f15.svg",
    "created_at": "2026-12-23T07:23:18.678213+00:00",
    "approved_at": "2026-12-23T07:28:23.681326+00:00"
-  },
-  {
-   "id": "17626f63-3ddb-4eb4-9aa1-d2032a46b3c3",
-   "title": "Bank of Japan Rate Rises to 1.5%, Highest Since 1995",
-   "category": "world",
-   "story": "Japan's central bank has raised borrowing costs to 1.5%, their highest level since 1995, as it tries to keep persistent inflation under control, Channel News Asia reported on Monday. Governor Kazuo Ueda said the Bank of ",
-   "credit": "",
-   "name": "Rabbe",
-   "source_url": "https://www.channelnewsasia.com/business/bank-japans-rate-hike-push-faces-political-test-in-2027-6730751",
-   "photo": "assets/share/17626f63-3ddb-4eb4-9aa1-d2032a46b3c3.svg",
-   "created_at": "2026-12-22T12:24:19.582306+00:00",
-   "approved_at": "2026-12-23T06:12:34.288739+00:00"
-  },
-  {
-   "id": "c960f25d-64ea-417e-af7d-8d4116cc73de",
-   "title": "New York Measles Cases Pass 500 as Outbreak Grows",
-   "category": "weather-health",
-   "story": "New York state has reported 501 measles cases this year, passing 500 as a growing outbreak continues, Reuters reported on Tuesday, citing the state health department. The total rose by 52 cases in one week. State data sh",
-   "credit": "",
-   "name": "Js",
-   "source_url": "https://www.reuters.com/legal/litigation/new-york-measles-cases-surpass-500-amid-growing-outbreak-2026-12-22/",
-   "photo": "assets/share/c960f25d-64ea-417e-af7d-8d4116cc73de.svg",
-   "created_at": "2026-12-23T05:44:02.344789+00:00",
-   "approved_at": "2026-12-23T05:47:43.986911+00:00"
-  },
-  {
-   "id": "63dc1093-84e0-4879-a7cb-5354c66ae6b0",
-   "title": "Canada Finds New Buyers for Oil and Gold, but Factories Still Struggle",
-   "category": "money-benefits",
-   "story": "Canada is selling more oil, gold and canola to countries outside the United States, but its factories are finding it much harder to replace American buyers, a Reuters analysis of Statistics Canada data showed this week. ",
-   "credit": "Photo: seriouslycr8ive via Wikimedia Commons, CC0.",
-   "name": "Md kader Gazi",
-   "source_url": "https://www.devdiscourse.com/article/international/4024742-analysis-canada-diversifies-trade-in-tariff-free-sectors-while-manufacturers-struggle",
-   "photo": "assets/share/63dc1093-84e0-4879-a7cb-5354c66ae6b0.svg",
-   "created_at": "2026-12-23T05:01:11.013159+00:00",
-   "approved_at": "2026-12-23T05:28:16.099726+00:00"
   }
  ]
 }
