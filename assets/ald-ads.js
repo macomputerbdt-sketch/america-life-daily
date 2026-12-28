@@ -1,4 +1,4 @@
-/* Version 9.9.45 LOCKED Ads (Tanvir): Admin Ads folder owner-only —
+/* Version 9.9.46 LOCKED Ads (Tanvir): Admin Ads folder owner-only —
    upload ad photo (light, EXIF stripped), https link, Advertisement
    label, on/off, preview, save/delete. Reader: small labelled ad
    below content on all reader pages (home/story/category/search/language), never Admin/private, photo click opens link new tab
@@ -38,34 +38,68 @@ function adBox(ad){
  return box;
 }
 var DEMO_AD={label:"Advertisement",link_url:"https://americalifedaily.online/advertise.html",photo_data:"/assets/ald-demo-ad.svg",enabled:true};
+function makeSlot(ad,id){
+ var slot=el("div");slot.id=id;slot.className="ald-ad-slot";
+ slot.style.cssText="grid-column:1/-1;width:100%;clear:both";
+ slot.appendChild(adBox(ad));return slot;
+}
+function after(node,slot){
+ if(node&&node.parentElement){node.parentElement.insertBefore(slot,node.nextSibling);return true;}
+ return false;
+}
 function placeReader(ads){
- if(document.getElementById("ald-ad-slot"))return true;
  var ad=(ads||[]).find(function(x){return x&&x.enabled!==false&&validLink(x.link_url)&&validPhoto(x.photo_data);})||DEMO_AD;
- var slot=el("div");slot.id="ald-ad-slot";slot.appendChild(adBox(ad));
- var story=document.getElementById("community-article");
- if(story&&story.textContent.trim().length>80){
-  story.appendChild(slot);return true;}
+ var placed=0;
+ function add(id,fn){
+  if(document.getElementById(id)){placed++;return;}
+  if(fn(makeSlot(ad,id)))placed++;
+ }
+ var story=document.getElementById("community-article")||
+  document.querySelector("article .article-body")||
+  document.querySelector("main article");
+ var paras=story?story.querySelectorAll(":scope > p"):[]; 
+ if(story&&story.textContent.trim().length>80&&paras.length>=2){
+  add("ald-ad-slot-1",function(slot){return after(paras[Math.min(2,paras.length-1)],slot);});
+  add("ald-ad-slot-2",function(slot){story.appendChild(slot);return true;});
+  return placed>=2;
+ }
  var feed=document.getElementById("unified-feed");
- if(feed&&feed.parentElement){
-  var more=document.getElementById("ald-home-load-more");
-  if(more&&more.parentElement===feed.parentElement)
-   feed.parentElement.insertBefore(slot,more.nextSibling);
-  else feed.parentElement.appendChild(slot);
-  return true;}
- var main=document.querySelector("main")||document.querySelector("article")||document.querySelector(".wrap");
- if(main){main.appendChild(slot);return true;}
- var foot=document.querySelector("footer");
- if(foot&&foot.parentElement){foot.parentElement.insertBefore(slot,foot);return true;}
- if(document.body){document.body.appendChild(slot);return true;}
+ var cards=feed?feed.querySelectorAll(":scope > .card"):[];
+ if(feed&&cards.length>=2){
+  add("ald-ad-slot-1",function(slot){return after(cards[Math.min(3,cards.length-1)],slot);});
+  add("ald-ad-slot-2",function(slot){
+   var more=document.getElementById("ald-home-load-more");
+   if(more&&more.parentElement)return after(more,slot);
+   if(feed.parentElement)return after(feed,slot);
+   return false;});
+  return placed>=2;
+ }
+ var grid=document.querySelector("main .cards")||document.querySelector(".cards");
+ var gcards=grid?grid.querySelectorAll(":scope > .card"):[];
+ if(grid&&gcards.length>=2){
+  add("ald-ad-slot-1",function(slot){return after(gcards[Math.min(3,gcards.length-1)],slot);});
+  add("ald-ad-slot-2",function(slot){return after(grid,slot);});
+  return placed>=2;
+ }
+ var main=document.querySelector("main")||document.querySelector(".wrap");
+ if(main){
+  add("ald-ad-slot-1",function(slot){
+   var h=main.querySelector("h1,h2");
+   if(h)return after(h,slot);
+   main.insertBefore(slot,main.firstChild);return true;});
+  add("ald-ad-slot-2",function(slot){main.appendChild(slot);return true;});
+  return placed>=2;
+ }
  return false;
 }
 function reader(){
  if(/\/(admin|robot|submit|subscribe|unsubscribe|offline|404)\.html/.test(location.pathname)||/^\/(preview|stories)\//.test(location.pathname))return;
- rpc("ald_ads_public",{}).then(function(ads){
-  if(placeReader(ads))return;
+ function start(ads){
+  placeReader(ads);
   var n=0,t=setInterval(function(){n++;
-   if(placeReader(ads)||n>30)clearInterval(t);},700);
- }).catch(function(){placeReader([]);});
+   if(placeReader(ads)||n>40)clearInterval(t);},700);
+ }
+ rpc("ald_ads_public",{}).then(start).catch(function(){start([]);});
 }
 
 /* ---------- Admin ---------- */

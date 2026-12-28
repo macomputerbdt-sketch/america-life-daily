@@ -529,7 +529,7 @@ main{{max-width:760px;margin:18px auto;background:#fff;border-radius:18px;paddin
 <p class="date">{esc(fmt_day(when))} · {esc(cat)} · By {esc(r.get("name") or "Reader")}</p>
 {img}{credit_html}{paras}{src_html}
 <p><a class="btn" href="/">← Latest News</a></p>
-</main><script src="../assets/share.js?v=36"></script><script src="/assets/ald-ads.js?v=9.9.44" defer></script></body></html>
+</main><script src="../assets/share.js?v=36"></script><script src="/assets/ald-ads.js?v=9.9.46" defer></script></body></html>
 """
 
 def write_share_jpg(rid):
