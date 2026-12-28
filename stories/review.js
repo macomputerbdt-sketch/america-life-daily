@@ -156,7 +156,7 @@ function render(data){
     c.appendChild(act);list.appendChild(c);
   });}
   queue('review-list',data.items,'🎉 No pending stories. All clear!');
-  queue('hold-list',data.hold||[],'🎉 Nothing on hold. Robot is sure about everything so far.');
+  queue('hold-list',data.hold||[],'🎉 Nothing on hold. Stories Staff is sure about everything so far.');
   function simple(id,head,rows,extra){
     var box=$(id);box.textContent='';
     if(!rows.length)box.appendChild(el('p',extra?'No rejected stories. All clear!':'No approved reader stories yet.'));

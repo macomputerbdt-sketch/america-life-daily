@@ -29,6 +29,11 @@ if(READY){
     if(Array.isArray(slugs)&&slugs.length)
       document.dispatchEvent(new CustomEvent('ald-stories-hidden',{detail:slugs}));
   }).catch(function(){});
+  /* 9.91.65 SPEED LOCK: cached Staff/backend stories show instantly,
+     fresh copy updates in background (no slow blank/delayed Latest). */
+  try{var cached=JSON.parse(localStorage.getItem('ald-stories-approved-cache-v1')||'[]');
+    if(Array.isArray(cached)&&cached.length)
+      document.dispatchEvent(new CustomEvent('ald-stories-approved',{detail:cached}));}catch(e){}
   rpc('ald_stories_approved',{}).then(function(rows){
     if(!Array.isArray(rows)||!rows.length)return;
     var items=rows.map(function(r){
@@ -46,6 +51,7 @@ if(READY){
         imageCredit:r.image_credit||r.author_name,source:r.source_url||null,
         sources:r.sources||null,ogImage:r.photo_url||null};
     });
+    try{localStorage.setItem('ald-stories-approved-cache-v1',JSON.stringify(items));}catch(e){}
     document.dispatchEvent(new CustomEvent('ald-stories-approved',{detail:items}));
   }).catch(function(){});
 }

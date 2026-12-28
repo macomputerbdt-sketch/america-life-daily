@@ -1140,8 +1140,12 @@ window.addEventListener('popstate',function(){
 /* Version 9: approved reader stories from the SEPARATE Stories
    Supabase (submit.js fetches; no newspaper data involved). */
 document.addEventListener('ald-stories-approved',function(e){
+  /* 9.91.65 SPEED LOCK: cached first, fresh copy updates same slug in place */
+  var updated=false;
+  (e.detail||[]).forEach(function(it){var ex=bySlug(it.slug);
+    if(ex&&ex.backend){Object.assign(ex,it);ex._seq=100000+(Date.parse(it.added||'')||Date.now())/1000;updated=true;}});
   var fresh=(e.detail||[]).filter(function(it){return !bySlug(it.slug);});
-  if(!fresh.length)return;
+  if(!fresh.length){if(updated){renderFeatured();render();renderStay();}return;}
   fresh.forEach(function(it){it._seq=100000+(Date.parse(it.added||'')||Date.now())/1000;});
   items=fresh.concat(items);
   /* 9.91.54: backend stories top of All Stories list + sidebar rebuild */
