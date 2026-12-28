@@ -230,6 +230,21 @@ _bad_sm = R.check_sitemap(fetch=lambda u: (200, "<urlset><url><loc>"
     if "sitemap" in u else "nope"))
 print(f"{'PASS' if len(_bad_sm) >= 3 else 'FAIL'} sitemap broken caught: {_bad_sm}")
 assert len(_bad_sm) >= 3
+
+# 9.9.68 sitemap index -> sitemap-en, ALL approved posts verified
+_idx = ("<sitemapindex><sitemap><loc>https://americalifedaily.online/"
+        "share/sitemap-en.xml</loc></sitemap></sitemapindex>")
+_en = ("<urlset><url><loc>https://americalifedaily.online/</loc></url>" +
+       "".join(f"<url><loc>https://americalifedaily.online/share/{i}.html"
+               f"</loc></url>" for i in range(60)) + "</urlset>")
+def _fetch_idx(url):
+    if url.endswith("sitemap-en.xml"): return 200, _en
+    if "sitemap" in url: return 200, _idx
+    return 200, "<rss></rss>"
+assert R.check_sitemap(fetch=_fetch_idx, approved_ids=[1,2,3]) == []
+_miss = R.check_sitemap(fetch=_fetch_idx, approved_ids=[1,999999])
+assert any("not in sitemap" in w for w in _miss), _miss
+print("PASS 9.9.68 sitemap index + all approved posts verified")
 _sec = R.check_security(fetch=lambda u: (200,
     '<meta name="robots" content="noindex">' if "admin" in u
     else "America Life Daily"))

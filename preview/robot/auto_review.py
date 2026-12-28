@@ -61,9 +61,11 @@ edits site code or the isolated translate files.
 Security/storage/sitemap watch (41.2): every job checks public pages for
 exposed secret patterns, mixed http resources and missing admin noindex;
 checks sitemap/feed validity, URL count, homepage presence, no admin or
-preview URLs, and that the latest approved story is in the sitemap
-(sitemap itself still auto-updates every 15 minutes by its own workflow -
-the robot watches and reports, it does not rewrite the repo); and checks
+preview URLs, and that EVERY approved post is in the sitemap
+(9.9.68, Tanvir: robot needs NO permission - all posts go into the
+sitemap automatically; sitemap auto-updates every 15 minutes by its own
+workflow, robot follows the sitemap index into sitemap-en.xml and
+verifies every approved post is listed, reporting any missing count); and checks
 Supabase storage percent (token-gated, counts only) plus GitHub repo
 size, warning at 75/90/95%. Storage-save duty (9.9.17, Tanvir: storage
 save so it does not grow fast, both sites): daily storage check, photos
@@ -92,6 +94,10 @@ tokens/Translate/top bar/Stories. A code-level breakage it cannot
 safely fix is reported as a real problem for Mohammad/Tanvir, never
 silently ignored and never claimed fixed.
 
+Safe share to other websites (9.9.68, Tanvir: robot needs NO
+permission): hourly safe share on other legitimate websites/places
+(Ping-O-Matic, Wayback rotate, 24h cooldown per place, max 1/hour,
+skip+log when no safe place, never spam/fake visitors/personal data).
 Safe share ping (41.2): at most TWICE a day (separate GitHub schedule,
 never in the every-minute loop) the robot sends ONE ping with only the
 public site name, homepage URL and RSS feed - no personal data, no email,
@@ -834,7 +840,21 @@ def check_sitemap(fetch=None, approved_ids=()):
     if status != 200:
         return [f"sitemap.xml HTTP {status}"]
     locs = re.findall(r"<loc>([^<]+)</loc>", body)
-    if "<urlset" not in body or not locs:
+    # 9.9.68: root sitemap.xml is a sitemap INDEX - follow it into the
+    # English sitemap so EVERY approved post can be verified listed.
+    if "<sitemapindex" in body:
+        child = next((u for u in locs if u.endswith("sitemap-en.xml")),
+                     locs[0] if locs else "")
+        if child:
+            try:
+                cstatus, cbody = get(child)
+                if cstatus == 200:
+                    locs = re.findall(r"<loc>([^<]+)</loc>", cbody)
+                else:
+                    warnings.append(f"sitemap-en.xml HTTP {cstatus}")
+            except Exception:
+                warnings.append("sitemap-en.xml unreachable")
+    if ("<urlset" not in body and "<sitemapindex" not in body) or not locs:
         warnings.append("sitemap.xml invalid or empty")
     if "https://americalifedaily.online/" not in locs:
         warnings.append("sitemap.xml missing homepage")
@@ -842,9 +862,14 @@ def check_sitemap(fetch=None, approved_ids=()):
         warnings.append("sitemap.xml contains admin/preview URL")
     if len(locs) < 50:
         warnings.append(f"sitemap.xml only {len(locs)} URLs (may be stale/broken)")
-    for sid in list(approved_ids or ())[:1]:
-        if sid and not any(str(sid) in u for u in locs):
-            warnings.append("latest approved story not in sitemap yet")
+    # 9.9.68: ALL approved posts must be in sitemap, not only latest.
+    _ids = [str(x) for x in (approved_ids or ()) if x]
+    _missing = [x for x in _ids if not any(x in u for u in locs)]
+    if _missing:
+        warnings.append(
+            f"{len(_missing)} approved post(s) not in sitemap yet "
+            "(auto sitemap workflow should add them; robot keeps "
+            "watching, no permission needed)")
     try:
         fstatus, fbody = get("https://americalifedaily.online/feed.xml")
         if fstatus != 200 or "<rss" not in fbody and "<feed" not in fbody:
