@@ -83,3 +83,43 @@ end $$;
 grant execute on function public.ald_stories_mark_emailed(text,text)
   to anon, authenticated;
 notify pgrst, 'reload schema';
+
+-- 9.91.59 contact optional photo (same one run): photo in Admin Messages.
+alter table public.stories_contact_messages
+  add column if not exists photo_data text;
+create or replace function public.ald_stories_contact_submit(
+  p_name text, p_email text, p_subject text, p_message text,
+  p_photo_data text default null)
+returns jsonb language plpgsql security definer
+set search_path = public, extensions as $$
+begin
+  if p_photo_data is not null and p_photo_data <> '' and
+     (char_length(p_photo_data) > 160000 or
+      p_photo_data !~ '^data:image/jpeg;base64,[A-Za-z0-9+/=]+$') then
+    return jsonb_build_object('ok', false,
+      'error', 'Photo is too large. Please choose a smaller photo.');
+  end if;
+  if (select count(*) from public.stories_contact_messages
+      where created_at > now() - interval '1 hour') >= 30 then
+    return jsonb_build_object('ok', false,
+      'error', 'Too many messages right now. Please try again later.');
+  end if;
+  if exists (select 1 from public.stories_contact_messages
+      where lower(email) = lower(trim(p_email))
+        and lower(subject) = lower(trim(p_subject))
+        and created_at > now() - interval '24 hours') then
+    return jsonb_build_object('ok', false,
+      'error', 'This message was already sent today.');
+  end if;
+  insert into public.stories_contact_messages
+    (name, email, subject, message, photo_data)
+  values (trim(p_name), trim(p_email), trim(p_subject), trim(p_message),
+    nullif(p_photo_data,''));
+  return jsonb_build_object('ok', true);
+exception when check_violation then
+  return jsonb_build_object('ok', false,
+    'error', 'Please check the form fields and try again.');
+end $$;
+grant execute on function public.ald_stories_contact_submit(text,text,text,text,text)
+  to anon;
+notify pgrst, 'reload schema';

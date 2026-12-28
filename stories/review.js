@@ -295,6 +295,11 @@ function loadMessages(){
       c.appendChild(el('h3',m.subject));
       c.appendChild(el('p',m.name+' · '+m.email+' · '+new Date(m.created_at).toLocaleString()));
       c.appendChild(el('div',m.message,'body'));
+      if(m.photo_data&&/^data:image\/jpeg;base64,/.test(m.photo_data)){
+        var ph=document.createElement('img');ph.src=m.photo_data;ph.alt='Photo sent with this message';
+        ph.style.cssText='max-width:100%;max-height:260px;border-radius:14px;margin:8px 0;cursor:zoom-in';
+        ph.addEventListener('click',function(){var big=ph.style.maxHeight==='none';ph.style.maxHeight=big?'260px':'none';ph.style.cursor=big?'zoom-in':'zoom-out';});
+        c.appendChild(ph);c.appendChild(el('p','📷 Photo sent with message — tap to enlarge','visitor-note'));}
       /* 9.91.42: EXACT News method (Tanvir: আগে নিউজ এর টা দেখো) — reply
          subject+message box, Reply in Gmail = location.href mailto: which
          opens the Gmail app compose ready (same Gmail account sends).

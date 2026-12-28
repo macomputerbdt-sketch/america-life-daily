@@ -23,14 +23,14 @@ small.note{color:var(--muted)}
 </style>
 <script>(function(){try{var pref=localStorage.getItem('ald-theme-pref-v2');if(pref!=='dark'&&pref!=='light')pref='system';var mq=window.matchMedia('(prefers-color-scheme: dark)');function apply(){var dark=pref==='dark'||(pref==='system'&&mq.matches);var el=document.documentElement;el.setAttribute('data-theme',dark?'dark':'light');el.setAttribute('data-theme-pref',pref);el.style.colorScheme=dark?'dark':'light';}apply();if(mq.addEventListener)mq.addEventListener('change',apply);window.__aldSetTheme=function(p){pref=(p==='dark'||p==='light')?p:'system';try{if(pref==='system')localStorage.removeItem('ald-theme-pref-v2');else localStorage.setItem('ald-theme-pref-v2',pref);}catch(e){}apply();};}catch(e){}})();</script>
 <script>(function(){try{if(localStorage.getItem('ald-stories-notif-on')==='1'||(window.Notification&&Notification.permission==='granted'))document.documentElement.classList.add('ald-notif-on');}catch(e){}})();</script>
-<link rel="stylesheet" href="/stories/stories.css?v=9.91.57">
-<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.91.57">
-<script src="/stories/data.js?v=9.91.57" defer></script>
-<script src="/stories/ald-stories-bell-autohide.js?v=9.91.57" defer></script>
-<script src="/stories/ald-stories-topbar.js?v=9.91.57" defer></script>
-<script src="/stories/ald-stories-lang-sync.js?v=9.91.57" defer></script>
-<script src="/stories/ald-stories-translate.js?v=9.91.57" defer></script>
-<script src="/stories/ald-stories-ads.js?v=9.91.57" defer></script>
+<link rel="stylesheet" href="/stories/stories.css?v=9.91.59">
+<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.91.59">
+<script src="/stories/data.js?v=9.91.59" defer></script>
+<script src="/stories/ald-stories-bell-autohide.js?v=9.91.59" defer></script>
+<script src="/stories/ald-stories-topbar.js?v=9.91.59" defer></script>
+<script src="/stories/ald-stories-lang-sync.js?v=9.91.59" defer></script>
+<script src="/stories/ald-stories-translate.js?v=9.91.59" defer></script>
+<script src="/stories/ald-stories-ads.js?v=9.91.59" defer></script>
 </head><body>
 <header class="top">
   <button type="button" class="ald-theme-btn notranslate" translate="no" id="ald-theme-btn" aria-label="Theme: system. Tap to change"></button>
@@ -71,6 +71,10 @@ readers from spam).</p>
 <input type="text" id="cf-subject" maxlength="160" required placeholder="e.g. Correction in a story"></label>
 <label class="cf-field">Message
 <textarea id="cf-message" maxlength="5000" required placeholder="Write your message… For a copyright concern, tell us the story title/link and what is yours."></textarea></label>
+<label class="cf-field">📷 Photo (optional)
+<input type="file" id="cf-photo" accept="image/*"></label>
+<img id="cf-photo-preview" alt="Your photo preview" hidden style="max-width:100%;max-height:220px;border-radius:14px;margin:4px 0 10px">
+<p style="margin:0 0 10px"><small class="note">Photo is optional — message works without it. Photo is made light and location info is removed before sending.</small></p>
 <label class="cf-honey" aria-hidden="true">Website<input type="text" id="cf-website" tabindex="-1" autocomplete="off"></label>
 <button type="submit" class="cf-send" id="cf-send">✉️ Send message</button>
 <p class="cf-msg" id="cf-msg" aria-live="polite"></p>
@@ -80,7 +84,7 @@ readers from spam).</p>
 </div>
 <p style="text-align:center"><a href="/stories/">← Back to Stories</a> ·
 <a href="/stories/privacy.html">Privacy</a> · <a href="/stories/support.html">Support</a></p>
-<p style="text-align:center">America Life Daily — Stories · Version 9.91.57</p>
+<p style="text-align:center">America Life Daily — Stories · Version 9.91.59</p>
 </main>
 <script src="/stories/submit-config.js?v=9.10" defer></script>
 <script src="/stories/contact.js?v=9.91.57" defer></script>
