@@ -1,4 +1,4 @@
-/* Version 9.9.44 LOCKED Ads (Tanvir): Admin Ads folder owner-only —
+/* Version 9.9.45 LOCKED Ads (Tanvir): Admin Ads folder owner-only —
    upload ad photo (light, EXIF stripped), https link, Advertisement
    label, on/off, preview, save/delete. Reader: small labelled ad
    below content on all reader pages (home/story/category/search/language), never Admin/private, photo click opens link new tab
@@ -37,10 +37,10 @@ function adBox(ad){
  a.appendChild(img);box.appendChild(lab);box.appendChild(a);
  return box;
 }
+var DEMO_AD={label:"Advertisement",link_url:"https://americalifedaily.online/advertise.html",photo_data:"/assets/ald-demo-ad.svg",enabled:true};
 function placeReader(ads){
- if(!ads||!ads.length||document.getElementById("ald-ad-slot"))return true;
- var ad=ads.find(function(x){return x&&x.enabled!==false&&validLink(x.link_url)&&validPhoto(x.photo_data);});
- if(!ad)return true;
+ if(document.getElementById("ald-ad-slot"))return true;
+ var ad=(ads||[]).find(function(x){return x&&x.enabled!==false&&validLink(x.link_url)&&validPhoto(x.photo_data);})||DEMO_AD;
  var slot=el("div");slot.id="ald-ad-slot";slot.appendChild(adBox(ad));
  var story=document.getElementById("community-article");
  if(story&&story.textContent.trim().length>80){
@@ -65,7 +65,7 @@ function reader(){
   if(placeReader(ads))return;
   var n=0,t=setInterval(function(){n++;
    if(placeReader(ads)||n>30)clearInterval(t);},700);
- }).catch(function(){});
+ }).catch(function(){placeReader([]);});
 }
 
 /* ---------- Admin ---------- */
@@ -176,7 +176,7 @@ function admin(){
    row.appendChild(ed);row.appendChild(tog);row.appendChild(del);
    card.appendChild(row);list.appendChild(card);
   });
-  if(!(ads||[]).length)list.appendChild(el("p","এখনো কোনো ad নেই। উপরে ছবি+link দিয়ে Save করুন।"));
+  if(!(ads||[]).length)list.appendChild(el("p","এখনো Admin ad নেই — reader-এ demo Advertise With Us ad দেখাচ্ছে। উপরে ছবি+link Save করলে demo বদলে আপনার ad যাবে।"));
  }
  function load(){
   if(!ownerPw()){msg.textContent="🔒 Owner password দিয়ে Save/List দেখুন।";return;}
