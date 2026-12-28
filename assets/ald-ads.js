@@ -1,4 +1,4 @@
-/* Version 9.9.54 LOCKED Ads/jitter (Tanvir): Admin Ads folder owner-only —
+/* Version 9.9.62 LOCKED Admin Ads dark/light contrast only (Tanvir: white boxes unreadable in dark mode). Reader Ads/jitter unchanged from 9.9.54. (Tanvir): Admin Ads folder owner-only —
    upload ad photo (light, EXIF stripped), https link, Advertisement
    label, on/off, preview, save/delete. Reader: ONE much smaller labelled ad (max-width 320px centered)
    per page, NEVER at the very top — home/category/search/language
@@ -131,6 +131,42 @@ function admin(){
  var panel=document.getElementById("admin-panel");
  var tabs=panel&&panel.querySelector(".admin-tabs");
  if(!panel||!tabs||document.getElementById("tab-ads"))return false;
+ /* 9.9.62 LOCKED Admin Ads contrast: explicit light + dark colours.
+    Root cause: section used undefined var(--card,#fff) and inputs had
+    no background/colour, so dark mode showed white boxes with pale text. */
+ if(!document.getElementById("ald-admin-ads-theme")){
+  var st=el("style");st.id="ald-admin-ads-theme";
+  st.textContent=
+  "#admin-ads{background:#fff!important;color:#14213d!important;border-color:#b9c7de!important}"+
+  "#admin-ads h3,#admin-ads p,#admin-ads label{color:#14213d!important}"+
+  "#admin-ads>p:nth-of-type(2){background:#eff6ff!important;border-color:#93c5fd!important;color:#14213d!important}"+
+  "#admin-ads input:not([type=checkbox]){background:#fff!important;color:#14213d!important;border-color:#7c8da6!important;color-scheme:light}"+
+  "#admin-ads input::placeholder{color:#5b6b82!important;opacity:1}"+
+  "#admin-ads input[type=file]::file-selector-button{background:#e2e8f0;color:#14213d;border:1px solid #94a3b8;border-radius:8px;padding:6px 10px;font-weight:700}"+
+  "#admin-ads>div>div{background:#f8fafc!important;color:#14213d!important;border-color:#b9c7de!important}"+
+  "#admin-ads>div>div p{color:#14213d!important;overflow-wrap:anywhere}"+
+  "#admin-ads>div>div button{background:#e2e8f0!important;color:#14213d!important}"+
+  "html[data-theme=dark] #admin-ads{background:#131c2e!important;color:#f2f6ff!important;border-color:#3a4f78!important}"+
+  "html[data-theme=dark] #admin-ads h3,html[data-theme=dark] #admin-ads p,html[data-theme=dark] #admin-ads label{color:#f2f6ff!important}"+
+  "html[data-theme=dark] #admin-ads>p:nth-of-type(2){background:#0f1d3a!important;border-color:#3a4f78!important;color:#dbe6f7!important}"+
+  "html[data-theme=dark] #admin-ads input:not([type=checkbox]){background:#0b1220!important;color:#f2f6ff!important;border-color:#3a4f78!important;color-scheme:dark}"+
+  "html[data-theme=dark] #admin-ads input::placeholder{color:#93a5c4!important;opacity:1}"+
+  "html[data-theme=dark] #admin-ads input[type=file]::file-selector-button{background:#1a2947;color:#f2f6ff;border-color:#3a4f78}"+
+  "html[data-theme=dark] #admin-ads>div>div{background:#0f1830!important;color:#f2f6ff!important;border-color:#3a4f78!important}"+
+  "html[data-theme=dark] #admin-ads>div>div p{color:#dbe6f7!important}"+
+  "html[data-theme=dark] #admin-ads>div>div button{background:#1a2947!important;color:#f2f6ff!important}"+
+  "@media(prefers-color-scheme:dark){"+
+  "html:not([data-theme=light]) #admin-ads{background:#131c2e!important;color:#f2f6ff!important;border-color:#3a4f78!important}"+
+  "html:not([data-theme=light]) #admin-ads h3,html:not([data-theme=light]) #admin-ads p,html:not([data-theme=light]) #admin-ads label{color:#f2f6ff!important}"+
+  "html:not([data-theme=light]) #admin-ads>p:nth-of-type(2){background:#0f1d3a!important;border-color:#3a4f78!important;color:#dbe6f7!important}"+
+  "html:not([data-theme=light]) #admin-ads input:not([type=checkbox]){background:#0b1220!important;color:#f2f6ff!important;border-color:#3a4f78!important;color-scheme:dark}"+
+  "html:not([data-theme=light]) #admin-ads input::placeholder{color:#93a5c4!important;opacity:1}"+
+  "html:not([data-theme=light]) #admin-ads input[type=file]::file-selector-button{background:#1a2947;color:#f2f6ff;border-color:#3a4f78}"+
+  "html:not([data-theme=light]) #admin-ads>div>div{background:#0f1830!important;color:#f2f6ff!important;border-color:#3a4f78!important}"+
+  "html:not([data-theme=light]) #admin-ads>div>div p{color:#dbe6f7!important}"+
+  "html:not([data-theme=light]) #admin-ads>div>div button{background:#1a2947!important;color:#f2f6ff!important}}";
+  document.head.appendChild(st);
+ }
  var tab=el("button","📣 Ads");tab.type="button";tab.id="tab-ads";
  tab.className="admin-tab";tab.setAttribute("role","tab");
  tab.style.cssText="background:linear-gradient(135deg,#0a7d2c,#16a34a);color:#fff;border-color:#0a7d2c";
