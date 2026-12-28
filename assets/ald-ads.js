@@ -1,6 +1,6 @@
-/* Version 9.9.49 LOCKED Ads (Tanvir): Admin Ads folder owner-only —
+/* Version 9.9.50 LOCKED Ads (Tanvir): Admin Ads folder owner-only —
    upload ad photo (light, EXIF stripped), https link, Advertisement
-   label, on/off, preview, save/delete. Reader: ONE small labelled ad
+   label, on/off, preview, save/delete. Reader: ONE much smaller labelled ad (max-width 320px centered)
    per page, NEVER at the very top — home/category/search/language
    after at least 6 news cards (or feed end if fewer), story at end.
    Never Admin/private, photo click opens link new tab
@@ -27,9 +27,9 @@ function validPhoto(d){return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d
 function adBox(ad){
  var box=el("div");box.className="ald-ad notranslate";
  box.setAttribute("translate","no");
- box.style.cssText="margin:14px auto;max-width:420px;width:min(420px,92vw);text-align:center";
+ box.style.cssText="margin:10px auto;max-width:320px;width:min(320px,86vw);text-align:center";
  var lab=el("div",ad.label||"Advertisement");
- lab.style.cssText="font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.65;margin-bottom:6px;font-weight:700;pointer-events:none";
+ lab.style.cssText="font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.65;margin-bottom:6px;font-weight:700;pointer-events:none";
  var a=el("a");a.href=ad.link_url;
  var sameSite=false;
  try{sameSite=new URL(ad.link_url,location.href).origin===location.origin;}catch(e){}
@@ -40,7 +40,7 @@ function adBox(ad){
  var img=el("img");img.src=ad.photo_data;img.alt=ad.label||"Advertisement";
  img.loading="lazy";img.decoding="async";img.draggable=false;
  /* pointer-events none: photo-enlarge handler must not steal ad tap */
- img.style.cssText="width:100%;max-width:420px;aspect-ratio:1200/628;object-fit:cover;border-radius:14px;display:block;margin:0 auto;pointer-events:none";
+ img.style.cssText="width:100%;max-width:320px;aspect-ratio:1200/628;object-fit:cover;border-radius:10px;display:block;margin:0 auto;pointer-events:none";
  a.appendChild(lab);a.appendChild(img);box.appendChild(a);
  return box;
 }
@@ -57,7 +57,7 @@ function after(node,slot){
 function placeInFeed(container,slot){
  var cards=container.querySelectorAll(":scope > .card");
  if(!cards.length)return false;
- /* 9.9.49 LOCKED: never at top — at least 6 news cards above the ad.
+ /* 9.9.50 LOCKED: never at top — at least 6 news cards above the ad.
     Dynamic feed rebuilds can strand the slot at the top, so re-check
     and move it down whenever fewer than 6 cards sit above it. */
  var before=0;
@@ -73,7 +73,7 @@ function placeInFeed(container,slot){
 }
 function placeReader(ads){
  var ad=(ads||[]).find(function(x){return x&&x.enabled!==false&&validLink(x.link_url)&&validPhoto(x.photo_data);})||DEMO_AD;
- /* 9.9.49 LOCKED: ONE small ad per page only — remove any duplicate slot. */
+ /* 9.9.50 LOCKED: ONE small ad per page only — remove any duplicate slot. */
  ["ald-ad-slot-2","ald-ad-slot-3"].forEach(function(id){
   var d=document.getElementById(id);if(d)d.remove();});
  var slot=document.getElementById("ald-ad-slot-1")||makeSlot(ad,"ald-ad-slot-1");
