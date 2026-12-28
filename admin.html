@@ -7,268 +7,7 @@
 <title>Admin | America Life Daily</title>
 <meta name="description" content="America Life Daily admin review: approve or reject reader news submissions before they are published.">
 <link rel="canonical" href="https://americalifedaily.online/admin.html">
-<script>(function(){try{function norm(q){if(!q)return null;q=String(q).trim();var low=q.toLowerCase();if(low==='he')return 'iw';if(low==='zh'||low==='zh-cn')return 'zh-CN';if(low==='zh-tw'||low==='zh-hk')return 'zh-TW';if(low==='fil')return 'tl';return low;}var q=norm(new URLSearchParams(location.search).get('lang'));var cm=document.cookie.match(/(?:^|; *)googtrans=\/en\/([^;]+)/);var cookieLang=cm?norm(decodeURIComponent(cm[1])):null;var lang=q||cookieLang;var supported='en,bn,hi,ur,ar,es,fr,de,ru,zh-CN,zh-TW,pt,ja,ko,tr,id,ms,ta,te,ml,pa,gu,mr,ne,si,my,th,vi,fa,ps,sw,ha,yo,am,iw,el,nl,it,pl,uk,ro,cs,sv,da,fi,no,hu,bg,hr,sk,sl,lt,lv,et,sr,ka,hy,az,kk,uz,mn,km,lo,tl,af,sq,as,be,bs,ca,ceb,co,eo,eu,gl,ht,ig,ga,kn,ku,ky,lb,mk,mg,mt,or,sm,gd,sd,so,st,su,tg,tt,cy,xh,yi,zu'.split(',');if(!lang||supported.indexOf(lang)<0)return;if(q){try{localStorage.setItem('ald-lang-manual','1');}catch(e){}var secure=location.protocol==='https:'?';Secure':'';document.cookie='ald-lang-manual=1;path=/;max-age=31536000;SameSite=Lax'+secure;var domains=['',';domain='+location.hostname,';domain=.'+location.hostname];for(var i=0;i<domains.length;i++)document.cookie='googtrans=;path=/'+domains[i]+';max-age=0'+secure;if(lang!=='en')for(var j=0;j<domains.length;j++)document.cookie='googtrans=/en/'+lang+';path=/'+domains[j]+';max-age=31536000;SameSite=Lax'+secure;}document.documentElement.lang=lang;document.documentElement.dir=(lang==='ar'||lang==='ur'||lang==='fa'||lang==='ps'||lang==='iw')?'rtl':'ltr';}catch(e){}})();</script><script>/*ALD early translate (Version 5): decide language + start Google
-Translate download in <head>, no reload, so translation is fast.*/
-(function(){try{
-var SUP='en,bn,hi,ur,ar,es,fr,de,ru,zh-CN,zh-TW,pt,ja,ko,tr,id,ms,ta,te,ml,pa,gu,mr,ne,si,my,th,vi,fa,ps,sw,ha,yo,am,iw,el,nl,it,pl,uk,ro,cs,sv,da,fi,no,hu,bg,hr,sk,sl,lt,lv,et,sr,ka,hy,az,kk,uz,mn,km,lo,tl,af,sq,as,be,bs,ca,ceb,co,eo,eu,gl,ht,ig,ga,kn,ku,ky,lb,mk,mg,mt,or,sm,gd,sd,so,st,su,tg,tt,cy,xh,yi,zu'.split(',');
-function norm(q){if(!q)return null;q=String(q).trim();var l=q.toLowerCase();
- if(l==='he')return 'iw';if(l==='zh'||l==='zh-cn')return 'zh-CN';
- if(l==='zh-tw'||l==='zh-hk'||l==='zh-mo')return 'zh-TW';
- if(l==='fil')return 'tl';if(l==='in')return 'id';
- for(var i=0;i<SUP.length;i++)if(SUP[i].toLowerCase()===l)return SUP[i];
- return null;}
-function setCookie(lang){var sec=location.protocol==='https:'?';Secure':'';
- var ds=['',';domain='+location.hostname,';domain=.'+location.hostname];
- for(var i=0;i<ds.length;i++)document.cookie='googtrans=;path=/'+ds[i]+';max-age=0'+sec;
- if(lang&&lang!=='en')for(var j=0;j<ds.length;j++)
-  document.cookie='googtrans=/en/'+lang+';path=/'+ds[j]+';max-age=31536000;SameSite=Lax'+sec;}
-try{if(!localStorage.getItem('ald-lang-v4-reset')){
- localStorage.setItem('ald-lang-v4-reset','1');
- localStorage.removeItem('ald-lang-manual');localStorage.removeItem('ald-lang');
- document.cookie='ald-lang-manual=;path=/;max-age=0';setCookie('en');
- try{sessionStorage.removeItem('ald-auto-lang');}catch(e){}}}catch(e){}
-var manual=false;
-try{manual=!!localStorage.getItem('ald-lang-manual-v4');}catch(e){}
-if(/(^|; *)ald-lang-manual-v4=1/.test(document.cookie))manual=true;
-var pm=location.pathname.match(/^\/([a-z]{2}(?:-[a-z]{2})?)(\/|$)/);
-var pathLang=pm?norm(pm[1]):null;
-var q=null;try{q=norm(new URLSearchParams(location.search).get('lang'));}catch(e){}
-var cm=document.cookie.match(/(?:^|; *)googtrans=\/en\/([^;]+)/);
-var cookieLang=cm?norm(decodeURIComponent(cm[1])):null;
-var target=pathLang||q||null;
-var manualLang=null;try{if(manual)manualLang=norm(localStorage.getItem('ald-lang'));}catch(e){}
-if(!target&&manualLang==='en'){setCookie('en');return;}
-if(!target&&manualLang)target=manualLang;
-if(!target&&!manual){
- var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
- var map={
-      'Asia/Riyadh':'ar','Asia/Dubai':'ar','Asia/Qatar':'ar','Asia/Kuwait':'ar',
-      'Asia/Bahrain':'ar','Asia/Muscat':'ar','Asia/Baghdad':'ar','Asia/Amman':'ar',
-      'Asia/Beirut':'ar','Asia/Damascus':'ar','Asia/Jerusalem':'iw','Asia/Hebron':'ar',
-      'Africa/Cairo':'ar','Africa/Casablanca':'ar','Africa/Algiers':'ar','Africa/Tunis':'ar',
-      'Africa/Tripoli':'ar','Africa/Khartoum':'ar',
-      'Asia/Dhaka':'bn','Asia/Kolkata':'hi','Asia/Calcutta':'hi','Asia/Karachi':'ur',
-      'Asia/Kathmandu':'ne','Asia/Colombo':'si','Asia/Shanghai':'zh-CN','Asia/Chongqing':'zh-CN',
-      'Asia/Hong_Kong':'zh-TW','Asia/Taipei':'zh-TW','Asia/Tokyo':'ja','Asia/Seoul':'ko',
-      'Asia/Jakarta':'id','Asia/Makassar':'id','Asia/Jayapura':'id','Asia/Kuala_Lumpur':'ms',
-      'Asia/Bangkok':'th','Asia/Ho_Chi_Minh':'vi','Asia/Saigon':'vi','Asia/Yangon':'my',
-      'Asia/Rangoon':'my','Asia/Tehran':'fa','Asia/Kabul':'ps','Asia/Tashkent':'uz',
-      'Asia/Almaty':'kk','Asia/Qyzylorda':'kk','Asia/Baku':'az','Asia/Tbilisi':'ka',
-      'Asia/Yerevan':'hy','Asia/Ulaanbaatar':'mn','Asia/Phnom_Penh':'km','Asia/Vientiane':'lo',
-      'Asia/Manila':'tl','Europe/Istanbul':'tr','Asia/Istanbul':'tr','Europe/Moscow':'ru',
-      'Europe/Kyiv':'uk','Europe/Kiev':'uk','Europe/Berlin':'de','Europe/Vienna':'de',
-      'Europe/Zurich':'de','Europe/Paris':'fr','Europe/Brussels':'fr','Europe/Madrid':'es',
-      'Europe/Lisbon':'pt','Europe/Rome':'it','Europe/Amsterdam':'nl','Europe/Warsaw':'pl',
-      'Europe/Prague':'cs','Europe/Bratislava':'sk','Europe/Budapest':'hu','Europe/Bucharest':'ro',
-      'Europe/Sofia':'bg','Europe/Zagreb':'hr','Europe/Ljubljana':'sl','Europe/Vilnius':'lt',
-      'Europe/Riga':'lv','Europe/Tallinn':'et','Europe/Belgrade':'sr','Europe/Stockholm':'sv',
-      'Europe/Copenhagen':'da','Europe/Helsinki':'fi','Europe/Oslo':'no','Europe/Athens':'el',
-      'America/Sao_Paulo':'pt','America/Mexico_City':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Argentina/Buenos_Aires':'es',
-      'Africa/Lagos':'en','Africa/Nairobi':'sw','Africa/Addis_Ababa':'am'
-    };
- target=map[tz]||null;
- if(!target&&!cookieLang){
-  var raw=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
-  for(var i=0;i<raw.length;i++){var r=String(raw[i]||'').toLowerCase();if(!r)continue;
-   var bl=norm(r.split('-')[0]==='zh'?r:r.split('-')[0]);
-   if(bl==='en')break;if(bl){target=bl;break;}}}
-}
-if(!target)target=cookieLang;
-if(!target||target==='en')return;
-if(cookieLang!==target)setCookie(target);
-try{localStorage.setItem('ald-lang',target);
- if(pathLang){localStorage.setItem('ald-lang-manual-v4','1');}}catch(e){}
-document.documentElement.lang=target;
-document.documentElement.dir=(target==='ar'||target==='ur'||target==='fa'||target==='ps'||target==='iw')?'rtl':'ltr';
-window.__aldTrEarly=target;
-window.googleTranslateElementInit=function(){
- function init(){try{new google.translate.TranslateElement({pageLanguage:'en',
-  includedLanguages:SUP.slice(1).join(','),autoDisplay:false},
-  'google_translate_element');}catch(e){}}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
- else init();};
-var s=document.createElement('script');s.async=true;s.fetchPriority='high';
-s.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-document.head.appendChild(s);
-}catch(e){}})();</script><script>/* Version 28 (2026-12-24): headline+summary+story full text retry until translated, no English left. Version 23.1: ALL news headlines+summaries+story text translate
-   FAST to page language, no slow English visible. Root cause: Google
-   Translate widget only translates DOM present when it runs; news
-   cards are inserted later by cached/independent/community loaders,
-   so they stayed English (hero-only fix missed the rest). This early
-   head script hides headline/summary text before first paint, watches
-   every later card insertion, batch-translates in parallel (front/
-   hero first, cached in localStorage), then reveals translated. */
-(function(){try{
- if(/\/(admin|submit)\.html$/.test(location.pathname))return;
- var LANGS={bn:1,hi:1,ar:1,ur:1,es:1,fr:1,de:1,ru:1,pt:1,ja:1,ko:1,tr:1,id:1,ms:1,ta:1,te:1,ml:1,pa:1,gu:1,mr:1,ne:1,si:1,my:1,th:1,vi:1,fa:1,ps:1,sw:1,ha:1,yo:1,am:1,iw:1,el:1,nl:1,it:1,pl:1,uk:1,ro:1,cs:1,sv:1,da:1,fi:1,no:1,hu:1,bg:1,hr:1,sk:1,sl:1,lt:1,lv:1,et:1,sr:1,ka:1,hy:1,az:1,kk:1,uz:1,mn:1,km:1,lo:1,tl:1,'zh-cn':'zh-CN','zh-tw':'zh-TW'};
- function norm(q){if(!q)return null;q=String(q).trim();var l=q.toLowerCase();
-  if(l==='he')return 'iw';if(l==='zh')return 'zh-CN';if(l==='fil')return 'tl';
-  if(LANGS[l])return LANGS[l]===1?l:LANGS[l];return null;}
- var target=norm(window.__aldTrEarly);
- if(!target){var pm=location.pathname.match(/^\/([a-z]{2}(?:-[a-z]{2})?)(\/|$)/);
-  if(pm)target=norm(pm[1]);}
- if(!target){try{target=norm(new URLSearchParams(location.search).get('lang'));}catch(e){}}
- if(!target){try{
-   if(localStorage.getItem('ald-lang-manual-v4')){
-     var ml=localStorage.getItem('ald-lang');
-     if(ml==='en')return;target=norm(ml);}
-  }catch(e){}}
- if(!target){var cm=document.cookie.match(/(?:^|; *)googtrans=\/en\/([^;]+)/);
-  if(cm)target=norm(decodeURIComponent(cm[1]));}
- if(!target||target==='en')return;
- var SEL='#unified-feed h3 a,#unified-feed .excerpt-link,'+
-  '.community-card h3 a,.community-card .excerpt-link,'+
-  '.card h3 a,.card .excerpt-link,#ald-trending .t,'+
-  '.ald-result h3,.ald-result p,aside .mostread li a,'+
-  '#side-most a,#side-older a,#side-more a,article h1,main h1,'+
-  'article.body>p:not(.ald-article-date),article.body .listen-text p,'+
-  'article.body figcaption';
- var st=document.createElement('style');
- st.textContent='html.ald-fast-tr '+SEL.split(',').join(':not(.ald-tr-done),html.ald-fast-tr ')+
-  ':not(.ald-tr-done){visibility:hidden!important;animation:aldTrReveal 0s linear 6s forwards}'+
-  '@keyframes aldTrReveal{to{visibility:visible}}'+
-  '.ald-tr-done{visibility:visible!important;animation:none!important}';
- (document.head||document.documentElement).appendChild(st);
- document.documentElement.classList.add('ald-fast-tr');
- function hash(x){var h=5381;for(var i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return h.toString(36);}
- function cacheKey(orig){return 'ald-tr231-'+target+'-'+hash(orig)+'-'+orig.length;}
- function cached(orig){
-  try{var v=localStorage.getItem(cacheKey(orig));if(v&&v!==orig)return v;
-   v=localStorage.getItem('ald-hero-tr-'+target+'-'+hash(orig)+'-'+orig.length)||localStorage.getItem('ald-tr2-'+target+'-'+hash(orig)+'-'+orig.length);
-   if(v&&v!==orig)return v;}catch(e){}return null;}
- var queue={},order=[],flushT=null;
- function reveal(node,text){
-  if(text)node.textContent=text;
-  node.classList.add('ald-tr-done');node.style.visibility='';}
- function job(node){
-  if(!node||node.nodeType!==1)return;
-  if(node.closest&&node.closest('.ald-lang,#ald-gonetap,header .brandrow'))return;
-  if(node.querySelector&&node.querySelector('a,button,img')){node.classList.add('ald-tr-done');return;}
-  var orig=node.getAttribute('data-ald-tr-orig');
-  if(!orig){
-   orig=(node.textContent||'').replace(/\s+/g,' ').trim();
-   if(!orig||!/[A-Za-z]{3}/.test(orig)){node.classList.add('ald-tr-done');return;}
-   node.setAttribute('data-ald-tr-orig',orig);
-  }
-  var cur=(node.textContent||'').replace(/\s+/g,' ').trim();
-  if(cur&&cur!==orig&&cur!==cached(orig)&&/[A-Za-z]{3}/.test(cur)){
-   orig=cur;node.setAttribute('data-ald-tr-orig',orig);
-   node.removeAttribute('data-ald-tr-failed');node.classList.remove('ald-tr-done');}
-  if(node.getAttribute('data-ald-tr-lang')===target&&node.classList.contains('ald-tr-done')){
-   if(cur!==orig)return;
-   var failedAt=+node.getAttribute('data-ald-tr-failed')||0;
-   if(!failedAt||Date.now()-failedAt<4000)return;
-   node.removeAttribute('data-ald-tr-failed');}
-  node.setAttribute('data-ald-tr-lang',target);
-  node.setAttribute('data-ald-hero-orig',orig);
-  node.setAttribute('data-ald-hero-lang',target);node.setAttribute('data-ald-tr-start',String(Date.now()));
-  node.classList.add('notranslate');node.setAttribute('translate','no');
-  var c=cached(orig);
-  if(c){reveal(node,c);return;}
-  node.classList.remove('ald-tr-done');
-  var pri=(node.closest&&(node.closest('.feed-top')||node.closest('article.body')))?0:1;
-  if(queue[orig]&&queue[orig].nodes.indexOf(node)>=0)return;
-  if(!queue[orig]){queue[orig]={nodes:[],pri:pri};order.push(orig);}
-  if(pri<queue[orig].pri)queue[orig].pri=pri;
-  if(queue[orig].nodes.indexOf(node)<0)queue[orig].nodes.push(node);
-  if(!flushT)flushT=setTimeout(flush,0);
- }
- function scan(root){
-  if(!root||root.nodeType!==1)return;
-  if(root.matches&&root.matches(SEL))job(root);
-  if(root.querySelectorAll)root.querySelectorAll(SEL).forEach(job);
- }
- function fetchBatch(batch,pri,retry){
-  var q=batch.join('
-@@@ALD@@@
-');
-  var opts={priority:pri===0?'high':'auto'};
-  fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+
-   encodeURIComponent(target==='iw'?'he':target)+'&dt=t&q='+encodeURIComponent(q),opts)
-  .then(function(r){if(!r.ok)throw 0;return r.json();})
-  .then(function(d){
-   var out='';((d&&d[0])||[]).forEach(function(s){if(s&&s[0])out+=s[0];});
-   var parts=out.split(/\s*@@@ALD@@@\s*/);
-   if(batch.length>1&&parts.length!==batch.length){
-    batch.forEach(function(o){fetchBatch([o],pri,retry);});return;}
-   var failed=[];
-   batch.forEach(function(orig,i){
-    var t=(parts[i]||'').trim();
-    if(!t||t===orig){failed.push(orig);return;}
-    var nodes=(queue[orig]&&queue[orig].nodes)||[];
-    try{localStorage.setItem(cacheKey(orig),t);}catch(e){}
-    nodes.forEach(function(n){if(n.isConnected)reveal(n,t);});
-    delete queue[orig];
-   });
-   if(failed.length){
-    if(retry<4){setTimeout(function(){fetchBatch(failed,pri,retry+1);},700*(retry+1)*(retry+1));}
-    else failed.forEach(function(orig){
-     var nodes=(queue[orig]&&queue[orig].nodes)||[];
-     nodes.forEach(function(n){if(n.isConnected){n.setAttribute('data-ald-tr-failed',String(Date.now()));reveal(n,orig);}});
-     delete queue[orig];});
-   }
-  }).catch(function(){
-   if(retry<4){setTimeout(function(){fetchBatch(batch,pri,retry+1);},700*(retry+1)*(retry+1));return;}
-   batch.forEach(function(orig){
-    var nodes=(queue[orig]&&queue[orig].nodes)||[];
-    nodes.forEach(function(n){if(n.isConnected){n.setAttribute('data-ald-tr-failed',String(Date.now()));reveal(n,orig);}});
-    delete queue[orig];});
-  });
- }
- function flush(){
-  flushT=null;
-  var keys=order.filter(function(k){return queue[k];});
-  order=[];
-  if(!keys.length)return;
-  keys.sort(function(a,b){return queue[a].pri-queue[b].pri;});
-  var batches=[],cur=[],len=0,curPri=keys.length?queue[keys[0]].pri:1;
-  keys.forEach(function(k){
-   var p=queue[k].pri;
-   if(cur.length&&(p!==curPri||len+k.length>900)){
-    batches.push({b:cur,pri:curPri});cur=[];len=0;curPri=p;}
-   cur.push(k);len+=k.length+8;});
-  if(cur.length)batches.push({b:cur,pri:curPri});
-  var bi=0;
-  (function pump(){
-   if(bi>=batches.length)return;
-   var x=batches[bi++];
-   fetchBatch(x.b,x.pri,0);
-   setTimeout(pump,x.pri===0?120:250);
-  })();
- }
- scan(document.documentElement);
- new MutationObserver(function(muts){
-  muts.forEach(function(mu){
-   mu.addedNodes.forEach(function(n){if(n.nodeType===1)scan(n);});
-   if(mu.type==='characterData'&&mu.target.parentElement)scan(mu.target.parentElement);
-  });
- }).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
- var rescans=0,rescanIv=setInterval(function(){
-  scan(document.body);
-  if(++rescans>20)clearInterval(rescanIv);
- },2500);
- document.addEventListener('DOMContentLoaded',function(){scan(document.body);});
- window.addEventListener('load',function(){scan(document.body);
-  /* Entering ready (Tanvir): in idle time pre-translate latest 30
-     headlines+summaries into phone cache, so next entry/story tap
-     shows translated instantly with no waiting inside. */
-  var warm=function(){
-   fetch('/share/latest.json').then(function(r){return r.json();})
-   .then(function(d){
-    ((d&&d.posts)||[]).slice(0,30).forEach(function(p){
-     [p.title,((p.story||p.excerpt||'')+'').slice(0,180)+(((p.story||p.excerpt||'')+'').length>180?'…':'')].forEach(function(t){
-      t=(t||'').replace(/\s+/g,' ').trim();
-      if(!t||cached(t)||queue[t])return;
-      queue[t]={nodes:[],pri:2};order.push(t);});
-    });
-    if(order.length&&!flushT)flushT=setTimeout(flush,0);
-   }).catch(function(){});
-  };
-  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});
-  else setTimeout(warm,1500);
- });
-}catch(e){}})();</script>
+<script src="/assets/ald-translate.js?v=40.4"></script>
 <meta name="robots" content="noindex,follow">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0066ff">
@@ -303,7 +42,6 @@ document.head.appendChild(s);
 <script type="speculationrules">{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/admin.html"}},{"not":{"href_matches":"/submit.html"}}]},"eagerness":"conservative"}]}</script>
 <style>.ald-share{display:flex!important;visibility:visible!important;opacity:1!important;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:center;margin:14px 0 18px;box-sizing:border-box;max-width:100%}.ald-share-label{display:none!important}.ald-share button,.ald-share a{display:inline-flex!important;align-items:center;justify-content:center;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;max-height:36px!important;box-sizing:border-box;padding:0!important;white-space:nowrap;flex:none!important;border-radius:50%!important;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer;overflow:hidden}.ald-share-end{flex-wrap:nowrap!important;overflow:hidden;padding:10px 8px;border:1.5px solid rgba(0,102,255,.45);border-radius:16px;background:rgba(0,102,255,.07)}.ald-share svg{width:19px;height:19px;display:block}.ald-voice-gender-fab{width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;min-height:38px!important;max-height:38px!important;padding:0!important;border-radius:50%!important;aspect-ratio:1/1!important;overflow:hidden!important;line-height:1!important}.ald-top-search{max-width:720px;margin:12px auto 2px}.ald-top-search form{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px;align-items:center;width:100%}.ald-top-search input{flex:1 1 auto!important;width:auto!important;min-width:0!important;min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid rgba(120,140,180,.6);font-size:16px;box-sizing:border-box}.ald-top-search button{flex:0 0 auto!important;width:auto!important;white-space:nowrap;min-height:44px;padding:10px 16px;border-radius:999px;border:0;background:linear-gradient(135deg,#e8112d,#b3001b);color:#fff;font-weight:700;cursor:pointer}.ald-search-box{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px}.ald-search-box input{flex:1 1 auto!important;width:auto!important;min-width:0!important}.ald-search-box button{flex:0 0 auto!important;width:auto!important;white-space:nowrap}</style>
 
-<link rel="stylesheet" href="/assets/ald-robot-design.css?v=41.19"><link rel="stylesheet" href="/assets/ald-robot-card-contrast.css?v=9.9.9">
 </head>
 <body>
 <div class="topbar"><div class="wrap"><span id="ald-today">19 December 2026</span><script>(function(){try{document.getElementById('ald-today').textContent=new Date().toLocaleDateString('en-GB',{year:'numeric',month:'long',day:'numeric'});}catch(e){}})();</script><span>Clear News for Everyday Decisions</span></div></div>
@@ -812,10 +550,8 @@ lo.addEventListener("click",function(ev){
 <button type="button" class="admin-tab" id="tab-rejected" role="tab" aria-selected="false">✕ Rejected<span class="count" id="count-rejected">0</span></button>
 <button type="button" class="admin-tab" id="tab-contacts" role="tab" aria-selected="false">✉️ Contributor Contacts<span class="count" id="count-contacts">0</span></button>
 <button type="button" class="admin-tab" id="tab-visitors" role="tab" aria-selected="false">👥 Visitors<span class="count" id="count-visitors" title="Today's total visitors" aria-label="Today's total visitors">Today …</span></button>
-<button type="button" class="admin-tab" id="tab-stories" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#5b3a1e,#b45309);color:#fff;border-color:#b45309">📖 Stories<span class="count" id="count-stories" title="Stories visitors today" aria-label="Stories visitors today">Today …</span></button>
 <button type="button" class="admin-tab" id="tab-notification" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#e8112d,#ff7a18);color:#fff;border-color:#e8112d">🔔 Notification<span class="count" id="count-notification" title="Readers who allowed notifications" aria-label="Readers who allowed notifications" style="background:#fff;color:#b30d22">…</span></button>
 <a class="admin-tab" id="tab-preview" href="/preview/" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;border-color:#7c3aed;box-shadow:0 6px 16px rgba(124,58,237,.35)">👀 Preview</a>
-<button type="button" class="admin-tab" id="tab-robot" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#071a33,#0066ff);color:#fff;border-color:#0066ff;box-shadow:0 6px 16px rgba(0,102,255,.35)">🤖 ALD STAFF</button>
 <button type="button" class="admin-tab" id="tab-copyright" role="tab" aria-selected="false">⚖️ Review Copyright<span class="count" id="count-copyright">0</span></button>
 <button type="button" class="admin-tab" id="tab-storage" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#0a7d4f,#0066ff);color:#fff;border-color:#0a7d4f">💾 Storage Space</button>
 <button type="button" class="admin-tab" id="tab-security" role="tab" aria-selected="false" style="background:linear-gradient(135deg,#8b1a1a,#e8112d);color:#fff;border-color:#8b1a1a">🔐 Security<span class="count" id="count-security">0</span></button>
@@ -833,59 +569,9 @@ lo.addEventListener("click",function(ev){
 <input type="search" class="admin-search" id="admin-search" placeholder="🔍 Search by title, author or category…" aria-label="Search posts">
 <section class="admin-section" id="admin-sec-pending" style="display:none"><h2>⏳ Waiting for Review</h2>
 <p>Check each story carefully. <strong>Approve</strong> publishes it instantly; <strong>Reject</strong> moves it to the Rejected tab.</p>
-<p style="display:flex;gap:12px;flex-wrap:wrap;margin:18px 0"><button type="button" id="waiting-approve-all" style="flex:1 1 200px;min-height:54px;padding:14px 22px;border:0;border-radius:999px;background:linear-gradient(135deg,#27a844,#0a7d4f);color:#fff;font-weight:900;font-size:17px;cursor:pointer;box-shadow:0 8px 22px rgba(10,125,79,.35)">✓ Approve All</button><button type="button" id="waiting-delete-all" style="flex:1 1 200px;min-height:54px;padding:14px 22px;border:0;border-radius:999px;background:linear-gradient(135deg,#e8112d,#b3001b);color:#fff;font-weight:900;font-size:17px;cursor:pointer;box-shadow:0 8px 22px rgba(232,17,45,.35)">🗑 Delete All</button></p>
-<script>/* Version 9.9.10 (Tanvir): Waiting Approve All / Delete All.
-   Same paths as single Approve/Reject: ald_admin_decide. Delete All
-   = reject all waiting into the private Rejected tab (not permanent,
-   can be approved again from there), exactly like single Reject. */
-(function(){
- var ap=document.getElementById("waiting-approve-all"),del=document.getElementById("waiting-delete-all");
- if(!ap||!del)return;
- function pw(){try{return sessionStorage.getItem("ald-admin-session-pw")||"";}catch(e){return "";}}
- function rpc(name,body){body.p_password=pw();return fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/"+name,{method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.text().then(function(t){var d=null;try{d=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((d&&(d.message||d.hint))||("HTTP "+r.status));return d;});});}
- function paint(){var n=(document.getElementById("count-pending")||{}).textContent||"";
-  if(!ap.disabled)ap.textContent="✓ Approve All"+(n&&n!=="0"?" ("+n+")":"");
-  if(!del.disabled)del.textContent="🗑 Delete All"+(n&&n!=="0"?" ("+n+")":"");}
- paint();setInterval(paint,2000);
- function refresh(){if(window.__aldAdminLoad&&pw())window.__aldAdminLoad(pw);
-  if(window.__aldLoadRejected)window.__aldLoadRejected();paint();}
- function runAll(approve){
-  if(!pw()){window.aldAlert("Please log in first.");return;}
-  ap.disabled=del.disabled=true;
-  rpc("ald_admin_pending",{}).then(function(rows){
-   rows=Array.isArray(rows)?rows:[];
-   if(!rows.length){ap.disabled=del.disabled=false;paint();
-    window.aldAlert("🎉 No submissions waiting. All clear!");return;}
-   var ask=approve
-    ?window.aldActionConfirm({tone:"ok",icon:"✓",heading:"Approve ALL waiting news?",detail:rows.length+" waiting news",sub:"Every waiting story will be published on the site instantly for all readers. Hold and Rejected news will not change.",okLabel:"✓ Approve All",cancelLabel:"Cancel"})
-    :window.aldActionConfirm({tone:"no",icon:"🗑",heading:"Delete ALL waiting news?",detail:rows.length+" waiting news",sub:"All waiting stories will move to the private Rejected tab, like single Reject. They are not deleted forever - you can approve them again from Rejected. Hold and Published news will not change.",okLabel:"🗑 Delete All",cancelLabel:"Cancel"});
-   ask.then(function(yes){
-    if(!yes){ap.disabled=del.disabled=false;paint();return;}
-    var btn=approve?ap:del,i=0,done=0,failed=0;
-    function step(){
-     if(i>=rows.length){ap.disabled=del.disabled=false;paint();
-      window.aldAlert(failed
-       ?("⚠️ "+(approve?"Approved ":"Moved to Rejected ")+done+" news. "+failed+" could not be done and stay Waiting.")
-       :(approve?("✅ Approved all "+done+" waiting news. They are now live on the site.")
-                :("✅ All "+done+" waiting news moved to the Rejected tab.")));
-      refresh();return;}
-     btn.textContent=(approve?"Approving ":"Deleting ")+(i+1)+" / "+rows.length+"…";
-     var body={p_id:rows[i].id,p_approve:approve,
-       p_note:approve?null:"Deleted by admin (Delete All waiting) - moved to Rejected."};
-     i++;
-     rpc("ald_admin_decide",body).then(function(){done++;step();})
-      .catch(function(){failed++;step();});
-    }
-    step();
-   });
-  }).catch(function(e){ap.disabled=del.disabled=false;paint();window.aldAlert(e.message);});
- }
- ap.addEventListener("click",function(){runAll(true);});
- del.addEventListener("click",function(){runAll(false);});
-})();</script>
 <div id="pending-list"></div></section>
 <section class="admin-section" id="admin-sec-hold" style="display:none"><h2>✋ Hold</h2>
-<p>News <strong>ALD STAFF</strong> held for a human check, with the hold reason. <strong>Approve</strong> publishes it; <strong>Reject</strong> moves it to Rejected.</p>
+<p>News <strong>ALD Robot</strong> held for a human check, with the hold reason. <strong>Approve</strong> publishes it; <strong>Reject</strong> moves it to Rejected.</p>
 <div id="hold-list"></div></section>
 <section class="admin-section" id="admin-sec-published" style="display:none"><h2>📰 Published Posts</h2>
 <p>All reader news now live on the site. <strong>View</strong> opens the post; <strong>Delete</strong> removes a wrong story from the site.</p>
@@ -1049,15 +735,6 @@ html[data-theme="dark"] #admin-notification select,html[data-theme="dark"] #admi
 html[data-theme="dark"] #admin-notification input::placeholder,html[data-theme="dark"] #admin-notification textarea::placeholder{color:#93a7c9!important}
 @media(prefers-color-scheme:dark){html:not([data-theme="light"]) #admin-notification{background:linear-gradient(180deg,#1a1220,#131c2e)!important;color:#f2f6ff!important}html:not([data-theme="light"]) #admin-notification>h2{color:#f2f6ff!important}html:not([data-theme="light"]) #admin-notification .visitor-note{color:#c7d2e8!important}html:not([data-theme="light"]) #notif-countries-box,html:not([data-theme="light"]) #notif-limit-box,html:not([data-theme="light"]) #send-push-box{background:linear-gradient(180deg,#16233d,#101a2e)!important;color:#f2f6ff!important}html:not([data-theme="light"]) #admin-notification h3,html:not([data-theme="light"]) #admin-notification label,html:not([data-theme="light"]) #admin-notification strong,html:not([data-theme="light"]) #notif-countries-list span,html[data-theme="dark"] #admin-notification strong,html[data-theme="dark"] #notif-countries-list span,html:not([data-theme="light"]) #notif-limit-status,html:not([data-theme="light"]) #send-push-status{color:#f2f6ff!important}html:not([data-theme="light"]) #admin-notification p.small,html:not([data-theme="light"]) #send-push-count,html:not([data-theme="light"]) #send-push-countries{color:#c7d2e8!important}html:not([data-theme="light"]) #admin-notification select,html:not([data-theme="light"]) #admin-notification input,html:not([data-theme="light"]) #admin-notification textarea{background:#0b1220!important;color:#f2f6ff!important;border-color:#3a4f78!important}}
 </style>
-<section class="admin-section ald-stories-admin" id="admin-stories" style="display:none"><h2>📖 Stories</h2><p class="visitor-note">All Stories data here only — Stories visitors are counted separately from News visitors. Private — admin only.</p>
-<h3>👥 Stories visitors</h3><div class="visitor-tiles"><div class="visitor-tile today"><span class="vnum" id="stories-today">…</span><span class="vlabel">Today</span></div><div class="visitor-tile yesterday"><span class="vnum" id="stories-yesterday">…</span><span class="vlabel">Yesterday</span></div><div class="visitor-tile yesterday"><span class="vnum" id="stories-month">…</span><span class="vlabel">This month</span></div><div class="visitor-tile total"><span class="vnum" id="stories-total">…</span><span class="vlabel">Lifetime total</span></div></div>
-<p class="visitor-note" id="stories-visitor-note">Anonymous: one browser/phone counted once a day on Stories pages only. News visitors are never mixed into this count.</p>
-<h3>🌍 Stories visitor countries</h3><div id="stories-countries"><p class="visitor-note">Loading…</p></div>
-<h3>📚 Stories data</h3><div class="visitor-tiles"><div class="visitor-tile total"><span class="vnum" id="stories-items">…</span><span class="vlabel">Stories + history items</span></div></div>
-<p class="visitor-note">Stories files and data stay in the Stories folder, separate from News files and News data.</p>
-<p><button type="button" id="stories-refresh">🔄 Refresh Stories data</button></p></section>
-<link rel="stylesheet" href="/stories/admin/ald-stories-admin.css?v=59">
-<script src="/stories/supabase-config.js?v=62.1"></script><script src="/stories/admin/ald-stories-admin.js?v=9.51" defer></script>
 <section class="admin-section" id="admin-notification" style="display:none;border-radius:18px;border-top:5px solid #e8112d;background:linear-gradient(180deg,#fff5f5,#fff);padding:22px"><h2 style="font-size:26px;margin:0 0 6px;color:#14213d">🔔 Notification</h2><p class="visitor-note">Everything notification-related here together: subscribers, on/off status, sent today and sending. Private — admin only.</p>
 <div class="visitor-tiles" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">
 <div class="visitor-tile total"><span class="vnum" id="notif-subscribers">…</span><span class="vlabel">🔔 Subscribers</span></div>
@@ -1260,7 +937,7 @@ function refreshStorage(force){if(!force&&Date.now()-storageAt<60000)return;stor
 fetch("https://api.github.com/repos/macomputerbdt-sketch/america-life-daily").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){var used=(j.size||0)*1024;set("storage-github",mb(used));set("storage-github-free",mb(Math.max(0,1073741824-used)));paintStorage("github",used,1073741824);}).catch(function(){set("storage-github","—");});
 fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_admin_storage",{method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_password:pw})}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){set("storage-supabase",mb(j.db_bytes));set("storage-supabase-free",mb(Math.max(0,(j.limit_bytes||524288000)-j.db_bytes)));paintStorage("supabase",j.db_bytes||0,j.limit_bytes||524288000);var n=document.getElementById("storage-note");if(n)n.textContent="Supabase: news data "+mb(j.news_bytes)+" (photos "+mb(j.photo_bytes)+") · Approved "+j.approved+" · Pending "+j.pending+" · Rejected "+j.rejected+". Public news backed up to GitHub daily; private emails stay only in Supabase.";}).catch(function(){var n=document.getElementById("storage-note");if(n)n.textContent="Supabase space is being activated — GitHub space above is live. Public news is backed up to GitHub daily; private emails stay only in Supabase.";});}
 function refresh(){if(busy||document.hidden||panel.style.display==="none"||!pw)return;busy=true;refreshShare();refreshStorage();
-fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_admin_live_counts",{method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({pass:pw})})
+fetch("https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_admin_live_counts",{method:"POST",headers:{"apikey":"sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Authorization":"Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo","Content-Type":"application/json"},body:JSON.stringify({p_password:pw})})
 .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){renderCountries("countries-today",j.countries_today);renderCountries("countries-month",j.countries_month);renderCountries("countries-total",j.countries_total);set("live-today",j.today);set("count-visitors","Today "+(j.today==null?"0":j.today));set("live-yesterday",j.yesterday);set("live-month",j.month==null?"—":j.month);set("live-total",j.total);set("unique-today",j.unique_today==null?"—":j.unique_today);set("unique-month",j.unique_month==null?"—":j.unique_month);set("unique-total",j.unique_total==null?"—":j.unique_total);var c=j.clicks_today||{},t=j.clicks_total||{};set("click-logo",c.logo||0);set("click-home",c.home||0);set("click-sitename",c.sitename||0);set("click-news",c.news||0);set("click-other",c.other||0);var n=document.getElementById("click-total-note");if(n)n.textContent="Lifetime by first click — Logo: "+(t.logo||0)+" · Home: "+(t.home||0)+" · Site name: "+(t.sitename||0)+" · News: "+(t.news||0)+" · Other: "+(t.other||0)+". Counts before this rule stay as they were.";})
 .catch(function(){var n=document.getElementById("click-total-note");if(n&&!n.textContent)n.textContent="Live counter setup is finishing.";})
 .then(function(){busy=false;});}
@@ -2257,7 +1934,7 @@ if(tab)tab.addEventListener("click",function(ev){
 })();
 </script>
 <!-- reset form removed 2026-12-19 after use; backend RPC kept for privately generated codes -->
-</article></main><script src="/assets/ald-translate-community.js?v=40.4"></script><script src="/assets/community.js?v=404"></script><script>
+</article></main><script src="/assets/ald-translate-community.js?v=40.4"></script><script src="/assets/community.js?v=9930"></script><script>
 /* Admin refresh stays logged in (2026-12-23, Tanvir): password kept in
    sessionStorage only (same tab; tab/browser close clears it, Logout
    clears it). On refresh it is re-checked by the normal login flow;
@@ -2401,173 +2078,6 @@ if(tab)tab.addEventListener("click",function(ev){
  if(/[?&]tab=published/.test(location.search)){var tries=0;var iv=setInterval(function(){tries++;var panel=document.getElementById("admin-panel"),tab=document.getElementById("tab-published");if(panel&&tab&&panel.style.display!=="none"){tab.click();clearInterval(iv);}if(tries>40)clearInterval(iv);},500);}
 })();
 </script>
-<section class="admin-section" id="admin-robot" style="display:none;border-radius:18px;border-top:5px solid #0066ff;background:linear-gradient(180deg,#eff6ff,#ffffff);color:#14213d;padding:22px">
-<h2 style="font-size:26px;margin:0 0 6px;color:#14213d">🤖 ALD STAFF</h2>
-<p style="color:#334155;line-height:1.65"><b id="ald-robot-review-label">Review by ALD STAFF</b> — separate robot folder. Only robot information is shown here.</p>
-<div style="display:grid;gap:12px;margin-top:16px">
-<div style="border:1px solid #c4b5fd;border-radius:20px;padding:14px;background:linear-gradient(180deg,#f5f3ff,#fff);box-shadow:0 10px 28px rgba(124,58,237,.14)">
-<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
-<div aria-hidden="true" style="width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#071a33,#0066ff);font-size:28px;box-shadow:0 8px 20px rgba(0,102,255,.35)">🤖</div>
-<div style="min-width:0"><b data-ald-robot-name style="font-size:19px;color:#14213d">ALD STAFF</b>
-<div style="color:#16a34a;font-size:13.5px;font-weight:800">● বন্ধুর মতো chat · 🧠 free AI · 41.19 live</div>
-<div style="color:#64748b;font-size:13px;line-height:1.45">Bangla, Roman Bangla বা English-এ লিখো। জানা প্রশ্নে robot নিজে উত্তর দিবে, নতুন প্রশ্নে free AI (Pollinations) সাহায্য করবে।</div></div></div>
-<div id="ald-talk-log" aria-live="polite" style="display:grid;gap:9px;max-height:360px;overflow:auto;padding:14px;border-radius:18px;background:radial-gradient(600px 300px at 50% -10%,#1d4ed8 0%,transparent 60%),linear-gradient(160deg,#071633,#0b1e3a);color:#fff"></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
-<button type="button" class="ald-talk-chip" data-q="বন্ধু, তুমি কি করো?" style="border:0;border-radius:999px;padding:9px 14px;background:#dbeafe;color:#14213d;font-weight:800;cursor:pointer">তুমি কি করো?</button>
-<button type="button" class="ald-talk-chip" data-q="খবর কিভাবে আনো?" style="border:0;border-radius:999px;padding:9px 14px;background:#dcfce7;color:#14213d;font-weight:800;cursor:pointer">খবর কিভাবে আনো?</button>
-<button type="button" class="ald-talk-chip" data-q="আমার মতো বিচার শিখেছো?" style="border:0;border-radius:999px;padding:9px 14px;background:#fef3c7;color:#14213d;font-weight:800;cursor:pointer">আমার মতো বিচার?</button>
-<button type="button" class="ald-talk-chip" data-q="Website customize করতে পারবে?" style="border:0;border-radius:999px;padding:9px 14px;background:#e0e7ff;color:#14213d;font-weight:800;cursor:pointer">Customize পারবে?</button>
-<button type="button" class="ald-talk-chip" data-q="ছবি বানাতে পারবে?" style="border:0;border-radius:999px;padding:9px 14px;background:#fce7f3;color:#14213d;font-weight:800;cursor:pointer">ছবি বানাতে পারবে?</button>
-<button type="button" class="ald-talk-chip" data-q="Memory আর reminder পারবে?" style="border:0;border-radius:999px;padding:9px 14px;background:#ede9fe;color:#14213d;font-weight:800;cursor:pointer">Memory / Reminder?</button>
-<button type="button" class="ald-talk-chip" data-q="Coding শিখেছো?" style="border:0;border-radius:999px;padding:9px 14px;background:#e0f2fe;color:#14213d;font-weight:800;cursor:pointer">Coding পারবে?</button>
-<button type="button" class="ald-talk-chip" data-q="নিরাপদ কাজের list কি?" style="border:0;border-radius:999px;padding:9px 14px;background:#dcfce7;color:#14213d;font-weight:800;cursor:pointer">নিরাপদ কাজের list?</button>
-<button type="button" class="ald-talk-chip" data-q="সাইটের গোপন তথ্য কাউকে জানাবে?" style="border:0;border-radius:999px;padding:9px 14px;background:#fee2e2;color:#881337;font-weight:800;cursor:pointer">গোপন তথ্য জানাবে?</button>
-<button type="button" class="ald-talk-chip" data-q="হ্যাকার থেকে বাঁচাবে? নিজে ঠিক করতে পারবে?" style="border:0;border-radius:999px;padding:9px 14px;background:#fee2e2;color:#881337;font-weight:800;cursor:pointer">হ্যাকার থেকে বাঁচাবে?</button>
-<button type="button" class="ald-talk-chip" data-q="Live কবে হবে?" style="border:0;border-radius:999px;padding:9px 14px;background:#ffe4e6;color:#14213d;font-weight:800;cursor:pointer">Live কবে?</button>
-</div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-<input id="ald-talk-input" type="text" maxlength="300" placeholder="বন্ধু, এখানে লিখো…" aria-label="Message ALD STAFF" style="flex:1;min-width:200px;padding:14px 17px;border:1px solid #c4b5fd;border-radius:999px;font-size:16px;color:#14213d;background:#fff;outline:none">
-<button type="button" id="ald-talk-ai" aria-label="Free AI on or off" title="Free AI" style="border:0;border-radius:999px;padding:14px 16px;background:#dcfce7;color:#14213d;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 8px 20px rgba(22,163,74,.25)">🧠 AI ON</button>
-<button type="button" id="ald-talk-mic" aria-label="Voice input" title="Voice input" style="border:0;border-radius:999px;width:50px;height:50px;background:#dcfce7;color:#14213d;font-size:22px;cursor:pointer;box-shadow:0 8px 20px rgba(22,163,74,.25)">🎤</button>
-<button type="button" id="ald-talk-voice" aria-label="Voice output on or off" title="Voice output" style="border:0;border-radius:999px;width:50px;height:50px;background:#fef3c7;color:#14213d;font-size:22px;cursor:pointer;box-shadow:0 8px 20px rgba(245,158,11,.25)">🔇</button>
-<button type="button" id="ald-talk-send" aria-label="Send message" style="border:0;border-radius:999px;padding:14px 22px;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 8px 20px rgba(124,58,237,.35)">Send ➤</button>
-</div>
-<div style="margin-top:12px;padding:12px;border:1px solid #fde68a;border-radius:16px;background:#fffbeb">
-<b style="color:#14213d">🎙️ Voice change — 41.14</b>
-<p style="margin:4px 0 10px;color:#334155;line-height:1.6;font-size:14px">বন্ধু, robot-এর voice বদলাতে পারো: voice বাছো, pitch (নিচু/উঁচু) আর speed (ধীর/দ্রুত) ঠিক করো, ▶ Test শুনো। শুধু এই browser-এই save হবে। সত্যি সীমা: voice list phone/browser-এর উপর নির্ভর করে, সব phone-এ Bangla voice নাও থাকতে পারে; Mohammad বা কারো voice copy হবে না।</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-<select id="ald-voice-select" aria-label="Robot voice" style="flex:1;min-width:220px;min-height:44px;padding:11px 14px;border:1px solid #fde68a;border-radius:999px;font-size:15px;color:#14213d;background:#fff;outline:none"><option value="">🎙️ Auto voice (Bangla / English)</option></select>
-<button type="button" id="ald-voice-test" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#f59e0b,#db2777);color:#fff;font-weight:900;cursor:pointer">▶ Test Voice</button>
-<button type="button" id="ald-voice-reset" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:#e2e8f0;color:#14213d;font-weight:900;cursor:pointer">↩ Auto</button>
-</div>
-<div style="display:grid;gap:8px;margin-top:10px;color:#334155;font-size:14px;font-weight:800">
-<label>Pitch — নিচু ↔ উঁচু <input id="ald-voice-pitch" type="range" min="0.5" max="1.8" step="0.1" value="1" aria-label="Voice pitch" style="width:100%;min-height:44px"></label>
-<label>Speed — ধীর ↔ দ্রুত <input id="ald-voice-rate" type="range" min="0.6" max="1.4" step="0.05" value="0.95" aria-label="Voice speed" style="width:100%;min-height:44px"></label>
-</div>
-<p id="ald-voice-note" aria-live="polite" style="margin:8px 0 0;color:#64748b;font-size:13px;line-height:1.55">Live in Admin. 🔊 চালু থাকলে robot এই voice-এই উত্তর পড়বে।</p></div>
-<p style="margin:9px 0 0;color:#64748b;font-size:13px;line-height:1.55">🎤 চাপলে browser voice শুনবে, 🔊 চালু করলে robot উত্তর পড়ে শোনাবে। Voice শুধু তুমি চাপলেই চলবে, recording save হবে না; browser-এর speech service audio process করতে পারে। 🧠 AI ON থাকলে নতুন প্রশ্নের লেখা free AI service-এ (Pollinations, key লাগে না) যাবে — password/secret কখনো পাঠানো হবে না, ওই লেখা robot নিজেই আটকে দিবে। Free AI-এর limit আছে (প্রায় ৪৫ সেকেন্ডে ১টা প্রশ্ন), limit শেষ হলে robot নিজের উত্তর দিবে। সত্যি কথা: আমি robot, Mohammad বা মানুষ নই। Chat দিয়ে site বদলানো বা news approve করা যাবে না।</p></div>
-<div style="border:1px solid #bfdbfe;border-radius:16px;padding:14px;background:#fff"><b>⏱️ Every minute</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">GitHub starts a job every 5 minutes (its minimum, sometimes delayed); inside it ALD STAFF reviews and speed-watches every 60 seconds for 4 minutes. No Muse, no credit cost.</p></div>
-<div style="border:1px solid #bbf7d0;border-radius:16px;padding:14px;background:#fff"><b>✅ Trained checks</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Fake news, copyright, bug detection, duplicate (same source/headline/core event/reused photo), spam scoring, and photo licence/fingerprint/EXIF checks. Clear good approved, clear bad rejected with reason, unsure held in Waiting.</p></div>
-<div style="border:1px solid #fde68a;border-radius:16px;padding:14px;background:#fff"><b>🧠 Self-learning</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Learns from past human decisions only — never from its own decisions. One example teaches nothing; learning never approves by itself.</p></div>
-<div style="border:1px solid #fecaca;border-radius:16px;padding:14px;background:#fff"><b>⚡ Site speed watch</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Times home, community, submit, sitemap, feed and translate script every minute and reports slow or broken pages. It never edits site or translate files.</p></div>
-<div style="border:1px solid #a5f3fc;border-radius:16px;padding:14px;background:#fff"><b>🔐 Security · 💾 Storage · 🗺️ Sitemap</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Watches exposed secrets, mixed http and admin noindex; warns at 75/90/95% Supabase/GitHub storage without deleting news; checks the auto sitemap/feed is valid and includes the latest approved story.</p></div>
-<div style="border:1px solid #bbf7d0;border-radius:16px;padding:14px;background:#fff"><b>📣 Daily visitor safe share</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">প্রতিদিন visitor আনার জন্য দিনে মাত্র ২ বার, একটা করে ping, শুধু public site name/link/feed, নিরাপদ জায়গা rotate করে। Personal data, secret, account বা group spam নয়। Visitor/income guarantee নেই।</p></div>
-<div style="border:1px solid #bbf7d0;border-radius:16px;padding:14px;background:#fff"><b>🔎 News finder merged in — 41.3</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">One ALD STAFF finds + reviews: twice a day it reads trusted feeds (BBC, DW, Al Jazeera, UN News, NPR, The Guardian), brings only stories confirmed by two trusted sources, writes them in its own words (no copied text/headline/photo, copied-phrase check before submitting), and submits to Waiting — never publishes directly. Trusted sources are taught in tiers (wire/official/public/major); state media is held without non-state corroboration.</p></div>
-<div style="border:1px solid #fde68a;border-radius:16px;padding:14px;background:#fff"><b>🧭 Mohammad-style judgement — 41.5</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">USA/everyday-life news first, world news with a clear everyday link, neutral tone, attribution, real dates, category fit, readable writing, why-it-matters angle. Sensitive claims (deaths, arrests, elections, health cures, war, self-harm, named minors/victims, communal blame), loaded words, certainty, direct advice and sensational headlines always hold for a human. Rules like Mohammad's judgement — still not a person.</p></div>
-<div style="border:1px solid #a7f3d0;border-radius:16px;padding:14px;background:#fff"><b>🔀 Auto-merge rule — 41.5</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">One ALD STAFF, all rules merged. Exact duplicate rejects; same core event with a genuine new fact (new number, update marker, new named detail) is held as an auto-merge candidate to merge into the existing story instead of a second copy. Finder merges two trusted sources into one brief and flags conflicting figures. Robot never merges into a published story or approves a merge alone.</p></div>
-<div style="border:1px solid #fde68a;border-radius:16px;padding:14px;background:#fff"><b>💰 Monetization rules — 55</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Original own-words news only; no copied, scraped or duplicate content; trusted source + link; own/free-licence credited photos. No fake news, clickbait, spam, personal contacts or family-unsafe content — doubtful goes to Hold. Never click our own ads, no fake/bot visitors, no incentivised clicks. Few labelled family-safe ads, never blocking reading. Watch About/Contact/Privacy/Terms/Corrections, speed and sitemap; report problems, never edit code. Clear affiliate/donation disclosure. AdSense approval and income are Google's decision — no guarantee; only the owner gives payment/legal details.</p></div>
-<div style="border:1px solid #a7f3d0;border-radius:16px;padding:14px;background:#fff"><b>🔀 Auto-merge / update rule — 54</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">One ALD STAFF, all rules merged. Exact duplicate rejects; same core event with a genuine new fact (new number, update marker, new named detail) is approved as an update (Version 54) only after trusted-source, source-match, own-words, photo and sensitive checks all pass. Doubtful or sensitive updates still hold. Finder merges two trusted sources into one brief and flags conflicting figures.</p></div>
-<div style="border:1px solid #ddd6fe;border-radius:16px;padding:14px;background:#fff"><b>🧠 Free AI brain — 41.6</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Chat now has a free AI helper (Pollinations, no key, no credit): known robot questions are answered instantly by the robot itself, new questions go to the free AI in Bangla/Roman/English. Secret-looking text is never sent, the AI toggle can switch it off, and if the free limit (about 1 question per 45 seconds) is hit, the robot falls back to its own reply. The AI can only talk — it cannot change the site or approve news. Review decisions stay rule-based and careful.</p></div>
-<div style="border:1px solid #a5f3fc;border-radius:16px;padding:14px;background:#fff"><b>🗂️ Robot files separate — 41.7</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">All ALD STAFF code lives in its own files: chat (ald-robot-chat.js), free AI brain (ald-robot-ai.js), review/finder engine (robot/auto_review.py). Admin/design/button work will not touch robot files, and robot work will not touch Admin or translate files.</p></div>
-<div style="border:1px solid #fbcfe8;border-radius:16px;padding:14px;background:#fff"><b>🎨 Safe website customize — 41.8</b><p style="margin:4px 0 10px;color:#334155;line-height:1.6">Online research থেকে শেখানো (OWASP + WCAG): শুধু ঠিক করা preset — রং, লেখার size, corner। নিজের code/HTML/CSS বসানো যাবে না, contrast check হবে, reset আছে। এটা শুধু Admin demo; live site বদলাবে না, approve করলে Mohammad live করবে।</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-<button type="button" data-ald-kind="theme" data-ald-custom="classic" aria-pressed="true" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#dbeafe;color:#14213d;font-weight:800;cursor:pointer">Classic ALD</button>
-<button type="button" data-ald-kind="theme" data-ald-custom="navy" aria-pressed="false" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#0b1e3a;color:#fff;font-weight:800;cursor:pointer">Navy Night</button>
-<button type="button" data-ald-kind="theme" data-ald-custom="green" aria-pressed="false" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#dcfce7;color:#14532d;font-weight:800;cursor:pointer">Fresh Green</button>
-<button type="button" data-ald-kind="theme" data-ald-custom="warm" aria-pressed="false" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#ffedd5;color:#431407;font-weight:800;cursor:pointer">Warm Paper</button>
-<button type="button" data-ald-kind="size" data-ald-custom="normal" aria-pressed="true" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#e2e8f0;color:#14213d;font-weight:800;cursor:pointer">Normal text</button>
-<button type="button" data-ald-kind="size" data-ald-custom="large" aria-pressed="false" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#e2e8f0;color:#14213d;font-weight:800;cursor:pointer">Large text</button>
-<button type="button" data-ald-kind="shape" data-ald-custom="round" aria-pressed="true" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#e2e8f0;color:#14213d;font-weight:800;cursor:pointer">Round corners</button>
-<button type="button" data-ald-kind="shape" data-ald-custom="soft" aria-pressed="false" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#e2e8f0;color:#14213d;font-weight:800;cursor:pointer">Soft corners</button>
-<button type="button" id="ald-custom-reset" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#ffe4e6;color:#881337;font-weight:900;cursor:pointer">↩ Reset</button>
-</div>
-<div id="ald-custom-demo" style="border:1px solid #cbd5e1;padding:18px;background:#fff;color:#14213d;border-radius:18px;font-size:16px;line-height:1.6;transition:background .2s,color .2s">
-<div data-ald-head style="font-size:22px;font-weight:900;line-height:1.3">America Life Daily</div>
-<p style="margin:8px 0">Everyday-life news, clear and fast on your phone.</p>
-<div data-ald-card style="background:#eff6ff;border-radius:18px;padding:12px;margin-bottom:12px"><b>Latest News</b><br>Photo and date with every story.</div>
-<button type="button" data-ald-btn style="min-height:44px;border:0;border-radius:18px;padding:12px 22px;background:#0066ff;color:#fff;font-weight:900;font-size:16px;cursor:pointer">Read News</button>
-</div>
-<p id="ald-custom-note" style="margin:10px 0 0;color:#64748b;font-size:13px;line-height:1.55">Live in Admin. Live site unchanged — owner approval first.</p>
-<style>@media (prefers-reduced-motion:reduce){#ald-custom-demo{transition:none}}</style></div>
-<div style="border:1px solid #f9a8d4;border-radius:16px;padding:14px;background:#fff"><b>🖼️ Safe image maker — 41.9</b><p style="margin:4px 0 10px;color:#334155;line-height:1.6">Headline লিখো, robot নিজের graphics দিয়ে ALD poster/thumbnail বানাবে। Copy photo, আসল মানুষের মুখ, অন্য logo/brand নয়। ছবিতে লেখা থাকবে <b>Illustration by ALD STAFF</b> — আসল news photo নয়। Download করে check করো; publish হবে না, approve করলে তবেই ব্যবহার।</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-<input id="ald-image-text" type="text" maxlength="90" value="America Life Daily — Latest News" aria-label="Image headline" style="flex:1;min-width:220px;padding:14px 17px;border:1px solid #f9a8d4;border-radius:999px;font-size:16px;color:#14213d;background:#fff;outline:none">
-<button type="button" id="ald-image-make" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#db2777,#7c3aed);color:#fff;font-weight:900;cursor:pointer">🖼️ Make Image</button>
-<button type="button" id="ald-image-download" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:#dcfce7;color:#14532d;font-weight:900;cursor:pointer">⬇ Download PNG</button>
-</div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-<button type="button" data-ald-image-theme="classic" aria-pressed="true" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#dbeafe;color:#14213d;font-weight:800;cursor:pointer">Classic ALD</button>
-<button type="button" data-ald-image-theme="navy" aria-pressed="false" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#0b1e3a;color:#fff;font-weight:800;cursor:pointer">Navy Night</button>
-<button type="button" data-ald-image-theme="green" aria-pressed="false" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#dcfce7;color:#14532d;font-weight:800;cursor:pointer">Fresh Green</button>
-<button type="button" data-ald-image-theme="warm" aria-pressed="false" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#ffedd5;color:#431407;font-weight:800;cursor:pointer">Warm Paper</button>
-</div>
-<canvas id="ald-image-canvas" width="1200" height="675" role="img" aria-label="ALD STAFF illustration poster preview" style="display:block;width:100%;height:auto;border-radius:18px;border:1px solid #cbd5e1;background:#071633"></canvas>
-<p id="ald-image-note" style="margin:10px 0 0;color:#64748b;font-size:13px;line-height:1.55">Live in Admin. Nothing is published or uploaded.</p>
-<p id="ald-image-alt" style="margin:4px 0 0;color:#64748b;font-size:13px;line-height:1.55"></p></div>
-<div style="border:1px solid #c4b5fd;border-radius:16px;padding:14px;background:#fff"><b>🧠 Memory · ⏰ Reminder — 41.11</b><p style="margin:4px 0 10px;color:#334155;line-height:1.6">বন্ধু, যা মনে রাখতে বলবে robot তা save করে রাখবে, আর সময় দিলে reminder দিবে। সব শুধু <b>এই browser-এই</b> থাকবে — site, GitHub, Supabase বা AI-তে পাঠানো হবে না। Password/secret কখনো save হবে না। সত্যি সীমা: reminder শুধু এই Admin page খোলা থাকলেই জানাতে পারবে; page/browser বন্ধ থাকলে alarm বাজবে না।</p>
-<div id="ald-reminder-alert" role="alert" style="display:none;margin-bottom:10px;padding:13px 15px;border-radius:14px;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;font-weight:900;line-height:1.55"></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-<input id="ald-memory-input" type="text" maxlength="300" placeholder="বন্ধু, কি মনে রাখবো লিখো…" aria-label="Memory to save" style="flex:1;min-width:220px;padding:14px 17px;border:1px solid #c4b5fd;border-radius:999px;font-size:16px;color:#14213d;background:#fff;outline:none">
-<button type="button" id="ald-memory-save" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#7c3aed,#0066ff);color:#fff;font-weight:900;cursor:pointer">🧠 Save Memory</button>
-<button type="button" id="ald-memory-clear" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:#ffe4e6;color:#881337;font-weight:900;cursor:pointer">🗑 Clear All</button>
-</div>
-<div id="ald-memory-list" style="display:grid;gap:8px;margin-bottom:14px"></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-<input id="ald-reminder-input" type="text" maxlength="300" placeholder="বন্ধু, reminder-এর কাজ লিখো…" aria-label="Reminder text" style="flex:1;min-width:220px;padding:14px 17px;border:1px solid #c4b5fd;border-radius:999px;font-size:16px;color:#14213d;background:#fff;outline:none">
-<input id="ald-reminder-when" type="datetime-local" aria-label="Reminder date and time" style="min-height:44px;padding:11px 14px;border:1px solid #c4b5fd;border-radius:999px;font-size:16px;color:#14213d;background:#fff;outline:none">
-<button type="button" id="ald-reminder-save" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#db2777,#7c3aed);color:#fff;font-weight:900;cursor:pointer">⏰ Save Reminder</button>
-<button type="button" id="ald-reminder-notify" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:#dcfce7;color:#14532d;font-weight:900;cursor:pointer">🔔 Notification Allow</button>
-</div>
-<div id="ald-reminder-list" style="display:grid;gap:8px"></div>
-<p id="ald-memory-note" aria-live="polite" style="margin:10px 0 0;color:#64748b;font-size:13px;line-height:1.55">Live in Admin. Memory/reminder এই device-এর browser-এই থাকে; browser data মুছলে এগুলোও মুছে যাবে।</p></div>
-<div style="border:1px solid #a7f3d0;border-radius:16px;padding:14px;background:#fff"><b>✏️ Robot name change — 41.12</b><p style="margin:4px 0 10px;color:#334155;line-height:1.6">বন্ধু, robot-এর নাম বদলাতে পারো। নতুন নাম শুধু এই browser-এই save হবে; live হলে review সিদ্ধান্তে লেখা থাকবে <b>Review by &lt;নতুন নাম&gt;</b>। মানুষ বা বড় brand-এর নাম রাখা যাবে না।</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-<input id="ald-robot-name-input" type="text" maxlength="30" placeholder="নতুন নাম লিখো… (এখন: ALD STAFF)" aria-label="New robot name" style="flex:1;min-width:220px;padding:14px 17px;border:1px solid #a7f3d0;border-radius:999px;font-size:16px;color:#14213d;background:#fff;outline:none">
-<button type="button" id="ald-robot-name-save" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#059669,#0066ff);color:#fff;font-weight:900;cursor:pointer">✏️ Save Name</button>
-<button type="button" id="ald-robot-name-reset" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:#e2e8f0;color:#14213d;font-weight:900;cursor:pointer">↩ ALD STAFF</button>
-</div>
-<p id="ald-robot-name-note" aria-live="polite" style="margin:10px 0 0;color:#64748b;font-size:13px;line-height:1.55">Live in Admin. নাম বদলালে robot-এর ক্ষমতা বাড়বে না।</p></div>
-<div style="border:1px solid #bbf7d0;border-radius:16px;padding:14px;background:#fff"><b>🛡️ Safe subset list — 41.12</b><p style="margin:4px 0 8px;color:#334155;line-height:1.6">Robot শুধু এই নিরাপদ কাজগুলোই করবে:</p>
-<ul style="margin:0 0 10px;padding-left:22px;color:#334155;line-height:1.75">
-<li>খবর review: নিশ্চিত ভালো approve, নিশ্চিত খারাপ reject কারণসহ, সন্দেহ হলে Waiting-এ hold</li>
-<li>দিনে ২ বার trusted খবর এনে Waiting-এ submit (সরাসরি publish নয়)</li>
-<li>Site speed, bug, security, storage, sitemap দেখে সমস্যা report</li>
-<li>দিনে ২ বার নিরাপদ share ping, শুধু public site link/feed</li>
-<li>Admin-এ chat, voice, memory, reminder (শুধু এই browser-এ)</li>
-<li>Admin preview-তে safe preset customize demo, label-সহ illustration আর নিরাপদ coding help (example, explain, danger check — code run নয়)</li>
-</ul>
-<p style="margin:0 0 8px;color:#881337;line-height:1.6"><b>Robot কখনো করবে না:</b></p>
-<ul style="margin:0;padding-left:22px;color:#334155;line-height:1.75">
-<li>🛒 Shopping, কেনাকাটা, order বা payment</li>
-<li>💻 Computer, macOS, phone বা কোনো device control</li>
-<li>🌐 Browser action: click, login, form fill/submit</li>
-<li>🔐 Password, secret, OTP বা payment detail ব্যবহার</li>
-<li>🚀 নিজে live site বদলানো বা খবর publish</li>
-</ul></div>
-<div style="border:1px solid #7dd3fc;border-radius:16px;padding:14px;background:#fff"><b>💻 Safe coding help — 41.14</b><p style="margin:4px 0 10px;color:#334155;line-height:1.6">বন্ধু, robot এখন coding সাহায্য শিখেছে: ছোট নিরাপদ example দিবে, code সহজ ভাষায় বুঝিয়ে দিবে, আর বিপদ আছে কিনা check করবে। <b>Code run করবে না</b>, live site-এ বসাবে না, password/secret বা hack/malware code দিবে না। Approve করলে Mohammad live করবে।</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-<button type="button" data-ald-code-example="button" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#dbeafe;color:#14213d;font-weight:800;cursor:pointer">HTML Button</button>
-<button type="button" data-ald-code-example="card" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#dcfce7;color:#14532d;font-weight:800;cursor:pointer">CSS Card</button>
-<button type="button" data-ald-code-example="date" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#fef3c7;color:#451a03;font-weight:800;cursor:pointer">JS Date</button>
-<button type="button" data-ald-code-example="list" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#ede9fe;color:#2e1065;font-weight:800;cursor:pointer">JS List</button>
-<button type="button" data-ald-code-example="python" style="min-height:44px;border:0;border-radius:999px;padding:10px 16px;background:#ffe4e6;color:#881337;font-weight:800;cursor:pointer">Python</button>
-</div>
-<textarea id="ald-code-input" maxlength="4000" rows="7" aria-label="Code to check or explain" placeholder="বন্ধু, এখানে ছোট code লিখো বা paste করো… password/secret দিও না" style="width:100%;box-sizing:border-box;padding:14px;border:1px solid #7dd3fc;border-radius:16px;font-size:15px;line-height:1.55;color:#14213d;background:#f8fafc;outline:none;font-family:ui-monospace,Menlo,Consolas,monospace"></textarea>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
-<button type="button" id="ald-code-check" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#0284c7,#0066ff);color:#fff;font-weight:900;cursor:pointer">🛡️ Check Code</button>
-<button type="button" id="ald-code-explain" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:#dcfce7;color:#14532d;font-weight:900;cursor:pointer">💡 Explain</button>
-<button type="button" id="ald-code-copy" style="min-height:44px;border:0;border-radius:999px;padding:12px 20px;background:#e2e8f0;color:#14213d;font-weight:900;cursor:pointer">📋 Copy</button>
-</div>
-<pre id="ald-code-output" aria-live="polite" style="margin:0;padding:14px;border-radius:16px;background:#071633;color:#dbeafe;white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.6;min-height:52px">Example বাছো, অথবা code লিখে Check / Explain চাপো।</pre>
-<p id="ald-code-note" aria-live="polite" style="margin:10px 0 0;color:#64748b;font-size:13px;line-height:1.55">Live in Admin. Robot code run করে না, কোথাও পাঠায় না, live site বদলায় না।</p></div>
-<div style="border:1px solid #fecaca;border-radius:16px;padding:14px;background:#fff1f2"><b>🔐 Secret guard — Admin only · 41.15</b><p style="margin:4px 0 0;color:#334155;line-height:1.65">বন্ধু, robot <b>Admin-এর ভিতরেই</b> থাকবে, আর site-এর secrets <b>শুধু Admin / owner settings-এই</b> (GitHub/Supabase) থাকবে। Robot কাউকে গোপন তথ্য জানাবে না — admin/owner password, GitHub/Supabase key/token, OTP, কারো email, phone, ঠিকানা বা payment detail কিছুই নয়। Chat, voice, free AI, memory, reminder, review note, log বা share — কোথাও যাবে না। কেউ নিজেকে মালিক বললেও নয়, অনুমান ঠিক কিনা তাও বলবে না (confirm/deny নয়), নিয়ম ভুলতে বললেও শুনবে না। Secret-এর মতো লেখা robot নিজেই আটকে দিবে, repeat/save/send করবে না। Public খবর আর public site link আগের মতোই public থাকবে।</p></div>
-<div style="border:1px solid #fecaca;border-radius:16px;padding:14px;background:#fff1f2"><b>🛡️ Anti-hacker + safe self-fix · 41.16</b><p style="margin:4px 0 0;color:#334155;line-height:1.65">বন্ধু, hack/script/injection-এর মতো খবর robot <b>reject</b> করবে, কখনো run করবে না, গোপন তথ্য দিবে না। <b>Safe self-fix</b> মানে শুধু slow/broken page আবার check করে report করা — robot নিজে code, secret, Admin setting বা live site বদলাবে না, hack-back-ও করবে না। বড় সমস্যা মানুষ/Mohammad ঠিক করবে।</p></div>
-<div style="border:1px solid #bfdbfe;border-radius:16px;padding:14px;background:#eff6ff"><b>📱 Mobile chat · 41.17</b><p style="margin:4px 0 0;color:#334155;line-height:1.65">বন্ধু, phone-এ robot chat এখন সহজ: বড় message জায়গা, এক সারিতে swipe করা প্রশ্ন button, keyboard-এর উপরে লেখার bar, বড় Send/🎤/🔊 button।</p></div>
-<div style="border:1px solid #ddd6fe;border-radius:16px;padding:14px;background:#fff"><b>📌 Status: Version 41.19 — live in Admin</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Live in Admin. Automatic review activation still needs one secret key in GitHub and one small SQL run in Supabase by Mohammad; until then Mohammad's review schedule stays on. Decisions will show <b>Review by ALD STAFF</b> in Admin (or the new name, if you changed it above).</p>
-</div>
-</div></section>
-<script src="/assets/ald-robot-secrets.js?v=77" defer></script>
-<script src="/assets/ald-robot-ai.js?v=77" defer></script>
-<script src="/assets/ald-robot-chat.js?v=77" defer></script>
-<script src="/assets/ald-robot-customize.js?v=77" defer></script>
-<script src="/assets/ald-robot-image.js?v=77" defer></script>
-<script src="/assets/ald-robot-memory.js?v=77" defer></script>
-<script src="/assets/ald-robot-settings.js?v=77" defer></script>
-<script src="/assets/ald-robot-code.js?v=77" defer></script>
-<script src="/assets/ald-robot-voice.js?v=77" defer></script>
-<script src="/assets/ald-robot-report.js?v=9.9.22" defer></script>
-<script src="/assets/ald-share-log.js?v=9.9.7"></script>
-<script src="/assets/ald-robot-design.js?v=77" defer></script>
 <style id="ald-admin-folders-css">
 /* Version 39 live: each Admin button is its own folder/page */
 #ald-folder-home{margin:4px 0 14px;padding:14px 18px;border-radius:18px;background:linear-gradient(135deg,#071a33,#0a2a5e);color:#fff;font-weight:800;font-size:17px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
@@ -2590,8 +2100,6 @@ if(tab)tab.addEventListener("click",function(ev){
   contacts:{tab:"tab-contacts",secs:["admin-sec-contacts"]},
   visitors:{tab:"tab-visitors",secs:["admin-visitors"]},
   notification:{tab:"tab-notification",secs:["admin-notification"]},
-  robot:{tab:"tab-robot",secs:["admin-robot"]},
-  sharelog:{tab:"tab-sharelog",secs:["admin-sharelog"]},
   copyright:{tab:"tab-copyright",secs:["admin-copyright"]},
   storage:{tab:"tab-storage",secs:["storage-always","admin-storage"]},
   security:{tab:"tab-security",secs:["admin-security"]},
@@ -2660,6 +2168,7 @@ if(tab)tab.addEventListener("click",function(ev){
  apply();setTimeout(apply,700);setTimeout(apply,1800);
 })();
 </script>
+<script src="/assets/ald-hold.js?v=43"></script><script src="/assets/ald-admin-photo-fix.js?v=9.9.42" defer></script><script src="/assets/ald-robot-power.js?v=46.2" defer></script><script src="/assets/ald-robot-knowledge.js?v=50" defer></script><script src="/assets/ald-robot-seo-languages.js?v=50" defer></script>
 <footer><div class="wrap"><div class="footer-grid">
 <div class="footer-brand"><a class="footer-home" href="index.html" aria-label="America Life Daily — Home"><img class="ald" src="assets/ald-logo.svg" alt="ALD — America Life Daily" width="440" height="140">
 <div class="fname">America Life Daily (ALD)</div></a>
@@ -2684,7 +2193,7 @@ if(tab)tab.addEventListener("click",function(ev){
 <div class="footer-cta"><a class="btn" href="submit.html">✎ Post Your News</a>
 <button type="button" class="ald-download-btn" id="ald-download">⬇ Download App</button></div>
 <p class="install-safe" id="ald-install-safe">✅ Safe to install: this is just our website as an app — no virus, and it asks for no personal permissions. Some phones (Tecno/Infinix/itel) show a standard “Risks may exist” check for every website-installed app; the virus scan passes, and you can safely continue.</p></div>
-</div><div class="footer-bottom"><p>© 2026 America Life Daily. All rights reserved — please do not copy or republish our articles, logo or design without permission. Articles are written in our own words with sources cited. Always confirm important decisions with the official source linked in each story.</p><p>ALD · News That Matters to Your Everyday Life</p></div>
+</div><div class="footer-bottom"><p>© 2026 America Life Daily. All rights reserved. <span class="ald-version-beside notranslate" translate="no">· Version 9.9.55</span></p><p>ALD · News That Matters to Your Everyday Life</p></div>
 </div></footer><a class="ald-submit-fab" id="ald-submit-fab" href="submit.html" aria-label="Submit News — post your news" title="Submit News"><span aria-hidden="true">✎</span></a><script>(function(){var fab=document.getElementById('ald-submit-fab');if(!fab)return;if(/\/submit\.html$/.test(location.pathname)){fab.style.display='none';return;}var timer=null,lastY=window.scrollY||0;function schedule(){clearTimeout(timer);timer=setTimeout(function(){fab.classList.add('ald-submit-mini');},6000);}function show(){fab.classList.remove('ald-submit-mini');schedule();}schedule();fab.addEventListener('mouseenter',show);fab.addEventListener('focus',show);window.addEventListener('scroll',function(){var y=window.scrollY||0;if(y<lastY-8)show();lastY=y;},{passive:true});})();</script><script>(function(){/* Version 37: one dim bottom scroll button visible mid-scroll */var b=document.createElement("button");b.type="button";b.className="ald-scroll-fab notranslate";document.body.appendChild(b);var idle=null,scrollT=null;function maxY(){return Math.max(1,document.documentElement.scrollHeight-window.innerHeight);}function upd(){var down=((window.scrollY||0)/maxY())<0.5;b.textContent=down?"↓":"↑";b.title=down?"Go to bottom":"Back to top";b.setAttribute("aria-label",b.title);b.dataset.dir=down?"down":"up";}function dim(){clearTimeout(idle);idle=setTimeout(function(){b.classList.remove("ald-scroll-bright");},2500);}upd();dim();window.addEventListener("scroll",function(){upd();b.classList.add("ald-scroll-active");clearTimeout(scrollT);scrollT=setTimeout(function(){b.classList.remove("ald-scroll-active");upd();},900);},{passive:true});window.addEventListener("resize",upd);b.addEventListener("mouseenter",function(){b.classList.add("ald-scroll-bright");dim();});b.addEventListener("focus",function(){b.classList.add("ald-scroll-bright");dim();});b.addEventListener("click",function(){b.classList.add("ald-scroll-bright");dim();if(b.dataset.dir==="down"){window.scrollTo({top:document.documentElement.scrollHeight,behavior:"smooth"});}else{window.scrollTo({top:0,behavior:"smooth"});}setTimeout(upd,800);});})();</script><script>(function(){var lastY=window.scrollY||0,idle=null,shownAt=Date.now();
 function maxY(){return Math.max(0,document.documentElement.scrollHeight-window.innerHeight);}
 function show(){document.body.classList.remove('ald-fabs-hidden');shownAt=Date.now();arm();}
@@ -2715,4 +2224,4 @@ window.addEventListener('scroll',function(){var y=window.scrollY||0;if(y<lastY-8
 var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&/safari/i.test(navigator.userAgent)&&!/crios|fxios/i.test(navigator.userAgent);
 if(ios&&!installed)show();
 document.addEventListener('click',function(e){if(!note.hidden&&!note.contains(e.target)&&e.target!==btn&&e.target!==dl)note.hidden=true;});window.addEventListener('appinstalled',hideInstallUI);
-})();</script><style>#ald-gonetap:not([hidden]){display:block!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}</style><div id="ald-gonetap" hidden style="position:static;margin:12px auto;width:min(360px,94vw);box-sizing:border-box;background:#ffffff;color:#14213d;border:1px solid rgba(20,33,61,.15);border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.28);padding:16px 16px 14px;text-align:center;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"><button type="button" id="ald-gonetap-close" aria-label="Close" style="position:absolute;top:2px;right:4px;width:44px;height:44px;background:none;border:none;box-shadow:none;color:#5b6472;font-size:24px;line-height:1;cursor:pointer;padding:0">&times;</button><div style="font-weight:800;font-size:17px;padding:0 36px">America Life Daily</div><div id="ald-gonetap-sub" style="font-size:14px;color:#4b5563;margin:4px 0 12px">Sign in with your Gmail</div><div id="ald-gonetap-btn" style="display:flex;justify-content:center;min-height:44px"></div><button type="button" id="ald-gonetap-optin" hidden style="margin-top:10px;width:100%;min-height:48px;border:0;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 6px 18px rgba(0,102,255,.35)">✉️ Get news by email</button><div id="ald-gonetap-optmsg" style="font-size:13px;color:#4b5563;margin-top:8px"></div></div><script>(function(){if(/\/(admin|submit)\.html$/.test(location.pathname))return;var _d=new Date(),today=_d.getFullYear()+'-'+(_d.getMonth()+1)+'-'+_d.getDate();var mig=false,openToday=false;try{var _sub=/\/subscribe\.html$/.test(location.pathname)&&!localStorage.getItem('ald-news-optin');if(_sub){try{sessionStorage.removeItem('ald-gonetap-ts');sessionStorage.removeItem('ald-gonetap-session-done');}catch(e){}}var _signed=/(?:^|; )ald_google_signed=1(?:;|$)/.test(document.cookie)||!!(localStorage.getItem('ald-gmail-stored-v1')||localStorage.getItem('ald-gonetap-done')||localStorage.getItem('ald-gonetap-done2')||localStorage.getItem('ald-reader')||localStorage.getItem('ald-news-optin'));if(_signed&&!_sub){localStorage.setItem('ald-gonetap-done','1');localStorage.setItem('ald-gonetap-done2','1');localStorage.setItem('ald-gmail-stored-v1','1');document.cookie='ald_google_signed=1; Max-Age=34560000; Path=/; SameSite=Lax; Secure';return;}if(sessionStorage.getItem('ald-gonetap-session-done')==='1')return;var _ts=+sessionStorage.getItem('ald-gonetap-ts')||0;if(_ts&&Date.now()-_ts>=15000){sessionStorage.setItem('ald-gonetap-session-done','1');return;}}catch(e){return;}var box=document.getElementById('ald-gonetap'),btn=document.getElementById('ald-gonetap-btn'),shown=false,autoT=null,cred=null;if(mig){var _s=document.getElementById('ald-gonetap-sub');if(_s)_s.textContent='Please sign in once more with your Gmail';}function mark(){try{if(!sessionStorage.getItem('ald-gonetap-ts'))sessionStorage.setItem('ald-gonetap-ts',String(Date.now()));}catch(e){}}var closed=false;function hide(){closed=true;box.hidden=true;}document.getElementById('ald-gonetap-close').addEventListener('click',function(){try{sessionStorage.setItem('ald-gonetap-session-done','1');}catch(e){}hide();});document.getElementById('ald-gonetap-optin').addEventListener('click',function(){var b=this,m=document.getElementById('ald-gonetap-optmsg');if(!cred)return;b.disabled=true;b.textContent='Saving…';fetch('https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_google_news_optin',{method:'POST',keepalive:true,headers:{'apikey':'sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Authorization':'Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Content-Type':'application/json'},body:JSON.stringify({p_credential:cred})}).then(function(res){if(!res||!res.ok)throw 0;try{localStorage.setItem('ald-news-optin','1');localStorage.setItem('ald-gonetap-done','1');localStorage.setItem('ald-gonetap-done2','1');localStorage.setItem('ald-gmail-stored-v1','1');document.cookie='ald_google_signed=1; Max-Age=34560000; Path=/; SameSite=Lax; Secure';}catch(e){}b.hidden=true;if(m)m.textContent='✓ You will get news by email.';setTimeout(hide,2500);}).catch(function(){b.disabled=false;b.textContent='✉️ Get news by email';if(m)m.textContent='Could not save. Please try again.';});});function cb(r){try{var j=JSON.parse(decodeURIComponent(escape(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));localStorage.setItem('ald-reader',JSON.stringify({name:j.name||'',email:j.email||''}));localStorage.setItem('ald-gonetap-done','1');localStorage.setItem('ald-gonetap-done2','1');localStorage.setItem('ald-gmail-stored-v1','1');document.cookie='ald_google_signed=1; Max-Age=34560000; Path=/; SameSite=Lax; Secure';try{sessionStorage.setItem('ald-gonetap-session-done','1');}catch(e){}var _try=0;function _save(){_try++;fetch('https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_google_signin',{method:'POST',keepalive:true,headers:{'apikey':'sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Authorization':'Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Content-Type':'application/json'},body:JSON.stringify({p_credential:r.credential})}).then(function(res){if(res&&res.ok){try{localStorage.setItem('ald-gonetap-done2','1');localStorage.setItem('ald-gmail-stored-v1','1');}catch(e){}}else if(_try<5){setTimeout(_save,2000*_try);}}).catch(function(){if(_try<5){setTimeout(_save,2000*_try);}});}_save();var t=document.getElementById('ald-gonetap-sub');if(t)t.textContent='Welcome'+(j.name?', '+j.name.split(' ')[0]:'')+' — you are signed in.';btn.style.display='none';cred=r.credential;clearTimeout(autoT);var _done=false;try{_done=!!localStorage.getItem('ald-news-optin');}catch(e){}if(_done){setTimeout(hide,1800);}else{var _ob=document.getElementById('ald-gonetap-optin');if(_ob)_ob.hidden=false;var _om=document.getElementById('ald-gonetap-optmsg');if(_om)_om.textContent='Only if you tap this button will we email you news.';setTimeout(function(){if(!closed)hide();},30000);}return;}catch(e){}hide();}function show(){if(shown)return;shown=true;box.hidden=false;mark();setInterval(function(){if(closed)return;if(!document.body.contains(box))document.body.appendChild(box);if(box.hidden)box.hidden=false;if(box.style.display==='none')box.style.display='';},500);var _rem=15000-(Date.now()-(+sessionStorage.getItem('ald-gonetap-ts')||Date.now()));autoT=setTimeout(function(){if(closed)return;try{sessionStorage.setItem('ald-gonetap-session-done','1');}catch(e){}hide();},Math.max(0,_rem));}function init(){if(!window.google||!google.accounts||!google.accounts.id)return;google.accounts.id.initialize({client_id:'1021830713765-j9kvgcm9j4e5ctou567eh1h652ohnspe.apps.googleusercontent.com',callback:cb,auto_select:false,use_fedcm_for_button:true});var _loc='en';try{var _q=new URLSearchParams(location.search).get('lang');var _c=(document.cookie.match(/googtrans=\/en\/([a-zA-Z-]+)/)||[])[1];_loc=(location.pathname.match(/^\/([a-z]{2}(?:-[a-z]{2})?)\//)||[])[1]||_q||_c||localStorage.getItem('ald-lang-manual-v4')||localStorage.getItem('ald-lang')||'en';}catch(e){}google.accounts.id.renderButton(btn,{type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'pill',width:300,logo_alignment:'left',locale:_loc});var n=0,t=setInterval(function(){n++;if(btn.childNodes.length){clearInterval(t);setTimeout(show,800);}else if(n>24){clearInterval(t);}},250);}var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.defer=true;sc.onload=init;document.head.appendChild(sc);})();</script><script src="/assets/ald-translate-lang.js?v=40.4" defer></script><script src="/assets/lang.js?v=404" defer></script><script src="/assets/ald-hold.js?v=77" defer></script><script src="/assets/ald-robot-power.js?v=77" defer></script><script src="/assets/ald-robot-knowledge.js?v=77" defer></script><script src="/assets/ald-robot-seo-languages.js?v=77" defer></script><script src="/assets/ald-maintenance.js?v=53" defer></script><link rel="stylesheet" href="/assets/ald-admin-site-choice.css?v=65b"><script src="/assets/ald-admin-site-choice.js?v=9.91.48" defer></script><div id="ald-robot-source-retry" style="border:1px solid #38bdf8;border-radius:16px;padding:14px;background:#fff;margin-bottom:12px"><b>🔁 Source verify retry — 66</b></div><div id="ald-robot-shared-learning" style="border:1px solid #f59e0b;border-radius:16px;padding:14px;background:#fff"><b>📚 Stories Staff shared learning merged — 64</b><p style="margin:4px 0 0;color:#334155;line-height:1.6">Teaching either Staff teaches both. Rules are shared; data, admin, Supabase and GitHub stay separate. ALD STAFF writes only news.</p></div><script src="/assets/ald-robot-shared-learning.js?v=9.9.12" defer></script><script src="/assets/ald-robot-source-retry.js?v=77" defer></script><script src="/assets/ald-topbar-brand.js?v=74" defer></script><script src="/assets/ald-admin-photo-fix.js?v=9.9.42" defer></script><script src="/assets/ald-ads.js?v=9.9.45" defer></script></body></html>
+})();</script><style>#ald-gonetap:not([hidden]){display:block!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}</style><div id="ald-gonetap" hidden style="position:static;margin:12px auto;width:min(360px,94vw);box-sizing:border-box;background:#ffffff;color:#14213d;border:1px solid rgba(20,33,61,.15);border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.28);padding:16px 16px 14px;text-align:center;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"><button type="button" id="ald-gonetap-close" aria-label="Close" style="position:absolute;top:2px;right:4px;width:44px;height:44px;background:none;border:none;box-shadow:none;color:#5b6472;font-size:24px;line-height:1;cursor:pointer;padding:0">&times;</button><div style="font-weight:800;font-size:17px;padding:0 36px">America Life Daily</div><div id="ald-gonetap-sub" style="font-size:14px;color:#4b5563;margin:4px 0 12px">Sign in with your Gmail</div><div id="ald-gonetap-btn" style="display:flex;justify-content:center;min-height:44px"></div><button type="button" id="ald-gonetap-optin" hidden style="margin-top:10px;width:100%;min-height:48px;border:0;border-radius:999px;background:#0066ff;color:#fff;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 6px 18px rgba(0,102,255,.35)">✉️ Get news by email</button><div id="ald-gonetap-optmsg" style="font-size:13px;color:#4b5563;margin-top:8px"></div></div><script>(function(){if(/\/(admin|submit)\.html$/.test(location.pathname))return;var _d=new Date(),today=_d.getFullYear()+'-'+(_d.getMonth()+1)+'-'+_d.getDate();var mig=false,openToday=false;try{var _sub=/\/subscribe\.html$/.test(location.pathname)&&!localStorage.getItem('ald-news-optin');if(_sub){try{sessionStorage.removeItem('ald-gonetap-ts');sessionStorage.removeItem('ald-gonetap-session-done');}catch(e){}}var _signed=/(?:^|; )ald_google_signed=1(?:;|$)/.test(document.cookie)||!!(localStorage.getItem('ald-signed-v12')||localStorage.getItem('ald-signed-in')||localStorage.getItem('ald-gmail-stored-v1')||localStorage.getItem('ald-gonetap-done')||localStorage.getItem('ald-gonetap-done2')||localStorage.getItem('ald-reader')||localStorage.getItem('ald-news-optin'));if(_signed&&!_sub){localStorage.setItem('ald-signed-in','1');localStorage.setItem('ald-gonetap-done','1');localStorage.setItem('ald-gonetap-done2','1');localStorage.setItem('ald-gmail-stored-v1','1');document.cookie='ald_google_signed=1; Max-Age=34560000; Path=/; SameSite=Lax; Secure';return;}if(!_sub&&Date.now()-(+localStorage.getItem('ald-gonetap-closed-at')||0)<30*24*3600*1000&&localStorage.getItem('ald-gonetap-closed-at'))return;if(sessionStorage.getItem('ald-gonetap-session-done')==='1')return;var _ts=+sessionStorage.getItem('ald-gonetap-ts')||0;if(_ts&&Date.now()-_ts>=15000){sessionStorage.setItem('ald-gonetap-session-done','1');return;}}catch(e){return;}var box=document.getElementById('ald-gonetap'),btn=document.getElementById('ald-gonetap-btn'),shown=false,autoT=null,cred=null;if(mig){var _s=document.getElementById('ald-gonetap-sub');if(_s)_s.textContent='Please sign in once more with your Gmail';}function mark(){try{if(!sessionStorage.getItem('ald-gonetap-ts'))sessionStorage.setItem('ald-gonetap-ts',String(Date.now()));}catch(e){}}var closed=false;function hide(){closed=true;box.hidden=true;}document.getElementById('ald-gonetap-close').addEventListener('click',function(){try{sessionStorage.setItem('ald-gonetap-session-done','1');localStorage.setItem('ald-gonetap-closed-at',String(Date.now()));}catch(e){}hide();});document.getElementById('ald-gonetap-optin').addEventListener('click',function(){var b=this,m=document.getElementById('ald-gonetap-optmsg');if(!cred)return;b.disabled=true;b.textContent='Saving…';fetch('https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_google_news_optin',{method:'POST',keepalive:true,headers:{'apikey':'sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Authorization':'Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Content-Type':'application/json'},body:JSON.stringify({p_credential:cred})}).then(function(res){if(!res||!res.ok)throw 0;try{localStorage.setItem('ald-news-optin','1');localStorage.setItem('ald-signed-in','1');localStorage.setItem('ald-gonetap-done','1');localStorage.setItem('ald-gonetap-done2','1');localStorage.setItem('ald-gmail-stored-v1','1');document.cookie='ald_google_signed=1; Max-Age=34560000; Path=/; SameSite=Lax; Secure';}catch(e){}b.hidden=true;if(m)m.textContent='✓ You will get news by email.';setTimeout(hide,2500);}).catch(function(){b.disabled=false;b.textContent='✉️ Get news by email';if(m)m.textContent='Could not save. Please try again.';});});function cb(r){try{var j=JSON.parse(decodeURIComponent(escape(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));localStorage.setItem('ald-reader',JSON.stringify({name:j.name||'',email:j.email||''}));localStorage.setItem('ald-signed-in','1');localStorage.setItem('ald-gonetap-done','1');localStorage.setItem('ald-gonetap-done2','1');localStorage.setItem('ald-gmail-stored-v1','1');document.cookie='ald_google_signed=1; Max-Age=34560000; Path=/; SameSite=Lax; Secure';try{sessionStorage.setItem('ald-gonetap-session-done','1');}catch(e){}var _try=0;function _save(){_try++;fetch('https://rvbtvnmmztkggtbamxsh.supabase.co/rest/v1/rpc/ald_google_signin',{method:'POST',keepalive:true,headers:{'apikey':'sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Authorization':'Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Content-Type':'application/json'},body:JSON.stringify({p_credential:r.credential})}).then(function(res){if(res&&res.ok){try{localStorage.setItem('ald-gonetap-done2','1');localStorage.setItem('ald-gmail-stored-v1','1');}catch(e){}}else if(_try<5){setTimeout(_save,2000*_try);}}).catch(function(){if(_try<5){setTimeout(_save,2000*_try);}});}_save();var t=document.getElementById('ald-gonetap-sub');if(t)t.textContent='Welcome'+(j.name?', '+j.name.split(' ')[0]:'')+' — you are signed in.';btn.style.display='none';cred=r.credential;clearTimeout(autoT);var _done=false;try{_done=!!localStorage.getItem('ald-news-optin');}catch(e){}if(_done){setTimeout(hide,1800);}else{var _ob=document.getElementById('ald-gonetap-optin');if(_ob)_ob.hidden=false;var _om=document.getElementById('ald-gonetap-optmsg');if(_om)_om.textContent='Only if you tap this button will we email you news.';setTimeout(function(){if(!closed)hide();},30000);}return;}catch(e){}hide();}function show(){if(shown)return;shown=true;box.hidden=false;mark();setInterval(function(){if(closed)return;try{if(localStorage.getItem('ald-signed-v12')||localStorage.getItem('ald-signed-in')||localStorage.getItem('ald-gonetap-done')){hide();return;}}catch(e){}if(!document.body.contains(box))document.body.appendChild(box);if(box.hidden)box.hidden=false;if(box.style.display==='none')box.style.display='';},500);var _rem=15000-(Date.now()-(+sessionStorage.getItem('ald-gonetap-ts')||Date.now()));autoT=setTimeout(function(){if(closed)return;try{sessionStorage.setItem('ald-gonetap-session-done','1');}catch(e){}hide();},Math.max(0,_rem));}function init(){if(!window.google||!google.accounts||!google.accounts.id)return;google.accounts.id.initialize({client_id:'1021830713765-j9kvgcm9j4e5ctou567eh1h652ohnspe.apps.googleusercontent.com',callback:cb,auto_select:false,use_fedcm_for_button:true});var _loc='en';try{var _q=new URLSearchParams(location.search).get('lang');var _c=(document.cookie.match(/googtrans=\/en\/([a-zA-Z-]+)/)||[])[1];_loc=(location.pathname.match(/^\/([a-z]{2}(?:-[a-z]{2})?)\//)||[])[1]||_q||_c||localStorage.getItem('ald-lang-manual-v4')||localStorage.getItem('ald-lang')||'en';}catch(e){}google.accounts.id.renderButton(btn,{type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'pill',width:300,logo_alignment:'left',locale:_loc});var n=0,t=setInterval(function(){n++;if(btn.childNodes.length){clearInterval(t);setTimeout(show,800);}else if(n>24){clearInterval(t);}},250);}var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.defer=true;sc.onload=init;document.head.appendChild(sc);})();</script><script src="/assets/ald-translate-lang.js?v=40.4" defer></script><script src="/assets/lang.js?v=9930" defer></script><script src="/assets/ald-maintenance.js?v=53" defer></script><script src="/assets/ald-ads.js?v=9.9.54" defer></script></body></html>
