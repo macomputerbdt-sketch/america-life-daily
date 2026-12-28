@@ -1,4 +1,4 @@
-/* Version 9.9.51 LOCKED Ads (Tanvir): Admin Ads folder owner-only —
+/* Version 9.9.53 LOCKED Ads (Tanvir): Admin Ads folder owner-only —
    upload ad photo (light, EXIF stripped), https link, Advertisement
    label, on/off, preview, save/delete. Reader: ONE much smaller labelled ad (max-width 320px centered)
    per page, NEVER at the very top — home/category/search/language
@@ -57,7 +57,7 @@ function after(node,slot){
 function placeInFeed(container,slot){
  var cards=container.querySelectorAll(":scope > .card");
  if(!cards.length)return false;
- /* 9.9.51 LOCKED: never at top — at least 6 news cards above the ad.
+ /* 9.9.53 LOCKED: never at top — at least 6 news cards above the ad.
     Dynamic feed rebuilds can strand the slot at the top, so re-check
     and move it down whenever fewer than 6 cards sit above it. */
  var before=0;
@@ -72,8 +72,10 @@ function placeInFeed(container,slot){
  container.appendChild(slot);return true; /* fewer news: feed end */
 }
 function placeReader(ads){
+ /* 9.9.53 LOCKED: remove old reserved sponsor box — ONE banner only. */
+ document.querySelectorAll(".ad-slot").forEach(function(d){d.remove();});
  var ad=(ads||[]).find(function(x){return x&&x.enabled!==false&&validLink(x.link_url)&&validPhoto(x.photo_data);})||DEMO_AD;
- /* 9.9.51 LOCKED: ONE small ad per page only — remove any duplicate slot. */
+ /* 9.9.53 LOCKED: ONE small ad per page only — remove any duplicate slot. */
  ["ald-ad-slot-2","ald-ad-slot-3"].forEach(function(id){
   var d=document.getElementById(id);if(d)d.remove();});
  var slot=document.getElementById("ald-ad-slot-1")||makeSlot(ad,"ald-ad-slot-1");
@@ -81,7 +83,7 @@ function placeReader(ads){
   document.querySelector("article .article-body")||
   document.querySelector("article.body");
  if(story&&story.textContent.trim().length>80){
-  /* 9.9.51 LOCKED: story ad in empty space BELOW share buttons,
+  /* 9.9.53 LOCKED: story ad in empty space BELOW share buttons,
      in page flow — never covers content. */
   var bars=document.querySelectorAll(".ald-share-end,.ald-share");
   var bar=bars.length?bars[bars.length-1]:null;
