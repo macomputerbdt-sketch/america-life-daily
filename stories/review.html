@@ -58,17 +58,29 @@
   background:linear-gradient(135deg,#5b3a1e,#b45309);color:#fff;font:900 16px Arial,sans-serif;cursor:pointer;margin-top:8px}
 @media(max-width:640px){.admin-tab{min-width:140px;font-size:14px;padding:12px 10px}}
 .dup-badge{color:#b45309;font-weight:800}
+/* 9.91.68 ADMIN FOLDER POPUP LOCK (Tanvir: Admin button click-e popup system-e samne asbe, niche scroll kore lukiye na): EVERY Admin folder button (Pending/Messages/Hold/Approved/Rejected/Review Admins/Visitors/All Stories/Versions/Share Log/Security/Stories Staff/Ads) opens its section as a front popup panel covering the screen, content visible at once, own scroll inside, sticky back button on top, phone fit; close via back button/phone Back/Escape. Only Admin folder popup unlock, relocked. */
+.admin-tabs[hidden]{display:none!important}
+.admin-section:not([hidden]){position:fixed!important;inset:0!important;z-index:10000!important;
+  overflow-y:auto!important;-webkit-overflow-scrolling:touch;margin:0!important;box-sizing:border-box;
+  padding:14px 16px calc(44px + env(safe-area-inset-bottom))!important;
+  background:var(--card,#fffdf4)!important;color:var(--ink,#17233b)!important}
+html[data-theme="dark"] .admin-section:not([hidden]){background:#171208!important;color:#e5e7eb!important}
+.admin-section:not([hidden])>*{max-width:820px;margin-left:auto;margin-right:auto}
+.admin-section .back-folders{position:sticky;top:0;z-index:2;background:var(--card,#fffdf4);
+  box-shadow:0 2px 10px rgba(0,0,0,.18)}
+html[data-theme="dark"] .admin-section .back-folders{background:#171208}
+body:has(.admin-section:not([hidden])){overflow:hidden}
 </style>
 <script>(function(){try{var pref=localStorage.getItem('ald-theme-pref-v2');if(pref!=='dark'&&pref!=='light')pref='system';var mq=window.matchMedia('(prefers-color-scheme: dark)');function apply(){var dark=pref==='dark'||(pref==='system'&&mq.matches);var el=document.documentElement;el.setAttribute('data-theme',dark?'dark':'light');el.setAttribute('data-theme-pref',pref);el.style.colorScheme=dark?'dark':'light';}apply();if(mq.addEventListener)mq.addEventListener('change',apply);window.__aldSetTheme=function(p){pref=(p==='dark'||p==='light')?p:'system';try{if(pref==='system')localStorage.removeItem('ald-theme-pref-v2');else localStorage.setItem('ald-theme-pref-v2',pref);}catch(e){}apply();};}catch(e){}})();</script>
 <script>(function(){try{if(localStorage.getItem('ald-stories-notif-on')==='1'||(window.Notification&&Notification.permission==='granted'))document.documentElement.classList.add('ald-notif-on');}catch(e){}})();</script>
-<link rel="stylesheet" href="/stories/stories.css?v=9.91.67">
-<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.91.67">
-<script src="/stories/data.js?v=9.91.67" defer></script>
-<script src="/stories/ald-stories-bell-autohide.js?v=9.91.67" defer></script>
-<script src="/stories/ald-stories-topbar.js?v=9.91.67" defer></script>
-<script src="/stories/ald-stories-lang-sync.js?v=9.91.67" defer></script>
-<script src="/stories/ald-stories-translate.js?v=9.91.67" defer></script>
-<script src="/stories/ald-stories-ads.js?v=9.91.67" defer></script>
+<link rel="stylesheet" href="/stories/stories.css?v=9.91.68">
+<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.91.68">
+<script src="/stories/data.js?v=9.91.68" defer></script>
+<script src="/stories/ald-stories-bell-autohide.js?v=9.91.68" defer></script>
+<script src="/stories/ald-stories-topbar.js?v=9.91.68" defer></script>
+<script src="/stories/ald-stories-lang-sync.js?v=9.91.68" defer></script>
+<script src="/stories/ald-stories-translate.js?v=9.91.68" defer></script>
+<script src="/stories/ald-stories-ads.js?v=9.91.68" defer></script>
 </head><body>
 <header class="top">
   <button type="button" class="ald-theme-btn notranslate" translate="no" id="ald-theme-btn" aria-label="Theme: system. Tap to change"></button>
@@ -269,5 +281,24 @@ V.forEach(function(v){var b=document.createElement('button');b.type='button';b.s
 b.textContent='Version '+v[0]+' — '+v[1]+'  ↩️';
 b.onclick=function(){var t='Stories Version '+v[0]+' এ ফিরিয়ে দাও';if(navigator.clipboard)navigator.clipboard.writeText(t);b.textContent='✓ Copied: '+t;};
 el.appendChild(b);});})();
+</script>
+<script>
+/* 9.91.68 ADMIN FOLDER POPUP LOCK: phone Back / Escape closes the front popup */
+(function(){var open=false;
+document.addEventListener('click',function(e){
+  var t=e.target.closest&&e.target.closest('.admin-tab');
+  if(t){open=true;try{history.pushState({aldAdminPopup:1},'','#'+t.getAttribute('data-folder'));}catch(_){}}
+  var b=e.target.closest&&e.target.closest('.back-folders');
+  if(b&&open){open=false;try{history.back();}catch(_){}}
+},true);
+function closePopup(){if(!open)return;open=false;
+  document.querySelectorAll('.admin-section').forEach(function(x){x.hidden=true;});
+  var tabs=document.getElementById('folder-tabs');if(tabs)tabs.hidden=false;}
+window.addEventListener('popstate',closePopup);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&open){open=false;
+  document.querySelectorAll('.admin-section').forEach(function(x){x.hidden=true;});
+  var tabs=document.getElementById('folder-tabs');if(tabs)tabs.hidden=false;
+  try{history.back();}catch(_){}}});
+})();
 </script>
 </body></html>
