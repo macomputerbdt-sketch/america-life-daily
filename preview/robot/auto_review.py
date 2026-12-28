@@ -82,7 +82,7 @@ Site-light + auto-repair duty (9.9.11/9.9.12, Tanvir): ALD STAFF checks
 site weight every job (homepage/latest data light, Staff news never
 photo-less/credit-less/source-less, duplicates flagged, phone cache
 trimmed) and safely auto-fixes what is inside Staff scope: Waiting
-review retry every minute, Hold link-problem recheck (rotating normal
+review retry every hour, Hold link-problem recheck (rotating normal
 mobile browser names, clean link, AMP, trusted corroboration),
 duplicate check before publish, finder finds a credited light photo
 before publish or skips, broken button/link/page + sitemap/feed/share
@@ -99,21 +99,19 @@ permission): hourly safe share on other legitimate websites/places
 (Ping-O-Matic, Wayback rotate, 24h cooldown per place, max 1/hour,
 skip+log when no safe place, never spam/fake visitors/personal data).
 Safe share ping (41.2): at most TWICE a day (separate GitHub schedule,
-never in the every-minute loop) the robot sends ONE ping with only the
+never more than once an hour) the robot sends ONE ping with only the
 public site name, homepage URL and RSS feed - no personal data, no email,
 no account, no group spam. It rotates Ping-O-Matic and Wayback Save,
 never retries in the same run, and logs only success/failure. Sharing
 cannot guarantee visitors or income.
 
-Every minute (41.2, gap-cover 9.9.18): GitHub Actions cron cannot run
-every minute (its minimum is 5 minutes and scheduled starts are often
-delayed/dropped - observed ~44-minute gaps on 2026-12-27), so one GitHub
-job loops inside itself for 50 minutes, reviewing + finder-checking every
-60 seconds, covering the gap until the next job. Concurrency keeps one
-job running and one queued, so coverage stays continuous. That is as close to every-minute work as
-free GitHub allows; a delayed GitHub start can still leave a short gap.
-Held items are not re-judged every minute inside one job (no hammering
-source sites); new pending items are picked up on the next minute.
+Hourly (9.9.72, Tanvir): the every-minute loop is OFF to save
+Supabase bandwidth. GitHub cron starts the robot once an hour; one
+pass reviews Waiting, finder-checks for new news, reviews again,
+then stops. A code gate also skips any extra scheduled start
+outside the top of the hour, so even an old frequent schedule
+cannot burn bandwidth. Held items are rechecked once per hourly
+job, never hammered; new pending items wait for the next hour.
 
 Self-learning (41.2): each run re-learns from past HUMAN/Muse decisions
 only (status + reject reason in the database) - never from ALD STAFF's own
@@ -1849,7 +1847,7 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
     return "approve", "Trusted source, matches source, own words, not a duplicate, neutral and attributed"
 
 # --- news finder merged into ALD STAFF (41.3) ---
-# One robot, two jobs: find (all day, no time limit) + review (every minute).
+# One robot, two jobs: find (all day) + review (hourly, 9.9.72).
 # Finder submits to the Waiting queue only; it never publishes directly
 # and never copies source text, headlines or photos.
 FINDER_FEEDS = [
@@ -2587,7 +2585,7 @@ def find_news(feeds=None, opener=None, known=None, live=None, submit=None):
     live = (os.environ.get("ALD_ROBOT_FINDER_LIVE") == "1") if live is None else live
     all_items = []
     for name, url in (feeds or FINDER_FEEDS):
-        # 9.9.6: finder checks every minute, feeds refresh every
+        # 9.9.6: finder checks each hourly run, feeds refresh every
         # 10 minutes - source sites are never hammered.
         cached = _FEED_CACHE.get(url)
         if opener is None and cached and time.monotonic() - cached[0] < 600:
@@ -2877,7 +2875,7 @@ def run_once(learning, learned_approved, held_ids, watches=True):
         if isinstance(sub, dict):
             seen.append(sub)
             if verdict == "hold" and sub.get("id"):
-                held_ids.add(sub["id"])  # do not re-judge every minute
+                held_ids.add(sub["id"])  # do not re-judge in same hourly job
         if LIVE and verdict == "hold" and isinstance(sub, dict) and sub.get("id"):
             try:
                 # Hold goes to the Admin Hold folder with its reason,
@@ -3000,6 +2998,16 @@ def recheck_held(known_rows, learning=None, approved=None,
     return done
 
 def main():
+    # 9.9.72 LOCKED hourly gate (Tanvir: minute check OFF, save
+    # bandwidth): a scheduled start outside the top-of-hour window
+    # exits before ANY network call. Manual dispatch / FORCE runs.
+    if os.environ.get("ALD_ROBOT_FORCE") != "1" and \
+            os.environ.get("ALD_ROBOT_EVENT", "schedule") == "schedule":
+        _min = datetime.now(timezone.utc).minute
+        if _min >= 10:
+            print(f"{ROBOT_NAME}: hourly check - extra start at "
+                  f"minute {_min} skipped, bandwidth saved")
+            return 0
     # Site watch works even before the review secret is set.
     if not TOKEN:
         _warnings, _actions = safe_self_fix(check_site_speed)
@@ -3009,8 +3017,8 @@ def main():
             print(f"{ROBOT_NAME}: SITE WATCH {redact_secrets(warning)}")
         print(f"{ROBOT_NAME}: no ALD_REVIEW_TOKEN secret set; review not done")
         return 0
-    # 9.9.7: hourly safe-share check on every job (jobs run every
-    # 5 minutes; server log dedupes to one check/share per hour).
+    # 9.9.7: hourly safe-share check on the hourly job (server log
+    # also dedupes to one check/share per hour).
     try:
         hourly_safe_share()
     except Exception:
@@ -3026,18 +3034,14 @@ def main():
         session_known += rpc("ald_approved_light", {"p_limit": 50}) or []
     except Exception:
         pass
-    # 9.9.18: remember finder
-    # submissions across the long loop so the same event is never
-    # brought twice while GitHub schedule gaps are covered.
-    # GitHub cron minimum is 5 minutes; loop inside the job every minute.
-    # 9.9.18: at least 50 minutes even if workflow env still says 4
-    # (workflow file needs browser edit; code enforces gap-cover).
-    loop_minutes = max(50, int(os.environ.get(
-        "ALD_ROBOT_LOOP_MINUTES", "0") or 0))
-    interval = int(os.environ.get("ALD_ROBOT_INTERVAL_SECONDS", "60") or 60)
+    # 9.9.72 LOCKED: NO loop. One hourly pass only, even if an old
+    # workflow env still asks for loop minutes - code enforces
+    # hourly so bandwidth can never return to every-minute checks.
+    loop_minutes = 0
+    interval = 3600
     deadline = time.monotonic() + max(0, loop_minutes) * 60
     def robot_enabled():
-        # Admin one-click stop/start (46.2): checked every minute.
+        # Admin one-click stop/start (46.2): checked each hourly run.
         # Before the power SQL is run the RPC is missing -> robot stays
         # on (previous behaviour); once installed, OFF stops everything.
         try:
@@ -3049,20 +3053,19 @@ def main():
         if not robot_enabled():
             print(f"{ROBOT_NAME}: OFF - stopped by Admin, no finder/review")
             return
-        # 9.9.8 (Tanvir): the website Staff itself checks EVERY
-        # MINUTE whether news/submission arrived and reviews it at
-        # once - Mohammad/Tanvir never check manually. Order each
-        # minute: (1) review waiting submissions immediately,
+        # 9.9.72 (Tanvir): Staff checks HOURLY whether news/
+        # submission arrived - Mohammad/Tanvir never check manually.
+        # Order each hourly pass: (1) review waiting submissions,
         # (2) finder brings new corroborated news as ALD STAFF
         # (daily minimum 2, credited photo), (3) review again in
-        # the same minute so clear finder news publishes at once.
-        # 9.9.18 auto-repair: review FIRST, each stage isolated - one
-        # dropped connection/stage failure never kills the loop or
-        # stops later minutes; it retries next minute.
+        # the same pass so clear finder news publishes at once.
+        # Auto-repair: review FIRST, each stage isolated - one
+        # dropped connection/stage failure never kills the pass;
+        # it retries next hour.
         try:
             run_once(learning, learned_approved, held_ids, watches=False)
         except Exception:
-            print(f"{ROBOT_NAME}: BUG review failed, retry next minute")
+            print(f"{ROBOT_NAME}: BUG review failed, retry next hour")
         if not watches_done[0]:
             watches_done[0]=True
             try:
@@ -3088,12 +3091,12 @@ def main():
                         session_known.append(_row)
                 submitted = find_news(known=session_known) or 0
             except Exception:
-                print(f"{ROBOT_NAME}: BUG finder check failed, retry next minute")
+                print(f"{ROBOT_NAME}: BUG finder check failed, retry next hour")
         if submitted:
             try:
                 run_once(learning, learned_approved, held_ids, watches=False)
             except Exception:
-                print(f"{ROBOT_NAME}: BUG review failed, retry next minute")
+                print(f"{ROBOT_NAME}: BUG review failed, retry next hour")
     while True:
         started = time.monotonic()
         minute()
@@ -3103,7 +3106,7 @@ def main():
         if wait > 0:
             time.sleep(min(wait, max(0.0, deadline - time.monotonic())))
         if time.monotonic() >= deadline:
-            # One last check at the deadline minute, then stop for next job.
+            # Deadline reached: stop until the next hourly job.
             minute()
             break
     return 0
