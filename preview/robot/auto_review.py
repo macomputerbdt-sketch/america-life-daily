@@ -1587,8 +1587,14 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
     for a in approved:
         if not isinstance(a, dict):
             continue
+        # 9.9.56: a duplicate of a Hold item is NOT already-published;
+        # say so honestly (Houthis/cricket cases, Tanvir check).
+        _dup_reason = ("Duplicate: same source/core news already in Hold; "
+                       "no new information."
+                       if str(a.get("status") or "").lower() == "hold"
+                       else "Duplicate of already-published story")
         if norm_url(source) and norm_url(source) == norm_url(a.get("source_url")):
-            return "reject", "Duplicate of already-published story"
+            return "reject", _dup_reason
         _other_title = a.get("title") or ""
         _other_story = a.get("story") or a.get("excerpt") or ""
         _merge = auto_merge_candidate(title, story, _other_title, _other_story)
@@ -1602,21 +1608,21 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
             _mine_w, _theirs_w = set(words(story)), set(words(_other_story))
             if _mine_w and _theirs_w and len(_theirs_w) >= 15 and \
                     len(_mine_w & _theirs_w) / min(len(_mine_w), len(_theirs_w)) >= 0.65:
-                return "reject", "Duplicate of already-published story"
+                return "reject", _dup_reason
             _my_sh2 = shingles(words(story), 5)
             if _my_sh2 and len(_my_sh2 & shingles(words(_other_story), 5)) / len(_my_sh2) >= 0.35:
-                return "reject", "Duplicate of already-published story"
+                return "reject", _dup_reason
             if _my_photo and _my_photo == photo_fingerprint(a):
                 return "hold", "Same photo used in another story - needs human check"
             _update_candidate = _merge
             continue
         if SequenceMatcher(None, title.lower(), _other_title.lower()).ratio() >= _dup_threshold:
-            return "reject", "Duplicate of already-published story"
+            return "reject", _dup_reason
         _other_title_words = set(words(_other_title))
         _title_overlap = (len(_my_title_words & _other_title_words)
                           / max(1, min(len(_my_title_words), len(_other_title_words))))
         if _title_overlap >= 0.85 and len(_my_title_words) >= 4:
-            return "reject", "Duplicate of already-published story"
+            return "reject", _dup_reason
         other = a.get("story") or a.get("excerpt") or ""
         _story_overlap = 0.0
         if other:
@@ -1624,10 +1630,10 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
             if mine and theirs:
                 _story_overlap = len(mine & theirs) / min(len(mine), len(theirs))
             if _story_overlap >= 0.65 and len(theirs) >= 15:
-                return "reject", "Duplicate of already-published story"
+                return "reject", _dup_reason
             _my_sh = shingles(words(story), 5)
             if _my_sh and len(_my_sh & shingles(words(other), 5)) / len(_my_sh) >= 0.35:
-                return "reject", "Duplicate of already-published story"
+                return "reject", _dup_reason
         _other_entities = entities(_other_title + " " + other)
         _entity_overlap = (len(_my_entities & _other_entities)
                            / max(1, min(len(_my_entities), len(_other_entities))))
@@ -1635,7 +1641,7 @@ def judge(sub, approved, source_text="__FETCH__", source_status=None, learning=N
         if len(_my_entities & _other_entities) >= 2 and _entity_overlap >= 0.6 \
                 and _shared_numbers and _title_overlap >= 0.35:
             if _story_overlap >= 0.35 and len(words(other)) >= 15:
-                return "reject", "Duplicate of already-published story (same core event)"
+                return "reject", _dup_reason
             return "hold", "Possible duplicate (same core event) - needs human check"
         if _my_photo and _my_photo == photo_fingerprint(a):
             if _title_overlap >= 0.5:
@@ -2881,12 +2887,16 @@ def recheck_held(known_rows, learning=None, approved=None,
         item=dict(sub); item.setdefault("category","world")
         _others=[r for r in (known_rows or []) if isinstance(r,dict)
                  and r.get("id")!=sub.get("id")
-                 and str(r.get("status") or "").lower() in ("hold","approved")]
+                 and str(r.get("status") or "").lower()=="approved"]
+        # 9.9.56: keep the EARLIEST Hold copy; only a later duplicate
+        # of an earlier Hold item rejects (never reject the first copy
+        # because a later copy exists).
         _dup_hold=any(norm_url(sub.get("source_url")) and
                       norm_url(sub.get("source_url"))==norm_url(r.get("source_url"))
                       and str(r.get("status") or "").lower()=="hold"
                       and str(r.get("created_at") or "")<str(sub.get("created_at") or "")
-                      for r in _others)
+                      for r in (known_rows or []) if isinstance(r,dict)
+                      and r.get("id")!=sub.get("id"))
         try:
             verdict,new_reason=judge(item, (approved or [])+_others, learning=learning, corroboration=corroboration)
         except Exception:
