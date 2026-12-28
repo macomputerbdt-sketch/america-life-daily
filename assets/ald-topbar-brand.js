@@ -145,7 +145,7 @@
     var f=document.querySelector('footer'); if(!f)return false;
     var d=document.createElement('div');
     d.id='ald-version-bottom'; d.className='notranslate'; d.setAttribute('translate','no');
-    d.textContent='Version 9.9.53';
+    d.textContent='Version 9.9.54';
     d.style.cssText='text-align:center;font:10px Arial,sans-serif;opacity:.55;padding:6px 0 10px';
     f.appendChild(d); return true;
   }
@@ -272,7 +272,7 @@
           e.textContent=line+' ';
           var v=document.createElement('span');
           v.className='ald-version-beside notranslate';v.setAttribute('translate','no');
-          v.textContent='· Version 9.9.53';
+          v.textContent='· Version 9.9.54';
           v.style.cssText='font-size:10px;opacity:.55;white-space:nowrap';
           e.appendChild(v);
         }

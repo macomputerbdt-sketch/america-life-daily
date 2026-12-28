@@ -1,4 +1,4 @@
-/* Version 9.9.53 LOCKED Ads (Tanvir): Admin Ads folder owner-only —
+/* Version 9.9.54 LOCKED Ads/jitter (Tanvir): Admin Ads folder owner-only —
    upload ad photo (light, EXIF stripped), https link, Advertisement
    label, on/off, preview, save/delete. Reader: ONE much smaller labelled ad (max-width 320px centered)
    per page, NEVER at the very top — home/category/search/language
@@ -27,7 +27,7 @@ function validPhoto(d){return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d
 function adBox(ad){
  var box=el("div");box.className="ald-ad notranslate";
  box.setAttribute("translate","no");
- box.style.cssText="margin:10px auto;max-width:320px;width:min(320px,86vw);text-align:center";
+ box.style.cssText="margin:10px auto;width:min(320px,86vw);height:118px;overflow:hidden;text-align:center";
  var lab=el("div",ad.label||"Advertisement");
  lab.style.cssText="font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.65;margin-bottom:6px;font-weight:700;pointer-events:none";
  var a=el("a");a.href=ad.link_url;
@@ -40,7 +40,7 @@ function adBox(ad){
  var img=el("img");img.src=ad.photo_data;img.alt=ad.label||"Advertisement";
  img.loading="lazy";img.decoding="async";img.draggable=false;
  /* pointer-events none: photo-enlarge handler must not steal ad tap */
- img.style.cssText="width:100%;max-width:320px;aspect-ratio:1200/628;object-fit:cover;border-radius:10px;display:block;margin:0 auto;pointer-events:none";
+ img.width=320;img.height=100;img.style.cssText="width:min(320px,86vw);height:100px;object-fit:cover;border-radius:10px;display:block;margin:0 auto;pointer-events:none";
  a.appendChild(lab);a.appendChild(img);box.appendChild(a);
  return box;
 }
@@ -57,7 +57,7 @@ function after(node,slot){
 function placeInFeed(container,slot){
  var cards=container.querySelectorAll(":scope > .card");
  if(!cards.length)return false;
- /* 9.9.53 LOCKED: never at top — at least 6 news cards above the ad.
+ /* 9.9.54 LOCKED: never at top — at least 6 news cards above the ad.
     Dynamic feed rebuilds can strand the slot at the top, so re-check
     and move it down whenever fewer than 6 cards sit above it. */
  var before=0;
@@ -72,10 +72,10 @@ function placeInFeed(container,slot){
  container.appendChild(slot);return true; /* fewer news: feed end */
 }
 function placeReader(ads){
- /* 9.9.53 LOCKED: remove old reserved sponsor box — ONE banner only. */
+ /* 9.9.54 LOCKED: remove old reserved sponsor box — ONE banner only. */
  document.querySelectorAll(".ad-slot").forEach(function(d){d.remove();});
  var ad=(ads||[]).find(function(x){return x&&x.enabled!==false&&validLink(x.link_url)&&validPhoto(x.photo_data);})||DEMO_AD;
- /* 9.9.53 LOCKED: ONE small ad per page only — remove any duplicate slot. */
+ /* 9.9.54 LOCKED: ONE small ad per page only — remove any duplicate slot. */
  ["ald-ad-slot-2","ald-ad-slot-3"].forEach(function(id){
   var d=document.getElementById(id);if(d)d.remove();});
  var slot=document.getElementById("ald-ad-slot-1")||makeSlot(ad,"ald-ad-slot-1");
@@ -83,7 +83,7 @@ function placeReader(ads){
   document.querySelector("article .article-body")||
   document.querySelector("article.body");
  if(story&&story.textContent.trim().length>80){
-  /* 9.9.53 LOCKED: story ad in empty space BELOW share buttons,
+  /* 9.9.54 LOCKED: story ad in empty space BELOW share buttons,
      in page flow — never covers content. */
   var bars=document.querySelectorAll(".ald-share-end,.ald-share");
   var bar=bars.length?bars[bars.length-1]:null;
@@ -103,22 +103,15 @@ function placeReader(ads){
 }
 function reader(){
  if(/\/(admin|robot|submit|subscribe|unsubscribe|offline|404)\.html/.test(location.pathname)||/^\/(preview|stories)\//.test(location.pathname))return;
- function start(ads){
-  placeReader(ads);
-  /* Keep ensuring position while the dynamic feed settles/loads more:
-     a rebuild must never leave the ad at the very top. */
-  var n=0,t=setInterval(function(){n++;
-   placeReader(ads);if(n>60)clearInterval(t);},700);
-  var feed=document.getElementById("unified-feed");
-  if(feed&&window.MutationObserver){
-   var busy=false;
-   new MutationObserver(function(){
-    if(busy)return;busy=true;
-    setTimeout(function(){placeReader(ads);busy=false;},120);
-   }).observe(feed,{childList:true});
-  }
- }
- rpc("ald_ads_public",{}).then(start).catch(function(){start([]);});
+ /* 9.9.54: place reserved slot ONCE immediately (demo), then swap
+    Admin/AdSense content in the SAME fixed-size slot. No interval,
+    no MutationObserver, no repositioning = no first-seconds jitter. */
+ placeReader([]);
+ rpc("ald_ads_public",{}).then(function(ads){
+  var ad=(ads||[]).find(function(x){return x&&x.enabled!==false&&validLink(x.link_url)&&validPhoto(x.photo_data);});
+  var slot=document.getElementById("ald-ad-slot-1");
+  if(ad&&slot){slot.textContent="";slot.appendChild(adBox(ad));}
+ }).catch(function(){});
 }
 
 /* ---------- Admin ---------- */
@@ -147,7 +140,7 @@ function admin(){
  var h=el("h3","📣 Ads / বিজ্ঞাপন (Owner only)");
  h.style.cssText="margin:0 0 6px;font-size:21px";sec.appendChild(h);
  sec.appendChild(el("p","ছবি + link দিন। Reader ছবিতে click করলে link নতুন tab-এ খুলবে। Label: Advertisement."));
- var dir=el("p","📐 Best photo size 1200×628 (সবচেয়ে ভালো ছবির size)। এই size-এর ছবি দিলে সব page-এ সুন্দর দেখাবে। Ad সব reader page-এ (home, story, category, search, language) খবরের নিচে যাবে, page-এর একদম উপরে নয়।");
+ var dir=el("p","📐 AdSense slot: mobile 320×100, desktop 728×90. Best photo size 1200×628 (সবচেয়ে ভালো ছবির size)। এই size-এর ছবি দিলে সব page-এ সুন্দর দেখাবে। Ad সব reader page-এ (home, story, category, search, language) খবরের নিচে যাবে, page-এর একদম উপরে নয়।");
  dir.style.cssText="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:12px;padding:12px;font-weight:700;line-height:1.6";
  sec.appendChild(dir);
  var owner=document.createElement("input");

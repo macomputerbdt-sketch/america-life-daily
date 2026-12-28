@@ -3,17 +3,20 @@
 // revalidate) so the phone shows saved data with no buffering, while new
 // community news still arrives live from Supabase on every visit.
 // Images/CSS/JS = cache-first + background refresh. Admin/submit = fresh.
-var VERSION = 'ald-v376'; // Version 9.9.53: one small banner ad only, locked
+var VERSION = 'ald-v292'; // Version 50 live: all-language Google SEO + sitemap knowledge
 var PAGES = VERSION + '-pages';
 var STATIC = VERSION + '-static';
 var DATA = 'ald-data-v1'; // latest news list: survives updates
 var IMAGES = 'ald-images-v1'; // latest news photos: survives updates
-var MAX_NEWS = 12; // light: ~12 photos x ~60KB, phone never fills
+var MAX_NEWS = 30; // light: ~30 photos x ~60KB, phone never fills
 var SHELL = ['/', '/offline.html', '/manifest.webmanifest',
-  '/assets/style.css?v=20261224-scroll37', '/assets/ald-translate.js?v=40.4', '/assets/ald-translate-lang.js?v=40.4', '/assets/ald-translate-community.js?v=40.4', '/assets/community.js?v=404', '/stories/ald-stories-translate.js?v=9.56', '/stories/ald-stories-lang-sync.js?v=9.56', '/assets/lang.js?v=404', '/favicon.svg', '/assets/ald-logo.svg',
+  '/assets/style.css', '/assets/style.css?v=20261224-scroll37', '/assets/ald-translate.js?v=40.4', '/assets/ald-translate-lang.js?v=40.4', '/assets/ald-translate-community.js?v=40.4', '/assets/community.js?v=9930', '/assets/lang.js?v=9930', '/favicon.svg', '/assets/ald-logo.svg',
   '/assets/icon-192.svg', '/assets/icon-512.svg',
-  '/community.html', '/all-news.html', '/search.html',
-  '/share/latest.json'];
+  '/categories/money-benefits.html', '/categories/jobs-immigration.html',
+  '/categories/weather-health.html', '/categories/consumer-alerts.html',
+  '/categories/top-headlines.html', '/categories/world.html',
+  '/community.html', '/all-news.html', '/search.html', '/submit.html', '/support.html', '/about.html',
+  '/share/latest.json', '/feed.xml', '/bn/', '/hi/', '/ar/'];
 function trimCache(name, max) {
   return caches.open(name).then(function(c) {
     return c.keys().then(function(keys) {
@@ -23,7 +26,7 @@ function trimCache(name, max) {
   }).catch(function() {});
 }
 function warmLatest() {
-  // Download light latest news to the phone: list + first 12 story
+  // Download light latest news to the phone: list + first 30 story
   // pages + their ~60KB photos, so the site opens fast/offline like
   // localhost after the first visit. No huge archive is downloaded.
   return fetch('/share/latest.json', {cache: 'no-store'}).then(function(res) {
@@ -44,7 +47,7 @@ function warmLatest() {
       return Promise.all(jobs);
     }));
   }).then(function() {
-    return Promise.all([trimCache(IMAGES, 30), trimCache(PAGES, 40)]);
+    return Promise.all([trimCache(IMAGES, 60), trimCache(PAGES, 80)]);
   }).catch(function() {});
 }
 self.addEventListener('install', function(e) {
@@ -56,15 +59,12 @@ self.addEventListener('install', function(e) {
 });
 self.addEventListener('activate', function(e) {
   e.waitUntil(caches.keys().then(function(keys) {
-    // Light: delete only old ALD version caches. Google sign-in and
-    // reading data (saved stories, reading position, language) live in
-    // localStorage/cookies, never in Cache Storage, so they are kept.
+    var prevPages = keys.filter(function(k) { return /-pages$/.test(k) && k !== PAGES; }).pop();
+    var prevStatic = keys.filter(function(k) { return /-static$/.test(k) && k !== STATIC; }).pop();
     return Promise.all(keys.map(function(k) {
-      return (/^ald-v\d+-(pages|static)$/.test(k) && k !== STATIC && k !== PAGES)
-        ? caches.delete(k) : null;
-    })).then(function() {
-      return Promise.all([trimCache(IMAGES, 30), trimCache(PAGES, 40)]);
-    });
+      return (k === STATIC || k === PAGES || k === DATA || k === IMAGES ||
+        k === prevPages || k === prevStatic) ? null : caches.delete(k);
+    }));
   }).then(function() { return self.clients.claim(); }));
 });
 function put(cacheName, req, res) {
@@ -81,24 +81,6 @@ function pngResponse(b64) {
   return new Response(bytes, {headers: {'Content-Type': 'image/png',
     'Cache-Control': 'public, max-age=31536000, immutable'}});
 }
-
-function netFirst(e, req, cacheName, key) {
-  // Version 93: fresh copy first so an update shows on THIS visit,
-  // not the next. Slow/offline net falls back to the phone cache
-  // after 1.5s, so reading never waits or breaks.
-  var hitP = caches.match(key || req, {ignoreSearch:true});
-  var net = fetch(req.url, {cache:'no-store', credentials:'same-origin'})
-    .then(function(res){ return put(cacheName, key || req, res); })
-    .catch(function(){ return null; });
-  return Promise.race([net, new Promise(function(r){
-    setTimeout(function(){ r(null); }, 1500); })]).then(function(res){
-    if (res) return res;
-    return hitP.then(function(hit){
-      if (hit) { e.waitUntil(net.catch(function(){})); return hit; }
-      return net.then(function(r2){ return r2 || caches.match('/offline.html'); });
-    });
-  });
-}
 self.addEventListener('fetch', function(e) {
   var req = e.request;
   if (req.method !== 'GET') return;
@@ -114,7 +96,20 @@ self.addEventListener('fetch', function(e) {
       return;
     }
     if (path === '/' || path === '/index.html') {
-      e.respondWith(netFirst(e, new Request('/index.html'), PAGES, '/index.html'));
+      // Home instant like All News (Tanvir 2026-12-20): cached page opens
+      // at once (logo/name/Home click), fresh copy refreshes in background;
+      // community news itself still loads live from Supabase on the page.
+      e.respondWith(caches.match('/index.html').then(function(hit) {
+        return hit || caches.match('/');
+      }).then(function(hit) {
+        var net = fetch('/index.html', {credentials: 'same-origin'}).then(function(res) {
+          return put(PAGES, '/index.html', res);
+        }).catch(function() { return null; });
+        if (hit) return hit;
+        return net.then(function(res) {
+          return res || caches.match('/offline.html');
+        });
+      }));
       return;
     }
     if (path === '/community.html') {
@@ -125,7 +120,16 @@ self.addEventListener('fetch', function(e) {
         .catch(function() { return caches.match(req, {ignoreSearch: true}); }));
       return;
     }
-    e.respondWith(netFirst(e, req, PAGES));
+    e.respondWith(caches.match(req, {ignoreSearch: path === '/community.html'}).then(function(hit) {
+      var net = fetch(req.url, {credentials: 'same-origin'}).then(function(res) {
+        return put(PAGES, req, res);
+      }).catch(function() { return hit || caches.match('/offline.html'); });
+      if (hit) { e.waitUntil(net.catch(function() {})); return hit; }
+      // First visit: wait for network, but fall back to cache if slow.
+      return Promise.race([net, new Promise(function(resolve) {
+        setTimeout(function() { resolve(hit || net); }, 2500);
+      })]);
+    }));
     return;
   }
   if (path === '/share/latest.json' || /^\/share\/archive-\d{4}-\d{2}\.json$/.test(path) || path === '/feed.xml') {
@@ -136,9 +140,9 @@ self.addEventListener('fetch', function(e) {
           if (res && res.status === 200) c.put(path, res.clone());
           return res;
         }).catch(function() { return hit; });
-        // Light: refresh the list only; do not re-download story
-        // pages/photos on every visit (warmLatest runs on install).
-        if (hit) { e.waitUntil(net.catch(function() {})); return hit; }
+        if (hit) { e.waitUntil(net.then(function() {
+          if (path === '/share/latest.json') return warmLatest();
+        }).catch(function() {})); return hit; }
         return net;
       });
     }));
@@ -148,18 +152,13 @@ self.addEventListener('fetch', function(e) {
     e.respondWith(caches.open(IMAGES).then(function(c) {
       return c.match(req, {ignoreSearch: true}).then(function(hit) {
         var net = fetch(req).then(function(res) {
-          if (res && res.status === 200) { c.put(req, res.clone()); trimCache(IMAGES, 30); }
+          if (res && res.status === 200) { c.put(req, res.clone()); trimCache(IMAGES, 60); }
           return res;
         }).catch(function() { return hit; });
         if (hit) { e.waitUntil(net.catch(function() {})); return hit; }
         return net;
       });
     }));
-    return;
-  }
-  if (/\.(css|js)$/.test(path)) {
-    // Code must never lag one visit behind the page (Version 93).
-    e.respondWith(netFirst(e, req, STATIC));
     return;
   }
   var isStatic = /\.(css|js|svg|png|jpg|jpeg|webp|gif|ico|woff2?|webmanifest)$/.test(path);
