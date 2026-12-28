@@ -1,4 +1,4 @@
-/* Stories Version 9.91.50 PHOTO-CREDIT EASY + ADMIN REPLACE PHOTO (LOCKED): owner Replace Photo on backend stories (whole jpeg <=100KB + credit prompt); robot auto credited representative photo, never reject clear story solely photo credit. Relocked. 9.91.43 ADMIN LOGIN LOCKED: autofilled name + owner password accepted as Owner (named admin tried first, then owner blank-name fallback); password once remembered -> direct Admin; logout requires password. Only login unlock, relocked. 9.91.37 owner delete robot/Staff stories: All/Approved Delete (owner only, confirm title) moves backend story to private Rejected (restore: Rejected > Approve back); built-in Staff/Islamic hide + Restore list (ald_stories_unhide_story). Review admins cannot delete. 9.91.19 admin Share Log counters (shared today/month/lifetime, Asia/Riyadh; server counts preferred, client fallback from rows); 9.91.18 admin Share Log (owner-only view + one-click delete all share data with confirm; review admins cannot see/delete); 9.31 admin delete+duplicates; 9.10 admin (folder buttons like News Admin, needed only): separate Stories Supabase only.
+/* Stories Version 9.91.62 ADMIN SECURITY LOCKED: wrong password 10x = device/IP blocked server-side (hashed only), owner unblocks in Security folder, trusted device never auto-blocked. Only Admin security unlock, relocked. 9.91.50 PHOTO-CREDIT EASY + ADMIN REPLACE PHOTO (LOCKED): owner Replace Photo on backend stories (whole jpeg <=100KB + credit prompt); robot auto credited representative photo, never reject clear story solely photo credit. Relocked. 9.91.43 ADMIN LOGIN LOCKED: autofilled name + owner password accepted as Owner (named admin tried first, then owner blank-name fallback); password once remembered -> direct Admin; logout requires password. Only login unlock, relocked. 9.91.37 owner delete robot/Staff stories: All/Approved Delete (owner only, confirm title) moves backend story to private Rejected (restore: Rejected > Approve back); built-in Staff/Islamic hide + Restore list (ald_stories_unhide_story). Review admins cannot delete. 9.91.19 admin Share Log counters (shared today/month/lifetime, Asia/Riyadh; server counts preferred, client fallback from rows); 9.91.18 admin Share Log (owner-only view + one-click delete all share data with confirm; review admins cannot see/delete); 9.31 admin delete+duplicates; 9.10 admin (folder buttons like News Admin, needed only): separate Stories Supabase only.
    Password checked server-side (bcrypt hash), memory-only here.
    First-run claim: if no password is set yet, show the set-password
    form (ald_stories_set_admin); Tanvir claims immediately after setup. */
@@ -235,6 +235,74 @@ function render(data){
     }).catch(function(){});})();}
   simple('rejected-list',null,data.rejected||[],true);
 }
+
+/* 9.91.62 LOCKED login guard: hashed device id only */
+function deviceHash(){
+  var id='';try{id=localStorage.getItem('ald-stories-device-id')||'';
+    if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+Math.random();
+      localStorage.setItem('ald-stories-device-id',id);}}catch(e){id='stories-device';}
+  function hex(buf){return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');}
+  if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
+    return crypto.subtle.digest('SHA-256',new TextEncoder().encode('ald-stories-device:'+id)).then(hex).catch(function(){return null;});}
+  return Promise.resolve(null);
+}
+function loginRpc(name){
+  return deviceHash().then(function(dh){
+    var country='';try{country=(new Intl.Locale(navigator.language||'en').region)||'';}catch(e){}
+    return rpc('ald_stories_admin_login',{p_name:name,p_password:pw,p_device_hash:dh,
+      p_user_agent:(navigator.userAgent||'').slice(0,300),p_country:country||null});
+  }).catch(function(e){
+    /* SQL not run yet: old login still works, owner never locked out */
+    if(/ald_stories_admin_login|function|404|schema/i.test(String(e&&e.message||'')))
+      return rpc('ald_stories_review_pending',{p_name:name,p_password:pw});
+    throw e;});
+}
+function loadSecurity(){
+  if(role!=='owner'||!$('security-list'))return;
+  rpc('ald_stories_login_devices',{p_password:pw}).then(function(r){
+    var box=$('security-list');box.textContent='';
+    if(!r||!r.ok){$('security-msg').textContent=errText(r,'Security could not load.');return;}
+    $('security-msg').textContent='';
+    if($('count-security'))$('count-security').textContent=r.blocked_count||0;
+    if(!(r.devices||[]).length&&!(r.blocked_ips||[]).length){
+      box.appendChild(el('p','✅ No blocked devices. Wrong-password attempts will appear here.'));return;}
+    (r.devices||[]).forEach(function(d){
+      var c=el('article',null,'review-card');
+      c.appendChild(el('b',(d.blocked?'⛔ Blocked':'📱 Device')+' '+d.device_id+'…'+(d.trusted?' · ✓ trusted':'')));
+      c.appendChild(el('p',(d.country||'')+' · wrong tries: '+(d.total_fails||0)+
+        ' · last seen: '+(d.last_seen?new Date(d.last_seen).toLocaleString():'—')));
+      if(d.user_agent)c.appendChild(el('p',d.user_agent));
+      var act=el('div',null,'review-actions');
+      if(d.blocked){var un=el('button','🔓 Unblock','btn-approve');un.type='button';
+        un.addEventListener('click',function(){
+          rpc('ald_stories_unblock_device',{p_password:pw,p_device_hash:d.device_hash})
+          .then(function(x){if(x&&x.ok){alert('Unblocked.');loadSecurity();}else alert(errText(x,'Failed'));})
+          .catch(function(e){alert(e.message||'Failed');});});
+        act.appendChild(un);}
+      else if(!d.trusted){var bl=el('button','⛔ Block device','btn-reject');bl.type='button';
+        bl.addEventListener('click',function(){
+          if(confirm('Block this device from Admin login?'))
+          rpc('ald_stories_block_device',{p_password:pw,p_device_hash:d.device_hash})
+          .then(function(x){if(x&&x.ok)loadSecurity();else alert(errText(x,'Failed'));})
+          .catch(function(e){alert(e.message||'Failed');});});
+        act.appendChild(bl);}
+      c.appendChild(act);box.appendChild(c);});
+    (r.blocked_ips||[]).forEach(function(i){
+      var c=el('article',null,'review-card');
+      c.appendChild(el('b','⛔ Blocked IP '+i.ip_id+'…'));
+      c.appendChild(el('p','wrong tries: '+(i.total_fails||0)));
+      var act=el('div',null,'review-actions');
+      var un=el('button','🔓 Unblock IP','btn-approve');un.type='button';
+      un.addEventListener('click',function(){
+        rpc('ald_stories_unblock_ip',{p_password:pw,p_ip_hash:i.ip_hash})
+        .then(function(x){if(x&&x.ok){alert('Unblocked.');loadSecurity();}else alert(errText(x,'Failed'));})
+        .catch(function(e){alert(e.message||'Failed');});});
+      act.appendChild(un);c.appendChild(act);box.appendChild(c);});
+  }).catch(function(e){
+    $('security-msg').textContent='Security setup pending: run stories-login-guard-setup.sql in the separate Stories Supabase. ('+((e&&e.message)||'error')+')';
+    var b=$('security-list');if(b)b.textContent='';});
+}
+
 function loadAdmins(){
   if(role!=='owner')return;
   rpc('ald_stories_admins_list',{p_password:pw}).then(function(r){
@@ -258,9 +326,9 @@ function load(isRestore){
   /* 9.91.43 LOCKED: saved login may autofill a name for the owner.
      Try named admin first (review admins unchanged); if that fails and a
      name was filled, retry as owner with blank name + same password. */
-  rpc('ald_stories_review_pending',{p_name:who,p_password:pw}).then(function(r){
-    if((!r||!r.ok)&&who){
-      return rpc('ald_stories_review_pending',{p_name:'',p_password:pw})
+  loginRpc(who).then(function(r){
+    if((!r||!r.ok)&&who&&!(r&&r.blocked)){
+      return loginRpc('')
         .then(function(r2){if(r2&&r2.ok){who='';return r2;}return r;});
     }
     return r;
@@ -274,7 +342,8 @@ function load(isRestore){
       $('tab-robot').hidden=role!=='owner';
       $('tab-messages').hidden=role!=='owner';
       if($('tab-sharelog'))$('tab-sharelog').hidden=role!=='owner';
-      window.__aldStoriesPending=r.items||[];render(r);loadAdmins();loadVisitors();loadMessages();loadShareLog();var hf=(location.hash||'').slice(1);if(hf&&document.querySelector('[data-section="'+hf+'"]')&&(role==='owner'||['pending','hold','approved','rejected','allstories','versions'].indexOf(hf)>=0))openFolder(hf);if(window.__aldStoriesRobotBind)window.__aldStoriesRobotBind();}
+      if($('tab-security'))$('tab-security').hidden=role!=='owner';
+      window.__aldStoriesPending=r.items||[];render(r);loadAdmins();loadVisitors();loadMessages();loadShareLog();loadSecurity();var hf=(location.hash||'').slice(1);if(hf&&document.querySelector('[data-section="'+hf+'"]')&&(role==='owner'||['pending','hold','approved','rejected','allstories','versions'].indexOf(hf)>=0))openFolder(hf);if(window.__aldStoriesRobotBind)window.__aldStoriesRobotBind();}
     else{if(isRestore)clearSession(true);
       $('review-login').hidden=false;$('admin-panel').hidden=true;
       $('review-msg').textContent=isRestore?'Saved login expired — please log in again.':errText(r,'Wrong name or password.');}
