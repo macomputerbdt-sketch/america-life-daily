@@ -189,7 +189,7 @@ function adSlot(){
   var d=document.createElement('div');d.className='ad-slot';
   d.setAttribute('aria-label','Advertisement');
   var l=document.createElement('span');l.className='ad-label';l.textContent='Advertisement';
-  var a=document.createElement('a');a.href='/advertise.html';a.textContent='Advertise with us →';
+  var a=document.createElement('a');a.href='/stories/contact.html?subject=Advertise%20on%20Stories';a.textContent='Advertise with us →';
   d.append(l,document.createTextNode('Advertisement space — reserved for future sponsors. '),a);
   return d;
 }

@@ -1,4 +1,4 @@
-/* Stories Version 9.91.55 LOCKED Ads SMALL BANNER (Tanvir screenshot huge cropped poster: ONE small banner per page below story/share, whole visible never cropped, width 100%, height 120px max mobile, object-fit contain, same locked size everywhere incl Admin preview; never big poster again) (Tanvir): separate Stories Admin
+/* Stories Version 9.91.57 LOCKED Ads SMALL BANNER (Tanvir screenshot huge cropped poster: ONE small banner per page below story/share, whole visible never cropped, width 100%, height 120px max mobile, object-fit contain, same locked size everywhere incl Admin preview; never big poster again) (Tanvir): separate Stories Admin
    Ads folder owner-only — photo (light, EXIF stripped) + https link,
    Best photo size 1200x628, Advertisement label, On/Off/Edit/Delete.
    Reader: labelled ad below content on all Stories reader pages,
@@ -26,7 +26,7 @@ function validPhoto(d){return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d
 
 /* ---------- Reader ---------- */
 var DEMO_AD={label:"Advertisement",
- link_url:"https://americalifedaily.online/advertise.html",
+ link_url:"https://americalifedaily.online/stories/contact.html?subject=Advertise%20on%20Stories",
  photo_data:"/stories/ald-stories-demo-ad.svg",enabled:true};
 var chosen=null;
 function adBox(ad){
@@ -35,7 +35,7 @@ function adBox(ad){
  box.style.cssText="margin:14px auto!important;width:100%!important;max-width:640px!important;text-align:center!important;overflow:hidden!important";
  var lab=el("div",ad.label||"Advertisement");
  lab.style.cssText="font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.65;margin-bottom:6px;font-weight:700";
- var a=el("a");a.href=ad.link_url;a.target="_blank";a.style.cssText="display:block!important;width:100%!important;height:120px!important;max-height:120px!important;overflow:hidden!important;border-radius:12px!important;background:linear-gradient(135deg,#14213d,#0a7d2c)!important";
+ var a=el("a");a.href=ad.link_url;a.target=(ad===DEMO_AD?"_self":"_blank");a.style.cssText="display:block!important;width:100%!important;height:120px!important;max-height:120px!important;overflow:hidden!important;border-radius:12px!important;background:linear-gradient(135deg,#14213d,#0a7d2c)!important";
  a.rel="sponsored noopener noreferrer";
  a.setAttribute("aria-label",ad.label||"Advertisement");
  var img=el("img");img.src=ad.photo_data;img.alt=ad.label||"Advertisement";

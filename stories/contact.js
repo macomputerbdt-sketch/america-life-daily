@@ -4,6 +4,10 @@
 "use strict";
 var CFG=window.ALD_STORIES_SUPABASE||{};
 function $(id){return document.getElementById(id);}
+try{var q=new URLSearchParams(location.search);var subj=q.get('subject');
+ if(subj&&$('cf-subject'))$('cf-subject').value=subj.slice(0,160);
+ if(subj&&/advertise/i.test(subj)&&$('cf-message')&&!$('cf-message').value)
+  $('cf-message').value='Hello, I want to place an advertisement on America Life Daily — Stories. Please tell me the details.';}catch(e){}
 $('contact-form').addEventListener('submit',function(e){
   e.preventDefault();
   var msg=$('cf-msg');
