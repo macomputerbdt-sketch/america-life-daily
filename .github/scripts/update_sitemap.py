@@ -509,7 +509,7 @@ def story_page(r, og_img, has_photo):
     credit_html=(f'<p class="credit" style="font-size:14px;opacity:.75;margin:6px 0 0">{esc(credit)}</p>' if credit and has_photo else "")
     ld=json.dumps({"@context":"https://schema.org","@type":"NewsArticle","headline":title,"description":desc,"datePublished":when,"dateModified":when,"articleSection":cat,"inLanguage":"en-US","author":{"@type":"Person","name":r.get("name") or "Reader"},"publisher":{"@type":"Organization","name":"America Life Daily","url":BASE,"logo":{"@type":"ImageObject","url":BASE+"assets/icon-512.svg"}},"isAccessibleForFree":True,"image":[og_img],"mainEntityOfPage":{"@type":"WebPage","@id":url}},ensure_ascii=False)
     return f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4783376242196164" crossorigin="anonymous"></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)} | America Life Daily</title>
 <meta name="description" content="{esc(desc)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -607,6 +607,12 @@ def update_share_pages(rows):
         share_rel = f"share/{rid}.html"
         svg_rel = f"assets/share/{rid}.svg"
         if os.path.exists(os.path.join(ROOT, share_rel)) and "ald-static-article-v18" in read(share_rel) and os.path.exists(os.path.join(ROOT,"assets/share",rid+".jpg")):
+            # 9.9.64 LOCKED AdSense: existing story pages get the head
+            # snippet too (one-time injection, then already present).
+            _page = read(share_rel)
+            if "ca-pub-4783376242196164" not in _page:
+                changed |= write_if_changed(share_rel, _page.replace('<head>', '<head><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4783376242196164" crossorigin="anonymous"></script>', 1))
+
             # 9.9.12: a Staff page built from the excerpt has no photo
             # credit visible - rebuild only those, nothing else.
             if str(r.get("name") or "") == "ALD STAFF" and \
