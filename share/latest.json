@@ -2,6 +2,18 @@
  "count": 200,
  "posts": [
   {
+   "id": "0a866769-a204-4ebb-a34e-68f2ae37aef2",
+   "title": "US Strikes Military Facilities in Cuba, Trump Says",
+   "category": "top-headlines",
+   "story": "The United States struck military facilities in Cuba on Monday, President Donald Trump said, in a sharp escalation between Washington and Havana. Trump said American forces targeted Cuba's offensive drone and missile pro",
+   "credit": "Photo: IDF Spokesperson's Unit photographer / Wikimedia Commons (CC BY-SA 3.0).",
+   "name": "Jobayer",
+   "source_url": "https://www.reuters.com/world/americas/us-strikes-cuba-what-we-know-so-far-2026-12-28/",
+   "photo": "assets/share/0a866769-a204-4ebb-a34e-68f2ae37aef2.svg",
+   "created_at": "2026-12-28T17:38:52.028468+00:00",
+   "approved_at": "2026-12-28T17:39:44.976444+00:00"
+  },
+  {
    "id": "ef80524c-832d-4b2d-b019-f7ba109a986a",
    "title": "India Bank Bad Loans Fall to Lowest in Decades, RBI Says",
    "category": "money-benefits",
@@ -2388,18 +2400,6 @@
    "photo": "assets/share/ad823fe6-b994-49d9-8a87-49b797422e2d.svg",
    "created_at": "2026-12-23T14:45:43.03765+00:00",
    "approved_at": "2026-12-23T14:58:16.111075+00:00"
-  },
-  {
-   "id": "0db975ca-4431-4dd3-b064-543e3d4d64ff",
-   "title": "China Fines Two Japanese Firms Over Gallium Exports",
-   "category": "world",
-   "story": "China has fined two Japanese companies for exporting gallium, a critical mineral, without permits. The commerce ministry said Shin-Etsu (Changting) Technology and Ganzhou Santoku Rare Earth Industries avoided China's exp",
-   "credit": "",
-   "name": "Tk",
-   "source_url": "https://www.reuters.com/markets/commodities/china-fines-two-japanese-firms-over-gallium-exports-2026-12-23/",
-   "photo": "assets/share/0db975ca-4431-4dd3-b064-543e3d4d64ff.svg",
-   "created_at": "2026-12-23T14:45:04.479852+00:00",
-   "approved_at": "2026-12-23T14:58:15.692994+00:00"
   }
  ]
 }
