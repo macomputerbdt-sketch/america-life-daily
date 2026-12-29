@@ -1243,3 +1243,19 @@ dialog.ald-stories-lightbox figcaption{position:absolute!important;left:16px!imp
 .top .bar{flex-wrap:nowrap!important}
 .top .bar #top-search,.top .bar #top-search-r{flex:1 1 40px!important;min-width:40px!important;max-width:150px!important;padding:0 7px!important}
 .top .bar #ald-mycoins{flex:0 0 auto!important;white-space:nowrap!important}
+
+/* 9.91.80 PHOTO-TEXT GAP LOCK (Tanvir screenshot Rosa Parks: blank
+   gap between photo and text below; hero taller/crop fix CANCELLED,
+   photo heights unchanged). Root cause ALL stories: figure .ph kept
+   aspect-ratio 16/9 (grid card/featured) while inner .phbox has fixed
+   height (190/210/340px) — mismatch left blank space under photo
+   (or clipped it on phone) and pushed title/text down. Fix ONLY gap:
+   figure height = photo box height everywhere stories are listed
+   (card/feature/mini/story-of-day/on-this-day), text right below
+   photo. Photo size/crop, tap lightbox whole photo, reader/storypage
+   caption layout unchanged. Only gap unlock; relocked. */
+.grid .card .ph,.featured .feature .ph,.card .ph,.feature .ph,
+.mini-card .ph,#story-of-day .ph,#on-this-day .ph{
+  aspect-ratio:auto!important;height:auto!important}
+.card .phbox,.feature .phbox,.mini-card .phbox{
+  display:block!important;width:100%!important}
