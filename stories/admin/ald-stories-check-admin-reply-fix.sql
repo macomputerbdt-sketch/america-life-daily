@@ -24,34 +24,109 @@
 
 create extension if not exists pgcrypto with schema extensions;
 
-create or replace function public.ald_stories_check_admin_raw(p_password text)
-returns boolean language plpgsql security definer
-set search_path = public, extensions as $$
-declare ok boolean;
+-- ACTUAL admin table/columns (fixed 2026-12-30): do NOT assume
+-- stories_admin_config.password_hash. The live Stories admin row may
+-- use the newspaper-copied shape admin_config.pass_hash (or the
+-- stories shape). Inspect information_schema and build the raw
+-- check against the table+hash column that ACTUALLY exists, with a
+-- non-null hash. Fails loudly if none exists instead of silently
+-- returning 'owner only' at reply time.
+do $fix$
+declare
+  v_table text; v_col text; v_where text; v_cand record; v_has boolean;
 begin
-  select (password_hash is not null
-          and password_hash = crypt(coalesce(p_password,''), password_hash))
-    into ok from public.stories_admin_config where id = 1;
-  if not coalesce(ok,false) then perform pg_sleep(1); end if;
-  return coalesce(ok,false);
-end $$;
+  for v_cand in
+  select c.table_name, c.column_name
+  from information_schema.columns c
+  where c.table_schema = 'public'
+    and (c.table_name, c.column_name) in (
+      ('stories_admin_config','password_hash'),
+      ('stories_admin_config','pass_hash'),
+      ('admin_config','pass_hash'),
+      ('admin_config','password_hash'),
+      ('ald_stories_admin_config','password_hash'),
+      ('ald_stories_admin_config','pass_hash'),
+      ('ald_admin_config','pass_hash'),
+      ('ald_admin_config','password_hash'))
+  order by case c.table_name
+             when 'stories_admin_config' then 1
+             when 'admin_config' then 2
+             when 'ald_stories_admin_config' then 3
+             else 4 end,
+           case c.column_name when 'password_hash' then 1 else 2 end
+  loop
+    execute format('select exists (select 1 from public.%I where %I is not null)',
+                   v_cand.table_name, v_cand.column_name) into v_has;
+    if v_has then
+      v_table := v_cand.table_name; v_col := v_cand.column_name; exit;
+    end if;
+  end loop;
+  if v_table is null then
+    raise exception 'No admin config table found (checked stories_admin_config/admin_config password_hash/pass_hash)';
+  end if;
+  v_where := case when exists (
+      select 1 from information_schema.columns
+      where table_schema='public' and table_name=v_table
+        and column_name='id')
+    then 'where id = 1' else '' end;
+  execute format($fn$
+    create or replace function public.ald_stories_check_admin_raw(p_password text)
+    returns boolean language plpgsql security definer
+    set search_path = public, extensions as $body$
+    declare ok boolean;
+    begin
+      select (%I is not null
+              and %I = crypt(coalesce(p_password,''), %I))
+        into ok from public.%I %s;
+      if not coalesce(ok,false) then perform pg_sleep(1); end if;
+      return coalesce(ok,false);
+    end $body$;
+  $fn$, v_col, v_col, v_col, v_table, v_where);
+  raise notice 'ald_stories_check_admin_raw uses public.%.%', v_table, v_col;
+end $fix$;
 revoke all on function public.ald_stories_check_admin_raw(text)
   from public, anon, authenticated;
+
+-- Contact/email columns the reply RPCs use: create/add if the
+-- reply-setup SQL never ran, so this one file is self-contained.
+create table if not exists public.stories_contact_messages (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  name text, email text, subject text, message text
+);
+alter table public.stories_contact_messages
+  add column if not exists status text not null default 'new',
+  add column if not exists reply_subject text,
+  add column if not exists reply_message text,
+  add column if not exists replied_at timestamptz;
+create table if not exists public.stories_email_log (
+  id uuid primary key default gen_random_uuid(),
+  email text not null,
+  sent_at timestamptz not null default now()
+);
+alter table public.stories_email_log
+  add column if not exists email text,
+  add column if not exists sent_at timestamptz not null default now();
+alter table public.stories_email_log enable row level security;
+revoke all on table public.stories_email_log from public, anon, authenticated;
 
 -- Reply gate: recipient read server-side, owner password raw check.
 create or replace function public.ald_stories_contact_message(
   p_password text, p_id uuid)
 returns jsonb language plpgsql security definer
 set search_path = public, extensions as $$
-declare v_row public.stories_contact_messages;
+declare v_row record; v_json jsonb;
 begin
   if not public.ald_stories_check_admin_raw(p_password) then
     raise exception 'owner only';
   end if;
   select * into v_row from public.stories_contact_messages where id = p_id;
-  if v_row.id is null then raise exception 'message not found'; end if;
-  return jsonb_build_object('ok', true, 'sender_name', v_row.name,
-    'sender_email', v_row.email, 'subject', v_row.subject);
+  if not found then raise exception 'message not found'; end if;
+  v_json := to_jsonb(v_row);
+  return jsonb_build_object('ok', true,
+    'sender_name', coalesce(v_json->>'name', v_json->>'sender_name'),
+    'sender_email', coalesce(v_json->>'email', v_json->>'sender_email'),
+    'subject', v_json->>'subject');
 end $$;
 grant execute on function public.ald_stories_contact_message(text,uuid)
   to anon, authenticated;
