@@ -331,6 +331,25 @@ if(isLangIndex()&&(urlSeg()||'')!==segFor(current)){
   return;
 }
 
+/* 9.91.83 FIRST-OPEN AUTO REFRESH LOCK (Tanvir: translation-er jonno
+   page prothom open hole sathe sathe ekbar auto refresh): non-English
+   reader page first open in this tab session reloads exactly once so
+   translation starts clean; session flag per page+language prevents
+   any loop, English/Admin/back-forward/manual reload never refresh.
+   Only this unlock; relocked after. */
+try{
+  var navType=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type;
+  if(current!=='en'&&navType!=='reload'&&navType!=='back_forward'
+     &&!/\/review\.html$/i.test(location.pathname)&&!navigator.webdriver){
+    var frKey='ald-stories-first-refresh-v1:'+location.pathname+location.search+':'+current;
+    if(!sessionStorage.getItem(frKey)){
+      sessionStorage.setItem(frKey,'1');
+      location.reload();
+      return;
+    }
+  }
+}catch(e){}
+
 /* Google Translate sets a root googtrans cookie. Capture whatever was
    there before this module runs so the newspaper's own language state can
    be put back exactly; the Stories choice itself is kept in the separate
