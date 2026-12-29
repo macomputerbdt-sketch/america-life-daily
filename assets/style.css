@@ -442,7 +442,7 @@ nav.cats a.support-link{background:linear-gradient(90deg,#e8112d,#b30d22)}
 .feed-badges{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:6px}
 .feed-newest{display:none}
 .community-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-/* 9.9.78 LOCKED loading spinner (Tanvir: slow net navy shadow): no navy
+/* 9.9.79 LOCKED loading spinner (Tanvir: slow net navy shadow): no navy
    skeleton blocks; a small spinning loader + light photo placeholder. */
 .feed-skeleton{background:transparent;border:0;border-radius:12px;padding:26px 14px;box-shadow:none;text-align:center}
 .feed-skeleton .sk{display:none}
