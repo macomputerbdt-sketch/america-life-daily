@@ -122,10 +122,10 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
 
-  let body: { password?: string; message_id?: string; subject?: string; message?: string };
+  let body: { password?: string; admin_name?: string; admin_password?: string; p_password?: string; message_id?: string; subject?: string; message?: string };
   try { body = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
 
-  const password = String(body.password || "");
+  const password = String(body.password || body.admin_password || body.p_password || "");
   const messageId = String(body.message_id || "");
   const subject = String(body.subject || "").replace(/[\r\n]+/g, " ").trim().slice(0, 200);
   const message = String(body.message || "").trim().slice(0, 5000);
