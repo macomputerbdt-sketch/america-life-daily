@@ -1,0 +1,8 @@
+# Stories Supabase (fvwruafwbvocowxyyjqw) only.
+# Reply function gate is the owner password checked server-side in RPCs
+# (ald_stories_check_admin), NOT a Supabase Auth JWT. The browser sends
+# the publishable key, which is not a JWT session: with verify_jwt on,
+# the gateway rejects every reply "Invalid or expired session" before
+# the function runs. Keep OFF on every redeploy.
+[functions.ald-stories-reply-message]
+verify_jwt = false

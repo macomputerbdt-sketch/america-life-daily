@@ -208,7 +208,7 @@ Deno.serve(async (req: Request) => {
     return json({ ok: true, sent: 1, message: "✓ Reply sent to the sender's Gmail." });
   } catch (e) {
     const msg = String((e as Error)?.message || e);
-    if (/wrong password/i.test(msg)) {
+    if (/wrong password|owner only/i.test(msg)) {
       return json({ error: "Wrong admin password — nothing was sent. Log in again and retry." }, 401);
     }
     if (/message not found/i.test(msg)) {
