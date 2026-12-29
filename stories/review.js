@@ -1,4 +1,4 @@
-/* Stories Version 9.91.62 ADMIN SECURITY LOCKED: wrong password 10x = device/IP blocked server-side (hashed only), owner unblocks in Security folder, trusted device never auto-blocked. Only Admin security unlock, relocked. 9.91.50 PHOTO-CREDIT EASY + ADMIN REPLACE PHOTO (LOCKED): owner Replace Photo on backend stories (whole jpeg <=100KB + credit prompt); robot auto credited representative photo, never reject clear story solely photo credit. Relocked. 9.91.43 ADMIN LOGIN LOCKED: autofilled name + owner password accepted as Owner (named admin tried first, then owner blank-name fallback); password once remembered -> direct Admin; logout requires password. Only login unlock, relocked. 9.91.37 owner delete robot/Staff stories: All/Approved Delete (owner only, confirm title) moves backend story to private Rejected (restore: Rejected > Approve back); built-in Staff/Islamic hide + Restore list (ald_stories_unhide_story). Review admins cannot delete. 9.91.19 admin Share Log counters (shared today/month/lifetime, Asia/Riyadh; server counts preferred, client fallback from rows); 9.91.18 admin Share Log (owner-only view + one-click delete all share data with confirm; review admins cannot see/delete); 9.31 admin delete+duplicates; 9.10 admin (folder buttons like News Admin, needed only): separate Stories Supabase only.
+/* Stories Version 9.91.93 ADMIN LOGOUT/SESSION/REPLY LOCK: Logout one-click always works (no prompt, which no-ops in some webviews), clears Stories+shared session, shows login at once no reload-restore; invalid saved session fully cleared (shared too) so reply never sends stale password; reply recovers saved pw or returns to login with clear message. Only Admin unlock, relocked. 9.91.62 ADMIN SECURITY LOCKED: wrong password 10x = device/IP blocked server-side (hashed only), owner unblocks in Security folder, trusted device never auto-blocked. Only Admin security unlock, relocked. 9.91.50 PHOTO-CREDIT EASY + ADMIN REPLACE PHOTO (LOCKED): owner Replace Photo on backend stories (whole jpeg <=100KB + credit prompt); robot auto credited representative photo, never reject clear story solely photo credit. Relocked. 9.91.43 ADMIN LOGIN LOCKED: autofilled name + owner password accepted as Owner (named admin tried first, then owner blank-name fallback); password once remembered -> direct Admin; logout requires password. Only login unlock, relocked. 9.91.37 owner delete robot/Staff stories: All/Approved Delete (owner only, confirm title) moves backend story to private Rejected (restore: Rejected > Approve back); built-in Staff/Islamic hide + Restore list (ald_stories_unhide_story). Review admins cannot delete. 9.91.19 admin Share Log counters (shared today/month/lifetime, Asia/Riyadh; server counts preferred, client fallback from rows); 9.91.18 admin Share Log (owner-only view + one-click delete all share data with confirm; review admins cannot see/delete); 9.31 admin delete+duplicates; 9.10 admin (folder buttons like News Admin, needed only): separate Stories Supabase only.
    Password checked server-side (bcrypt hash), memory-only here.
    First-run claim: if no password is set yet, show the set-password
    form (ald_stories_set_admin); Tanvir claims immediately after setup. */
@@ -17,6 +17,13 @@ function savedSession(){try{var j=JSON.parse(localStorage.getItem(SESSION_KEY)||
      carries here — no second password for Stories. Server validates. */
   var shared=sessionStorage.getItem('ald-admin-session-pw');
   return shared?{who:'',pw:shared}:null;}catch(e){return null;}}
+function sessionInvalid(msg){clearSession();pw='';who='';role='';
+  document.querySelectorAll('.admin-section').forEach(function(x){x.hidden=true;});
+  var tabs=$('folder-tabs');if(tabs)tabs.hidden=false;
+  $('admin-panel').hidden=true;$('review-claim').hidden=true;$('review-login').hidden=false;
+  var pwEl=$('review-password');if(pwEl)pwEl.value='';
+  try{history.replaceState(null,'',location.pathname);}catch(e){}
+  $('review-msg').textContent=msg||'Session expired — please log in again.';}
 function $(id){return document.getElementById(id);}
 function errText(r,fallback){
   if(!r)return fallback;
@@ -345,10 +352,13 @@ function load(isRestore){
       if($('tab-security'))$('tab-security').hidden=role!=='owner';
       if($('tab-maintenance'))$('tab-maintenance').hidden=role!=='owner';
       window.__aldStoriesPending=r.items||[];render(r);loadAdmins();loadVisitors();loadMessages();loadShareLog();loadSecurity();var hf=(location.hash||'').slice(1);if(hf&&document.querySelector('[data-section="'+hf+'"]')&&(role==='owner'||['pending','hold','approved','rejected','allstories','versions'].indexOf(hf)>=0))openFolder(hf);if(window.__aldStoriesRobotBind)window.__aldStoriesRobotBind();}
-    else{if(isRestore)clearSession(true);
-      $('review-login').hidden=false;$('admin-panel').hidden=true;
-      $('review-msg').textContent=isRestore?'Saved login expired — please log in again.':errText(r,'Wrong name or password.');}
-  }).catch(function(e){if(isRestore){$('review-login').hidden=false;}
+    else if(isRestore){sessionInvalid('Saved login expired — please log in again.');}
+    else{$('review-login').hidden=false;$('admin-panel').hidden=true;
+      $('review-msg').textContent=errText(r,'Wrong name or password.');}
+  }).catch(function(e){
+    if(isRestore&&/wrong password|owner only|not authorized|invalid/i.test(String(e&&e.message||''))){
+      sessionInvalid('Saved login expired — please log in again.');return;}
+    if(isRestore){$('review-login').hidden=false;$('admin-panel').hidden=true;}
     $('review-msg').textContent=(e&&e.message)||'Could not connect.';});
 }
 function loadMessages(){
@@ -393,13 +403,18 @@ function loadMessages(){
       send.addEventListener('click',function(){
         var msg=rText.value.trim();
         if(!msg){note.textContent='✍️ Write your reply message first — nothing was sent.';rText.focus();return;}
+        if(!pw){var sv=savedSession();if(sv&&sv.pw)pw=sv.pw;}
+        if(!pw){sessionInvalid('Session expired — reply was not sent. Please log in again, then reply.');return;}
         send.disabled=true;send.textContent='⏳ Sending…';
         fetch(CFG.url+'/functions/v1/ald-stories-reply-message',{method:'POST',
           headers:{'apikey':CFG.publishableKey,'Authorization':'Bearer '+CFG.publishableKey,'Content-Type':'application/json'},
           body:JSON.stringify({password:pw,message_id:m.id,subject:rSubject.value.trim(),message:msg})})
         .then(function(r){return r.text().then(function(txt){var j=null;try{j=txt?JSON.parse(txt):null;}catch(e){}
           if(r.ok&&j&&j.ok){note.textContent='✅ Reply sent to their Gmail from site email.';setTimeout(loadMessages,1200);}
-          else{note.textContent='⏳ '+((j&&(j.error||j.message))||'Site-email reply is being activated — nothing was sent.')+' Use ✉️ Reply in Gmail below.';send.disabled=false;send.textContent='📧 Send reply from site email';}});})
+          else{var em=(j&&(j.error||j.message))||'';
+            if(/wrong password|log in again|owner only|not authorized/i.test(em)){
+              sessionInvalid('Session expired — reply was not sent. Please log in again, then reply.');return;}
+            note.textContent='⏳ '+(em||'Site-email reply is being activated — nothing was sent.')+' Use ✉️ Reply in Gmail below.';send.disabled=false;send.textContent='📧 Send reply from site email';}});})
         .catch(function(){note.textContent='⏳ Site-email reply is being activated — nothing was sent. Use ✉️ Reply in Gmail below.';send.disabled=false;send.textContent='📧 Send reply from site email';});
       });
       var rep=el('button','✉️ Reply in Gmail','btn-approve');rep.type='button';
@@ -526,10 +541,8 @@ if($('share-delete-all'))$('share-delete-all').addEventListener('click',function
 });
 $('admin-refresh').addEventListener('click',load);
 $('admin-logout').addEventListener('click',function(){
-  var entered=prompt('Enter your password to log out:');
-  if(entered===null)return;
-  if(entered!==pw){alert('Wrong password — still logged in.');return;}
-  clearSession();pw='';who='';role='';location.reload();});
+  /* 9.91.93: no password prompt (no-ops in some webviews) — one click logs out */
+  sessionInvalid('✓ Logged out.');});
 $('review-login').addEventListener('submit',function(e){
   e.preventDefault();
   if(!CFG.url||!CFG.publishableKey){
