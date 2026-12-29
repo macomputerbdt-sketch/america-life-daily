@@ -1259,3 +1259,19 @@ dialog.ald-stories-lightbox figcaption{position:absolute!important;left:16px!imp
   aspect-ratio:auto!important;height:auto!important}
 .card .phbox,.feature .phbox,.mini-card .phbox{
   display:block!important;width:100%!important}
+
+/* 9.91.82 PRINT FOOTER + PAGE NUMBER LOCK (Tanvir: print-er prottek
+   patar niche website name/link + page serial 1,2,3...). @page margin
+   boxes repeat on EVERY printed page: bottom-left site name,
+   bottom-center link, bottom-right Page counter(page)/counter(pages).
+   White background/black text/photo print from 9.91.76 unchanged.
+   Chrome/Safari margin-box support; other browsers use own footer.
+   Only print unlock; relocked. */
+@media print{
+  @page{
+    margin:14mm 14mm 18mm;
+    @bottom-left{content:"America Life Daily — Stories";font-size:9pt;color:#333}
+    @bottom-center{content:"americalifedaily.online/stories/";font-size:9pt;color:#333}
+    @bottom-right{content:"Page " counter(page) " / " counter(pages);font-size:9pt;color:#333}
+  }
+}
