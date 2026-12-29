@@ -798,6 +798,23 @@ function stopSpeech(){try{if(window.speechSynthesis)speechSynthesis.cancel();}ca
 function bySlug(slug){return items.filter(function(it){return it.slug===slug;})[0];}
 function openStory(slug,push,resumeRatio){
   var it=bySlug(slug);if(!it)return;
+  /* 9.91.85 STORY-TO-STORY AUTO REFRESH LOCK (Tanvir: ek golpo pore
+     onno golpo click dile auto refresh hocche na): reader open thaka
+     obosthay onno story (related/next/prev) click hole in-page swap
+     na kore oi story-r language URL-e full navigation = auto refresh,
+     translation notun kore shuru hoy; 9.91.83 first-open reload oi
+     page-e ekbar-i hoy, loop nai. English/initial open unchanged. */
+  if(push!==false&&dlg.open&&currentSlug&&currentSlug!==slug){
+    var _lc=null;try{_lc=localStorage.getItem('ald-stories-lang');}catch(e){}
+    if(!_lc){try{var _a=JSON.parse(localStorage.getItem('ald-stories-auto-lang')||'null');if(_a&&_a.code)_lc=_a.code;}catch(e){}}
+    if(!_lc)_lc=document.documentElement.lang||'en';
+    if(String(_lc).toLowerCase()!=='en'){
+      var _m=location.pathname.match(/^\/stories\/([a-z]{2,3}(?:-[a-z]{2,4})?)\/?$/i);
+      var _base=_m?('/stories/'+_m[1].toLowerCase()+'/'):('/stories/'+String(_lc).toLowerCase()+'/');
+      location.href=_base+'?story='+encodeURIComponent(slug);
+      return;
+    }
+  }
   currentSlug=slug;
   currentIdx=currentList.findIndex(function(x){return x.slug===slug;});
   if(currentIdx<0){currentList=items.slice();currentIdx=currentList.findIndex(function(x){return x.slug===slug;});}
