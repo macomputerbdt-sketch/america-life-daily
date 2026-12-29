@@ -1357,3 +1357,10 @@ footer .footlinks button{flex:1 1 calc(33.333% - 8px);max-width:calc(33.333% - 6
     .grid{gap:10px}
   }
 }
+
+/* 9.91.92 IMAGE LOADING SPINNER LOCK (Tanvir: chobi aste deri hole spinner ghurbe): spinner over photo box while image loads, removed on load/error, layout/photo/print untouched. Only loading unlock relocked. */
+@media screen{
+.ph,.phbox,figure{position:relative}
+.ald-spin::after{content:"";position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:4px solid rgba(128,128,128,.35);border-top-color:#e8112d;animation:aldspin .8s linear infinite;z-index:3;pointer-events:none}
+@keyframes aldspin{to{transform:rotate(360deg)}}
+}

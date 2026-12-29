@@ -1241,3 +1241,8 @@ document.querySelectorAll('.copyright').forEach(function(e){e.textContent='© '+
     lastY=y;
   },{passive:true});
 })();
+
+/* 9.91.92 IMAGE LOADING SPINNER LOCK */
+(function(){function watch(img){if(!img||img.dataset.aldSpin)return;img.dataset.aldSpin='1';if(img.complete&&img.naturalWidth)return;var box=img.closest('.ph,.phbox,figure')||img.parentElement;if(!box)return;box.classList.add('ald-spin');function done(){box.classList.remove('ald-spin');}img.addEventListener('load',done,{once:true});img.addEventListener('error',done,{once:true});setTimeout(done,15000);}
+function scan(r){(r.querySelectorAll?r.querySelectorAll('img'):[]).forEach(watch);}
+scan(document);new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.tagName==='IMG')watch(n);scan(n);}});});}).observe(document.documentElement,{childList:true,subtree:true});})();
