@@ -1275,3 +1275,20 @@ dialog.ald-stories-lightbox figcaption{position:absolute!important;left:16px!imp
     @bottom-right{content:"Page " counter(page) " / " counter(pages);font-size:9pt;color:#333}
   }
 }
+
+/* 9.91.84 PRINT NO BLACK SHADOW LOCK (Tanvir: print shesher niche
+   kalo chaya/shadow ashe). Root cause: reader dialog/card box-shadow
+   + dark gradient backgrounds were not cleared in print, leaving a
+   black shadow band at the bottom end. Print ONLY: every shadow,
+   text-shadow, gradient and dark background removed, pure white
+   page, black text, photo/footer/page-number unchanged. Relocked. */
+@media print{
+  html,body,#reader,.storypage,main,.wrap,.card,.feature,dialog{
+    background:#fff!important;background-image:none!important;
+    box-shadow:none!important;text-shadow:none!important;border:0!important}
+  *,*::before,*::after{
+    box-shadow:none!important;text-shadow:none!important;
+    background-image:none!important}
+  #reader::backdrop,.ald-stories-lightbox::backdrop{background:#fff!important}
+  .phbox,.ph,.ph img{background:#fff!important}
+}
