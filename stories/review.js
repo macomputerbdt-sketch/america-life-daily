@@ -370,8 +370,11 @@ function loadMessages(){
     $('messages-msg').textContent='';
     $('count-messages').textContent=r.messages.length;window.__aldStoriesMsgCount=r.messages.length;loadSenders();
     if(!r.messages.length)box.appendChild(el('p','🎉 No messages yet.'));
-    r.messages.forEach(function(m){
-      var c=el('article',null,'review-card');
+    r.messages.forEach(function(m,mi){
+      /* 9.91.97 REPLY CARD-SCOPE LOCK: every message card has unique reply
+         subject/text/send ids; click reads ONLY its own closest card, so a
+         filled box on one card can never validate against another empty card. */
+      var c=el('article',null,'review-card');c.dataset.messageId=m.id||'';c.dataset.replyCard=String(mi);
       c.appendChild(el('h3',m.subject));
       c.appendChild(el('p',m.name+' · '+m.email+' · '+new Date(m.created_at).toLocaleString()));
       c.appendChild(el('div',m.message,'body'));
@@ -386,10 +389,10 @@ function loadMessages(){
          Never mail.google.com web compose (lands in inbox). LOCKED. */
       var rSubject=document.createElement('input');rSubject.type='text';rSubject.maxLength=200;
       rSubject.value='Re: '+(m.subject||'Your message to America Life Daily');
-      rSubject.setAttribute('aria-label','Reply subject');
+      rSubject.id='reply-subject-'+mi;rSubject.name=rSubject.id;rSubject.dataset.replySubject='1';rSubject.setAttribute('aria-label','Reply subject '+(mi+1));
       rSubject.style.cssText='width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border-radius:10px';
       var rText=document.createElement('textarea');rText.rows=5;rText.maxLength=5000;
-      rText.placeholder='Write your reply here…';rText.setAttribute('aria-label','Reply message');
+      rText.placeholder='Write your reply here…';rText.id='reply-message-'+mi;rText.name=rText.id;rText.dataset.replyText='1';rText.setAttribute('aria-label','Reply message '+(mi+1));
       rText.style.cssText='width:100%;box-sizing:border-box;margin:0 0 8px;padding:10px;border-radius:10px';
       c.appendChild(el('label','✍️ Reply subject'));c.appendChild(rSubject);
       c.appendChild(el('label','💬 Reply message'));c.appendChild(rText);
@@ -398,17 +401,20 @@ function loadMessages(){
       var act=el('div',null,'review-actions');
       /* 9.91.58 LOCKED reply like newspaper: site-email (Resend 100/day,
          separate Stories function, recipient from DB) + Gmail mailto. */
-      var send=el('button','📧 Send reply from site email','btn-approve');send.type='button';
+      var send=el('button','📧 Send reply from site email','btn-approve');send.type='button';send.id='reply-send-'+mi;send.dataset.replySend='1';send.setAttribute('aria-label','Send reply from site email '+(mi+1));
       send.style.cssText='padding:9px 16px;border-radius:999px;font-weight:800';
       send.addEventListener('click',function(){
-        var msg=rText.value.trim();
-        if(!msg){note.textContent='✍️ Write your reply message first — nothing was sent.';rText.focus();return;}
+        var card=send.closest('.review-card')||c;
+        var ownText=card.querySelector('[data-reply-text]')||rText;
+        var ownSubject=card.querySelector('[data-reply-subject]')||rSubject;
+        var msg=(ownText.value||'').trim();
+        if(!msg){note.textContent='✍️ Write your reply message first — nothing was sent.';ownText.focus();return;}
         if(!pw||!who){var sv=savedSession();if(sv){if(!pw&&sv.pw)pw=sv.pw;if(!who&&sv.who)who=sv.who;}}
         if(!pw){sessionInvalid('Session expired — reply was not sent. Please log in again, then reply.');return;}
         send.disabled=true;send.textContent='⏳ Sending…';
         fetch(CFG.url+'/functions/v1/ald-stories-reply-message',{method:'POST',
           headers:{'apikey':CFG.publishableKey,'Authorization':'Bearer '+CFG.publishableKey,'Content-Type':'application/json'},
-          body:JSON.stringify({password:pw,p_password:pw,admin_name:who||'Owner',admin_password:pw,message_id:m.id,subject:rSubject.value.trim(),message:msg})})
+          body:JSON.stringify({password:pw,p_password:pw,admin_name:who||'Owner',admin_password:pw,message_id:card.dataset.messageId||m.id,subject:ownSubject.value.trim(),reply_subject:ownSubject.value.trim(),message:msg,reply_message:msg,reply_text:msg,body:msg,text:msg})})
         .then(function(r){return r.text().then(function(txt){var j=null;try{j=txt?JSON.parse(txt):null;}catch(e){}
           if(r.ok&&j&&j.ok){note.textContent='✅ Reply sent to their Gmail from site email.';setTimeout(loadMessages,1200);}
           else{var em=(j&&(j.error||j.message))||'';
@@ -420,8 +426,8 @@ function loadMessages(){
       var rep=el('button','✉️ Reply in Gmail','btn-approve');rep.type='button';
       rep.style.cssText='padding:9px 16px;border-radius:999px;font-weight:800';
       rep.addEventListener('click',function(){
-        var body=rText.value.trim()||('Hello '+(m.name||'')+',\n\nThank you for your message to America Life Daily.\n\n');
-        location.href='mailto:'+encodeURIComponent(m.email||'')+'?subject='+encodeURIComponent(rSubject.value.trim())+'&body='+encodeURIComponent(body);
+        var ownT=(rep.closest('.review-card')||c).querySelector('[data-reply-text]')||rText;var ownS=(rep.closest('.review-card')||c).querySelector('[data-reply-subject]')||rSubject;var body=ownT.value.trim()||('Hello '+(m.name||'')+',\n\nThank you for your message to America Life Daily.\n\n');
+        location.href='mailto:'+encodeURIComponent(m.email||'')+'?subject='+encodeURIComponent(ownS.value.trim())+'&body='+encodeURIComponent(body);
         note.textContent='Gmail opened with your reply ready.';
       });
       var mailto=el('a','Reply by email app','btn-approve');
