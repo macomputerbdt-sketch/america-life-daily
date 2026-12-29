@@ -1236,3 +1236,10 @@ dialog.ald-stories-lightbox figcaption{position:absolute!important;left:16px!imp
   .ph figcaption{color:#333!important;font-size:10pt}
   .storypage h1{color:#000!important}
 }
+
+/* 9.91.79 TOPBAR COINS LOCK (Tanvir: globe back fixed; My Coins between
+   Search and Saved; search smaller so all buttons one line). Search
+   flex-shrinks, coins compact, bar never wraps. Only topbar, relocked. */
+.top .bar{flex-wrap:nowrap!important}
+.top .bar #top-search,.top .bar #top-search-r{flex:1 1 40px!important;min-width:40px!important;max-width:150px!important;padding:0 7px!important}
+.top .bar #ald-mycoins{flex:0 0 auto!important;white-space:nowrap!important}

@@ -1,4 +1,4 @@
-/* 9.91.77 QUIZ COINS LOCK: correct +1 coin, wrong -1 coin (minus carries, total can go negative), My Coins top-bar dashboard (name/total/stories+news quiz coins/minus), shared balance key ald-coins-shared-v1 same domain both sites, data/Admin separate, test mode no money promised, one scored attempt per question per day. Only quiz/coins unlock, relocked. */
+/* 9.91.79 TOPBAR COINS LOCK: My Coins between Search and Saved, search smaller one line. 9.91.77 QUIZ COINS: correct +1 coin, wrong -1 coin (minus carries, total can go negative), My Coins top-bar dashboard (name/total/stories+news quiz coins/minus), shared balance key ald-coins-shared-v1 same domain both sites, data/Admin separate, test mode no money promised, one scored attempt per question per day. Only quiz/coins unlock, relocked. */
 (function(){'use strict';
 var Q=[
 ["Who was the first person to walk on the Moon?",["Yuri Gagarin","Neil Armstrong","Buzz Aldrin","Michael Collins"],1,"Neil Armstrong stepped onto the Moon on 20 July 1969 during Apollo 11."],
@@ -58,10 +58,13 @@ function dashboard(){
 }
 function topCoins(){
  if(document.getElementById('ald-mycoins'))return;
- var bar=document.querySelector('header.top');if(!bar)return;
+ var bar=document.querySelector('header.top .bar')||document.querySelector('header.top');if(!bar)return;
  var b=el('button');b.id='ald-mycoins';b.type='button';b.title='My Coins';b.setAttribute('aria-label','My Coins');
- b.style.cssText='flex:0 0 auto;padding:5px 9px;border-radius:999px;border:1px solid rgba(212,175,55,.8);background:rgba(212,175,55,.18);color:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap';
- b.onclick=dashboard;bar.appendChild(b);paintCoins();
+ b.style.cssText='flex:0 0 auto;padding:4px 7px;border-radius:999px;border:1px solid rgba(212,175,55,.8);background:rgba(212,175,55,.18);color:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap';
+ b.onclick=dashboard;
+ var search=document.getElementById('top-search')||document.getElementById('top-search-r');
+ if(search&&search.parentNode===bar)bar.insertBefore(b,search.nextSibling);else bar.appendChild(b);
+ paintCoins();
 }
 function init(){
  topCoins();
