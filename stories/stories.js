@@ -684,14 +684,15 @@ catPanel.querySelectorAll('[data-cat]').forEach(function(b){
 /* ---------- Footer links (9.40) ---------- */
 (function(){
   var footer=document.querySelector('footer');if(!footer)return;
+  /* 9.91.86 FOOTER ONE ABOUT: remove duplicate About from footlinks (old/language pages), keep footlegal About */
+  footer.querySelectorAll('.footlinks a[href="#about"],.footlinks a[href="/stories/about.html"]').forEach(function(a){a.remove();});
   if(!footer.querySelector('.footlinks')){
     var nav=document.createElement('nav');nav.className='footlinks';nav.setAttribute('aria-label','Stories links');
     nav.innerHTML='<button type="button" data-foot="categories">☰ Categories</button>'
       +'<button type="button" data-foot="islamic">🕌 Islamic Corner</button>'
       +'<button type="button" data-foot="submit">✍️ Submit Story</button>'
       +'<button type="button" data-foot="saved">🔖 Saved</button>'
-      +'<button type="button" data-foot="search">🔍 Search</button>'
-      +'<a href="#about">ℹ️ About</a>';
+      +'<button type="button" data-foot="search">🔍 Search</button>';
     var vp=[].slice.call(footer.querySelectorAll('p')).filter(function(x){return /Version [\d.]+/.test(x.textContent);})[0];
     if(vp)footer.insertBefore(nav,vp);else footer.appendChild(nav);
     var ap=footer.querySelector('p');if(ap&&!ap.id)ap.id='about';

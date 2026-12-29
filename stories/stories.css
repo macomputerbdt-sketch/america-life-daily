@@ -1307,3 +1307,16 @@ dialog.ald-stories-lightbox figcaption{position:absolute!important;left:16px!imp
   #r-body>:last-child,.storypage>:last-child,main>:last-child{margin-bottom:0!important;padding-bottom:0!important;page-break-after:avoid!important;break-after:avoid!important}
   #r-body p:last-of-type{margin-bottom:0!important}
 }
+
+/* 9.91.86 FOOTER ONE ABOUT + NEAT BUTTONS LOCK (Tanvir screenshot:
+   About button duta dekha jay, sajiye nao). About ekta-i footlegal-e;
+   footlegal 6 button = soman 3x2 grid (Admin eka niche na), footlinks
+   5 button = 3 upore + 2 niche majhkhane centered. Phone-e 2 kore.
+   Only footer unlock; relocked. */
+footer .footlegal{grid-template-columns:repeat(3,1fr)!important;width:min(620px,100%)!important}
+footer .footlinks{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;width:min(620px,100%)!important}
+footer .footlinks button{flex:1 1 calc(33.333% - 8px);max-width:calc(33.333% - 6px)}
+@media(max-width:560px){
+  footer .footlegal{grid-template-columns:repeat(2,1fr)!important}
+  footer .footlinks button{flex-basis:calc(50% - 8px);max-width:calc(50% - 6px)}
+}
