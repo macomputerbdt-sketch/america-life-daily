@@ -83,9 +83,11 @@ function notifyRendered(){try{document.dispatchEvent(new CustomEvent('ald-storie
 function photoFigure(src,alt,caption,credit,reader){
   var fig=document.createElement('figure');fig.className='ph';
   var img=document.createElement('img');
-  img.src=/^(data:|https?:)/.test(src)?src:'/stories/'+src+'?v=9.91.75'; /* 9.91.75 cache-bust old blank photos */img.alt=alt||'';img.width=800;img.height=450;
+  img.src=/^(data:|https?:)/.test(src)?src:'/stories/'+src+'?v=9.91.76'; /* 9.91.76 cache-bust */img.alt=alt||'';img.width=800;img.height=450;
   img.loading='lazy';img.decoding='async';
-  fig.appendChild(img);
+  var box=document.createElement('span');box.className='phbox';box.appendChild(img);fig.appendChild(box);
+  img.addEventListener('load',function(){fitPhoto(img);});
+  if(img.complete&&img.naturalWidth)fitPhoto(img);
   if(caption||credit){
     var cap=document.createElement('figcaption');
     if(caption){var c=document.createElement('span');c.textContent=caption;cap.appendChild(c);}
@@ -134,6 +136,20 @@ document.addEventListener('touchmove',function(e){
   if(photoTouchY===null||y===null||Math.abs(y-photoTouchY)>12)closePhotoLightbox();
 },{passive:true,capture:true});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closePhotoLightbox();});
+
+/* 9.91.76: SVG photo wrappers ignore object-fit:cover in Chrome
+   (contain -> blank side, Newton screenshot). Exact cover scale
+   inside .phbox, face anchor 18%, no blank anywhere. */
+function fitPhoto(img){
+  var box=img.parentElement;if(!box||!img.naturalWidth||!img.naturalHeight)return;
+  var bw=box.clientWidth,bh=box.clientHeight;if(!bw||!bh)return;
+  var sc=Math.max(bw/img.naturalWidth,bh/img.naturalHeight);
+  img.style.width=Math.ceil(img.naturalWidth*sc)+'px';
+  img.style.height=Math.ceil(img.naturalHeight*sc)+'px';
+}
+var fitT=null;
+addEventListener('resize',function(){clearTimeout(fitT);fitT=setTimeout(function(){
+  document.querySelectorAll('.phbox img').forEach(fitPhoto);},150);});
 function mainPhoto(it,reader){return it.image?photoFigure(it.image,it.imageAlt,it.imageCaption,it.imageCredit,reader):null;}
 
 /* ---------- Share bar: exactly as the newspaper ----------
@@ -854,6 +870,9 @@ function closeReader(){
   try{if(new URLSearchParams(location.search).get('story'))history.pushState({},'','/stories/');}catch(e){}
 }
 $('r-close').addEventListener('click',closeReader);
+/* 9.91.76 Print story with photo (clean print layout in stories.css) */
+var rPrint=$('r-print');
+if(rPrint)rPrint.addEventListener('click',function(){window.print();});
 /* 9.91.27 reader bar = HOME bar copy wiring (LOCKED): the reader header
    is the home header copied verbatim (ids suffixed -r); its buttons act
    exactly as home — Search/Saved/globe/bell close reader then trigger the

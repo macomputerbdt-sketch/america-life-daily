@@ -1205,3 +1205,34 @@ dialog.ald-stories-lightbox figcaption{position:absolute!important;left:16px!imp
    stories.js/build so old blank-wrapper SVGs never stick.
    Tap still whole uncropped lightbox. Only photo unlock; relocked. */
 #r-body .ph img,.storypage .ph img{width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;aspect-ratio:16/9!important;object-fit:cover!important;object-position:center 18%!important;display:block!important;background:#111!important}
+
+/* 9.91.76 PRINT + READER PHOTO FILL LOCK (Tanvir: story print with
+   photo; Newton reader blank right still). Root cause: SVG photo
+   wrappers ignore object-fit:cover (contain -> blank side).
+   .phbox is the cover box; JS fitPhoto scales img to exact cover,
+   face anchor 18%. Tap lightbox whole uncropped unchanged.
+   Print: clean photo+title+meta+body+caption only. Relocked. */
+.phbox{display:block;position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:14px;background:#111}
+.phbox img{position:absolute!important;left:50%!important;top:18%!important;transform:translate(-50%,-18%)!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;object-fit:cover!important;display:block!important}
+.card .phbox,.mini-card .phbox{height:190px;aspect-ratio:auto}
+.feature .phbox{height:210px;aspect-ratio:auto}
+#story-of-day .phbox{height:340px;aspect-ratio:auto}
+@media(max-width:640px){#story-of-day .phbox{height:230px}}
+#continue-reading .mini-card .phbox,#bookshelf .mini-card .phbox{height:auto;aspect-ratio:16/9}
+.ph-thumb .phbox{width:84px;height:64px;aspect-ratio:auto;border-radius:10px}
+.small-row .phbox{width:96px;height:54px;aspect-ratio:auto;border-radius:10px;flex:0 0 96px}
+@media(max-width:480px){.r-tools{gap:6px}.r-tools button{min-width:44px;height:44px}}
+@media print{
+  @page{margin:14mm}
+  body{background:#fff!important;color:#000!important}
+  body:has(#reader[open])>*:not(#reader){display:none!important}
+  #reader{position:static!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;overflow:visible!important;border:0!important;background:#fff!important;color:#000!important;padding:0!important}
+  #reader header.top,#reader .r-tools,#reader .close,#reader .r-progress,#reader .r-nav,#reader .related-head,#reader .related,#reader #r-end,#r-body .ald-share,#r-body .ad-slot,.ald-stories-submit-fab,header.top,footer,.allstories,.ald-share,.ad-slot,.appread{display:none!important}
+  #r-title{color:#000!important;font-size:26px;line-height:1.25}
+  #r-when,.r-meta{color:#333!important}
+  #r-body p,.storypage p{color:#000!important;font-size:12.5pt;line-height:1.65}
+  .phbox{aspect-ratio:auto!important;height:auto!important;overflow:visible!important;background:#fff!important;border-radius:0!important}
+  .phbox img{position:static!important;transform:none!important;width:100%!important;height:auto!important;max-height:120mm!important;object-fit:contain!important;margin:0 auto!important}
+  .ph figcaption{color:#333!important;font-size:10pt}
+  .storypage h1{color:#000!important}
+}

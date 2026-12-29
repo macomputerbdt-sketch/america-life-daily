@@ -138,3 +138,19 @@
     });
   }
 })();
+/* 9.91.76 story-page photo fill: wrap old static .ph img in .phbox
+   + exact cover scale (SVG ignores object-fit cover, blank side). */
+(function(){
+  function fit(img){var b=img.parentElement;if(!b||!img.naturalWidth)return;
+    var bw=b.clientWidth,bh=b.clientHeight;if(!bw||!bh)return;
+    var sc=Math.max(bw/img.naturalWidth,bh/img.naturalHeight);
+    img.style.width=Math.ceil(img.naturalWidth*sc)+'px';
+    img.style.height=Math.ceil(img.naturalHeight*sc)+'px';}
+  document.querySelectorAll('.storypage .ph > img').forEach(function(img){
+    var box=document.createElement('span');box.className='phbox';
+    img.parentNode.insertBefore(box,img);box.appendChild(img);
+    img.addEventListener('load',function(){fit(img);});
+    if(img.complete&&img.naturalWidth)fit(img);});
+  var t=null;addEventListener('resize',function(){clearTimeout(t);
+    t=setTimeout(function(){document.querySelectorAll('.storypage .phbox img').forEach(fit);},150);});
+})();
