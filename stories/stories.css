@@ -1320,3 +1320,13 @@ footer .footlinks button{flex:1 1 calc(33.333% - 8px);max-width:calc(33.333% - 6
   footer .footlegal{grid-template-columns:repeat(2,1fr)!important}
   footer .footlinks button{flex-basis:calc(50% - 8px);max-width:calc(50% - 6px)}
 }
+
+/* 9.91.88 TOPBAR CENTERED LOCK (Tanvir: newspaper-er moto top bar-er
+   sokol option majhkhane, dui pashe faka; automatic). Bar content
+   max-width 1120 centered margin auto, options justify-center as one
+   group, spacer no longer pushes Categories to right edge.
+   Brightness left corner + globe right corner unchanged, search
+   shrink/one-line/coins order unchanged, RTL order unchanged.
+   Shared CSS = every Stories page automatic. Only topbar; relocked. */
+.top .bar{max-width:1120px!important;margin-inline:auto!important;justify-content:center!important}
+.top .bar .spacer{flex:0 0 0!important;min-width:0!important;width:0!important}
