@@ -1188,3 +1188,12 @@ dialog.ald-stories-lightbox{position:fixed!important;inset:0!important;width:100
 dialog.ald-stories-lightbox[open]{display:block!important}
 dialog.ald-stories-lightbox img{position:absolute!important;inset:0!important;margin:auto!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;flex:none!important;object-fit:contain!important;object-position:center center!important;aspect-ratio:auto!important;border-radius:0!important;display:block!important}
 dialog.ald-stories-lightbox figcaption{position:absolute!important;left:16px!important;right:16px!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;text-align:center!important;z-index:2!important}
+
+/* 9.91.74 CARD PHOTO FILL LOCK (Tanvir screenshot Newton: blank beige
+   right side on card). Cause: SVG photo wrappers had viewBox bigger
+   than the embedded image, baking blank space into every card photo.
+   All wrappers fixed to image size; card/feature/mini photos ALWAYS
+   fill whole card width, object-fit cover, no blank side. Tap still
+   whole uncropped lightbox. Only photo unlock; relocked. */
+.ph{overflow:hidden!important}
+.card .ph img,.feature .ph img,#story-of-day .ph img,#on-this-day .ph img,.mini-card .ph img{width:100%!important;max-width:none!important;object-fit:cover!important;object-position:center 18%!important;display:block!important}
