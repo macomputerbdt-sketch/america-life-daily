@@ -462,7 +462,9 @@ print("PASS conflicting figures flagged, not guessed")
 # --- finder all day, no time limit (Version 45) ---
 _wf = open("auto-review-workflow.yml.txt").read()
 assert 'ALD_ROBOT_FINDER: "1"' in _wf and "25 3,15" not in _wf
-assert R.FINDER_MAX_PER_RUN == 1  # per minute check; no daily cap in code
+assert '- cron: "2 * * * *"' in _wf and "*/5" not in _wf  # 9.9.72 hourly only
+assert 'ALD_ROBOT_LOOP_MINUTES: "0"' in _wf
+assert R.FINDER_MAX_PER_RUN == 1  # per hourly check; no daily cap in code
 print("PASS finder runs every run all day, no time limit, no daily cap")
 _n3 = R.find_news(feeds=_feeds, live=False,
                   known=[{"title": _cand["title"], "status": "hold",
@@ -475,9 +477,12 @@ print("PASS finder uploads under name ALD STAFF, reviewer stays ALD STAFF")
 _src = open("auto_review.py").read()
 assert "def minute():" in _src and "find_news(" in _src and "known=session_known" in _src
 assert _src.index("def minute():") < _src.index("minute()", _src.index("while True:"))
-print("PASS immediate action: finder + review every minute, same minute")
+print("PASS hourly action: finder + review in same hourly pass")
 assert "ald_robot_power_check" in _src and "stopped by Admin" in _src
-print("PASS Admin one-click stop/start checked every minute")
+print("PASS Admin one-click stop/start checked every hour")
+assert "Mohammad checks once" in _src
+assert "robot hourly work continues" in _src
+print("PASS Mohammad midnight check, robot hourly continues")
 
 # --- Version 48: personal-contact false positive ---
 assert R.personal_contact_reason(

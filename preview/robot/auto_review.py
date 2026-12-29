@@ -105,6 +105,11 @@ no account, no group spam. It rotates Ping-O-Matic and Wayback Save,
 never retries in the same run, and logs only success/failure. Sharing
 cannot guarantee visitors or income.
 
+Mohammad check (9.9.75, Tanvir 2026-12-29): Mohammad checks once
+daily at midnight Asia/Riyadh and gives all updates then; no
+6-hour/daytime Mohammad check. This does NOT stop the robot:
+robot hourly work continues (review, finder, safe share).
+
 Hourly (9.9.72, Tanvir): the every-minute loop is OFF to save
 Supabase bandwidth. GitHub cron starts the robot once an hour; one
 pass reviews Waiting, finder-checks for new news, reviews again,
