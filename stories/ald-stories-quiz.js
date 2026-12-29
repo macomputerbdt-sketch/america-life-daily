@@ -1,4 +1,4 @@
-/* 9.91.72 HISTORY QUIZ LOCK: daily rotating 5 questions, instant answer+explanation, light, no server. Only quiz unlock, relocked. */
+/* 9.91.77 QUIZ COINS LOCK: correct +1 coin, wrong -1 coin (minus carries, total can go negative), My Coins top-bar dashboard (name/total/stories+news quiz coins/minus), shared balance key ald-coins-shared-v1 same domain both sites, data/Admin separate, test mode no money promised, one scored attempt per question per day. Only quiz/coins unlock, relocked. */
 (function(){'use strict';
 var Q=[
 ["Who was the first person to walk on the Moon?",["Yuri Gagarin","Neil Armstrong","Buzz Aldrin","Michael Collins"],1,"Neil Armstrong stepped onto the Moon on 20 July 1969 during Apollo 11."],
@@ -37,7 +37,34 @@ function pick(off){var s=seed()+off*7,a=Q.map(function(_,i){return i;});
  for(var i=a.length-1;i>0;i--){s=(s*1103515245+12345)%2147483648;var j=s%(i+1),t=a[i];a[i]=a[j];a[j]=t;}
  return a.slice(0,5);}
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+
+function coins(){try{var c=JSON.parse(localStorage.getItem('ald-coins-shared-v1')||'{}');return{stories:+c.stories||0,news:+c.news||0,minus:+c.minus||0};}catch(e){return{stories:0,news:0,minus:0};}}
+function saveCoins(c){try{localStorage.setItem('ald-coins-shared-v1',JSON.stringify(c));}catch(e){}paintCoins();}
+function totalCoins(c){c=c||coins();return c.stories+c.news;}
+function readerName(){try{var ks=['ald-reader-name','ald-user-name','ald-signin-name','ald-google-name'];for(var i=0;i<ks.length;i++){var v=localStorage.getItem(ks[i]);if(v)return v;}}catch(e){}return 'Reader';}
+function paintCoins(){var b=document.getElementById('ald-mycoins');if(b)b.textContent='🪙 '+totalCoins();}
+function dashboard(){
+ var old=document.getElementById('ald-coins-dash');if(old){old.remove();return;}
+ var c=coins(),d=el('div');d.id='ald-coins-dash';
+ d.style.cssText='position:fixed;top:58px;right:10px;z-index:9999;max-width:300px;width:calc(100vw - 20px);padding:16px;border-radius:16px;background:Canvas;color:CanvasText;border:1px solid rgba(128,128,128,.45);box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:15px';
+ d.innerHTML='<b style="font-size:18px">🪙 My Coins</b><p style="margin:10px 0 4px">👤 '+readerName()+'</p>'+
+ '<p style="margin:4px 0">Total coins: <b>'+totalCoins(c)+'</b></p>'+
+ '<p style="margin:4px 0">📚 Stories quiz coins: <b>'+c.stories+'</b></p>'+
+ '<p style="margin:4px 0">📰 News quiz coins: <b>'+c.news+'</b></p>'+
+ '<p style="margin:4px 0">➖ Minus coins: <b>'+c.minus+'</b></p>'+
+ '<p style="margin:8px 0 0;opacity:.75;font-size:13px">Correct answer +1 coin · Wrong answer −1 coin. Coins are shared on both sites. Test mode — no money promised.</p>';
+ var x=el('button','qn','Close');x.style.marginTop='12px';x.onclick=function(){d.remove();};d.appendChild(x);
+ document.body.appendChild(d);
+}
+function topCoins(){
+ if(document.getElementById('ald-mycoins'))return;
+ var bar=document.querySelector('header.top');if(!bar)return;
+ var b=el('button');b.id='ald-mycoins';b.type='button';b.title='My Coins';b.setAttribute('aria-label','My Coins');
+ b.style.cssText='flex:0 0 auto;padding:5px 9px;border-radius:999px;border:1px solid rgba(212,175,55,.8);background:rgba(212,175,55,.18);color:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap';
+ b.onclick=dashboard;bar.appendChild(b);paintCoins();
+}
 function init(){
+ topCoins();
  if(document.getElementById('ald-quiz'))return;
  var anchor=document.querySelector('.allstories')||document.querySelector('main');
  if(!anchor)return;
@@ -57,7 +84,7 @@ function init(){
  function render(){
   box.innerHTML='';
   box.appendChild(el('h2',null,'🧠 History Quiz'));
-  box.appendChild(el('p','qsub','Today’s 5 questions — tap an answer, learn instantly. New questions every day.'));
+  box.appendChild(el('p','qsub','Today’s 5 questions — correct +1 coin 🪙, wrong −1 coin. New questions every day.'));
   if(idx>=order.length){
    var best=0;try{best=+localStorage.getItem('ald-quiz-best')||0;
     if(score>best){best=score;localStorage.setItem('ald-quiz-best',score);}}catch(e){}
@@ -67,7 +94,7 @@ function init(){
    box.appendChild(b);return;
   }
   var q=Q[order[idx]];
-  box.appendChild(el('p','qs','Question '+(idx+1)+' of '+order.length+' · Score '+score));
+  box.appendChild(el('p','qs','Question '+(idx+1)+' of '+order.length+' · Score '+score+' · 🪙 '+totalCoins()+' coins'));
   box.appendChild(el('p','qq',q[0]));
   var done=false;
   q[1].forEach(function(opt,i){
@@ -75,10 +102,15 @@ function init(){
    b.onclick=function(){
     if(done)return;done=true;
     var ok=i===q[2];if(ok)score++;
+    var dayKey=new Date().toISOString().slice(0,10)+':'+order[idx],seen={};
+    try{seen=JSON.parse(localStorage.getItem('ald-stories-quiz-answered')||'{}');}catch(e){}
+    var delta=0;
+    if(!seen[dayKey]){seen[dayKey]=1;try{localStorage.setItem('ald-stories-quiz-answered',JSON.stringify(seen));}catch(e){}
+     var c=coins();delta=ok?1:-1;c.stories+=delta;if(!ok)c.minus++;saveCoins(c);}
     var btns=box.querySelectorAll('.qo');
     btns[q[2]].classList.add('right');
     if(!ok)b.classList.add('wrong');
-    box.appendChild(el('p','qe',(ok?'✅ Correct! ':'❌ Not quite. ')+q[3]));
+    box.appendChild(el('p','qe',(ok?'✅ Correct! +1 coin 🪙 ':'❌ Wrong! −1 coin 🪙 ')+(delta===0?'(already counted today) ':'')+'Total: '+totalCoins()+' coins. '+q[3]));
     var n=el('button','qn',idx+1>=order.length?'See result →':'Next question →');
     n.onclick=function(){idx++;render();};
     box.appendChild(n);
