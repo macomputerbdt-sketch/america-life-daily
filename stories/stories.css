@@ -1176,3 +1176,15 @@ html[dir="rtl"] .top .ald-lang-panel{right:0!important;left:auto!important}
 
 /* 9.91.64 TOP BAR NEWS RED LOCK (Tanvir: logo click home, red Stories button unnecessary, News red like Stories was): News button red, no Stories button in top bar, logo home, other top bar unchanged. Only this unlock; relocked. */
 .top .bar a[data-ald-news="1"]{background:#e8112d!important;color:#fff!important}
+
+/* 9.91.73 PHOTO TAP FULL-WIDTH CENTER LOCK (Tanvir screenshot: tapped
+   photo small at left, not full width/center). Cause: lightbox was
+   display:flex, so the img was a flex item that could shrink below
+   100vw and sit left. Fix: dialog block (never flex), img absolute
+   inset-0 margin auto filling the whole viewport box, object-fit
+   contain = WHOLE photo uncropped, full width, centered both ways.
+   Caption stays bottom. Only photo unlock; relocked. */
+dialog.ald-stories-lightbox{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important}
+dialog.ald-stories-lightbox[open]{display:block!important}
+dialog.ald-stories-lightbox img{position:absolute!important;inset:0!important;margin:auto!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;flex:none!important;object-fit:contain!important;object-position:center center!important;aspect-ratio:auto!important;border-radius:0!important;display:block!important}
+dialog.ald-stories-lightbox figcaption{position:absolute!important;left:16px!important;right:16px!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;text-align:center!important;z-index:2!important}
