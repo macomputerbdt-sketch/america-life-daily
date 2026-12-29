@@ -108,18 +108,37 @@ body:has(.admin-section:not([hidden])){overflow:hidden}
 #review-login input,#review-claim input,#admin-add input{padding:11px 13px}
 #review-login button,#review-claim button,#admin-add button{min-height:44px;font-size:15px}
 @media(max-width:640px){.admin-tabs{grid-template-columns:repeat(3,1fr)}.admin-tab{font-size:12px;padding:8px 4px}.visitor-tile .vnum{font-size:19px}.review-wrap>h1{font-size:22px;padding:12px}}
+
+/* 9.91.90 MESSAGES BEAUTIFY COMPACT LOCK (Tanvir screenshot: Messages page sundor): only Messages section — centered max680, short intro, compact neat card/inputs, small 2-col reply buttons, sender list tidy; function/password unchanged. Only Messages unlock, relocked. */
+.admin-section[data-section="messages"]>*{max-width:680px;margin-left:auto;margin-right:auto;text-align:center}
+.admin-section[data-section="messages"] .back-folders{padding:7px 16px;font-size:13px;margin:0 auto 10px}
+.admin-section[data-section="messages"] h2{margin:4px auto 6px;font-size:21px}
+.admin-section[data-section="messages"]>p{margin:4px auto 8px;font-size:13.5px;line-height:1.45;opacity:.85}
+.admin-section[data-section="messages"] #messages-delete-all{padding:7px 16px!important;font-size:13px;color:#fff;border:0;cursor:pointer}
+.admin-section[data-section="messages"] .review-card{max-width:640px;margin:10px auto;padding:14px 16px;border-radius:18px;text-align:left}
+.admin-section[data-section="messages"] .review-card h3{margin:0 0 4px;font-size:17px;text-align:center}
+.admin-section[data-section="messages"] .review-card>p{margin:4px 0;font-size:12.5px;opacity:.8;text-align:center;word-break:break-word}
+.admin-section[data-section="messages"] .review-card .body{margin:8px 0;padding:10px 12px;border-radius:12px;background:rgba(127,127,127,.10);font-size:14.5px;line-height:1.55}
+.admin-section[data-section="messages"] .review-card label{display:block;margin:8px 0 2px;font-size:12.5px;font-weight:800}
+.admin-section[data-section="messages"] .review-card input,.admin-section[data-section="messages"] .review-card textarea{width:100%;box-sizing:border-box;margin:2px 0 6px!important;padding:9px 11px!important;border:1.5px solid rgba(120,140,180,.55);border-radius:12px!important;background:transparent;color:inherit;font:inherit;font-size:14px}
+.admin-section[data-section="messages"] .review-card textarea{min-height:84px;resize:vertical}
+.admin-section[data-section="messages"] .review-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.admin-section[data-section="messages"] .review-actions button,.admin-section[data-section="messages"] .review-actions a{flex:none;min-height:40px;padding:8px 10px!important;border-radius:999px;font:800 13px Arial,sans-serif;color:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box}
+.admin-section[data-section="messages"] h3{margin:16px auto 4px;font-size:16px}
+.admin-section[data-section="messages"] #senders-list p{max-width:640px;margin:6px auto;padding:8px 12px;border:1.5px solid rgba(127,127,127,.35);border-radius:999px;font-size:12.5px;word-break:break-word}
+@media(max-width:640px){.admin-section[data-section="messages"] .review-actions{grid-template-columns:1fr 1fr}.admin-section[data-section="messages"] .review-card{padding:12px}.admin-section[data-section="messages"] h2{font-size:19px}}
 </style>
 <script>(function(){try{var pref=localStorage.getItem('ald-theme-pref-v2');if(pref!=='dark'&&pref!=='light')pref='system';var mq=window.matchMedia('(prefers-color-scheme: dark)');function apply(){var dark=pref==='dark'||(pref==='system'&&mq.matches);var el=document.documentElement;el.setAttribute('data-theme',dark?'dark':'light');el.setAttribute('data-theme-pref',pref);el.style.colorScheme=dark?'dark':'light';}apply();if(mq.addEventListener)mq.addEventListener('change',apply);window.__aldSetTheme=function(p){pref=(p==='dark'||p==='light')?p:'system';try{if(pref==='system')localStorage.removeItem('ald-theme-pref-v2');else localStorage.setItem('ald-theme-pref-v2',pref);}catch(e){}apply();};}catch(e){}})();</script>
 <script>(function(){try{if(localStorage.getItem('ald-stories-notif-on')==='1'||(window.Notification&&Notification.permission==='granted'))document.documentElement.classList.add('ald-notif-on');}catch(e){}})();</script>
-<link rel="stylesheet" href="/stories/stories.css?v=9.91.89">
-<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.91.89">
-<script src="/stories/data.js?v=9.91.89" defer></script>
-<script src="/stories/ald-stories-bell-autohide.js?v=9.91.89" defer></script>
-<script src="/stories/ald-stories-topbar.js?v=9.91.89" defer></script>
-<script src="/stories/ald-stories-lang-sync.js?v=9.91.89" defer></script>
-<script src="/stories/ald-stories-translate.js?v=9.91.89" defer></script>
-<script src="/stories/ald-stories-ads.js?v=9.91.89" defer></script>
-<script src="/stories/ald-stories-maintenance.js?v=9.91.89" defer></script>
+<link rel="stylesheet" href="/stories/stories.css?v=9.91.90">
+<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.91.90">
+<script src="/stories/data.js?v=9.91.90" defer></script>
+<script src="/stories/ald-stories-bell-autohide.js?v=9.91.90" defer></script>
+<script src="/stories/ald-stories-topbar.js?v=9.91.90" defer></script>
+<script src="/stories/ald-stories-lang-sync.js?v=9.91.90" defer></script>
+<script src="/stories/ald-stories-translate.js?v=9.91.90" defer></script>
+<script src="/stories/ald-stories-ads.js?v=9.91.90" defer></script>
+<script src="/stories/ald-stories-maintenance.js?v=9.91.90" defer></script>
 </head><body>
 <header class="top">
   <button type="button" class="ald-theme-btn notranslate" translate="no" id="ald-theme-btn" aria-label="Theme: system. Tap to change"></button>
@@ -230,15 +249,12 @@ body:has(.admin-section:not([hidden])){overflow:hidden}
     <section class="admin-section" data-section="messages" hidden>
       <button type="button" class="back-folders">← All Admin Folders</button>
       <h2>💬 Contact Messages (owner only)</h2>
-      <p>Write your reply, then tap <strong>📧 Send reply from site email</strong>
-      (goes to their Gmail from our site email, free limit 100/day) or
-      <strong>✉️ Reply in Gmail</strong> (opens your Gmail app with the reply
-      ready, same Gmail account sends). Sender email is admin-only, never public.</p>
+      <p>Reply from site email or Gmail. Sender email is private.</p>
       <p><button type="button" id="messages-delete-all" class="btn-delete" style="padding:10px 18px;border-radius:999px;font-weight:800">🗑 Delete All Messages</button></p>
       <div id="messages-list"></div>
       <p class="ss-msg err" id="messages-msg"></p>
       <h3>📇 Sender Gmails (owner only, private)</h3>
-      <p>Sender Gmail stays stored here even after messages are deleted. Never public.</p>
+      <p>Private — never public.</p>
       <div id="senders-list"></div></section>
     <section class="admin-section" data-section="versions" hidden>
       <button type="button" class="back-folders">← All Admin Folders</button>
