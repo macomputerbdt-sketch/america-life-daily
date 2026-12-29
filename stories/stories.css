@@ -1292,3 +1292,18 @@ dialog.ald-stories-lightbox figcaption{position:absolute!important;left:16px!imp
   #reader::backdrop,.ald-stories-lightbox::backdrop{background:#fff!important}
   .phbox,.ph,.ph img{background:#fff!important}
 }
+
+/* 9.91.85 PRINT NO EXTRA BLANK PAPER LOCK (Tanvir: print-e lekha
+   chara extra ekta paper dekha jay, dorkar nai). Root causes: fixed
+   reader height/padding, body/container min-height + trailing margins
+   overflow onto one blank last page. Print ONLY: html/body/reader/
+   storypage height auto, min-height 0, no trailing margin/padding,
+   no page-break after content. White bg, photo, footer name/link,
+   page numbers unchanged. Combined with story-to-story refresh.
+   Only print unlock; relocked. */
+@media print{
+  html,body{height:auto!important;min-height:0!important;margin:0!important;padding:0!important}
+  #reader,.storypage,main,.wrap,article{height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding-bottom:0!important;page-break-after:avoid!important;break-after:avoid!important}
+  #r-body>:last-child,.storypage>:last-child,main>:last-child{margin-bottom:0!important;padding-bottom:0!important;page-break-after:avoid!important;break-after:avoid!important}
+  #r-body p:last-of-type{margin-bottom:0!important}
+}
