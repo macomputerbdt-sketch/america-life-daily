@@ -1,4 +1,4 @@
-/* Version 43 preview: Admin Hold folder. ALD STAFF holds live here,
+/* Version 9.9.73 LOCKED easy Hold approve (Tanvir): non-sensitive = ONE tap approve, no confirm; sensitive (death/war/election/attack...) keeps warning confirm; card removed in place, no reload/jitter. Admin Hold folder. ALD STAFF holds live here,
    separate from Waiting. Separate file: other Admin/robot/translate
    work must not touch this; this file touches nothing else. */
 (function(){
@@ -15,6 +15,10 @@ function rpc(name,body){
    var d=null;try{d=t?JSON.parse(t):null;}catch(e){}
    if(!r.ok)throw new Error((d&&(d.message||d.hint))||("HTTP "+r.status));
    return d;});});
+}
+function isSensitive(r){
+ var t=((r.title||"")+" "+(r.hold_reason||"")).toLowerCase();
+ return /\b(killed|killing|death|dead|died|dies|murder|stabbed|shooting|shot|blast|explosion|airstrike|air strike|attack|war|missile|drone strike|election|elected|votes?|voting|arrested|charged|rape|suicide|hostage|terror|bomb)\b/.test(t);
 }
 function isHold(){return /^#\/?hold\b/.test(location.hash||"");}
 function apply(){
@@ -46,6 +50,9 @@ function render(rows){
  var c=document.getElementById("count-hold");if(c)c.textContent=rows.length;
  list.textContent="";
  if(!rows.length){list.appendChild(el("p","admin-empty","🎉 No news on Hold. All clear!"));return;}
+ var hint=el("p","admin-empty","✋ Human check: tap ✓ Approve once — it publishes at once. ⚠️ Sensitive news asks once more, for safety.");
+ hint.style.cssText="text-align:left;font-weight:700;padding:12px 14px;border-radius:14px;background:rgba(245,158,11,.16)";
+ list.appendChild(hint);
  rows.forEach(function(r){
   var card=el("div","review-card");
   card.appendChild(el("div","kicker",CATS[r.category]||r.category||""));
@@ -66,20 +73,38 @@ function render(rows){
    var sp=el("p","ald-source");sp.appendChild(el("strong",null,"Source: "));
    var a=el("a",null,r.source_url);a.href=r.source_url;
    a.rel="noopener noreferrer nofollow";sp.appendChild(a);card.appendChild(sp);}
+  var sens=isSensitive(r);
+  if(sens){var warn=el("p","ald-source","⚠️ Sensitive news — please read once before approving.");
+   warn.style.cssText="font-weight:800;color:#b45309";card.appendChild(warn);}
   var act=el("div","review-actions");
-  var ap=el("button","approve","✓ Approve & Publish");ap.type="button";
+  act.style.cssText="display:flex;gap:10px;flex-wrap:wrap";
+  var ap=el("button","approve",sens?"⚠️ Approve & Publish":"✓ Approve — 1 tap");ap.type="button";
   var rj=el("button","reject","✕ Reject");rj.type="button";
+  ap.style.cssText="flex:1 1 180px;min-height:54px;font-size:17px;font-weight:900";
+  rj.style.cssText="flex:1 1 120px;min-height:54px;font-size:16px;font-weight:800";
   function decide(approve){
-   var confirm=window.aldConfirm?window.aldConfirm(approve,r.title)
-    :Promise.resolve(true);
+   /* 9.9.73 easy approve: non-sensitive approve = one tap, no modal.
+      Sensitive approve and Reject keep the confirm (safety guard). */
+   var confirm=(!approve||sens)&&window.aldConfirm
+    ?window.aldConfirm(approve,r.title):Promise.resolve(true);
    confirm.then(function(yes){if(!yes)return;
     ap.disabled=rj.disabled=true;
+    ap.textContent=approve?"Publishing…":ap.textContent;
+    rj.textContent=approve?rj.textContent:"Rejecting…";
     rpc("ald_admin_hold_decide",{p_id:r.id,p_approve:approve,
-     p_note:approve?null:(window.__aldRejectNote||null)})
-    .then(function(){load(true);})
+     p_note:approve?null:(window.__aldRejectNote||"Rejected by admin from Hold (human check).")})
+    .then(function(){
+     card.remove();
+     var c2=document.getElementById("count-hold");
+     if(c2)c2.textContent=Math.max(0,(parseInt(c2.textContent,10)||1)-1);
+     if(!list.querySelector(".review-card"))
+      list.appendChild(el("p","admin-empty","🎉 No news on Hold. All clear!"));
+    })
     .catch(function(e){
      if(window.aldAlert)window.aldAlert(e.message);
-     ap.disabled=rj.disabled=false;});
+     ap.disabled=rj.disabled=false;
+     ap.textContent=sens?"⚠️ Approve & Publish":"✓ Approve — 1 tap";
+     rj.textContent="✕ Reject";});
    });}
   ap.addEventListener("click",function(){decide(true);});
   rj.addEventListener("click",function(){decide(false);});
