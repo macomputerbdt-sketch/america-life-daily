@@ -476,6 +476,88 @@ document.addEventListener('keydown',function(e){
 window.addEventListener('scroll',function(){if(btn.classList.contains('ald-lang-dim'))wake();},{passive:true});
 btn.addEventListener('focus',wake);
 scheduleDim();
+/* 9.91.78 DRAGGABLE 🌐 LOCK (Tanvir: Google button free, drag anywhere):
+   drag the globe to any place on screen, position remembered on this
+   device (ald-stories-lang-btn-pos); tap still opens language panel;
+   double-tap resets to top-right default; panel flips inside screen.
+   Only translate button unlock, relocked. */
+(function(){
+  var KEY='ald-stories-lang-btn-pos';
+  function clampPos(x,y,w){var bw=w.offsetWidth||34,bh=w.offsetHeight||34;
+    return [Math.max(2,Math.min(x,window.innerWidth-bw-2)),
+            Math.max(2,Math.min(y,window.innerHeight-bh-2))];}
+  function place(w,x,y){var p=clampPos(x,y,w);
+    w.classList.add('ald-lang-free');
+    w.style.setProperty('left',p[0]+'px','important');
+    w.style.setProperty('top',p[1]+'px','important');
+    w.classList.toggle('ald-lang-flip',p[0]<340);
+    w.classList.toggle('ald-lang-up',p[1]>window.innerHeight*0.55);
+    return p;}
+  function saved(){try{var v=JSON.parse(localStorage.getItem(KEY)||'null');
+    return (v&&isFinite(v.x)&&isFinite(v.y))?v:null;}catch(e){return null;}}
+  function makeDraggable(w,b){
+    if(!w||!b||b.dataset.aldDrag)return;b.dataset.aldDrag='1';
+    b.title='Language — drag to move, double-tap to reset';
+    var sv=saved();if(sv)place(w,sv.x,sv.y);
+    var sx=0,sy=0,ox=0,oy=0,dragging=false,moved=false,pid=null;
+    b.addEventListener('pointerdown',function(e){
+      if(e.button!==undefined&&e.button>0)return;
+      var r=w.getBoundingClientRect();
+      sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;
+      dragging=true;moved=false;pid=e.pointerId;
+      try{b.setPointerCapture(pid);}catch(err){}
+    });
+    b.addEventListener('pointermove',function(e){
+      if(!dragging||e.pointerId!==pid)return;
+      var dx=e.clientX-sx,dy=e.clientY-sy;
+      if(!moved&&Math.abs(dx)<7&&Math.abs(dy)<7)return;
+      moved=true;wake();
+      place(w,ox+dx,oy+dy);
+      e.preventDefault();
+    });
+    function end(e){
+      if(!dragging||e.pointerId!==pid)return;
+      dragging=false;
+      if(!moved){
+        var now=Date.now();
+        if(b.dataset.aldLastTap&&now-(+b.dataset.aldLastTap)<350){
+          delete b.dataset.aldLastTap;
+          try{localStorage.removeItem(KEY);}catch(err){}
+          document.querySelectorAll('.ald-lang-free').forEach(function(w2){
+            w2.classList.remove('ald-lang-free','ald-lang-flip','ald-lang-up');
+            w2.style.removeProperty('left');w2.style.removeProperty('top');});
+          b.dataset.aldDragged='1';
+          setTimeout(function(){delete b.dataset.aldDragged;},350);
+        }else b.dataset.aldLastTap=String(now);
+      }
+      if(moved){
+        var r=w.getBoundingClientRect();
+        try{localStorage.setItem(KEY,JSON.stringify({x:Math.round(r.left),y:Math.round(r.top)}));}catch(err){}
+        b.dataset.aldDragged='1';
+        setTimeout(function(){delete b.dataset.aldDragged;},350);
+      }
+    }
+    b.addEventListener('pointerup',end);
+    b.addEventListener('pointercancel',end);
+    b.addEventListener('click',function(e){
+      if(b.dataset.aldDragged){e.stopPropagation();e.preventDefault();}
+    },true);
+    b.addEventListener('dblclick',function(e){
+      e.stopPropagation();e.preventDefault();
+      try{localStorage.removeItem(KEY);}catch(err){}
+      document.querySelectorAll('.ald-lang-free').forEach(function(w2){
+        w2.classList.remove('ald-lang-free','ald-lang-flip','ald-lang-up');
+        w2.style.removeProperty('left');w2.style.removeProperty('top');});
+    });
+  }
+  makeDraggable(wrap,btn);
+  var rw=document.getElementById('ald-lang-wrap-r');
+  if(rw)makeDraggable(rw,document.getElementById('ald-lang-btn-r'));
+  window.addEventListener('resize',function(){
+    document.querySelectorAll('.ald-lang-free').forEach(function(w){
+      var r=w.getBoundingClientRect();place(w,r.left,r.top);});});
+})();
+
 
 /* ---------- Google Translate element (lazy, Stories-only) ---------- */
 var gtState='idle'; /* idle | loading | ready | failed */

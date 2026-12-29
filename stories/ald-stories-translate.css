@@ -37,3 +37,16 @@ html[dir="rtl"] .bar{direction:rtl}
 html[dir="rtl"] .card,html[dir="rtl"] .feature,html[dir="rtl"] #reader{text-align:right}
 
 /* REVERTED 9.91.52: Google/language button back to 9.91.50 state. Relocked. */
+
+/* 9.91.78 DRAGGABLE 🌐 LOCK (Tanvir: Google button free move anywhere):
+   default top-right unchanged until dragged; .ald-lang-free = fixed at
+   remembered place; panel flips left/up to stay inside screen; bell
+   follows above when near bottom. Only translate button, relocked. */
+.ald-lang-btn{touch-action:none}
+.ald-lang.ald-lang-free{position:fixed!important;right:auto!important;z-index:1001!important}
+.top>.ald-lang.ald-lang-free{right:auto!important}
+html[dir="rtl"] .top>.ald-lang.ald-lang-free{right:auto!important}
+.top>.ald-lang.ald-lang-flip .ald-lang-panel{left:0!important;right:auto!important}
+html[dir="rtl"] .top>.ald-lang.ald-lang-flip .ald-lang-panel{left:0!important;right:auto!important}
+.top>.ald-lang.ald-lang-up .ald-lang-panel{top:auto!important;bottom:42px!important}
+.ald-lang.ald-lang-up #ald-bell,.ald-lang.ald-lang-up #ald-bell-r{top:auto!important;bottom:calc(100% + 8px)!important}
