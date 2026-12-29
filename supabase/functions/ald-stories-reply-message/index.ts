@@ -28,7 +28,10 @@
 // "ald-stories-reply-message" in the STORIES project fvwruafwbvocowxyyjqw, paste this file, Verify JWT OFF (admin password check is the gate).
 // Secret to set in STORIES project: RESEND_API_KEY (same Resend account; free 100/day shared with newspaper). Optional ALD_STORIES_EMAIL_FROM.
 // SUPABASE_URL / SUPABASE_ANON_KEY are provided by Supabase itself.
-// Prerequisite SQL: stories-reply-setup.sql in Stories Supabase.
+// Prerequisite SQL: stories-reply-setup.sql + stories-check-admin-reply-fix.sql
+// in Stories Supabase (reply RPCs use ald_stories_check_admin_raw: the
+// login IP guard in ald_stories_check_admin must not block the Edge
+// Function server IP; login guard itself stays untouched).
 
 const SITE = "https://americalifedaily.online";
 const CORS = {
@@ -200,8 +203,7 @@ Deno.serve(async (req: Request) => {
     } catch (e) { console.error("mark_replied failed", String(e)); }
     try {
       await rpc("ald_stories_mark_emailed", {
-        p_password: password, p_subject: subject, p_emails: [to], p_is_test: false,
-        p_email: to,
+        p_password: password, p_email: to,
       });
     } catch (e) { console.error("mark_emailed failed", String(e)); }
 
