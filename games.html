@@ -40,8 +40,8 @@
 <meta name="apple-mobile-web-app-title" content="ALD">
 <link rel="alternate" type="application/rss+xml" title="America Life Daily RSS" href="feed.xml">
 <link rel="preconnect" href="https://rvbtvnmmztkggtbamxsh.supabase.co" crossorigin><link rel="preconnect" href="https://translate.google.com" crossorigin><link rel="preconnect" href="https://translate.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com">
-<link rel="preload" href="assets/style.css?v=9.9.75" as="style">
-<link rel="stylesheet" href="assets/style.css?v=9.9.75">
+<link rel="preload" href="assets/style.css?v=9.9.76" as="style">
+<link rel="stylesheet" href="assets/style.css?v=9.9.76">
 <style id="ald-locked-topbar">/*9.9.61 LOCKED topbar critical: brightness left, center, globe right; survives style.css fail*/.topbar .wrap{display:flex!important;width:100%!important;direction:ltr!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:6px!important;box-sizing:border-box!important;padding-left:8px!important;padding-right:8px!important;max-width:100vw!important}.topbar .ald-theme-btn{order:1!important;display:inline-flex!important;position:static!important;flex:0 0 28px!important;width:28px!important;min-width:28px!important;max-width:28px!important;height:28px!important;min-height:28px!important;max-height:28px!important;padding:0!important;margin:0!important;border-radius:50%!important;box-shadow:none!important;opacity:1!important;transform:none!important}.topbar .ald-topbar-center{order:2!important;flex:1 1 auto!important;min-width:0!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;flex-wrap:nowrap!important;white-space:nowrap!important;overflow:hidden!important}.topbar .ald-lang{order:3!important;display:block!important;position:relative!important;left:auto!important;right:auto!important;top:auto!important;flex:0 0 28px!important;width:28px!important;min-width:28px!important;max-width:28px!important;margin:0!important;overflow:visible!important}.topbar .ald-lang-btn{display:inline-flex!important;position:static!important;width:28px!important;min-width:28px!important;max-width:28px!important;height:28px!important;min-height:28px!important;max-height:28px!important;padding:0!important;margin:0!important;border-radius:50%!important;box-shadow:none!important}html[dir] body .topbar .ald-lang-panel,html[dir=rtl] body .topbar .ald-lang-panel{position:fixed!important;right:8px!important;left:auto!important;top:48px!important;width:min(220px,calc(100vw - 16px))!important;max-width:calc(100vw - 16px)!important;box-sizing:border-box!important;z-index:1001!important}html[dir] body .topbar{height:40px!important;min-height:40px!important;padding:0!important}html[dir] body .topbar .wrap{height:40px!important;align-items:center!important}html[dir] body .topbar .ald-theme-btn,html[dir] body .topbar .ald-lang,html[dir] body .topbar .ald-lang-btn{align-self:center!important;height:28px!important;min-height:28px!important;max-height:28px!important;margin-top:0!important;margin-bottom:0!important}</style>
 <script type="speculationrules">{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/admin.html"}},{"not":{"href_matches":"/submit.html"}}]},"eagerness":"conservative"}]}</script>
 <style>.ald-share{display:flex!important;visibility:visible!important;opacity:1!important;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:center;margin:14px 0 18px;box-sizing:border-box;max-width:100%}.ald-share-label{display:none!important}.ald-share button,.ald-share a{display:inline-flex!important;align-items:center;justify-content:center;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;max-height:36px!important;box-sizing:border-box;padding:0!important;white-space:nowrap;flex:none!important;border-radius:50%!important;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer;overflow:hidden}.ald-share-end{flex-wrap:nowrap!important;overflow:hidden;padding:10px 8px;border:1.5px solid rgba(0,102,255,.45);border-radius:16px;background:rgba(0,102,255,.07)}.ald-share svg{width:19px;height:19px;display:block}.ald-voice-gender-fab{width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;min-height:38px!important;max-height:38px!important;padding:0!important;border-radius:50%!important;aspect-ratio:1/1!important;overflow:hidden!important;line-height:1!important}.ald-top-search{max-width:720px;margin:12px auto 2px}.ald-top-search form{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px;align-items:center;width:100%}.ald-top-search input{flex:1 1 auto!important;width:auto!important;min-width:0!important;min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid rgba(120,140,180,.6);font-size:16px;box-sizing:border-box}.ald-top-search button{flex:0 0 auto!important;width:auto!important;white-space:nowrap;min-height:44px;padding:10px 16px;border-radius:999px;border:0;background:linear-gradient(135deg,#e8112d,#b3001b);color:#fff;font-weight:700;cursor:pointer}.ald-search-box{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px}.ald-search-box input{flex:1 1 auto!important;width:auto!important;min-width:0!important}.ald-search-box button{flex:0 0 auto!important;width:auto!important;white-space:nowrap}</style>
@@ -95,6 +95,51 @@ var DAY=today(),seed=Math.floor(Date.parse(DAY+'T00:00:00Z')/86400000);
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
 function share(text){if(navigator.share){navigator.share({title:'America Life Daily Games',text:text,url:location.href}).catch(function(){});}
  else if(navigator.clipboard){navigator.clipboard.writeText(text+' '+location.href).then(function(){alert('Score copied — paste it anywhere to share!');});}}
+/* 9.9.76 LOCKED quiz translate (Tanvir: quiz translate হচ্ছে না):
+   question/options/buttons/score are JS-injected after Google
+   Translate runs, so they stayed English. Quiz translates its own
+   dynamic text into the reader language (same free endpoint the
+   sidebar titles use); translate files untouched. Re-locked. */
+var qNodes=[],qCache={},qLang='';
+function quizLang(){
+ try{if(localStorage.getItem("ald-lang-manual-v4")){
+   var _pm=location.pathname.match(/^\/(bn|hi|zh-cn|ar|ur|es|fr|de|ru|pt|ja|ko|tr|id)\/$/);
+   if(!_pm){var _ml=localStorage.getItem("ald-lang");if(_ml)return _ml;}}}catch(e){}
+ try{if(window.__aldTrEarly)return window.__aldTrEarly;
+  var q=new URLSearchParams(location.search).get("lang");if(q)return q.trim().toLowerCase()==="he"?"iw":q.trim();
+  var pm=location.pathname.match(/^\/(bn|hi|zh-cn|ar|ur|es|fr|de|ru|pt|ja|ko|tr|id)\/$/);
+  if(pm)return pm[1]==="zh-cn"?"zh-CN":pm[1];}catch(e){}
+ var m=document.cookie.match(/(?:^|; *)googtrans=\/en\/([^;]+)/);if(m)return decodeURIComponent(m[1]);
+ try{if(localStorage.getItem("ald-lang-manual"))return "en";
+  var g=JSON.parse(localStorage.getItem("ald-geo-lang")||"null");if(g&&g.lang)return g.lang;}catch(e){}
+ return "en";
+}
+function qTr(orig){
+ var target=quizLang();
+ if(!target||target==="en")return Promise.resolve(orig);
+ var key=target+"|"+orig;
+ if(!qCache[key]){
+  var sk="ald-tr-quiz-"+target+"-"+orig.length+"-"+orig.slice(0,40);
+  try{var c=sessionStorage.getItem(sk);if(c)qCache[key]=Promise.resolve(c);}catch(e){}
+  if(!qCache[key])qCache[key]=fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl="+encodeURIComponent(target)+"&dt=t&q="+encodeURIComponent(orig))
+   .then(function(r){return r.json();}).then(function(d){
+    if(d&&d[2]&&String(d[2]).toLowerCase()===String(target).toLowerCase())return orig;
+    var out="";((d&&d[0])||[]).forEach(function(x){if(x&&x[0])out+=x[0];});
+    out=out||orig;try{sessionStorage.setItem(sk,out);}catch(e){}return out;
+   }).catch(function(){return orig;});
+ }
+ return qCache[key];
+}
+function qSet(node,orig){
+ node.classList.add("notranslate");node.setAttribute("translate","no");
+ node._aldOrig=orig;if(qNodes.indexOf(node)<0)qNodes.push(node);
+ node.textContent=orig;var lang=quizLang();
+ qTr(orig).then(function(t){if(node._aldOrig===orig&&quizLang()===lang&&t)node.textContent=t;});
+}
+qLang=quizLang();
+setInterval(function(){var l=quizLang();if(l===qLang)return;qLang=l;
+ qNodes=qNodes.filter(function(n){return document.contains(n);});
+ qNodes.forEach(function(n){qSet(n,n._aldOrig);});},1500);
 /* Daily Quiz: original general-knowledge pool, 5 picked by date */
 var QUIZ=[
 ["What is the capital of the United States?",["New York","Washington, D.C.","Chicago","Los Angeles"],1,"Washington, D.C. has been the U.S. capital since 1800."],
@@ -131,26 +176,28 @@ var start=(seed*5)%QUIZ.length,qs=[];
 for(var i=0;i<5;i++)qs.push(QUIZ[(start+i*7)%QUIZ.length]);
 var box=document.getElementById('g-quiz-box'),meta=document.getElementById('g-quiz-meta'),bar=document.getElementById('g-quiz-bar');
 var qi=0,score=0,done=store('ald-games-quiz-'+DAY);
-function quizMeta(){meta.textContent='Today: '+DAY+' · Question '+Math.min(qi+1,5)+' of 5 · Score '+score;}
+function quizMeta(){qSet(meta,'Today: '+DAY+' · Question '+Math.min(qi+1,5)+' of 5 · Score '+score);}
 function showQ(){quizMeta();bar.style.width=(qi/5*100)+'%';
  if(qi>=5){bar.style.width='100%';store('ald-games-quiz-'+DAY,String(score));
-  box.innerHTML='<p class="g-q">🏆 You scored '+score+' / 5 today!</p><p class="g-fact">'+(score===5?'Perfect — quiz champion!':score>=3?'Great job!':'Good try — tomorrow is a new quiz.')+'</p>';
-  var b1=document.createElement('button');b1.className='g-btn';b1.textContent='📣 Share my score';
+  box.innerHTML='';
+  var sp=document.createElement('p');sp.className='g-q';qSet(sp,'🏆 You scored '+score+' / 5 today!');box.appendChild(sp);
+  var sf=document.createElement('p');sf.className='g-fact';qSet(sf,score===5?'Perfect — quiz champion!':score>=3?'Great job!':'Good try — tomorrow is a new quiz.');box.appendChild(sf);
+  var b1=document.createElement('button');b1.className='g-btn';qSet(b1,'📣 Share my score');
   b1.onclick=function(){share('I scored '+score+'/5 on today\'s America Life Daily Daily Quiz!');};
-  var b2=document.createElement('button');b2.className='g-btn alt';b2.textContent='↻ Play again';
+  var b2=document.createElement('button');b2.className='g-btn alt';qSet(b2,'↻ Play again');
   b2.onclick=function(){qi=0;score=0;showQ();};
   box.appendChild(b1);box.appendChild(b2);return;}
  var q=qs[qi];box.innerHTML='';
- var p=document.createElement('p');p.className='g-q';p.textContent=q[0];box.appendChild(p);
+ var p=document.createElement('p');p.className='g-q';qSet(p,q[0]);box.appendChild(p);
  var opts=document.createElement('div');opts.className='g-opts';
- q[1].forEach(function(t,idx){var b=document.createElement('button');b.type='button';b.className='g-opt';b.textContent=t;
+ q[1].forEach(function(t,idx){var b=document.createElement('button');b.type='button';b.className='g-opt';qSet(b,t);
   b.onclick=function(){var kids=opts.children;for(var k=0;k<kids.length;k++)kids[k].disabled=true;
    kids[q[2]].classList.add('right');if(idx===q[2])score++;else b.classList.add('wrong');
-   fact.textContent=(idx===q[2]?'✅ Correct! ':'❌ Not quite. ')+q[3];next.hidden=false;quizMeta();};
+   qSet(fact,(idx===q[2]?'✅ Correct! ':'❌ Not quite. ')+q[3]);next.hidden=false;quizMeta();};
   opts.appendChild(b);});
  box.appendChild(opts);
  var fact=document.createElement('p');fact.className='g-fact';box.appendChild(fact);
- var next=document.createElement('button');next.className='g-btn';next.textContent=qi===4?'See my score →':'Next question →';next.hidden=true;
+ var next=document.createElement('button');next.className='g-btn';qSet(next,qi===4?'See my score →':'Next question →');next.hidden=true;
  next.onclick=function(){qi++;showQ();};box.appendChild(next);}
 if(done!==null&&done!==''){qi=5;score=parseInt(done,10)||0;}
 showQ();
@@ -354,7 +401,7 @@ if(cached&&cached.length)render(cached);
 <div class="footer-cta"><a class="btn" href="submit.html">✎ Post Your News</a>
 <button type="button" class="ald-download-btn" id="ald-download">⬇ Download App</button></div>
 <p class="install-safe" id="ald-install-safe">✅ Safe to install: this is just our website as an app — no virus, and it asks for no personal permissions. Some phones (Tecno/Infinix/itel) show a standard “Risks may exist” check for every website-installed app; the virus scan passes, and you can safely continue.</p></div>
-</div><div class="footer-bottom"><p>© 2026 America Life Daily. All rights reserved. <span class="ald-version-beside notranslate" translate="no">· Version 9.9.75</span></p><p>ALD · News That Matters to Your Everyday Life</p></div>
+</div><div class="footer-bottom"><p>© 2026 America Life Daily. All rights reserved. <span class="ald-version-beside notranslate" translate="no">· Version 9.9.76</span></p><p>ALD · News That Matters to Your Everyday Life</p></div>
 </div></footer><a class="ald-submit-fab" id="ald-submit-fab" href="submit.html" aria-label="Submit News — post your news" title="Submit News"><span aria-hidden="true">✎</span></a><script>(function(){var fab=document.getElementById('ald-submit-fab');if(!fab)return;if(/\/submit\.html$/.test(location.pathname)){fab.style.display='none';return;}var timer=null,lastY=window.scrollY||0;function schedule(){clearTimeout(timer);timer=setTimeout(function(){fab.classList.add('ald-submit-mini');},6000);}function show(){fab.classList.remove('ald-submit-mini');schedule();}schedule();fab.addEventListener('mouseenter',show);fab.addEventListener('focus',show);window.addEventListener('scroll',function(){var y=window.scrollY||0;if(y<lastY-8)show();lastY=y;},{passive:true});})();</script><script>(function(){/* Version 37: one dim bottom scroll button visible mid-scroll */var b=document.createElement("button");b.type="button";b.className="ald-scroll-fab notranslate";document.body.appendChild(b);var idle=null,scrollT=null;function maxY(){return Math.max(1,document.documentElement.scrollHeight-window.innerHeight);}function upd(){var down=((window.scrollY||0)/maxY())<0.5;b.textContent=down?"↓":"↑";b.title=down?"Go to bottom":"Back to top";b.setAttribute("aria-label",b.title);b.dataset.dir=down?"down":"up";}function dim(){clearTimeout(idle);idle=setTimeout(function(){b.classList.remove("ald-scroll-bright");},2500);}upd();dim();window.addEventListener("scroll",function(){upd();b.classList.add("ald-scroll-active");clearTimeout(scrollT);scrollT=setTimeout(function(){b.classList.remove("ald-scroll-active");upd();},900);},{passive:true});window.addEventListener("resize",upd);b.addEventListener("mouseenter",function(){b.classList.add("ald-scroll-bright");dim();});b.addEventListener("focus",function(){b.classList.add("ald-scroll-bright");dim();});b.addEventListener("click",function(){b.classList.add("ald-scroll-bright");dim();if(b.dataset.dir==="down"){window.scrollTo({top:document.documentElement.scrollHeight,behavior:"smooth"});}else{window.scrollTo({top:0,behavior:"smooth"});}setTimeout(upd,800);});})();</script><script>(function(){var lastY=window.scrollY||0,idle=null,shownAt=Date.now();
 function maxY(){return Math.max(0,document.documentElement.scrollHeight-window.innerHeight);}
 function show(){document.body.classList.remove('ald-fabs-hidden');shownAt=Date.now();arm();}
