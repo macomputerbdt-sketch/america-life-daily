@@ -1197,3 +1197,11 @@ dialog.ald-stories-lightbox figcaption{position:absolute!important;left:16px!imp
    whole uncropped lightbox. Only photo unlock; relocked. */
 .ph{overflow:hidden!important}
 .card .ph img,.feature .ph img,#story-of-day .ph img,#on-this-day .ph img,.mini-card .ph img{width:100%!important;max-width:none!important;object-fit:cover!important;object-position:center 18%!important;display:block!important}
+
+/* 9.91.75 READER PHOTO FILL LOCK (Tanvir screenshot Newton reader:
+   blank beige right/bottom, face cut). Reader + story-page photos
+   ALWAYS fill whole width 16:9, object-fit cover, face anchor
+   center 18%, no beige blank. Local photo URLs cache-busted in
+   stories.js/build so old blank-wrapper SVGs never stick.
+   Tap still whole uncropped lightbox. Only photo unlock; relocked. */
+#r-body .ph img,.storypage .ph img{width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;aspect-ratio:16/9!important;object-fit:cover!important;object-position:center 18%!important;display:block!important;background:#111!important}

@@ -83,7 +83,7 @@ function notifyRendered(){try{document.dispatchEvent(new CustomEvent('ald-storie
 function photoFigure(src,alt,caption,credit,reader){
   var fig=document.createElement('figure');fig.className='ph';
   var img=document.createElement('img');
-  img.src=/^(data:|https?:)/.test(src)?src:'/stories/'+src;img.alt=alt||'';img.width=800;img.height=450;
+  img.src=/^(data:|https?:)/.test(src)?src:'/stories/'+src+'?v=9.91.75'; /* 9.91.75 cache-bust old blank photos */img.alt=alt||'';img.width=800;img.height=450;
   img.loading='lazy';img.decoding='async';
   fig.appendChild(img);
   if(caption||credit){
