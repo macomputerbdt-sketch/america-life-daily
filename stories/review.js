@@ -399,8 +399,10 @@ function loadMessages(){
       var note=el('p',null,'visitor-note');note.setAttribute('role','status');
       if(m.status==='replied')c.appendChild(el('p','✅ Replied'+(m.replied_at?' · '+new Date(m.replied_at).toLocaleString():''),'visitor-note'));
       var act=el('div',null,'review-actions');
-      /* 9.91.58 LOCKED reply like newspaper: site-email (Resend 100/day,
-         separate Stories function, recipient from DB) + Gmail mailto. */
+      /* 9.91.98 LOCKED reply VIA NEWSPAPER (Tanvir: newspaper theke copy, no new API):
+         Stories Admin calls newspaper ald-reply-message (existing Resend key,
+         from news@); data separate — recipient/mark-replied only in Stories DB
+         server-side, never from browser. + Gmail mailto. */
       var send=el('button','📧 Send reply from site email','btn-approve');send.type='button';send.id='reply-send-'+mi;send.dataset.replySend='1';send.setAttribute('aria-label','Send reply from site email '+(mi+1));
       send.style.cssText='padding:9px 16px;border-radius:999px;font-weight:800';
       send.addEventListener('click',function(){
@@ -412,9 +414,9 @@ function loadMessages(){
         if(!pw||!who){var sv=savedSession();if(sv){if(!pw&&sv.pw)pw=sv.pw;if(!who&&sv.who)who=sv.who;}}
         if(!pw){sessionInvalid('Session expired — reply was not sent. Please log in again, then reply.');return;}
         send.disabled=true;send.textContent='⏳ Sending…';
-        fetch(CFG.url+'/functions/v1/ald-stories-reply-message',{method:'POST',
-          headers:{'apikey':CFG.publishableKey,'Authorization':'Bearer '+CFG.publishableKey,'Content-Type':'application/json'},
-          body:JSON.stringify({password:pw,p_password:pw,admin_name:who||'Owner',admin_password:pw,message_id:card.dataset.messageId||m.id,subject:ownSubject.value.trim(),reply_subject:ownSubject.value.trim(),message:msg,reply_message:msg,reply_text:msg,body:msg,text:msg})})
+        fetch('https://rvbtvnmmztkggtbamxsh.supabase.co/functions/v1/ald-reply-message',{method:'POST',
+          headers:{'apikey':'sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Authorization':'Bearer sb_publishable_ELrqGhWsF-I3SDJLHIw-CQ_RxtVfUAo','Content-Type':'application/json'},
+          body:JSON.stringify({source:'stories',password:pw,p_password:pw,admin_name:who||'Owner',admin_password:pw,message_id:card.dataset.messageId||m.id,subject:ownSubject.value.trim(),reply_subject:ownSubject.value.trim(),message:msg,reply_message:msg,reply_text:msg,body:msg,text:msg})})
         .then(function(r){return r.text().then(function(txt){var j=null;try{j=txt?JSON.parse(txt):null;}catch(e){}
           if(r.ok&&j&&j.ok){note.textContent='✅ Reply sent to their Gmail from site email.';setTimeout(loadMessages,1200);}
           else{var em=(j&&(j.error||j.message))||'';
