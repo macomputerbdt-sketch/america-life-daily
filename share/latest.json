@@ -2,6 +2,30 @@
  "count": 200,
  "posts": [
   {
+   "id": "7643ff25-91cf-44c2-ab37-575b3d78b76f",
+   "title": "Kia Recalls About 93,000 Vehicles in US Over Instrument Panel Failure",
+   "category": "consumer-alerts",
+   "story": "Kia America is recalling 92,940 vehicles in the United States because of an instrument panel defect that could prevent drivers from seeing critical safety information, including vehicle speed, the U.S. National Highway T",
+   "credit": "",
+   "name": "Rakib",
+   "source_url": "https://www.reuters.com/legal/litigation/kia-recall-about-93000-us-vehicles-over-instrument-panel-display-failure-2026-12-30/",
+   "photo": "assets/share/7643ff25-91cf-44c2-ab37-575b3d78b76f.svg",
+   "created_at": "2026-12-30T20:03:12.341706+00:00",
+   "approved_at": "2026-12-30T21:02:16.675189+00:00"
+  },
+  {
+   "id": "d1cc463b-dcbf-408c-ba95-307a931fe0b0",
+   "title": "US: Pennsylvania Measles Cases Rise to 2,068 This Year",
+   "category": "top-headlines",
+   "story": "Measles cases in the US state of Pennsylvania have risen to 2,068 this year after 28 more infections were reported on Wednesday, the state health department said. The highly contagious disease continues to spread, with m",
+   "credit": "Photo: Measles virus particle file image, Cynthia S. Goldsmith / CDC, public domain, via Wikimedia Commons.",
+   "name": "Md Najmul Hosayn",
+   "source_url": "https://www.reuters.com/legal/litigation/pennsylvania-measles-cases-rise-2068-this-year-health-department-says-2026-12-30/",
+   "photo": "assets/share/d1cc463b-dcbf-408c-ba95-307a931fe0b0.svg",
+   "created_at": "2026-12-30T19:47:21.398208+00:00",
+   "approved_at": "2026-12-30T21:02:15.017032+00:00"
+  },
+  {
    "id": "19a2d061-7e32-41eb-ba97-62149ed4f1c2",
    "title": "North Korea Stole $6.9 Billion in Virtual Assets in 2026, Seoul Says",
    "category": "world",
@@ -2376,30 +2400,6 @@
    "photo": "assets/share/9ff409fc-27e9-48aa-9951-40ef5ed75b4a.svg",
    "created_at": "2026-12-23T19:58:49.771608+00:00",
    "approved_at": "2026-12-24T20:10:17.181234+00:00"
-  },
-  {
-   "id": "627f036c-ffa5-4b24-886b-273550abad55",
-   "title": "US Excludes Canadian Military From Two Exercises, General Says",
-   "category": "world",
-   "story": "The United States has left Canada's military out of two low-level exercises, senior Canadian commander Lieutenant-General Steve Boivin told CBC News on Wednesday, December 23. Boivin did not say what the exercises involv",
-   "credit": "",
-   "name": "Jobayer",
-   "source_url": "https://www.reuters.com/world/americas/us-excludes-canadian-military-two-exercises-general-tells-cbc-news-2026-12-23/",
-   "photo": "assets/share/627f036c-ffa5-4b24-886b-273550abad55.svg",
-   "created_at": "2026-12-23T21:37:54.7613+00:00",
-   "approved_at": "2026-12-24T20:10:16.946482+00:00"
-  },
-  {
-   "id": "ce925449-4474-40ac-a922-ec62f81c1c25",
-   "title": "Saudi Shares Fall as Gulf Markets Slip on Shipping Risks",
-   "category": "money-benefits",
-   "story": "Saudi Arabia's main stock index fell 0.6% in early trade on Wednesday, as most Gulf markets slipped amid fresh worries over shipping and regional tensions. Saudi Arabian Mining Company dropped 1.6%, while oil giant Saudi",
-   "credit": "",
-   "name": "Ea Munna",
-   "source_url": "https://www.reuters.com/world/middle-east/most-gulf-bourses-ease-shipping-risks-regional-tensions-weigh-2026-12-23/",
-   "photo": "assets/share/ce925449-4474-40ac-a922-ec62f81c1c25.svg",
-   "created_at": "2026-12-23T22:17:14.128252+00:00",
-   "approved_at": "2026-12-24T20:10:16.70599+00:00"
   }
  ]
 }
