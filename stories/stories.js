@@ -3,6 +3,11 @@
    theme key, entry choice, and the existing notification system. */
 (function(){
 "use strict";
+/* 9.91.104 ALD LOGO NOTRANSLATE LOCK (Tanvir: ALD ek jaygay Bangla hoy,
+   onno jaygay hoy na): ALD logo always stays "ALD" in every language,
+   like hero brand. Runs before translate module; covers old language
+   pages whose static markup predates the fix. Only logo, relocked. */
+try{document.querySelectorAll('a.logo').forEach(function(a){a.classList.add('notranslate');a.setAttribute('translate','no');a.setAttribute('lang','en');});}catch(e){}
 var items=(window.ALD_STORIES||[]).slice();
 /* 9.22 Latest first: data order = order added (new robot stories are
    appended last), so higher _seq = newer and rises to the top. */
