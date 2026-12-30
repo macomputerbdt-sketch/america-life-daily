@@ -1263,3 +1263,11 @@ scan(document);new MutationObserver(function(ms){ms.forEach(function(m){m.addedN
    186 language pages in one push. Module holds screen ONLY while
    read-aloud voice plays; visual reading never holds it. */
 (function(){if(window.__aldStoriesWakeLock||document.querySelector('script[src*="ald-stories-wakelock.js"]'))return;var s=document.createElement('script');s.src='/stories/ald-stories-wakelock.js?v=9.91.99';s.defer=true;document.head.appendChild(s);})();
+
+/* 9.91.106 TOPBAR SAME AS NEWSPAPER LOCK: runtime add Stories/Games/Submit/Support to older language pages + Submit opens dialog / goes home submit. */
+(function(){try{document.querySelectorAll('header.top .bar').forEach(function(bar){
+ if(!bar.querySelector('.top-stories')){var a=document.createElement('a');a.className='top-stories';a.href='/stories/';a.textContent='📖 Stories';var n=bar.querySelector('[data-ald-news]');if(n)bar.insertBefore(a,n);else bar.appendChild(a);}
+ var sp=bar.querySelector('#top-search span,#top-search-r span');if(sp&&sp.textContent.trim()==='Search')sp.textContent='Search stories…';
+ if(!bar.querySelector('.top-games')){bar.insertAdjacentHTML('beforeend','<a class="top-games" href="/stories/#ald-quiz">🎮 Games</a><button type="button" class="top-submit">✍️ Submit Story</button><a class="top-support" href="/stories/support.html">❤️ Support</a>');}
+});document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.top-submit');if(!b)return;
+ if(window.aldOpenSubmit)window.aldOpenSubmit();else{var d=document.getElementById('submit-dlg');if(d&&d.showModal)d.showModal();else location.href='/stories/?submit=1';}});if(new URLSearchParams(location.search).get('submit')==='1')setTimeout(function(){if(window.aldOpenSubmit)window.aldOpenSubmit();},600);}catch(e){}})();

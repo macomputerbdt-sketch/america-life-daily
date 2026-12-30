@@ -1381,3 +1381,16 @@ footer .footlinks button{flex:1 1 calc(33.333% - 8px);max-width:calc(33.333% - 6
 .hero-logo img{display:block;height:34px;width:auto}
 @media(max-width:640px){.hero-logo img{height:30px}}
 @media(max-width:560px){.logo img{height:20px}}
+
+/* 9.91.106 TOPBAR SAME AS NEWSPAPER LOCK (Tanvir: newspaper bar-er moto same same onusondhan soho): light bar like newspaper screenshot in light mode, dark readable; ALD logo image, Stories, red News, long Search, coins, Categories, Saved, Games, blue Submit pill, red Support pill; brightness/globe corners stay; one line sideways scroll phone. Only topbar unlock relocked. */
+header.top{background:#ffffff!important;color:#17233b!important;border-bottom:1px solid #e5e7eb}
+html[data-theme="dark"] header.top{background:#171208!important;color:#e5e7eb!important;border-bottom-color:#4a3a16}
+.top .bar{max-width:1120px!important;margin-inline:auto!important;justify-content:flex-start!important;gap:6px!important;padding:6px 44px!important;overflow-x:auto!important;flex-wrap:nowrap!important}
+.top .bar a,.top .bar button{color:inherit!important;background:transparent;border:0;border-radius:999px;padding:6px 10px!important;font-weight:700;font-size:13px;white-space:nowrap;text-decoration:none;cursor:pointer}
+.top .bar #top-search,.top .bar #top-search-r{border:1px solid #d1d5db!important;background:#f9fafb!important;color:#374151!important;min-width:170px;justify-content:flex-start!important}
+html[data-theme="dark"] .top .bar #top-search,html[data-theme="dark"] .top .bar #top-search-r{background:#241b0d!important;color:#e5e7eb!important;border-color:#4a3a16!important}
+.top .bar #cat-btn,.top .bar #cat-btn-r{border:1px solid #d1d5db!important;border-radius:999px}
+.top .bar .top-submit{background:#2563eb!important;color:#fff!important}
+.top .bar .top-support{background:#e8112d!important;color:#fff!important}
+.top .bar a[data-ald-news="1"]{background:#e8112d!important;color:#fff!important}
+@media(max-width:640px){.top .bar{padding:5px 38px!important;gap:3px!important}.top .bar a,.top .bar button{padding:5px 7px!important;font-size:11.5px}.top .bar #top-search,.top .bar #top-search-r{min-width:120px}}
