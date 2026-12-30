@@ -949,6 +949,12 @@ if(rPrint)rPrint.addEventListener('click',function(){window.print();});
 
 dlg.addEventListener('cancel',function(){stopSpeech();currentSlug=null;try{history.pushState({},'','/stories/');}catch(e){}});
 /* 9.91.4 full-page reader: no backdrop-click close; X/Escape only */
+/* 9.91.103 READER END HOME LOCK (Tanvir: golpo sheshe serial next + home/menu button): Home/All Stories between Previous/Next, injected so every language page gets it; click closes reader back to story list/home in reader language. Only this unlock relocked. */
+(function(){var nav=document.querySelector('#reader .r-nav');if(!nav||$('r-home'))return;
+  var hb=document.createElement('button');hb.type='button';hb.id='r-home';hb.textContent='🏠 Home';
+  hb.setAttribute('aria-label','Home — all stories');
+  var nx=$('r-next');if(nx)nav.insertBefore(hb,nx);else nav.appendChild(hb);
+  hb.addEventListener('click',function(){var home=location.pathname;closeReader();try{history.pushState({},'',home);}catch(e){}window.scrollTo(0,0);});})();
 $('r-prev').addEventListener('click',function(){if(currentIdx>0)openStory(currentList[currentIdx-1].slug);});
 $('r-next').addEventListener('click',function(){if(currentIdx<currentList.length-1)openStory(currentList[currentIdx+1].slug);});
 $('r-save').addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(currentSlug)toggleSave(currentSlug);});
