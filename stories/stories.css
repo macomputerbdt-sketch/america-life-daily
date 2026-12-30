@@ -1407,3 +1407,7 @@ html.ald-corner-hide .top>.ald-theme-btn,html.ald-corner-hide #ald-lang-btn,html
 
 /* 9.91.109 LOGO HOME LINK LOCK: logo press = home */
 a.logo,a.hero-brand{cursor:pointer}
+
+/* 9.91.113 GOOGLE BADGE HIDE LOCK (Tanvir: language change-er por Google Translate chinho/badge jate na thake/na ashe): hide ONLY Google-injected UI; translation + globe button unchanged, nothing else moves. */
+.goog-te-banner-frame,.goog-te-gadget,.goog-te-gadget-icon,.goog-te-menu-frame,.goog-te-ftab,.goog-te-balloon-frame,#goog-gt-tt,.goog-tooltip,body>.skiptranslate,.skiptranslate>iframe,iframe.goog-te-banner-frame,iframe.goog-te-menu-frame,.VIpgJd-ZVi9od-ORHb,.VIpgJd-ZVi9od-aZ2wEe,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,.VIpgJd-yAWNEb-L7lbkb{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+body{top:0!important}
