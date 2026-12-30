@@ -8,6 +8,12 @@
    like hero brand. Runs before translate module; covers old language
    pages whose static markup predates the fix. Only logo, relocked. */
 try{document.querySelectorAll('a.logo').forEach(function(a){a.classList.add('notranslate');a.setAttribute('translate','no');a.setAttribute('lang','en');if(!a.querySelector('img'))a.innerHTML='<img src="/stories/ald-logo.svg" alt="ALD" width="96" height="30">';});document.querySelectorAll('.hero-logo').forEach(function(h){if(!h.querySelector('img'))h.innerHTML='<img src="/stories/ald-logo.svg" alt="ALD" width="96" height="30">';});}catch(e){} /* 9.91.105 ALD LOGO IMAGE LOCK */
+/* 9.91.109 LOGO HOME LINK LOCK: logo = Home button link (language kept) */
+try{(function(){var m=location.pathname.match(/^\/stories\/([a-z]{2,3}(?:-[a-z]{2,4})?)\/?$/i);var home=m?('/stories/'+m[1].toLowerCase()+'/'):'/stories/';
+document.querySelectorAll('a.logo,a.hero-brand').forEach(function(a){a.href=home;a.setAttribute('aria-label','America Life Daily — Stories home');a.style.cursor='pointer';
+a.addEventListener('click',function(e){var r=document.getElementById('reader');
+if(r&&r.open){e.preventDefault();closeReader();try{history.pushState({},'',home);}catch(x){}window.scrollTo(0,0);}
+else if(location.pathname===home&&!location.search){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});}});});})();}catch(e){}
 var items=(window.ALD_STORIES||[]).slice();
 /* 9.22 Latest first: data order = order added (new robot stories are
    appended last), so higher _seq = newer and rises to the top. */
@@ -918,7 +924,7 @@ if(rPrint)rPrint.addEventListener('click',function(){window.print();});
   var rh=document.querySelector('#reader>header.top');if(!rh)return;
   function go(id){closeReader();setTimeout(function(){var b=$(id);if(b)b.click();},60);}
   rh.querySelectorAll('a.logo,a.active').forEach(function(a){
-    a.addEventListener('click',function(e){e.preventDefault();closeReader();window.scrollTo(0,0);});});
+    a.addEventListener('click',function(e){e.preventDefault();var home=a.getAttribute('href')||location.pathname;closeReader();try{history.pushState({},'',home);}catch(x){}window.scrollTo(0,0);});});
   var sb=$('top-search-r');if(sb)sb.addEventListener('click',function(){go('top-search');});
   var sv=$('top-saved-r');if(sv)sv.addEventListener('click',function(){go('top-saved');});
   var lb=$('ald-lang-btn-r');if(lb)lb.addEventListener('click',function(){closeReader();setTimeout(function(){var p=$('ald-lang-panel'),b=$('ald-lang-btn');if(b&&(!p||p.hidden))b.click();},60);}); /* reader globe: 9.91.50 state restored 9.91.52, relocked */

@@ -1403,3 +1403,6 @@ html[data-theme="dark"] .top .bar #top-search,html[data-theme="dark"] .top .bar 
 /* 9.91.108 CORNER AUTOHIDE LOCK (Tanvir: scroll down brightness+translate auto-hide, scroll up fire asbe): only brightness + globe fade, bell unchanged, reachable always. */
 .ald-theme-btn,#ald-lang-btn,#ald-lang-btn-r{transition:opacity .35s ease,transform .35s ease!important}
 html.ald-corner-hide .top>.ald-theme-btn,html.ald-corner-hide #ald-lang-btn,html.ald-corner-hide #ald-lang-btn-r{opacity:0!important;pointer-events:none!important;transform:translateY(-10px)!important}
+
+/* 9.91.109 LOGO HOME LINK LOCK: logo press = home */
+a.logo,a.hero-brand{cursor:pointer}
