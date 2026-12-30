@@ -1375,3 +1375,9 @@ footer .footlinks button{flex:1 1 calc(33.333% - 8px);max-width:calc(33.333% - 6
   .sidebar .side-box button,.sidebar .side-box p{display:block!important}
   .sidebar .side-row{display:flex!important}
 }
+
+/* 9.91.105 ALD LOGO IMAGE LOCK (Tanvir: logo sobsomoy ek rokom thakbe, PNG chobir moto): ALD logo is an IMAGE (ald-logo.svg, 480B), never page text, so no language can change it. Same size/look as old blocks. Only logo unlock relocked. */
+.logo img{display:block;height:24px;width:auto}
+.hero-logo img{display:block;height:34px;width:auto}
+@media(max-width:640px){.hero-logo img{height:30px}}
+@media(max-width:560px){.logo img{height:20px}}

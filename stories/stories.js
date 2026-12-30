@@ -7,7 +7,7 @@
    onno jaygay hoy na): ALD logo always stays "ALD" in every language,
    like hero brand. Runs before translate module; covers old language
    pages whose static markup predates the fix. Only logo, relocked. */
-try{document.querySelectorAll('a.logo').forEach(function(a){a.classList.add('notranslate');a.setAttribute('translate','no');a.setAttribute('lang','en');});}catch(e){}
+try{document.querySelectorAll('a.logo').forEach(function(a){a.classList.add('notranslate');a.setAttribute('translate','no');a.setAttribute('lang','en');if(!a.querySelector('img'))a.innerHTML='<img src="/stories/ald-logo.svg" alt="ALD" width="96" height="30">';});document.querySelectorAll('.hero-logo').forEach(function(h){if(!h.querySelector('img'))h.innerHTML='<img src="/stories/ald-logo.svg" alt="ALD" width="96" height="30">';});}catch(e){} /* 9.91.105 ALD LOGO IMAGE LOCK */
 var items=(window.ALD_STORIES||[]).slice();
 /* 9.22 Latest first: data order = order added (new robot stories are
    appended last), so higher _seq = newer and rises to the top. */
