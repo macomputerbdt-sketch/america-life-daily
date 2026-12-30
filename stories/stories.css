@@ -1394,3 +1394,8 @@ html[data-theme="dark"] .top .bar #top-search,html[data-theme="dark"] .top .bar 
 .top .bar .top-support{background:#e8112d!important;color:#fff!important}
 .top .bar a[data-ald-news="1"]{background:#e8112d!important;color:#fff!important}
 @media(max-width:640px){.top .bar{padding:5px 38px!important;gap:3px!important}.top .bar a,.top .bar button{padding:5px 7px!important;font-size:11.5px}.top .bar #top-search,.top .bar #top-search-r{min-width:120px}}
+
+/* 9.91.107 TOPBAR NO STORIES BIGGER SEARCH LOCK (Tanvir correction: Stories option uthiye felo, News thakbe, search bar boro): Stories link hidden/removed, red News kept, Search wider in freed space, one-line sideways scroll phone. Only topbar unlock relocked. */
+.top .bar .top-stories{display:none!important}
+.top .bar #top-search,.top .bar #top-search-r{flex:1 1 260px!important;min-width:260px!important;max-width:440px!important}
+@media(max-width:640px){.top .bar #top-search,.top .bar #top-search-r{flex:1 1 190px!important;min-width:190px!important;max-width:300px!important}}
