@@ -1271,3 +1271,6 @@ scan(document);new MutationObserver(function(ms){ms.forEach(function(m){m.addedN
  if(!bar.querySelector('.top-games')){bar.insertAdjacentHTML('beforeend','<a class="top-games" href="/stories/#ald-quiz">🎮 Games</a><button type="button" class="top-submit">✍️ Submit Story</button><a class="top-support" href="/stories/support.html">❤️ Support</a>');}
 });document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.top-submit');if(!b)return;
  if(window.aldOpenSubmit)window.aldOpenSubmit();else{var d=document.getElementById('submit-dlg');if(d&&d.showModal)d.showModal();else location.href='/stories/?submit=1';}});if(new URLSearchParams(location.search).get('submit')==='1')setTimeout(function(){if(window.aldOpenSubmit)window.aldOpenSubmit();},600);}catch(e){}})();
+
+/* 9.91.108 CORNER AUTOHIDE LOCK loader: brightness+globe scroll autohide on every Stories page incl. old language pages. */
+(function(){if(window.__aldCornerAutohide||document.querySelector('script[src*="ald-stories-corner-autohide.js"]'))return;var s=document.createElement('script');s.src='/stories/ald-stories-corner-autohide.js?v=9.91.108';s.defer=true;document.head.appendChild(s);})();

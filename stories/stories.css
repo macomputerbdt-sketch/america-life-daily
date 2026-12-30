@@ -1399,3 +1399,7 @@ html[data-theme="dark"] .top .bar #top-search,html[data-theme="dark"] .top .bar 
 .top .bar .top-stories{display:none!important}
 .top .bar #top-search,.top .bar #top-search-r{flex:1 1 260px!important;min-width:260px!important;max-width:440px!important}
 @media(max-width:640px){.top .bar #top-search,.top .bar #top-search-r{flex:1 1 190px!important;min-width:190px!important;max-width:300px!important}}
+
+/* 9.91.108 CORNER AUTOHIDE LOCK (Tanvir: scroll down brightness+translate auto-hide, scroll up fire asbe): only brightness + globe fade, bell unchanged, reachable always. */
+.ald-theme-btn,#ald-lang-btn,#ald-lang-btn-r{transition:opacity .35s ease,transform .35s ease!important}
+html.ald-corner-hide .top>.ald-theme-btn,html.ald-corner-hide #ald-lang-btn,html.ald-corner-hide #ald-lang-btn-r{opacity:0!important;pointer-events:none!important;transform:translateY(-10px)!important}
