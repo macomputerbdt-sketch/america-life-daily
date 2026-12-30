@@ -1,6 +1,114 @@
 {
- "count": 353,
+ "count": 365,
  "posts": [
+  {
+   "id": "86bd5a1d-6e7a-4a92-ba58-e2c6862455b1",
+   "title": "India Orders Banks to Test Defences Against AI Cyberattacks",
+   "category": "consumer-alerts",
+   "date": "2026-12-30",
+   "author": "Md kader Gazi",
+   "url": "community.html?id=86bd5a1d-6e7a-4a92-ba58-e2c6862455b1",
+   "archive_url": "archive/86bd5a1d-6e7a-4a92-ba58-e2c6862455b1.html"
+  },
+  {
+   "id": "7c0e0cf6-9752-4ec2-90fa-49e3a0ff4389",
+   "title": "Pakistan Central Bank Warns Online Banking May Pause Over Cyber Risks",
+   "category": "consumer-alerts",
+   "date": "2026-12-30",
+   "author": "Hannan",
+   "url": "community.html?id=7c0e0cf6-9752-4ec2-90fa-49e3a0ff4389",
+   "archive_url": "archive/7c0e0cf6-9752-4ec2-90fa-49e3a0ff4389.html"
+  },
+  {
+   "id": "a5e7f8f3-4487-48a8-981b-93f64f0bf6ce",
+   "title": "Japan's SMBC to Invest $5.7 Billion for Control of Yes Bank",
+   "category": "money-benefits",
+   "date": "2026-12-30",
+   "author": "Mojib",
+   "url": "community.html?id=a5e7f8f3-4487-48a8-981b-93f64f0bf6ce",
+   "archive_url": "archive/a5e7f8f3-4487-48a8-981b-93f64f0bf6ce.html"
+  },
+  {
+   "id": "54c34509-ec67-42e0-a1c7-4d6591ec1bf2",
+   "title": "Pakistan Cuts Industrial Electricity Tariff to Rs25.20 a Unit",
+   "category": "money-benefits",
+   "date": "2026-12-30",
+   "author": "Md Najmul Hosayn",
+   "url": "community.html?id=54c34509-ec67-42e0-a1c7-4d6591ec1bf2",
+   "archive_url": "archive/54c34509-ec67-42e0-a1c7-4d6591ec1bf2.html"
+  },
+  {
+   "id": "5df202d3-9fb7-4b82-8bba-8d33e8540825",
+   "title": "Chinese Banks Tighten Payment Checks After Cyberattacks",
+   "category": "consumer-alerts",
+   "date": "2026-12-30",
+   "author": "Jobayer",
+   "url": "community.html?id=5df202d3-9fb7-4b82-8bba-8d33e8540825",
+   "archive_url": "archive/5df202d3-9fb7-4b82-8bba-8d33e8540825.html"
+  },
+  {
+   "id": "3c4d6b16-c6a5-4b54-b547-741f417ca1ed",
+   "title": "United States: Google Says Hacker Stole Code From Two Gemini AI Models",
+   "category": "top-headlines",
+   "date": "2026-12-30",
+   "author": "Raju",
+   "url": "community.html?id=3c4d6b16-c6a5-4b54-b547-741f417ca1ed",
+   "archive_url": "archive/3c4d6b16-c6a5-4b54-b547-741f417ca1ed.html"
+  },
+  {
+   "id": "f62d0440-8013-434e-a63c-8fb4c306c179",
+   "title": "Saudi Arabia: Houthis Claim Attacks on Energy Sites and Airport",
+   "category": "world",
+   "date": "2026-12-30",
+   "author": "Raju",
+   "url": "community.html?id=f62d0440-8013-434e-a63c-8fb4c306c179",
+   "archive_url": "archive/f62d0440-8013-434e-a63c-8fb4c306c179.html"
+  },
+  {
+   "id": "b116c721-4bdc-47e2-b2f2-7221f6caf5e1",
+   "title": "Saudi Arabia Lifts Danger Warning in Jazan After Houthi Threats",
+   "category": "world",
+   "date": "2026-12-30",
+   "author": "Md",
+   "url": "community.html?id=b116c721-4bdc-47e2-b2f2-7221f6caf5e1",
+   "archive_url": "archive/b116c721-4bdc-47e2-b2f2-7221f6caf5e1.html"
+  },
+  {
+   "id": "8d2d1819-8cf9-40a3-9f25-4eb8021a4ce8",
+   "title": "Russia and Ukraine to Exchange 1,400 Prisoners Over New Year",
+   "category": "world",
+   "date": "2026-12-30",
+   "author": "Md",
+   "url": "community.html?id=8d2d1819-8cf9-40a3-9f25-4eb8021a4ce8",
+   "archive_url": "archive/8d2d1819-8cf9-40a3-9f25-4eb8021a4ce8.html"
+  },
+  {
+   "id": "034aa0d4-a243-4493-bb6c-4353a59e979d",
+   "title": "Saudi Arabia Lifts Danger Warning in Jazan After Brief Alert",
+   "category": "world",
+   "date": "2026-12-30",
+   "author": "Md",
+   "url": "community.html?id=034aa0d4-a243-4493-bb6c-4353a59e979d",
+   "archive_url": "archive/034aa0d4-a243-4493-bb6c-4353a59e979d.html"
+  },
+  {
+   "id": "97fa9322-cdff-418f-8313-b6d86be3a7ae",
+   "title": "Saudi Arabia Lifts Jazan Danger Warning After Houthi Threats",
+   "category": "world",
+   "date": "2026-12-30",
+   "author": "Md kader Gazi",
+   "url": "community.html?id=97fa9322-cdff-418f-8313-b6d86be3a7ae",
+   "archive_url": "archive/97fa9322-cdff-418f-8313-b6d86be3a7ae.html"
+  },
+  {
+   "id": "bccc843b-363a-45fc-b9e0-63ba3dcadce6",
+   "title": "Russia and Ukraine to Exchange 1,400 Prisoners Over New Year",
+   "category": "world",
+   "date": "2026-12-30",
+   "author": "সাকিব",
+   "url": "community.html?id=bccc843b-363a-45fc-b9e0-63ba3dcadce6",
+   "archive_url": "archive/bccc843b-363a-45fc-b9e0-63ba3dcadce6.html"
+  },
   {
    "id": "b5a45cd0-b17d-47d1-a963-600e83cea2d2",
    "title": "Hyundai and Kia Agree $80 Million US Settlement Over Engine Fires",

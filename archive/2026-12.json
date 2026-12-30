@@ -1,5 +1,136 @@
 [
  {
+  "id": "86bd5a1d-6e7a-4a92-ba58-e2c6862455b1",
+  "title": "India Orders Banks to Test Defences Against AI Cyberattacks",
+  "category": "consumer-alerts",
+  "story": "India's central bank has told lenders to practise facing more than two dozen cyberattack and fraud scenarios, as hackers increasingly use advanced artificial intelligence tools, Reuters reported on Wednesday. The Reserve Bank of India sent the written advisory last week, asking banks to test how well they can withstand and respond to attacks that could steal customer data or money. Banks must send their test results to the central bank within 10 days of finishing. The order follows a string of attacks this month on five Indian banks, including one theft of more than 900 million rupees. Regulators reported 384 cyber incidents this year, more than double last year's total. The move aims to protect customers' savings and India's fast payment systems. Photo: DesiBoy101 / Wikimedia Commons, CC BY 4.0.",
+  "name": "Md kader Gazi",
+  "source_url": "https://www.reuters.com/world/india/india-asks-banks-simulate-cyberattacks-ai-powered-threats-mount-sources-say-2026-12-30/",
+  "created_at": "2026-12-30T11:00:26.044764+00:00",
+  "approved_at": "2026-12-30T16:01:30.763974+00:00",
+  "photo": "assets/share/86bd5a1d-6e7a-4a92-ba58-e2c6862455b1.svg"
+ },
+ {
+  "id": "7c0e0cf6-9752-4ec2-90fa-49e3a0ff4389",
+  "title": "Pakistan Central Bank Warns Online Banking May Pause Over Cyber Risks",
+  "category": "consumer-alerts",
+  "story": "Pakistan's central bank warned on Wednesday that digital banking and online payment services could face temporary disruption while banks and payment providers strengthen their cybersecurity. The State Bank of Pakistan said firms are upgrading systems and installing security patches because cyber risks have increased, and some services may need to be suspended for a short time. It described the steps as precautionary and said customers' funds and deposits remain safe. The warning followed reports of access problems on mobile payment platforms Easypaisa and JazzCash. JazzCash said its services had not been affected, though an app upgrade could cause intermittent delays. The central bank gave no timeline for full restoration and did not say whether any institution had suffered a cyberattack.\n\nPhoto: State Bank Museum building in Karachi, Pakistan (file photo, illustrative) by Asim Iftikhar Nagi, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), via Wikimedia Commons.\nSource: https://www.reuters.com/world/asia-pacific/pakistan-central-bank-says-financial-firms-may-suspend-online-services-due-cyber-2026-12-30/",
+  "name": "Hannan",
+  "source_url": "https://www.reuters.com/world/asia-pacific/pakistan-central-bank-says-financial-firms-may-suspend-online-services-due-cyber-2026-12-30/",
+  "created_at": "2026-12-30T10:32:40.086779+00:00",
+  "approved_at": "2026-12-30T16:01:30.635884+00:00",
+  "photo": "assets/share/7c0e0cf6-9752-4ec2-90fa-49e3a0ff4389.svg"
+ },
+ {
+  "id": "a5e7f8f3-4487-48a8-981b-93f64f0bf6ce",
+  "title": "Japan's SMBC to Invest $5.7 Billion for Control of Yes Bank",
+  "category": "money-benefits",
+  "story": "Japan's Sumitomo Mitsui Banking Corp, known as SMBC, will put up to $5.7 billion into India's Yes Bank and take a controlling share of about 62%, Yes Bank said on Wednesday, 30 December 2026. The deal includes an open offer to existing shareholders, giving them a chance to sell shares as the Japanese lender raises its holding. SMBC already held about a quarter of Yes Bank, so the move would turn a large minority stake into clear control of the Indian lender. The size of the investment shows how strongly Japanese banks are looking to India for growth, and it could reshape competition among India's private banks. File photo: SMBC head office in Tokyo, by Kakidai, CC BY-SA 4.0, via Wikimedia Commons.",
+  "name": "Mojib",
+  "source_url": "https://www.reuters.com/world/india/japans-smbc-invest-57-bln-indias-yes-bank-take-majority-stake-2026-12-30/",
+  "created_at": "2026-12-30T10:19:31.126418+00:00",
+  "approved_at": "2026-12-30T16:01:30.495594+00:00",
+  "photo": "assets/share/a5e7f8f3-4487-48a8-981b-93f64f0bf6ce.svg"
+ },
+ {
+  "id": "54c34509-ec67-42e0-a1c7-4d6591ec1bf2",
+  "title": "Pakistan Cuts Industrial Electricity Tariff to Rs25.20 a Unit",
+  "category": "money-benefits",
+  "story": "Pakistan will cut the electricity tariff for industry to Rs25.20 per unit from 1 January 2027, Prime Minister Shehbaz Sharif announced on Tuesday. The rate will fall from the current Rs36.82 per unit and is almost half the Rs49.19 charged when his government came to power. Sharif said the lower tariff will stay in place for many years, could fall further, and will apply to large, medium and small factories. He urged industrialists to use new technology, find new export markets, create more jobs and add extra shifts. Business groups welcomed the move, saying cheaper power will lower production costs, help Pakistani exports compete abroad and may allow closed units to reopen.\nPhoto: Port Qasim Coal Power Plant, Karachi, file photo by VileGecko, CC BY-SA 4.0, via Wikimedia Commons.\nSource: https://www.dawn.com/news/2054726",
+  "name": "Md Najmul Hosayn",
+  "source_url": "https://www.dawn.com/news/2054726",
+  "created_at": "2026-12-30T09:38:30.914556+00:00",
+  "approved_at": "2026-12-30T16:01:29.876886+00:00",
+  "photo": "assets/share/54c34509-ec67-42e0-a1c7-4d6591ec1bf2.svg"
+ },
+ {
+  "id": "5df202d3-9fb7-4b82-8bba-8d33e8540825",
+  "title": "Chinese Banks Tighten Payment Checks After Cyberattacks",
+  "category": "consumer-alerts",
+  "story": "China's biggest banks are bringing back manual checks on company payments after hackers stole millions of yuan from some businesses, Reuters reported on December 30. The four largest state-owned lenders and several other banks have told corporate clients to look for weaknesses in payment systems and disconnect third-party links that could give attackers access. Last week's attacks hit settlement accounts connected to dozens of third-party payment firms. Sources described the attacks as assisted by artificial intelligence, although Reuters could not confirm how the technology was used. The hackers reportedly targeted company planning and office systems, not banks' core networks, then sent fake payment orders through outside providers. The case shows how automated payments can move money quickly without a person checking unusual transfers, raising pressure for stronger security. Photo: U.S. Department of Justice / Wikimedia Commons (Public domain).",
+  "name": "Jobayer",
+  "source_url": "https://www.reuters.com/legal/litigation/chinese-banks-tighten-payment-controls-after-ai-powered-cyberattacks-sources-say-2026-12-30/",
+  "created_at": "2026-12-30T09:37:00.81273+00:00",
+  "approved_at": "2026-12-30T16:01:29.69212+00:00",
+  "photo": "assets/share/5df202d3-9fb7-4b82-8bba-8d33e8540825.svg"
+ },
+ {
+  "id": "3c4d6b16-c6a5-4b54-b547-741f417ca1ed",
+  "title": "United States: Google Says Hacker Stole Code From Two Gemini AI Models",
+  "category": "top-headlines",
+  "story": "Google said on Tuesday that a hacker broke into a cloud testing environment over the Christmas holiday and stole copies of code from two of its artificial intelligence models, Reuters reported. The affected systems were Gemini 4 Hydrogen and Gemini 4 Carbon, two widely available models. The intrusion took place on 24 and 25 December after the attacker exploited a vulnerability involving an employee credential, according to the company. Google said its security teams blocked the attacker's access and found no signs that models had been tampered with or that customer data had been reached. The company is working with law enforcement to investigate. The breach is significant because advanced AI code is highly valuable, and the theft raises wider questions about how technology firms protect their most sensitive systems.\n\nFile photo of Google's headquarters in Mountain View, California, United States. Photo: Gregory Varnum, CC BY-SA 4.0, via Wikimedia Commons.",
+  "name": "Raju",
+  "source_url": "https://www.reuters.com/technology/google-says-attacker-stole-code-two-gemini-ai-models-testing-environment-breach-2026-12-29/",
+  "created_at": "2026-12-30T08:31:08.117052+00:00",
+  "approved_at": "2026-12-30T16:01:25.984067+00:00",
+  "photo": "assets/share/3c4d6b16-c6a5-4b54-b547-741f417ca1ed.svg"
+ },
+ {
+  "id": "f62d0440-8013-434e-a63c-8fb4c306c179",
+  "title": "Saudi Arabia: Houthis Claim Attacks on Energy Sites and Airport",
+  "category": "world",
+  "story": "Yemen's Houthis have claimed four attacks on energy facilities and an airport in Saudi Arabia, Al Jazeera reported on Wednesday. Houthi military spokesperson Yahya Saree said late on Tuesday that the operations targeted energy storage sites in Najran and Jazan, an Aramco pumping station east of Yanbu, and Abha International Airport. He described them as retaliation for Saudi-led coalition air attacks on Houthi-controlled oil facilities in Yemen. Saudi authorities had not immediately confirmed the claims. A Houthi-run centre also called for the evacuation of seven Saudi Red Sea ports and warned shipping companies away. Separately, a British maritime agency said a tanker was struck by an unknown projectile at the Jazan refinery, with its crew reported safe. The escalation raises fresh risks for regional energy supplies and Red Sea shipping.\n\nFile photo of Riyadh, Saudi Arabia. Photo: Axelspace Corporation, CC BY-SA 4.0, via Wikimedia Commons.",
+  "name": "Raju",
+  "source_url": "https://www.aljazeera.com/news/2026/12/30/yemens-houthis-claim-attacks-on-saudi-energy-sites-warn-red-sea-ports",
+  "created_at": "2026-12-30T08:26:33.2639+00:00",
+  "approved_at": "2026-12-30T16:01:25.101196+00:00",
+  "photo": "assets/share/f62d0440-8013-434e-a63c-8fb4c306c179.svg"
+ },
+ {
+  "id": "b116c721-4bdc-47e2-b2f2-7221f6caf5e1",
+  "title": "Saudi Arabia Lifts Danger Warning in Jazan After Houthi Threats",
+  "category": "world",
+  "story": "Saudi Arabia's civil defence said on Wednesday that a danger warning for Jazan had ended only minutes after it was issued. Jazan, in the south of the kingdom near Yemen, is home to an Aramco refinery that can process 400,000 barrels of crude oil a day. Officials did not explain the threat or say whether any place was damaged. The alert came after Yemen's Iran-aligned Houthis said late on Tuesday that they had attacked energy sites in Najran and Jazan and an Aramco pumping station east of Yanbu. Saudi Arabia had not immediately confirmed those claims. The Houthis also warned ships to leave seven Saudi Red Sea ports and told shipping companies to cancel trips there, saying vessels could be targeted. Fighting has grown stronger in recent months, raising fears for Red Sea shipping and oil exports.",
+  "name": "Md",
+  "source_url": "https://www.reuters.com/world/middle-east/saudi-civil-defence-lifts-danger-warning-jazan-after-houthi-threats-2026-12-30/",
+  "created_at": "2026-12-30T07:41:50.121536+00:00",
+  "approved_at": "2026-12-30T16:01:24.961038+00:00"
+ },
+ {
+  "id": "8d2d1819-8cf9-40a3-9f25-4eb8021a4ce8",
+  "title": "Russia and Ukraine to Exchange 1,400 Prisoners Over New Year",
+  "category": "world",
+  "story": "Russia and Ukraine will exchange 1,400 prisoners of war on December 30 and 31, Russia's chief negotiator Vladimir Medinsky said on Tuesday. The swap is the final part of a 3,400-prisoner exchange, described as the largest in nearly five years of conflict. The two sides agreed the deal after trilateral talks in Abu Dhabi in November, and about 2,000 prisoners were already swapped in mid-December. US President Donald Trump said the prisoners would again be released in Belarus and praised the prospect of families reuniting during the holiday season. Russia and Ukraine also plan a 48-hour pause in fighting over New Year and Orthodox Christmas on January 7. More than 18,000 people have returned from captivity since February 2022, according to both sides. Photo: Kharkiv Regional State Administration / Wikimedia Commons (CC BY 4.0).",
+  "name": "Md",
+  "source_url": "https://www.reuters.com/world/europe/russia-ukraine-exchange-1400-prisoners-war-december-30-31-2026-12-29/",
+  "created_at": "2026-12-30T07:23:18.662383+00:00",
+  "approved_at": "2026-12-30T16:01:24.801452+00:00",
+  "photo": "assets/share/8d2d1819-8cf9-40a3-9f25-4eb8021a4ce8.svg"
+ },
+ {
+  "id": "034aa0d4-a243-4493-bb6c-4353a59e979d",
+  "title": "Saudi Arabia Lifts Danger Warning in Jazan After Brief Alert",
+  "category": "world",
+  "story": "Saudi civil defence authorities said on Wednesday that a threat in the southern Jazan region had passed, only minutes after warning people there about possible danger. Jazan, which borders Yemen, is home to a Saudi Aramco refinery able to process 400,000 barrels of crude oil a day. Officials did not identify the threat or say whether any site was affected. The alert came after Yemen's Iran-aligned Houthis claimed late on Tuesday that they had attacked energy facilities in Najran and Jazan and an Aramco pumping station east of Yanbu. Saudi Arabia gave no immediate confirmation of those claims. The Houthis also urged evacuation of seven Red Sea ports and warned shipping companies to cancel voyages. Fighting has intensified since September, raising concern for Red Sea energy routes. Photo: Office of U.S. House Speaker / Wikimedia Commons (Public domain).",
+  "name": "Md",
+  "source_url": "https://www.reuters.com/world/middle-east/saudi-civil-defence-lifts-danger-warning-jazan-after-houthi-threats-2026-12-30/",
+  "created_at": "2026-12-30T07:21:04.646977+00:00",
+  "approved_at": "2026-12-30T16:01:22.582509+00:00",
+  "photo": "assets/share/034aa0d4-a243-4493-bb6c-4353a59e979d.svg"
+ },
+ {
+  "id": "97fa9322-cdff-418f-8313-b6d86be3a7ae",
+  "title": "Saudi Arabia Lifts Jazan Danger Warning After Houthi Threats",
+  "category": "world",
+  "story": "Saudi civil defence authorities said on Wednesday that a danger warning for Jazan, in the south of the kingdom, had been lifted only minutes after it was issued. The region, which borders Yemen, is home to a Saudi Aramco refinery that can process 400,000 barrels of crude oil a day. Officials did not say what the threat was or whether any site had been affected. The alert came after Yemen's Iran-aligned Houthis said late on Tuesday they had attacked energy facilities in Najran and Jazan and an Aramco pumping station east of Yanbu. Saudi Arabia had not immediately confirmed those claims. The Houthis also told ships to leave seven Saudi Red Sea ports, raising fears for energy exports and shipping safety. Photo: Eagleamn ( talk ) ( Uploads ) / Wikimedia Commons (Public domain).",
+  "name": "Md kader Gazi",
+  "source_url": "https://www.reuters.com/world/middle-east/saudi-civil-defence-lifts-danger-warning-jazan-after-houthi-threats-2026-12-30/",
+  "created_at": "2026-12-30T05:00:37.384823+00:00",
+  "approved_at": "2026-12-30T16:01:19.388836+00:00",
+  "photo": "assets/share/97fa9322-cdff-418f-8313-b6d86be3a7ae.svg"
+ },
+ {
+  "id": "bccc843b-363a-45fc-b9e0-63ba3dcadce6",
+  "title": "Russia and Ukraine to Exchange 1,400 Prisoners Over New Year",
+  "category": "world",
+  "story": "Russia and Ukraine are set to exchange 1,400 prisoners of war on December 30 and 31, completing the largest prisoner swap of the nearly five-year conflict, Russian negotiator Vladimir Medinsky said on Tuesday. The handover is the final stage of an agreement to return about 3,400 people, reached after trilateral talks in Abu Dhabi in November. About 2,000 prisoners were already exchanged in mid-December. US President Donald Trump said the prisoners would again be released in Belarus and called the reunions a reminder of what diplomacy can achieve. Both sides have also agreed to pause fighting for 48 hours over the New Year and Orthodox Christmas on January 7. More than 18,000 people have returned from captivity since February 2022, according to official figures from both sides.\n\nPhoto: Ukrainian soldiers returned in September 2024 (file photo), President of Ukraine, CC0 via Wikimedia Commons.",
+  "name": "সাকিব",
+  "source_url": "https://www.reuters.com/world/europe/russia-ukraine-exchange-1400-prisoners-war-december-30-31-2026-12-29/",
+  "created_at": "2026-12-30T03:04:51.93279+00:00",
+  "approved_at": "2026-12-30T16:01:16.074556+00:00",
+  "photo": "assets/share/bccc843b-363a-45fc-b9e0-63ba3dcadce6.svg"
+ },
+ {
   "id": "b5a45cd0-b17d-47d1-a963-600e83cea2d2",
   "title": "Hyundai and Kia Agree $80 Million US Settlement Over Engine Fires",
   "category": "consumer-alerts",
