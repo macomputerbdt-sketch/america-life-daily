@@ -2,6 +2,42 @@
  "count": 200,
  "posts": [
   {
+   "id": "1f7c704e-90f8-4112-a8a1-79c8f2d93fd5",
+   "title": "Canada's New Stratus Takes Majority Stakes in Two Venezuela Oil Deals",
+   "category": "world",
+   "story": "Canadian oil and gas company New Stratus Energy said on Monday it has secured majority stakes in two upstream oil contracts in Venezuela, Reuters reported. The company will run two older, already-developed fields in Vene",
+   "credit": "Photo: Rjcastillo, CC BY, via Wikimedia Commons.",
+   "name": "Js",
+   "source_url": "https://www.reuters.com/business/energy/canadas-new-stratus-energy-secures-majority-stakes-two-venezuela-oil-contracts-2026-12-29/",
+   "photo": "assets/share/1f7c704e-90f8-4112-a8a1-79c8f2d93fd5.svg",
+   "created_at": "2026-12-30T17:57:01.013602+00:00",
+   "approved_at": "2026-12-30T18:03:52.205905+00:00"
+  },
+  {
+   "id": "5df810af-c402-44f2-b0ac-dd3c06a316c7",
+   "title": "Canada's New Stratus Energy Secures Majority Stakes in Two Venezuela Oil Contracts",
+   "category": "money-benefits",
+   "story": "Canadian oil and gas producer New Stratus Energy said on Monday it has secured majority stakes in two upstream oil contracts in Venezuela, as it also works to close a delayed acquisition in Colombia. The company said it ",
+   "credit": "Photo: Oil pumpjack in Maracaibo, Venezuela (file photo, illustrative) by Rjcastillo, CC BY, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Cabezal_de",
+   "name": "Hannan",
+   "source_url": "https://www.reuters.com/business/energy/canadas-new-stratus-energy-secures-majority-stakes-two-venezuela-oil-contracts-2026-12-29/",
+   "photo": "assets/share/5df810af-c402-44f2-b0ac-dd3c06a316c7.svg",
+   "created_at": "2026-12-30T16:31:43.842765+00:00",
+   "approved_at": "2026-12-30T18:03:51.206848+00:00"
+  },
+  {
+   "id": "41db360d-6a0c-4601-939d-6e0b078dd75f",
+   "title": "South Korea Set to End 2026 With No Foreign Adoptions by Non-Relatives",
+   "category": "world",
+   "story": "South Korea is set to finish 2026 without approving a foreign adoption by non-relatives, something officials say has not happened in seven decades. The Health and Welfare Ministry said no such adoption has been approved ",
+   "credit": "Photo: Seoul Skies by James Doyle, CC BY 3.0, via Wikimedia Commons.",
+   "name": "md",
+   "source_url": "https://www.channelnewsasia.com/east-asia/south-korea-foreign-adoptions-zero-first-time-decades-6740776",
+   "photo": "assets/share/41db360d-6a0c-4601-939d-6e0b078dd75f.svg",
+   "created_at": "2026-12-30T13:12:47.736607+00:00",
+   "approved_at": "2026-12-30T18:03:45.055904+00:00"
+  },
+  {
    "id": "86bd5a1d-6e7a-4a92-ba58-e2c6862455b1",
    "title": "India Orders Banks to Test Defences Against AI Cyberattacks",
    "category": "consumer-alerts",
@@ -2364,42 +2400,6 @@
    "photo": "assets/share/73eb8cef-9140-4312-b9af-33f9c4385332.svg",
    "created_at": "2026-12-24T04:17:38.883039+00:00",
    "approved_at": "2026-12-24T20:10:15.749203+00:00"
-  },
-  {
-   "id": "0d0046d0-bb63-4686-8083-583370a39a5a",
-   "title": "Saudi Arabia Intercepts Houthi Missile Aimed at Oil-Rich East",
-   "category": "world",
-   "story": "Saudi Arabia's air defences shot down a ballistic missile fired by Yemen's Houthi group toward the kingdom's oil-rich eastern region on Thursday, December 24, the Saudi-led coalition said. Falling pieces from the interce",
-   "credit": "Photo: B.alotaby / Wikimedia Commons, CC BY-SA 4.0.",
-   "name": "Md kader Gazi",
-   "source_url": "https://www.reuters.com/world/middle-east/saudi-led-coalition-intercepts-houthi-missile-group-claims-attacks-kingdom-2026-12-24/",
-   "photo": "assets/share/0d0046d0-bb63-4686-8083-583370a39a5a.svg",
-   "created_at": "2026-12-24T05:00:47.62044+00:00",
-   "approved_at": "2026-12-24T20:10:15.491171+00:00"
-  },
-  {
-   "id": "a715d05d-a762-4dd0-b8f0-0a55aab2ee5a",
-   "title": "UK Expands Drone Ban to More Than 150 Defence Sites",
-   "category": "world",
-   "story": "New drone restrictions took effect on Thursday, December 24, at more than 150 defence sites across the United Kingdom. The protected places now have restricted airspace, and staff guarding them can act against an unautho",
-   "credit": "",
-   "name": "Jobayer",
-   "source_url": "https://www.legislation.gov.uk/uksi/2026/1362/made/data.htm",
-   "photo": "assets/share/a715d05d-a762-4dd0-b8f0-0a55aab2ee5a.svg",
-   "created_at": "2026-12-24T05:39:37.962315+00:00",
-   "approved_at": "2026-12-24T20:10:15.264328+00:00"
-  },
-  {
-   "id": "c8986bac-94dc-44b2-ac5c-2f794622cdb9",
-   "title": "Saudi-Led Coalition Intercepts Missile Fired Toward Eastern Saudi Arabia",
-   "category": "world",
-   "story": "The Saudi-led coalition said on Thursday it intercepted and destroyed a ballistic missile fired toward oil-rich eastern Saudi Arabia. Falling pieces from the interception caused no injuries, the coalition said. Yemen's H",
-   "credit": "Photo: Riyadh skyline by B.alotaby, CC BY-SA 4.0, via Wikimedia Commons.",
-   "name": "Js",
-   "source_url": "https://www.reuters.com/world/middle-east/saudi-led-coalition-intercepts-houthi-missile-group-claims-attacks-kingdom-2026-12-24/",
-   "photo": "assets/share/c8986bac-94dc-44b2-ac5c-2f794622cdb9.svg",
-   "created_at": "2026-12-24T05:45:24.479853+00:00",
-   "approved_at": "2026-12-24T20:10:15.019171+00:00"
   }
  ]
 }
