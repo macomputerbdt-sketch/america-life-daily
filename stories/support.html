@@ -8,18 +8,33 @@
 <link rel="manifest" href="/stories/manifest.webmanifest">
 <meta name="description" content="Enjoyed our stories? Support America Life Daily — Stories with a voluntary donation via Bitcoin, USDT (BSC) or Binance Pay. Free to read, no paywall.">
 <link rel="canonical" href="https://americalifedaily.online/stories/support.html">
-<style>.page{max-width:760px;margin:0 auto;padding:24px 16px 60px;line-height:1.7}.donate-box{border:1.5px solid rgba(127,127,127,.35);border-radius:16px;padding:18px;margin:18px 0;text-align:center}.donate-box img.qr{max-width:min(280px,80vw);height:auto;background:#fff;border-radius:12px;padding:8px}.addr{word-break:break-all;font-family:monospace;background:rgba(127,127,127,.12);padding:10px;border-radius:10px;margin:10px 0}.copy-btn{padding:10px 18px;border-radius:999px;border:0;background:#b3001b;color:#fff;font-weight:700;cursor:pointer}.amounts span{display:inline-block;border:1.5px solid rgba(127,127,127,.4);border-radius:999px;padding:4px 14px;margin:2px;font-weight:700}.warn{border:1.5px solid rgba(179,0,27,.5);border-radius:14px;padding:14px 18px}</style>
+<style>/* 9.91.101 DONATE BEAUTIFY LOCK (Tanvir: Donate page choto sundor sajano): compact centered cards, amount chips, QR/address/copy unchanged verbatim. Only support page unlock relocked. */
+.page{max-width:640px;margin:0 auto;padding:18px 14px 48px;line-height:1.65;font-size:15.5px}
+.page h1{text-align:center;font-size:26px;margin:8px 0 10px}
+.page>p{margin:10px 0}
+.amounts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.amounts span{display:inline-block;border:1.5px solid rgba(179,0,27,.45);color:#b3001b;border-radius:999px;padding:6px 18px;font-weight:800;background:rgba(179,0,27,.06)}
+.donate-box{border:1px solid rgba(127,127,127,.3);border-radius:18px;padding:16px 14px;margin:14px 0;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.06)}
+.donate-box h2{font-size:17px;margin:2px 0 10px}
+.donate-box img.qr{width:min(210px,72vw);height:auto;background:#fff;border-radius:14px;padding:8px;box-sizing:border-box}
+.addr{word-break:break-all;font-family:monospace;font-size:13.5px;background:rgba(127,127,127,.12);padding:9px 10px;border-radius:10px;margin:10px auto;max-width:520px}
+.copy-btn{padding:9px 20px;border-radius:999px;border:0;background:#b3001b;color:#fff;font-weight:700;cursor:pointer}
+.copy-status{min-height:1.2em;font-size:13.5px;margin:8px 0 0}
+.warn{border:1.5px solid rgba(179,0,27,.45);border-radius:16px;padding:12px 16px;margin:16px 0;font-size:14.5px}
+.warn ul{margin:8px 0 4px;padding-left:20px;text-align:left}
+@media(max-width:480px){.page{padding:14px 10px 40px}.page h1{font-size:23px}.amounts span{padding:6px 14px}.donate-box{padding:14px 10px}}
+</style>
 <script>(function(){try{var pref=localStorage.getItem('ald-theme-pref-v2');if(pref!=='dark'&&pref!=='light')pref='system';var mq=window.matchMedia('(prefers-color-scheme: dark)');function apply(){var dark=pref==='dark'||(pref==='system'&&mq.matches);var el=document.documentElement;el.setAttribute('data-theme',dark?'dark':'light');el.setAttribute('data-theme-pref',pref);el.style.colorScheme=dark?'dark':'light';}apply();if(mq.addEventListener)mq.addEventListener('change',apply);window.__aldSetTheme=function(p){pref=(p==='dark'||p==='light')?p:'system';try{if(pref==='system')localStorage.removeItem('ald-theme-pref-v2');else localStorage.setItem('ald-theme-pref-v2',pref);}catch(e){}apply();};}catch(e){}})();</script>
 <script>(function(){try{if(localStorage.getItem('ald-stories-notif-on')==='1'||(window.Notification&&Notification.permission==='granted'))document.documentElement.classList.add('ald-notif-on');}catch(e){}})();</script>
-<link rel="stylesheet" href="/stories/stories.css?v=9.91.100">
-<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.91.100">
-<script src="/stories/data.js?v=9.91.100" defer></script>
-<script src="/stories/ald-stories-bell-autohide.js?v=9.91.100" defer></script>
-<script src="/stories/ald-stories-topbar.js?v=9.91.100" defer></script>
-<script src="/stories/ald-stories-lang-sync.js?v=9.91.100" defer></script>
-<script src="/stories/ald-stories-translate.js?v=9.91.100" defer></script>
-<script src="/stories/ald-stories-ads.js?v=9.91.100" defer></script>
-<script src="/stories/ald-stories-maintenance.js?v=9.91.100" defer></script>
+<link rel="stylesheet" href="/stories/stories.css?v=9.91.101">
+<link rel="stylesheet" href="/stories/ald-stories-translate.css?v=9.91.101">
+<script src="/stories/data.js?v=9.91.101" defer></script>
+<script src="/stories/ald-stories-bell-autohide.js?v=9.91.101" defer></script>
+<script src="/stories/ald-stories-topbar.js?v=9.91.101" defer></script>
+<script src="/stories/ald-stories-lang-sync.js?v=9.91.101" defer></script>
+<script src="/stories/ald-stories-translate.js?v=9.91.101" defer></script>
+<script src="/stories/ald-stories-ads.js?v=9.91.101" defer></script>
+<script src="/stories/ald-stories-maintenance.js?v=9.91.101" defer></script>
 </head><body>
 <header class="top">
   <button type="button" class="ald-theme-btn notranslate" translate="no" id="ald-theme-btn" aria-label="Theme: system. Tap to change"></button>
@@ -73,7 +88,7 @@
 <li>Donations are voluntary gifts, <strong>not tax-deductible</strong>, and do not buy influence over our stories.</li></ul></div>
 <p>From the bottom of our hearts: <strong>thank you</strong> — for reading, for sharing, and, if you choose to give, for helping keep these stories free for everyone. 🤲</p>
 <p><a href="/stories/">← Back to Stories</a> · <a href="/stories/privacy.html">Privacy</a> · <a href="/stories/contact.html">Contact</a> · <a href="/stories/support.html">Support</a></p>
-<p>America Life Daily — Stories · Version 9.91.100</p>
+<p>America Life Daily — Stories · Version 9.91.101</p>
 <script>
 document.querySelectorAll('[data-copy-target]').forEach(function(btn){
  var addr=document.getElementById(btn.getAttribute('data-copy-target')).textContent.trim();
