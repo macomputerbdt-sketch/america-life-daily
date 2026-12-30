@@ -4,7 +4,7 @@
 (function(){
 "use strict";
 /* 9.91.110 VERSION SYNC LOCK: footer version = actual loaded version, stamped by generator VERSION (single source); fixes stale language/story pages */
-var ALD_STORIES_VERSION='9.91.111';
+var ALD_STORIES_VERSION='9.91.112';
 try{document.querySelectorAll('footer p,footer small,.foot-version').forEach(function(el){if(/Version [\d.]+/.test(el.textContent))el.textContent=el.textContent.replace(/Version [\d.]+/,'Version '+ALD_STORIES_VERSION);});}catch(e){}
 /* 9.91.104 ALD LOGO NOTRANSLATE LOCK (Tanvir: ALD ek jaygay Bangla hoy,
    onno jaygay hoy na): ALD logo always stays "ALD" in every language,
@@ -964,11 +964,18 @@ if(rPrint)rPrint.addEventListener('click',function(){window.print();});
 dlg.addEventListener('cancel',function(){stopSpeech();currentSlug=null;try{history.pushState({},'','/stories/');}catch(e){}});
 /* 9.91.4 full-page reader: no backdrop-click close; X/Escape only */
 /* 9.91.103 READER END HOME LOCK (Tanvir: golpo sheshe serial next + home/menu button): Home/All Stories between Previous/Next, injected so every language page gets it; click closes reader back to story list/home in reader language. Only this unlock relocked. */
-(function(){var nav=document.querySelector('#reader .r-nav');if(!nav||$('r-home'))return;
-  var hb=document.createElement('button');hb.type='button';hb.id='r-home';hb.textContent='🏠 Home';
-  hb.setAttribute('aria-label','Home — all stories');
-  var nx=$('r-next');if(nx)nav.insertBefore(hb,nx);else nav.appendChild(hb);
-  hb.addEventListener('click',function(){var home=location.pathname;closeReader();try{history.pushState({},'',home);}catch(e){}window.scrollTo(0,0);});})();
+/* 9.91.112 READER HOME ANCHOR LOCK: real anchor (href works even if JS fails / Translate wraps text); handler ALWAYS attached — old code returned early when markup button existed, leaving it dead. */
+(function(){var nav=document.querySelector('#reader .r-nav');if(!nav)return;
+  var m=location.pathname.match(/^\/stories\/([a-z]{2,3}(?:-[a-z]{2,4})?)\/?$/i);
+  var home=m?('/stories/'+m[1].toLowerCase()+'/'):'/stories/';
+  var hb=$('r-home');
+  if(!hb||hb.tagName!=='A'){var a=document.createElement('a');a.id='r-home';
+    a.textContent=(hb&&hb.textContent.trim())||'🏠 Home';
+    if(hb)hb.replaceWith(a);else{var nx=$('r-next');if(nx)nav.insertBefore(a,nx);else nav.appendChild(a);}
+    hb=a;}
+  hb.href=home;hb.setAttribute('aria-label','Home — all stories');
+  hb.addEventListener('click',function(e){e.preventDefault();closeReader();
+    try{history.pushState({},'',home);}catch(x){}window.scrollTo(0,0);});})();
 $('r-prev').addEventListener('click',function(){if(currentIdx>0)openStory(currentList[currentIdx-1].slug);});
 $('r-next').addEventListener('click',function(){if(currentIdx<currentList.length-1)openStory(currentList[currentIdx+1].slug);});
 $('r-save').addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(currentSlug)toggleSave(currentSlug);});
