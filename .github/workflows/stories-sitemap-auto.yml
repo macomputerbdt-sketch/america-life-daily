@@ -1,0 +1,56 @@
+name: Stories sitemap auto-update
+
+# Tanvir 2026-12-30: Stories sitemap must update automatically with
+# no push / no Allow, like the newspaper robot. Runs on GitHub's
+# servers every 4 hours; public RPC only, no secrets; appends only
+# missing approved Stories URLs to stories/sitemap.xml (186 language
+# links + hreflang preserved). Never touches newspaper files.
+
+on:
+  schedule:
+    - cron: "23 */4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stories-sitemap-auto
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Append missing approved Stories to stories sitemap
+        run: python3 .github/scripts/update_stories_sitemap.py
+      - name: Commit only stories sitemap if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            if [ -z "$(git status --porcelain -- stories/sitemap.xml)" ]; then
+              echo "No changes; nothing to commit."
+              exit 0
+            fi
+            git add stories/sitemap.xml
+            if git diff --cached --quiet; then
+              echo "No staged changes; nothing to commit."
+              exit 0
+            fi
+            git commit -m "Auto-update Stories sitemap"
+            if git push; then
+              echo "Pushed on attempt $attempt."
+              exit 0
+            fi
+            echo "Push rejected (main moved); regenerating on latest main."
+            git fetch origin main
+            git reset --hard origin/main
+            python3 .github/scripts/update_stories_sitemap.py
+          done
+          echo "Push still failing after 3 attempts."
+          exit 1
