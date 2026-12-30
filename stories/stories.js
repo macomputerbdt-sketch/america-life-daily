@@ -1246,3 +1246,9 @@ document.querySelectorAll('.copyright').forEach(function(e){e.textContent='© '+
 (function(){function watch(img){if(!img||img.dataset.aldSpin)return;img.dataset.aldSpin='1';if(img.complete&&img.naturalWidth)return;var box=img.closest('.ph,.phbox,figure')||img.parentElement;if(!box)return;box.classList.add('ald-spin');function done(){box.classList.remove('ald-spin');}img.addEventListener('load',done,{once:true});img.addEventListener('error',done,{once:true});setTimeout(done,15000);}
 function scan(r){(r.querySelectorAll?r.querySelectorAll('img'):[]).forEach(watch);}
 scan(document);new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.tagName==='IMG')watch(n);scan(n);}});});}).observe(document.documentElement,{childList:true,subtree:true});})();
+
+/* 9.91.99 WAKE LOCK LOCK: load the separate wake-lock module on every
+   home/language page (they all load stories.js) without regenerating
+   186 language pages in one push. Module holds screen ONLY while
+   read-aloud voice plays; visual reading never holds it. */
+(function(){if(window.__aldStoriesWakeLock||document.querySelector('script[src*="ald-stories-wakelock.js"]'))return;var s=document.createElement('script');s.src='/stories/ald-stories-wakelock.js?v=9.91.99';s.defer=true;document.head.appendChild(s);})();
