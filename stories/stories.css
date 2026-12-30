@@ -1364,3 +1364,10 @@ footer .footlinks button{flex:1 1 calc(33.333% - 8px);max-width:calc(33.333% - 6
 .ald-spin::after{content:"";position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:4px solid rgba(128,128,128,.35);border-top-color:#e8112d;animation:aldspin .8s linear infinite;z-index:3;pointer-events:none}
 @keyframes aldspin{to{transform:rotate(360deg)}}
 }
+
+/* 9.91.100 SIDEBAR LIST VISIBLE LOCK (Tanvir screenshot 2026-12-30: dan pasher Islamic Corner/Categories/sob list show hoy na, click dile show hoy): root cause sidebar flex-column max-height + 9.91.91 .side-box overflow:hidden made flex items shrink (automatic minimum size 0) clipping every list inside tall empty-looking boxes. Side boxes never shrink, content visible by default without click, sidebar internal scroll reaches all. Only sidebar unlock; locked neighbours untouched. Relocked. */
+@media(min-width:1024px){
+  .sidebar .side-box{flex:0 0 auto!important;overflow:visible!important}
+  .sidebar .side-box button,.sidebar .side-box p{display:block!important}
+  .sidebar .side-row{display:flex!important}
+}
