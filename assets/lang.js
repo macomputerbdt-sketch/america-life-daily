@@ -868,3 +868,23 @@ if(window.MutationObserver)new MutationObserver(function(){place();})
 window.addEventListener('storage',place);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)place();});
 }catch(e){}})();
+
+
+/* 9.9.80 LOCKED dark scroll paint (Tanvir): once a photo has loaded,
+   stop its animated spinner background so scrolling does not repaint
+   dozens of infinite animations and show black blank in dark mode.
+   Spinner still shows while the photo is actually loading. */
+(function(){try{if(window.__aldImgDone80)return;window.__aldImgDone80=1;
+function done(im){if(im&&im.classList)im.classList.add('ald-img-done');}
+function scan(root){try{(root.querySelectorAll?root.querySelectorAll('img'):[]).forEach(function(im){
+  if(im.complete&&im.naturalWidth>0)done(im);});}catch(e){}}
+document.addEventListener('load',function(e){if(e.target&&e.target.tagName==='IMG')done(e.target);},true);
+document.addEventListener('error',function(e){if(e.target&&e.target.tagName==='IMG')done(e.target);},true);
+scan(document);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){scan(document);});
+if(window.MutationObserver&&document.body)new MutationObserver(function(ms){
+  ms.forEach(function(m){m.addedNodes.forEach(function(n){
+    if(n.nodeType!==1)return;
+    if(n.tagName==='IMG'&&n.complete&&n.naturalWidth>0)done(n);else scan(n);});});
+}).observe(document.body,{childList:true,subtree:true});
+}catch(e){}})();

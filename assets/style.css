@@ -442,7 +442,7 @@ nav.cats a.support-link{background:linear-gradient(90deg,#e8112d,#b30d22)}
 .feed-badges{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:6px}
 .feed-newest{display:none}
 .community-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-/* 9.9.79 LOCKED loading spinner (Tanvir: slow net navy shadow): no navy
+/* 9.9.80 LOCKED loading spinner (Tanvir: slow net navy shadow): no navy
    skeleton blocks; a small spinning loader + light photo placeholder. */
 .feed-skeleton{background:transparent;border:0;border-radius:12px;padding:26px 14px;box-shadow:none;text-align:center}
 .feed-skeleton .sk{display:none}
@@ -455,6 +455,17 @@ nav.cats a.support-link{background:linear-gradient(90deg,#e8112d,#b30d22)}
 .unified-feed>.card img,.community-card img,.ald-result img,.ald-sidefill img,img.community-photo,article.body img{background-color:#eef2f8;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cg fill='none' stroke='%230066ff' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M22 5a17 17 0 1 1-12 5'/%3E%3CanimateTransform attributeName='transform' type='rotate' from='0 22 22' to='360 22 22' dur='0.9s' repeatCount='indefinite'/%3E%3C/g%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center;background-size:40px 40px}
 html[data-theme="dark"] .unified-feed>.card img,html[data-theme="dark"] .community-card img,html[data-theme="dark"] .ald-result img,html[data-theme="dark"] img.community-photo,html[data-theme="dark"] article.body img{background-color:#1a2438}
 @media(prefers-color-scheme:dark){html:not([data-theme="light"]) .unified-feed>.card img,html:not([data-theme="light"]) .community-card img,html:not([data-theme="light"]) .ald-result img,html:not([data-theme="light"]) img.community-photo,html:not([data-theme="light"]) article.body img{background-color:#1a2438}}
+/* 9.9.80 LOCKED dark scroll paint (Tanvir: dark mode scroll black blank,
+   loaded news comes late): dark-only per-image filter + sticky backdrop
+   blur made scroll repaint lag behind, showing black/navy until text
+   painted. Dark: no img filter, no backdrop blur (solid bar already),
+   loaded photo spinner background off (lang.js ald-img-done), feed cards
+   never content-visibility skipped. Light mode untouched. */
+html[data-theme="dark"] img{filter:none!important}
+html[data-theme="dark"] nav.cats{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media(prefers-color-scheme:dark){html:not([data-theme="light"]) img{filter:none!important}html:not([data-theme="light"]) nav.cats{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+img.ald-img-done{background-image:none!important}
+.unified-feed>.card,.unified-feed>.community-card{content-visibility:visible!important}
 .unified-feed>.feed-top .feed-newest{display:inline-flex}
 @media(max-width:900px){.footer-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}}
 .ald-listen-reading{background:#fff3cd!important;border-radius:6px;box-shadow:0 0 0 4px #fff3cd}
