@@ -118,6 +118,32 @@ figcaption{font-family:Arial,sans-serif;font-size:13px;color:#555;padding-top:6p
 .support-slot a.btn{display:inline-block;background:#8b1a1a;color:#fff;font-weight:bold;padding:12px 20px;margin-top:10px;border-radius:3px;min-height:44px}
 .amounts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-family:Arial,sans-serif;margin:14px 0}
 .amounts span{border:1px solid #d8c98a;background:#fff;padding:10px 16px;font-weight:bold;color:#14213d}
+/* 9.9.81 LOCKED Donate cards (Tanvir: Donate page beautiful, only donate
+   card $3/$5/$10, QR/address unchanged): amount cards + payment cards,
+   QR/address/copy unchanged, dark+light, mobile one column. */
+.body .donate-hero{margin:18px 0 6px;padding:22px 18px;border-radius:20px;text-align:center;color:#fff;background:linear-gradient(135deg,#071633,#0066ff 55%,#e8112d 135%);box-shadow:0 12px 30px rgba(0,61,153,.28)}
+.body .donate-hero .donate-heart{font-size:34px;line-height:1}
+.body .donate-hero h2{margin:6px 0 4px;color:#fff;font-size:24px}
+.body .donate-hero p{margin:0;color:#dbeafe;font-size:15px}
+.body .amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 6px}
+.body .amounts .amount-card{border:2px solid #d8c98a;background:linear-gradient(180deg,#fff,#fffaf0);border-radius:18px;padding:16px 8px;text-align:center;box-shadow:0 6px 18px rgba(20,33,61,.10)}
+.body .amounts .amount-card b{display:block;font-size:30px;color:#b30d22;line-height:1.1}
+.body .amounts .amount-card small{display:block;margin-top:4px;color:#5b6472;font-size:13px;font-weight:bold}
+.body .amounts .amount-card.pop{border-color:#e8112d;transform:translateY(-3px)}
+.body .amount-any{text-align:center;font-family:Arial,sans-serif;font-weight:bold;color:#5b6472;margin:4px 0 14px}
+.body .donate-box{border:1px solid #e3dcc4;border-top:6px solid #0066ff;background:#fff;border-radius:20px;padding:24px 20px;margin:20px 0;text-align:center;box-shadow:0 10px 28px rgba(20,33,61,.12)}
+.body .donate-box:nth-of-type(odd){border-top-color:#e8112d}
+.body .donate-box h2{font-size:22px;margin:2px 0 8px}
+.body .donate-badge{display:inline-block;padding:5px 14px;border-radius:999px;background:#eaf2ff;color:#003d99;font-family:Arial,sans-serif;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+.body .donate-box img.qr{width:min(260px,78vw);border-radius:16px;padding:10px;border:1px solid #e3dcc4;box-shadow:0 6px 18px rgba(20,33,61,.12)}
+.body .btc-address{border-radius:12px;background:#fffaf0;border:1px dashed #d8c98a;font-size:14px;overflow-wrap:anywhere}
+.body .donate-box .copy-btn{border:0;border-radius:999px;background:linear-gradient(90deg,#e8112d,#b30d22);color:#fff;font-weight:900;cursor:pointer;box-shadow:0 8px 20px rgba(232,17,45,.30);min-height:48px}
+.body .warn{border-radius:16px}
+html[data-theme="dark"] .body .donate-box,html:not([data-theme="light"]) .body .donate-box{background:#1a2338;border-color:#2a3a57;color:#e8edf7}
+html[data-theme="dark"] .body .amounts .amount-card,html:not([data-theme="light"]) .body .amounts .amount-card{background:#131c2e;border-color:#4a3f22}
+html[data-theme="dark"] .body .amounts .amount-card small,html:not([data-theme="light"]) .body .amounts .amount-card small{color:#aeb9cc}
+html[data-theme="dark"] .body .btc-address,html:not([data-theme="light"]) .body .btc-address{background:#0f1729;color:#f2f6ff}
+@media(max-width:480px){.body .amounts{gap:8px}.body .amounts .amount-card{padding:13px 4px}.body .amounts .amount-card b{font-size:25px}.body .donate-box{padding:20px 14px}}
 .pay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:18px 0;font-family:Arial,sans-serif}
 .pay-card{border:1px solid #e3dcc4;border-top:4px solid #14213d;background:#fff;padding:16px;border-radius:6px;box-shadow:0 2px 8px rgba(20,33,61,.06)}
 .pay-card h3{margin:0 0 4px;font-size:19px;color:#14213d}
@@ -442,7 +468,7 @@ nav.cats a.support-link{background:linear-gradient(90deg,#e8112d,#b30d22)}
 .feed-badges{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:6px}
 .feed-newest{display:none}
 .community-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-/* 9.9.80 LOCKED loading spinner (Tanvir: slow net navy shadow): no navy
+/* 9.9.81 LOCKED loading spinner (Tanvir: slow net navy shadow): no navy
    skeleton blocks; a small spinning loader + light photo placeholder. */
 .feed-skeleton{background:transparent;border:0;border-radius:12px;padding:26px 14px;box-shadow:none;text-align:center}
 .feed-skeleton .sk{display:none}
@@ -455,7 +481,7 @@ nav.cats a.support-link{background:linear-gradient(90deg,#e8112d,#b30d22)}
 .unified-feed>.card img,.community-card img,.ald-result img,.ald-sidefill img,img.community-photo,article.body img{background-color:#eef2f8;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cg fill='none' stroke='%230066ff' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M22 5a17 17 0 1 1-12 5'/%3E%3CanimateTransform attributeName='transform' type='rotate' from='0 22 22' to='360 22 22' dur='0.9s' repeatCount='indefinite'/%3E%3C/g%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center;background-size:40px 40px}
 html[data-theme="dark"] .unified-feed>.card img,html[data-theme="dark"] .community-card img,html[data-theme="dark"] .ald-result img,html[data-theme="dark"] img.community-photo,html[data-theme="dark"] article.body img{background-color:#1a2438}
 @media(prefers-color-scheme:dark){html:not([data-theme="light"]) .unified-feed>.card img,html:not([data-theme="light"]) .community-card img,html:not([data-theme="light"]) .ald-result img,html:not([data-theme="light"]) img.community-photo,html:not([data-theme="light"]) article.body img{background-color:#1a2438}}
-/* 9.9.80 LOCKED dark scroll paint (Tanvir: dark mode scroll black blank,
+/* 9.9.81 LOCKED dark scroll paint (Tanvir: dark mode scroll black blank,
    loaded news comes late): dark-only per-image filter + sticky backdrop
    blur made scroll repaint lag behind, showing black/navy until text
    painted. Dark: no img filter, no backdrop blur (solid bar already),
