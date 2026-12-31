@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://americalifedaily.online/share/072a6792-681a-4879-b755-d5c1f3683ff1.html</loc>
+    <news:news>
+    <news:publication>
+    <news:name>America Life Daily</news:name>
+    <news:language>en</news:language>
+    </news:publication>
+    <news:publication_date>2026-12-31T00:49:40.075988+00:00</news:publication_date>
+    <news:title>Japan Steps Up Plans for a Future Mount Fuji Eruption</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://americalifedaily.online/share/7643ff25-91cf-44c2-ab37-575b3d78b76f.html</loc>
     <news:news>
     <news:publication>
@@ -163,28 +174,6 @@
     </news:publication>
     <news:publication_date>2026-12-30T16:01:25.984067+00:00</news:publication_date>
     <news:title>United States: Google Says Hacker Stole Code From Two Gemini AI Models</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://americalifedaily.online/share/f62d0440-8013-434e-a63c-8fb4c306c179.html</loc>
-    <news:news>
-    <news:publication>
-    <news:name>America Life Daily</news:name>
-    <news:language>en</news:language>
-    </news:publication>
-    <news:publication_date>2026-12-30T16:01:25.101196+00:00</news:publication_date>
-    <news:title>Saudi Arabia: Houthis Claim Attacks on Energy Sites and Airport</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://americalifedaily.online/share/b116c721-4bdc-47e2-b2f2-7221f6caf5e1.html</loc>
-    <news:news>
-    <news:publication>
-    <news:name>America Life Daily</news:name>
-    <news:language>en</news:language>
-    </news:publication>
-    <news:publication_date>2026-12-30T16:01:24.961038+00:00</news:publication_date>
-    <news:title>Saudi Arabia Lifts Danger Warning in Jazan After Houthi Threats</news:title>
     </news:news>
   </url>
   <url>
@@ -405,17 +394,6 @@
     </news:publication>
     <news:publication_date>2026-12-29T18:04:05.158162+00:00</news:publication_date>
     <news:title>Thailand Gives Myanmar Report on 33 Mines Linked to River Pollution</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://americalifedaily.online/share/7673494e-ab51-466e-bdf1-5a6fda7488e3.html</loc>
-    <news:news>
-    <news:publication>
-    <news:name>America Life Daily</news:name>
-    <news:language>en</news:language>
-    </news:publication>
-    <news:publication_date>2026-12-29T18:04:04.936464+00:00</news:publication_date>
-    <news:title>Saudi Arabia Cabinet Vows to Defend People Against Missile and Drone Attacks</news:title>
     </news:news>
   </url>
   <url>
