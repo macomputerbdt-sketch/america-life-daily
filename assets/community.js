@@ -20,7 +20,17 @@ function rpc(name,body,timeoutMs){
  var opts={method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body||{})};
  if(ctl)opts.signal=ctl.signal;
  return fetch(SB_URL+"/rest/v1/rpc/"+name,opts).then(function(r){if(timer)clearTimeout(timer);return r.text().then(function(t){var d=null;try{d=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((d&&(d.message||d.hint))||("HTTP "+r.status));return d;});})
- .catch(function(e){if(timer)clearTimeout(timer);throw e;});
+ .catch(function(e){if(timer)clearTimeout(timer);
+  /* 9.9.83 LOCKED GitHub fallback (newspaper only): if Supabase is
+     restricted/down, PUBLIC approved-news reads answer from the
+     GitHub archive (share/latest.json + share/archive-YYYY-MM.json).
+     Admin/pending/rejected/contacts/submit NEVER fall back, and
+     private data is never read from or written to GitHub. */
+  if(name==="ald_approved_light"||name==="ald_approved_news"||name==="ald_approved_light_page"||name==="ald_community_article"){
+   return aldGhFallback(name,body||{}).then(function(rows){
+    if(rows&&rows.length)return rows;throw e;});
+  }
+  throw e;});
 }
 function cacheStory(r){
  if(!r||!r.id||!r.title)return;
@@ -39,8 +49,44 @@ function photoImg(r,cls){var src=null;if(r.photo_data&&/^data:image\/(jpeg|png|w
 /* GitHub primary store (Tanvir 2026-12-23): approved story+photo live
    on GitHub (news/latest.json + archive/YYYY-MM.json + assets/share);
    Supabase keeps a light stub. Fill missing story/photo from GitHub. */
-window.__aldGhLatest=null;
-function aldGhLatest(){if(!window.__aldGhLatest)window.__aldGhLatest=fetch((typeof PREFIX!=="undefined"?PREFIX:"")+"share/latest.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(d){var m={};((d&&d.posts)||[]).forEach(function(p){m[p.id]=p;});return m;}).catch(function(){return {};});return window.__aldGhLatest;}
+window.__aldGhLatest=null;window.__aldGhPosts=null;window.__aldGhArchive={};
+/* Whitelist: ONLY public approved fields may come from GitHub.
+   Private fields are dropped here even if a file ever contained them. */
+function aldGhPublicRow(p){if(!p||!p.id||!p.title)return null;
+ return {id:String(p.id),title:p.title,category:p.category||"others",
+  story:p.story||"",name:p.name||"Reader",
+  source_url:(/^https:\/\//i.test(p.source_url||"")?p.source_url:""),
+  photo:(/^assets\/share\/[A-Za-z0-9-]+\.svg$/.test(p.photo||"")?p.photo:""),
+  credit:p.credit||"",created_at:p.created_at||"",approved_at:p.approved_at||"",_gh:1};}
+function aldGhPosts(){if(!window.__aldGhPosts)window.__aldGhPosts=fetch((typeof PREFIX!=="undefined"?PREFIX:"")+"share/latest.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(d){return ((d&&d.posts)||[]).map(aldGhPublicRow).filter(Boolean);}).catch(function(){return [];});return window.__aldGhPosts;}
+function aldGhLatest(){if(!window.__aldGhLatest)window.__aldGhLatest=aldGhPosts().then(function(posts){var m={};posts.forEach(function(p){m[p.id]=p;});return m;});return window.__aldGhLatest;}
+function aldGhArchive(month){if(!/^\d{4}-\d{2}$/.test(month||""))return Promise.resolve([]);
+ if(!window.__aldGhArchive[month])window.__aldGhArchive[month]=fetch((typeof PREFIX!=="undefined"?PREFIX:"")+"share/archive-"+month+".json",{cache:"no-store"}).then(function(r){return r.ok?r.json():[];}).then(function(d){return (Array.isArray(d)?d:[]).map(aldGhPublicRow).filter(Boolean);}).catch(function(){return [];});
+ return window.__aldGhArchive[month];}
+function aldGhFallback(name,body){
+ return aldGhPosts().then(function(posts){
+  if(name==="ald_community_article"){
+   var id=String((body&&body.p_id)||"");if(!id)return [];
+   var hit=posts.filter(function(p){return p.id===id;})[0];
+   var months=[];
+   if(hit)months.push(String(hit.approved_at||hit.created_at||"").slice(0,7));
+   var now=new Date();
+   for(var i=0;i<3;i++){var d=new Date(now.getFullYear(),now.getMonth()-i,1);
+    months.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"));}
+   months=months.filter(function(m,ix){return m&&months.indexOf(m)===ix;});
+   var chain=Promise.resolve(hit?[hit]:[]);
+   months.forEach(function(m){chain=chain.then(function(found){
+    if(found.length&&(found[0].story||"").length>230)return found;
+    return aldGhArchive(m).then(function(list){
+     var full=list.filter(function(p){return p.id===id;})[0];
+     return full?[full]:found;});});});
+   return chain;
+  }
+  var limit=Math.max(1,Math.min(200,parseInt((body&&body.p_limit)||50,10)||50));
+  var offset=Math.max(0,parseInt((body&&body.p_offset)||0,10)||0);
+  return posts.slice(offset,offset+limit);
+ }).catch(function(){return [];});
+}
 function aldGhFill(rows,map){(rows||[]).forEach(function(r){var g=r&&map[r.id];if(!g)return;if(!r.photo_data&&g.photo)r.photo=g.photo;if((r.story||"").length<(g.story||"").length)r.story=g.story;if(!r.source_url&&g.source_url)r.source_url=g.source_url;});return rows;}
 /* Contributor Contacts: small story photo above its Delete button.
    Photo comes from admin Approved/Pending rows already loaded (or cache),
@@ -189,7 +235,7 @@ if(feed){
   try{var _cp={};JSON.parse(localStorage.getItem(FEED_CACHE_KEY)||"[]").forEach(function(r){if(r&&r.id&&r.photo_data)_cp[r.id]=r.photo_data;});
    rows.forEach(function(r){if(r&&!r.photo_data&&_cp[r.id])r.photo_data=_cp[r.id];});}catch(e){}
   saveFeedCache(rows);renderCommunity(rows);retranslate();
-  var hasPhoto=rows.some(function(r){return r&&r.photo_data;});
+  var hasPhoto=rows.some(function(r){return r&&(r.photo_data||r._gh);});
   if(!hasPhoto&&rows.length){
    fetchApproved(2).then(function(full){
     full=full||[];if(!full.length)return;
