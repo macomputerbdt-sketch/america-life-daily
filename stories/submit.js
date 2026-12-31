@@ -34,8 +34,32 @@ if(READY){
   try{var cached=JSON.parse(localStorage.getItem('ald-stories-approved-cache-v1')||'[]');
     if(Array.isArray(cached)&&cached.length)
       document.dispatchEvent(new CustomEvent('ald-stories-approved',{detail:cached}));}catch(e){}
+  /* 9.91.114 GITHUB FALLBACK LOCK (Tanvir 2027-01-01: Supabase bandwidth
+     restricted, GitHub fallback chalu): Supabase fail/empty hole static
+     fallback-stories.json (public Staff story fields only, GitHub Pages)
+     theke golpo ashe; merge dedupe by slug (stories.js handler), Supabase
+     fire ele backend copy same slug override kore, duplicate hoy na.
+     Private data (email/contact/admin/visitor) kokhono fallback-e na. */
+  function loadFallback(){
+    fetch('/stories/fallback-stories.json',{cache:'no-cache'})
+      .then(function(r){return r.ok?r.json():[];})
+      .then(function(rows){
+        if(!Array.isArray(rows)||!rows.length)return;
+        var items=rows.map(function(r){
+          return {slug:r.slug,community:false,backend:true,fallback:true,type:'story',
+            category:/islamic/i.test(r.category||'')?'Islamic Corner':(r.category==='Other'?'Kindness':r.category),
+            title:r.title,aka:r.aka||'',when:r.when||'',year:new Date(r.added||Date.now()).getFullYear(),
+            added:r.added||new Date().toISOString(),published:null,
+            summary:r.summary||excerpt(r.body||''),body:r.body,author:'Stories Staff',
+            image:r.photo||r.photo_url||null,imageAlt:r.alt||r.title,
+            imageCaption:r.caption||null,imageCredit:r.credit||'Stories Staff',
+            source:r.source||null,sources:r.sources||null,ogImage:r.photo_url||null};
+        });
+        document.dispatchEvent(new CustomEvent('ald-stories-approved',{detail:items}));
+      }).catch(function(){});
+  }
   rpc('ald_stories_approved',{}).then(function(rows){
-    if(!Array.isArray(rows)||!rows.length)return;
+    if(!Array.isArray(rows)||!rows.length){loadFallback();return;}
     var items=rows.map(function(r){
       /* 9.91.36 robot Staff stories (is_robot) show exactly like built-in:
          own slug, aka search, summary, credit/caption, deep link ?story=slug.
@@ -53,7 +77,7 @@ if(READY){
     });
     try{localStorage.setItem('ald-stories-approved-cache-v1',JSON.stringify(items));}catch(e){}
     document.dispatchEvent(new CustomEvent('ald-stories-approved',{detail:items}));
-  }).catch(function(){});
+  }).catch(function(){loadFallback();});
 }
 
 /* ---- Submit Story form ---- */

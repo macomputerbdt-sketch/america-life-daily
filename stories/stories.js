@@ -4,7 +4,7 @@
 (function(){
 "use strict";
 /* 9.91.110 VERSION SYNC LOCK: footer version = actual loaded version, stamped by generator VERSION (single source); fixes stale language/story pages */
-var ALD_STORIES_VERSION='9.91.113';
+var ALD_STORIES_VERSION='9.91.114';
 try{document.querySelectorAll('footer p,footer small,.foot-version').forEach(function(el){if(/Version [\d.]+/.test(el.textContent))el.textContent=el.textContent.replace(/Version [\d.]+/,'Version '+ALD_STORIES_VERSION);});}catch(e){}
 /* 9.91.104 ALD LOGO NOTRANSLATE LOCK (Tanvir: ALD ek jaygay Bangla hoy,
    onno jaygay hoy na): ALD logo always stays "ALD" in every language,
