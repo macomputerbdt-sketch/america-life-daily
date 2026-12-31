@@ -2,6 +2,30 @@
  "count": 200,
  "posts": [
   {
+   "id": "2205e229-5e41-4664-915d-794cd571a24c",
+   "title": "US Puts 15% Tariff on Refined Copper From Friday",
+   "category": "top-headlines",
+   "story": "The United States will put a 15% import tariff on refined copper from Friday, and the duty will rise to 30% a year later, analysts said on Thursday. Copper prices rose sharply after the decision by President Donald Trump",
+   "credit": "Photo: WeHaKa, CC BY-SA 4.0, via Wikimedia Commons (copper cathode, file photo).",
+   "name": "Md Najmul Hosayn",
+   "source_url": "https://www.reuters.com/world/americas/reaction-us-imposing-import-tariffs-refined-copper-2026-12-31/",
+   "photo": "assets/share/2205e229-5e41-4664-915d-794cd571a24c.svg",
+   "created_at": "2026-12-31T09:38:41.881255+00:00",
+   "approved_at": "2026-12-31T10:08:09.050101+00:00"
+  },
+  {
+   "id": "d3fbd6f6-6566-4489-a2ba-94717887acd5",
+   "title": "UK Home Office Says Asylum Child-Theft Poster Is Fake",
+   "category": "jobs-immigration",
+   "story": "Britain's Home Office has confirmed that a pink poster warning asylum seekers against stealing babies is not genuine, Reuters reported on December 30. The graphic, shared online in mid-December, carried the Home Office l",
+   "credit": "Photo: UK Home Office / Wikimedia Commons (CC BY 4.0).",
+   "name": "Jobayer",
+   "source_url": "https://www.reuters.com/fact-check/uk-ministry-says-graphic-warning-asylum-seekers-against-child-theft-is-fake-2026-12-30/",
+   "photo": "assets/share/d3fbd6f6-6566-4489-a2ba-94717887acd5.svg",
+   "created_at": "2026-12-31T09:37:28.279597+00:00",
+   "approved_at": "2026-12-31T10:08:08.757127+00:00"
+  },
+  {
    "id": "f61a4f56-4e3d-4692-8669-f6480327b268",
    "title": "Oil Prices Jump Over 2% After Houthi Strikes on Riyadh",
    "category": "world",
@@ -2376,30 +2400,6 @@
    "photo": null,
    "created_at": "2026-12-20T23:02:37.927572+00:00",
    "approved_at": "2026-12-24T20:10:19.604119+00:00"
-  },
-  {
-   "id": "922897cd-ec2d-4423-8fdb-71cc50be6285",
-   "title": "China Weighs Broader Rare Earth Curbs as U.S. Chip Bill Advances",
-   "category": "world",
-   "story": "China is considering broad new restrictions on rare earth exports, including a possible outright ban, in response to sweeping U.S. chip legislation, Reuters reported on Wednesday, citing people familiar with the matter. ",
-   "credit": "",
-   "name": "Rabbe",
-   "source_url": "https://www.reuters.com/world/china/china-weighs-broader-rare-earth-export-curbs-showdown-over-us-chip-bill-sources-2026-12-23/",
-   "photo": "assets/share/922897cd-ec2d-4423-8fdb-71cc50be6285.svg",
-   "created_at": "2026-12-23T12:22:05.255088+00:00",
-   "approved_at": "2026-12-24T20:10:19.327888+00:00"
-  },
-  {
-   "id": "6217440a-7057-4bb4-b708-4f3f0544c519",
-   "title": "Hasina Says She Will Return to Bangladesh Dec. 25-27",
-   "category": "world",
-   "story": "Former Bangladeshi prime minister Sheikh Hasina says she plans to return home from exile in India between December 25 and 27, the BBC reported on December 23. Hasina fled Bangladesh in 2024 after a mass uprising ended he",
-   "credit": "",
-   "name": "Jobayer",
-   "source_url": "https://www.bbc.com/news/articles/cx622r8r0mqqo",
-   "photo": "assets/share/6217440a-7057-4bb4-b708-4f3f0544c519.svg",
-   "created_at": "2026-12-23T13:38:06.263654+00:00",
-   "approved_at": "2026-12-24T20:10:19.094127+00:00"
   }
  ]
 }
