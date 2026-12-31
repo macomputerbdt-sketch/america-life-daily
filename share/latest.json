@@ -2,6 +2,54 @@
  "count": 200,
  "posts": [
   {
+   "id": "0e24e6e1-a76a-493f-a4d7-828597292e76",
+   "title": "Storm Eric to Bring New Year's Day Snow to England and Wales",
+   "category": "world",
+   "story": "Storm Eric could bring snow to parts of Wales and central and southern England on New Year's Day, the Met Office has warned. A yellow snow warning runs from 3am to 3pm on Friday, although forecasters say any snowfall wil",
+   "credit": "Photo: Gerrards Close, London, in snow in February 1991 (file photo) — Christine Matthews, CC BY-SA 2.0 via Wikimedia Commons",
+   "name": "সাকিব",
+   "source_url": "https://www.metoffice.gov.uk/about-us/news-and-media/media-centre/weather-and-climate-news/2026/further-warnings-issued-as-cold-weather-brings-in-the-new-year",
+   "photo": "assets/share/0e24e6e1-a76a-493f-a4d7-828597292e76.svg",
+   "created_at": "2026-12-31T03:04:33.683532+00:00",
+   "approved_at": "2026-12-31T03:08:44.041798+00:00"
+  },
+  {
+   "id": "0f6efd1e-405c-4e61-8c66-dc6d5b7327e5",
+   "title": "Canada Recalls 520,113 Coremax Brake Cleaner Cans Over Fire Risk",
+   "category": "consumer-alerts",
+   "story": "Health Canada has recalled Coremax Brake & Parts Cleaner after testing found the product was very flammable and did not meet Canadian consumer chemical rules. The recall, published on December 30, covers product code CMX",
+   "credit": "Photo: Wilfredo Rodríguez (Wilfredor) / Wikimedia Commons (CC0).",
+   "name": "Jobayer",
+   "source_url": "https://recalls-rappels.canada.ca/en/alert-recall/coremax-brake-parts-cleaner-recalled-due-flammability-hazard",
+   "photo": "assets/share/0f6efd1e-405c-4e61-8c66-dc6d5b7327e5.svg",
+   "created_at": "2026-12-31T01:37:36.511969+00:00",
+   "approved_at": "2026-12-31T03:08:43.85953+00:00"
+  },
+  {
+   "id": "2bf83ba7-ec8a-41b6-a2c0-0a226adffc2e",
+   "title": "New York Steps Up Times Square Security for New Year's Eve",
+   "category": "top-headlines",
+   "story": "New York City will use stronger counter-terrorism security for Thursday's New Year's Eve celebration in Times Square, where about one million people are expected, officials said on Wednesday. Police Commissioner Jessica ",
+   "credit": "",
+   "name": "Mojib",
+   "source_url": "https://www.reuters.com/world/americas/new-york-increases-times-square-new-years-eve-security-amid-overseas-conflicts-2026-12-30/",
+   "photo": "assets/share/2bf83ba7-ec8a-41b6-a2c0-0a226adffc2e.svg",
+   "created_at": "2026-12-30T22:18:42.669099+00:00",
+   "approved_at": "2026-12-31T03:08:40.911072+00:00"
+  },
+  {
+   "id": "a184af2b-62f0-4365-94e0-d9e000ed6bc8",
+   "title": "Canada Stock Futures Flat as Investors Wait for Fed Minutes",
+   "category": "money-benefits",
+   "story": "Canadian stock futures were almost unchanged on Wednesday as firmer gold prices balanced a fall in oil, Reuters reported. March futures on the S&P/TSX index rose just 0.05% in early trade. Gold edged up 0.2% after bargai",
+   "credit": "",
+   "name": "Ea Munna",
+   "source_url": "https://www.reuters.com/markets/europe/canada-futures-flat-investors-await-fed-minutes-2026-12-30/",
+   "photo": "assets/share/a184af2b-62f0-4365-94e0-d9e000ed6bc8.svg",
+   "created_at": "2026-12-30T22:18:17.585975+00:00",
+   "approved_at": "2026-12-31T03:08:40.729409+00:00"
+  },
+  {
    "id": "072a6792-681a-4879-b755-d5c1f3683ff1",
    "title": "Japan Steps Up Plans for a Future Mount Fuji Eruption",
    "category": "world",
@@ -2352,54 +2400,6 @@
    "photo": "assets/share/d102964c-21a1-468d-9fa7-c9e3d776d86b.svg",
    "created_at": "2026-12-23T17:57:05.141747+00:00",
    "approved_at": "2026-12-24T20:10:17.672169+00:00"
-  },
-  {
-   "id": "ed1c29d5-12c7-4d9f-8359-95db950a78db",
-   "title": "Five Injured as Commuter Train Derails in Tokyo",
-   "category": "world",
-   "story": "Five people were injured, one seriously, when a commuter train derailed in eastern Tokyo during Wednesday morning rush hour. The accident happened at about 8:40 a.m. near Hikifune Station in Sumida Ward, when the third a",
-   "credit": "",
-   "name": "Rakib",
-   "source_url": "https://english.news.cn/20261223/50a5d0dd9503417799aaa748cf33b6c7/c.html",
-   "photo": "assets/share/ed1c29d5-12c7-4d9f-8359-95db950a78db.svg",
-   "created_at": "2026-12-23T19:57:15.68298+00:00",
-   "approved_at": "2026-12-24T20:10:17.447002+00:00"
-  },
-  {
-   "id": "9ff409fc-27e9-48aa-9951-40ef5ed75b4a",
-   "title": "Gulf Stocks Slip as Shipping Risks and Regional Tensions Weigh",
-   "category": "money-benefits",
-   "story": "Most major Gulf stock markets fell in early trading on Wednesday as attacks on shipping and tensions between Saudi Arabia and Yemen's Houthis unsettled investors. Saudi Arabia's benchmark index dropped 0.6 percent, with ",
-   "credit": "",
-   "name": "Rakib",
-   "source_url": "https://www.reuters.com/world/middle-east/most-gulf-bourses-ease-shipping-risks-regional-tensions-weigh-2026-12-23/",
-   "photo": "assets/share/9ff409fc-27e9-48aa-9951-40ef5ed75b4a.svg",
-   "created_at": "2026-12-23T19:58:49.771608+00:00",
-   "approved_at": "2026-12-24T20:10:17.181234+00:00"
-  },
-  {
-   "id": "627f036c-ffa5-4b24-886b-273550abad55",
-   "title": "US Excludes Canadian Military From Two Exercises, General Says",
-   "category": "world",
-   "story": "The United States has left Canada's military out of two low-level exercises, senior Canadian commander Lieutenant-General Steve Boivin told CBC News on Wednesday, December 23. Boivin did not say what the exercises involv",
-   "credit": "",
-   "name": "Jobayer",
-   "source_url": "https://www.reuters.com/world/americas/us-excludes-canadian-military-two-exercises-general-tells-cbc-news-2026-12-23/",
-   "photo": "assets/share/627f036c-ffa5-4b24-886b-273550abad55.svg",
-   "created_at": "2026-12-23T21:37:54.7613+00:00",
-   "approved_at": "2026-12-24T20:10:16.946482+00:00"
-  },
-  {
-   "id": "ce925449-4474-40ac-a922-ec62f81c1c25",
-   "title": "Saudi Shares Fall as Gulf Markets Slip on Shipping Risks",
-   "category": "money-benefits",
-   "story": "Saudi Arabia's main stock index fell 0.6% in early trade on Wednesday, as most Gulf markets slipped amid fresh worries over shipping and regional tensions. Saudi Arabian Mining Company dropped 1.6%, while oil giant Saudi",
-   "credit": "",
-   "name": "Ea Munna",
-   "source_url": "https://www.reuters.com/world/middle-east/most-gulf-bourses-ease-shipping-risks-regional-tensions-weigh-2026-12-23/",
-   "photo": "assets/share/ce925449-4474-40ac-a922-ec62f81c1c25.svg",
-   "created_at": "2026-12-23T22:17:14.128252+00:00",
-   "approved_at": "2026-12-24T20:10:16.70599+00:00"
   }
  ]
 }
