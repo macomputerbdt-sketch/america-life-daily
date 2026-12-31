@@ -1,6 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://americalifedaily.online/share/fc9df0f8-b392-4dfd-9e17-9d63f3bab1bd.html</loc>
+    <news:news>
+    <news:publication>
+    <news:name>America Life Daily</news:name>
+    <news:language>en</news:language>
+    </news:publication>
+    <news:publication_date>2026-12-31T06:50:09.463022+00:00</news:publication_date>
+    <news:title>Canada Warns Labrador Coast of 40 cm Snowstorm Over New Year</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://americalifedaily.online/share/59a72d4e-62d3-4c5b-b120-6dea4c144634.html</loc>
+    <news:news>
+    <news:publication>
+    <news:name>America Life Daily</news:name>
+    <news:language>en</news:language>
+    </news:publication>
+    <news:publication_date>2026-12-31T06:49:58.130498+00:00</news:publication_date>
+    <news:title>China Widens Counter-Espionage Rules to AI and Drones</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://americalifedaily.online/share/9d1b3bb6-8db5-4133-8428-af74b9d08bae.html</loc>
+    <news:news>
+    <news:publication>
+    <news:name>America Life Daily</news:name>
+    <news:language>en</news:language>
+    </news:publication>
+    <news:publication_date>2026-12-31T06:48:44.878783+00:00</news:publication_date>
+    <news:title>United States Bans Chinese Cars Through at Least 2042 Under New Law</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://americalifedaily.online/share/0e24e6e1-a76a-493f-a4d7-828597292e76.html</loc>
     <news:news>
     <news:publication>
@@ -680,17 +713,6 @@
     </news:publication>
     <news:publication_date>2026-12-29T09:01:37.040762+00:00</news:publication_date>
     <news:title>Japan Executes Two Death-Row Inmates, Including 2016 Care Home Killer</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://americalifedaily.online/share/9c58abb6-f689-4b84-9e8b-e88c45a44438.html</loc>
-    <news:news>
-    <news:publication>
-    <news:name>America Life Daily</news:name>
-    <news:language>en</news:language>
-    </news:publication>
-    <news:publication_date>2026-12-29T06:48:55.568121+00:00</news:publication_date>
-    <news:title>Canada Tells Citizens to Avoid All Travel to Cuba After Havana Strike</news:title>
     </news:news>
   </url>
 </urlset>

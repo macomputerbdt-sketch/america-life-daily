@@ -1,5 +1,38 @@
 [
  {
+  "id": "fc9df0f8-b392-4dfd-9e17-9d63f3bab1bd",
+  "title": "Canada Warns Labrador Coast of 40 cm Snowstorm Over New Year",
+  "category": "weather-health",
+  "story": "Environment Canada has issued a high-impact orange winter storm warning for Postville and Makkovik on Labrador's coast in eastern Canada. The warning, issued on Wednesday, December 30, says heavy snow, blowing snow and strong winds are expected from overnight Wednesday until Friday morning. Between 30 and 40 centimetres of snow could fall, with northeasterly gusts reaching 80 km/h on Thursday, New Year's Eve. Visibility may suddenly drop to near zero at times, making travel dangerous. People are being told to avoid non-essential travel and outdoor activities, and to keep checking official alerts. Conditions should slowly improve on Friday, although light snow may linger. Photo: Wilfredor / Wikimedia Commons, CC0.",
+  "name": "Md kader Gazi",
+  "source_url": "https://weather.gc.ca/warnings/report_e.html?nl22=",
+  "created_at": "2026-12-31T05:00:57.646274+00:00",
+  "approved_at": "2026-12-31T06:50:09.463022+00:00",
+  "photo": "assets/share/fc9df0f8-b392-4dfd-9e17-9d63f3bab1bd.svg"
+ },
+ {
+  "id": "59a72d4e-62d3-4c5b-b120-6dea4c144634",
+  "title": "China Widens Counter-Espionage Rules to AI and Drones",
+  "category": "world",
+  "story": "China has published wide new rules for enforcing its 2023 counter-espionage law, extending its reach beyond traditional spying. The rules, announced on Wednesday and taking effect on 1 February 2027, also cover activities involving artificial intelligence, drones and religion that authorities consider threats to national security. Government agencies and companies must train staff, report suspected espionage and help state security officials. Logistics, telecommunications and internet firms must provide data and technical support during investigations, and officials may examine suspects' financial, virtual and property assets. Publishing material said to distort facts and endanger national security could also fall under the law. Foreigners meeting people suspected of threatening security may face accountability too. File photo: Great Hall of the People, Beijing, by xiquinhosilva, CC BY 2.0, via Wikimedia Commons.",
+  "name": "Mojib",
+  "source_url": "https://www.reuters.com/world/china-sets-out-sweeping-rules-enforce-counter-espionage-law-2026-12-30/",
+  "created_at": "2026-12-31T04:21:10.649157+00:00",
+  "approved_at": "2026-12-31T06:49:58.130498+00:00",
+  "photo": "assets/share/59a72d4e-62d3-4c5b-b120-6dea4c144634.svg"
+ },
+ {
+  "id": "9d1b3bb6-8db5-4133-8428-af74b9d08bae",
+  "title": "United States Bans Chinese Cars Through at Least 2042 Under New Law",
+  "category": "top-headlines",
+  "story": "President Donald Trump has signed a new law that will keep Chinese cars out of the United States through at least 2042, a White House official told Reuters on Wednesday. Congress passed the measure citing national security and jobs concerns. The law also gives the Commerce Department power to extend the ban without a fixed end date, which could keep Chinese vehicles away from American buyers for a generation or longer. Reuters described the United States as the world's most profitable car market, so the decision closes a major prize to Chinese makers. The restrictions will later widen beyond passenger cars, covering Chinese heavy-duty trucks and buses by 2032. For American drivers, the move means Chinese brands will remain absent from showrooms for many years, while domestic and other foreign makers face less new competition.\n\nPhoto: A BYD Seal U car at IAA Summit 2023 in Munich, Germany (file photo, illustrative) by Matti Blume, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:BYD_Auto,_IAA_Summit_2023,_Munich_(P1110786).jpg), licence: https://creativecommons.org/licenses/by-sa/4.0/",
+  "name": "Hannan",
+  "source_url": "https://www.reuters.com/world/us/trump-signs-legislation-ban-chinese-cars-through-least-2042-2026-12-31/",
+  "created_at": "2026-12-31T04:32:01.492822+00:00",
+  "approved_at": "2026-12-31T06:48:44.878783+00:00",
+  "photo": "assets/share/9d1b3bb6-8db5-4133-8428-af74b9d08bae.svg"
+ },
+ {
   "id": "0e24e6e1-a76a-493f-a4d7-828597292e76",
   "title": "Storm Eric to Bring New Year's Day Snow to England and Wales",
   "category": "world",

@@ -1,6 +1,33 @@
 {
- "count": 376,
+ "count": 379,
  "posts": [
+  {
+   "id": "fc9df0f8-b392-4dfd-9e17-9d63f3bab1bd",
+   "title": "Canada Warns Labrador Coast of 40 cm Snowstorm Over New Year",
+   "category": "weather-health",
+   "date": "2026-12-31",
+   "author": "Md kader Gazi",
+   "url": "community.html?id=fc9df0f8-b392-4dfd-9e17-9d63f3bab1bd",
+   "archive_url": "archive/fc9df0f8-b392-4dfd-9e17-9d63f3bab1bd.html"
+  },
+  {
+   "id": "59a72d4e-62d3-4c5b-b120-6dea4c144634",
+   "title": "China Widens Counter-Espionage Rules to AI and Drones",
+   "category": "world",
+   "date": "2026-12-31",
+   "author": "Mojib",
+   "url": "community.html?id=59a72d4e-62d3-4c5b-b120-6dea4c144634",
+   "archive_url": "archive/59a72d4e-62d3-4c5b-b120-6dea4c144634.html"
+  },
+  {
+   "id": "9d1b3bb6-8db5-4133-8428-af74b9d08bae",
+   "title": "United States Bans Chinese Cars Through at Least 2042 Under New Law",
+   "category": "top-headlines",
+   "date": "2026-12-31",
+   "author": "Hannan",
+   "url": "community.html?id=9d1b3bb6-8db5-4133-8428-af74b9d08bae",
+   "archive_url": "archive/9d1b3bb6-8db5-4133-8428-af74b9d08bae.html"
+  },
   {
    "id": "0e24e6e1-a76a-493f-a4d7-828597292e76",
    "title": "Storm Eric to Bring New Year's Day Snow to England and Wales",

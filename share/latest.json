@@ -2,6 +2,42 @@
  "count": 200,
  "posts": [
   {
+   "id": "fc9df0f8-b392-4dfd-9e17-9d63f3bab1bd",
+   "title": "Canada Warns Labrador Coast of 40 cm Snowstorm Over New Year",
+   "category": "weather-health",
+   "story": "Environment Canada has issued a high-impact orange winter storm warning for Postville and Makkovik on Labrador's coast in eastern Canada. The warning, issued on Wednesday, December 30, says heavy snow, blowing snow and s",
+   "credit": "Photo: Wilfredor / Wikimedia Commons, CC0.",
+   "name": "Md kader Gazi",
+   "source_url": "https://weather.gc.ca/warnings/report_e.html?nl22=",
+   "photo": "assets/share/fc9df0f8-b392-4dfd-9e17-9d63f3bab1bd.svg",
+   "created_at": "2026-12-31T05:00:57.646274+00:00",
+   "approved_at": "2026-12-31T06:50:09.463022+00:00"
+  },
+  {
+   "id": "59a72d4e-62d3-4c5b-b120-6dea4c144634",
+   "title": "China Widens Counter-Espionage Rules to AI and Drones",
+   "category": "world",
+   "story": "China has published wide new rules for enforcing its 2023 counter-espionage law, extending its reach beyond traditional spying. The rules, announced on Wednesday and taking effect on 1 February 2027, also cover activitie",
+   "credit": "",
+   "name": "Mojib",
+   "source_url": "https://www.reuters.com/world/china-sets-out-sweeping-rules-enforce-counter-espionage-law-2026-12-30/",
+   "photo": "assets/share/59a72d4e-62d3-4c5b-b120-6dea4c144634.svg",
+   "created_at": "2026-12-31T04:21:10.649157+00:00",
+   "approved_at": "2026-12-31T06:49:58.130498+00:00"
+  },
+  {
+   "id": "9d1b3bb6-8db5-4133-8428-af74b9d08bae",
+   "title": "United States Bans Chinese Cars Through at Least 2042 Under New Law",
+   "category": "top-headlines",
+   "story": "President Donald Trump has signed a new law that will keep Chinese cars out of the United States through at least 2042, a White House official told Reuters on Wednesday. Congress passed the measure citing national securi",
+   "credit": "Photo: A BYD Seal U car at IAA Summit 2023 in Munich, Germany (file photo, illustrative) by Matti Blume, CC BY-SA 4.0, via Wikimedia Commons (https://commons.wikimedi",
+   "name": "Hannan",
+   "source_url": "https://www.reuters.com/world/us/trump-signs-legislation-ban-chinese-cars-through-least-2042-2026-12-31/",
+   "photo": "assets/share/9d1b3bb6-8db5-4133-8428-af74b9d08bae.svg",
+   "created_at": "2026-12-31T04:32:01.492822+00:00",
+   "approved_at": "2026-12-31T06:48:44.878783+00:00"
+  },
+  {
    "id": "0e24e6e1-a76a-493f-a4d7-828597292e76",
    "title": "Storm Eric to Bring New Year's Day Snow to England and Wales",
    "category": "world",
@@ -2364,42 +2400,6 @@
    "photo": "assets/share/8d6c84bd-6ec1-41fc-bf5e-baef9c8edfda.svg",
    "created_at": "2026-12-23T15:37:55.901906+00:00",
    "approved_at": "2026-12-24T20:10:18.379706+00:00"
-  },
-  {
-   "id": "6c930662-8a25-4709-b463-22eba3e580f9",
-   "title": "UK Business Confidence Rises Ahead of 2027, Survey Shows",
-   "category": "money-benefits",
-   "story": "British businesses became more confident in December as they looked ahead to 2027, according to a Lloyds survey published on Wednesday. The Lloyds Business Barometer rose two points to 46%, above its long-run average. Op",
-   "credit": "Photo: David Iliff / Wikimedia Commons, CC BY-SA 3.0.",
-   "name": "Md kader Gazi",
-   "source_url": "https://www.reuters.com/world/uk/uk-business-confidence-strengthens-ahead-2027-survey-shows-2026-12-23/",
-   "photo": "assets/share/6c930662-8a25-4709-b463-22eba3e580f9.svg",
-   "created_at": "2026-12-23T17:00:17.677107+00:00",
-   "approved_at": "2026-12-24T20:10:18.166629+00:00"
-  },
-  {
-   "id": "659d887b-f51c-47f8-a848-cc6ae6eb17f7",
-   "title": "Toyota Plans 10 Million Vehicles in 2027 and Major Japan Plant Overhaul",
-   "category": "world",
-   "story": "Toyota Motor said on Wednesday, December 23, that it plans to build 10 million vehicles around the world in 2027, about 3% more than the 9.7 million it expects to produce this year. The Japanese carmaker also announced a",
-   "credit": "",
-   "name": "Jobayer",
-   "source_url": "https://www.reuters.com/business/autos-transportation/toyota-produce-10-million-vehicles-2027-plans-japan-plant-overhaul-2026-12-23/",
-   "photo": "assets/share/659d887b-f51c-47f8-a848-cc6ae6eb17f7.svg",
-   "created_at": "2026-12-23T17:37:51.94501+00:00",
-   "approved_at": "2026-12-24T20:10:17.937982+00:00"
-  },
-  {
-   "id": "d102964c-21a1-468d-9fa7-c9e3d776d86b",
-   "title": "Toyota Plans to Build 10 Million Vehicles in 2027",
-   "category": "world",
-   "story": "Toyota says it plans to make 10 million vehicles around the world in 2027, about 3% more than this year. The Japanese carmaker expects to finish 2026 with about 9.7 million vehicles. Hybrid models will be a big part of t",
-   "credit": "",
-   "name": "Js",
-   "source_url": "https://www.reuters.com/business/autos-transportation/toyota-produce-10-million-vehicles-2027-plans-japan-plant-overhaul-2026-12-23/",
-   "photo": "assets/share/d102964c-21a1-468d-9fa7-c9e3d776d86b.svg",
-   "created_at": "2026-12-23T17:57:05.141747+00:00",
-   "approved_at": "2026-12-24T20:10:17.672169+00:00"
   }
  ]
 }
