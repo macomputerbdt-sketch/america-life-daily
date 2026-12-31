@@ -2,6 +2,78 @@
  "count": 200,
  "posts": [
   {
+   "id": "1df23653-1630-4e9e-9d3a-b1d92372866d",
+   "title": "UK Small-Boat Migrant Arrivals Fall to Six-Year Low",
+   "category": "jobs-immigration",
+   "story": "The number of people reaching Britain in small boats fell sharply in 2026, the government said on Thursday, December 31. Official figures up to December 30 show 25,636 arrivals this year, down from 41,472 in 2025 and a p",
+   "credit": "Photo: Immanuel Giel / Wikimedia Commons, CC BY-SA 3.0.",
+   "name": "Md kader Gazi",
+   "source_url": "https://www.reuters.com/world/small-boat-migrant-arrivals-uk-fall-six-year-low-government-says-2026-12-31/",
+   "photo": "assets/share/1df23653-1630-4e9e-9d3a-b1d92372866d.svg",
+   "created_at": "2026-12-31T17:01:02.171068+00:00",
+   "approved_at": "2026-12-31T18:51:30.441007+00:00"
+  },
+  {
+   "id": "73ca4856-4f89-4dc6-8df2-dccb01383622",
+   "title": "Nick Park Knighted as UK Announces New Year Honours for 2027",
+   "category": "world",
+   "story": "Wallace and Gromit creator Nick Park has received a knighthood in the King's New Year Honours List for 2027, recognising his services to animation and the creative industries. The list celebrates people across the United",
+   "credit": "",
+   "name": "Tk",
+   "source_url": "https://educationhub.blog.gov.uk/2026/12/the-kings-new-year-honours-list-2027-whos-been-recognised-for-services-to-education-skills-and-childrens-social-care/",
+   "photo": "assets/share/73ca4856-4f89-4dc6-8df2-dccb01383622.svg",
+   "created_at": "2026-12-31T14:44:46.925299+00:00",
+   "approved_at": "2026-12-31T18:50:57.413002+00:00"
+  },
+  {
+   "id": "3d80c58d-02cb-4e59-b255-64c834a58d65",
+   "title": "China Recalls Over 900,000 BMW, Toyota and Mercedes Cars",
+   "category": "consumer-alerts",
+   "story": "China's market regulator said on Thursday, December 31, that more than 900,000 BMW, Toyota and Mercedes-Benz vehicles will be recalled over safety problems that could cause fires, a loss of power or weaker braking. BMW a",
+   "credit": "",
+   "name": "Jobayer",
+   "source_url": "https://www.reuters.com/legal/litigation/bmw-toyota-mercedes-benz-set-recall-over-900000-vehicles-china-over-safety-risks-2026-12-31/",
+   "photo": "assets/share/3d80c58d-02cb-4e59-b255-64c834a58d65.svg",
+   "created_at": "2026-12-31T13:38:03.574602+00:00",
+   "approved_at": "2026-12-31T18:50:46.823092+00:00"
+  },
+  {
+   "id": "bb3655ad-9cc7-4afa-b761-41ca0f56cc16",
+   "title": "China Extends Tariff Suspensions on Canadian Farm and Seafood Goods",
+   "category": "world",
+   "story": "China will continue to suspend tariffs on certain Canadian agricultural and seafood imports, including 100 percent duties on rapeseed meal and peas, from January 1, 2027 through December 31, 2028, China's finance ministr",
+   "credit": "",
+   "name": "রাব্বি",
+   "source_url": "https://www.reuters.com/world/china-extends-tariff-suspensions-canadian-farm-seafood-goods-through-2028-2026-12-31/",
+   "photo": "assets/share/bb3655ad-9cc7-4afa-b761-41ca0f56cc16.svg",
+   "created_at": "2026-12-31T12:24:43.881361+00:00",
+   "approved_at": "2026-12-31T18:50:31.189973+00:00"
+  },
+  {
+   "id": "c6fef49e-2085-4883-8a60-564431155d89",
+   "title": "Xi Says China Met Its Main 2026 Goals as Growth Nears 4.6%",
+   "category": "world",
+   "story": "China has successfully completed its main goals and tasks for economic and social development in 2026, President Xi Jinping said during a New Year's tea party on Thursday, the official Xinhua news agency reported. Annual",
+   "credit": "",
+   "name": "রাব্বি",
+   "source_url": "https://www.reuters.com/world/china/xi-says-china-attains-years-major-economic-goals-expects-growth-about-46-2026-12-31/",
+   "photo": "assets/share/c6fef49e-2085-4883-8a60-564431155d89.svg",
+   "created_at": "2026-12-31T12:23:58.38078+00:00",
+   "approved_at": "2026-12-31T18:50:19.247213+00:00"
+  },
+  {
+   "id": "8f77645d-4589-4225-bc1b-fe337db4a348",
+   "title": "UK Energy Bills Forecast to Fall Just 1% in April After Sharp Rise",
+   "category": "money-benefits",
+   "story": "Britain's household energy price cap is forecast to fall by just 1 percent in April, offering little relief after a sharp rise at the start of the year, analysts at Cornwall Insight said on Thursday. The cap is set to cl",
+   "credit": "",
+   "name": "রাব্বি",
+   "source_url": "https://www.reuters.com/business/energy/britains-energy-price-cap-fall-just-1-april-cornwall-insight-says-2026-12-31/",
+   "photo": "assets/share/8f77645d-4589-4225-bc1b-fe337db4a348.svg",
+   "created_at": "2026-12-31T12:22:59.155406+00:00",
+   "approved_at": "2026-12-31T18:48:24.247286+00:00"
+  },
+  {
    "id": "3954049e-0f6f-42c5-aea8-dedd36c64506",
    "title": "Cambodia Detains North Korean Man Over $1.2 Billion Crypto Fraud Case",
    "category": "world",
@@ -2328,78 +2400,6 @@
    "photo": "assets/share/b43cdb7c-8fb8-45fd-94db-abe7f7315807.svg",
    "created_at": "2026-12-21T17:57:10.329396+00:00",
    "approved_at": "2026-12-24T20:10:22.704531+00:00"
-  },
-  {
-   "id": "d7dff4e9-f02c-404c-bd5f-92904e49b1dc",
-   "title": "China Sends First Gallium Shipment to US Since 2023",
-   "category": "world",
-   "story": "China shipped gallium to the United States in November for the first time since June 2023, customs figures released on Sunday showed. The 505-kilogram delivery came after Beijing introduced export controls on the strateg",
-   "credit": "",
-   "name": "Jobayer",
-   "source_url": "https://www.reuters.com/markets/commodities/china-records-first-shipment-gallium-us-since-2023-2026-12-20/",
-   "photo": null,
-   "created_at": "2026-12-20T17:58:46.793149+00:00",
-   "approved_at": "2026-12-24T20:10:22.460877+00:00"
-  },
-  {
-   "id": "9a471fad-d4ee-435b-8691-d50b17008597",
-   "title": "China's Liaoning Carrier Returns After Record Two-Month Mission",
-   "category": "world",
-   "story": "China's Liaoning aircraft carrier has returned to its home port in Qingdao after more than two months of training far from shore, the Chinese Navy said on Monday. Reuters reported that the deployment was a record stretch",
-   "credit": "",
-   "name": "Ea Munna",
-   "source_url": "https://www.reuters.com/world/china/chinas-liaoning-carrier-returns-after-record-two-month-combat-training-mission-2026-12-21/",
-   "photo": "assets/share/9a471fad-d4ee-435b-8691-d50b17008597.svg",
-   "created_at": "2026-12-21T16:17:33.092288+00:00",
-   "approved_at": "2026-12-24T20:10:21.549814+00:00"
-  },
-  {
-   "id": "fd299af9-211c-4998-9a0d-3d1309c632ba",
-   "title": "China Urges EU to See Beijing as Partner, Not Rival",
-   "category": "world",
-   "story": "China's foreign minister has urged the European Union to treat Beijing as a partner rather than a rival, in a phone call with the bloc's foreign policy chief, Reuters reported on December 22, citing China's Xinhua news a",
-   "credit": "",
-   "name": "Rakib",
-   "source_url": "https://www.reuters.com/world/china/chinas-foreign-minister-urges-eu-view-beijing-partner-not-rival-2026-12-22/",
-   "photo": "assets/share/fd299af9-211c-4998-9a0d-3d1309c632ba.svg",
-   "created_at": "2026-12-22T19:57:30.592695+00:00",
-   "approved_at": "2026-12-24T20:10:21.3042+00:00"
-  },
-  {
-   "id": "3f1b1bb5-9f89-469a-ada3-47279df64e54",
-   "title": "Experts Say Three Unusual MERS Cases in China Need Investigation",
-   "category": "world",
-   "story": "Health experts say three MERS cases reported last week in Urumqi, the capital of China's Xinjiang region, are unusual and need further investigation, although they do not yet point to wider spread. One elderly woman died",
-   "credit": "Photo: Urumqi from Hongshan Park (file photo), Y Chen, CC BY-SA 4.0, via Wikimedia Commons.",
-   "name": "শুভ",
-   "source_url": "https://www.reuters.com/business/healthcare-pharmaceuticals/mers-cases-china-unusual-not-alarming-say-experts-2026-12-21/",
-   "photo": "assets/share/3f1b1bb5-9f89-469a-ada3-47279df64e54.svg",
-   "created_at": "2026-12-22T03:06:06.204486+00:00",
-   "approved_at": "2026-12-24T20:10:21.054983+00:00"
-  },
-  {
-   "id": "addade8f-4bbb-4dc5-9bef-ac3b188a023d",
-   "title": "US Proposes Child Care Subsidies for Stay-at-Home Parents",
-   "category": "money-benefits",
-   "story": "The US Department of Health and Human Services proposed a rule on Monday that would let states extend federal child care subsidies to married stay-at-home parents. The proposal, titled “Reducing Bureaucracy and Burden in",
-   "credit": "Photo: A daycare centre (file photo). © Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons)",
-   "name": "শুভ",
-   "source_url": "https://www.reuters.com/world/us/us-proposes-new-rule-provide-child-care-subsidy-stay-at-home-parents-2026-12-21/",
-   "photo": "assets/share/addade8f-4bbb-4dc5-9bef-ac3b188a023d.svg",
-   "created_at": "2026-12-21T21:04:44.614662+00:00",
-   "approved_at": "2026-12-24T20:10:20.838407+00:00"
-  },
-  {
-   "id": "7a4f5e1f-4fe0-4ae0-babd-fa81233dd4db",
-   "title": "One Worker Killed, Two Wounded in Attack on Saudi Jazan Port",
-   "category": "world",
-   "story": "A worker has died and two others were hurt after a projectile hit part of a pier at Jazan port in southern Saudi Arabia on Sunday, the state news agency SPA reported on Monday, citing an energy ministry official. The min",
-   "credit": "Photo: Khalid Samad, CC BY-SA 3.0, via Wikimedia Commons.",
-   "name": "Js",
-   "source_url": "https://www.reuters.com/world/saudi-arabia-says-one-killed-two-wounded-attack-jazan-port-2026-12-21/",
-   "photo": "assets/share/7a4f5e1f-4fe0-4ae0-babd-fa81233dd4db.svg",
-   "created_at": "2026-12-21T14:01:18.734537+00:00",
-   "approved_at": "2026-12-24T20:10:20.596559+00:00"
   }
  ]
 }
