@@ -131,6 +131,57 @@ def fetch_approved():
     return rows
 
 
+# Public fields only -- the same whitelist the GitHub fallback archive
+# (share/latest.json + share/archive-YYYY-MM.json) is built with.
+# Private data (submitter email/contact, admin, visitor lists) is
+# never in those files and never read here.
+FALLBACK_FIELDS = ("id", "title", "story", "category", "name",
+                   "source_url", "credit", "photo",
+                   "created_at", "approved_at")
+
+
+def fetch_approved_fallback():
+    """Supabase restricted (egress quota, until 2027-01-06): the RPC
+    above raises, so every scheduled run failed and sitemap/feed went
+    stale. Rebuild instead from the public GitHub fallback archive
+    already in this repo -- approved public news only, whitelisted
+    fields -- so the workflow succeeds and nothing is wiped. When
+    Supabase returns, the RPC path above takes over again and the
+    archive sync refreshes these files (same ids, no duplicates)."""
+    rows, seen = [], set()
+
+    def add(items):
+        for r in items or []:
+            if not isinstance(r, dict):
+                continue
+            rid = str(r.get("id") or "")
+            if not rid or not r.get("title") or rid in seen \
+                    or not re.fullmatch(r"[A-Za-z0-9-]+", rid):
+                continue
+            seen.add(rid)
+            rows.append({k: r.get(k) for k in FALLBACK_FIELDS})
+
+    try:
+        with open(os.path.join(ROOT, "share", "latest.json"),
+                  encoding="utf-8") as f:
+            add(json.load(f).get("posts"))
+    except Exception as e:  # noqa: BLE001 - monthly files may still work
+        print("fallback latest.json unreadable:", e)
+    share_dir = os.path.join(ROOT, "share")
+    for fn in sorted(os.listdir(share_dir), reverse=True):
+        if re.fullmatch(r"archive-\d{4}-\d{2}\.json", fn):
+            try:
+                with open(os.path.join(share_dir, fn),
+                          encoding="utf-8") as f:
+                    add(json.load(f))
+            except Exception as e:  # noqa: BLE001 - skip bad month
+                print("fallback", fn, "unreadable:", e)
+    rows.sort(key=lambda r: str(r.get("approved_at")
+                                or r.get("created_at") or ""),
+              reverse=True)
+    return rows[:MAX_STORIES]
+
+
 def esc(s):
     return html.escape(str(s or ""), quote=True)
 
@@ -695,8 +746,17 @@ def ensure_install_icons():
 
 def main():
     ensure_install_icons()
-    rows = fetch_approved()
-    print("approved stories:", len(rows), "| latest:", rows[0]["title"])
+    fallback = False
+    try:
+        rows = fetch_approved()
+    except Exception as e:  # noqa: BLE001 - Supabase restricted/down
+        print("Supabase fetch failed, using GitHub fallback archive:", e)
+        rows = fetch_approved_fallback()
+        fallback = True
+        if not rows:
+            raise
+    print("approved stories:", len(rows), "| latest:", rows[0]["title"],
+          "| fallback archive" if fallback else "")
     prune_github_if_needed(rows)
     c1, urls = update_sitemap(rows)
     c2 = update_feed(rows)
@@ -705,12 +765,18 @@ def main():
     # GitHub primary store (Tanvir 2026-12-23): also sync the full
     # archive + share/latest.json here, since this workflow already
     # runs every 30 minutes and commits share/ + assets/share/.
-    try:
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        import archive_backup
-        archive_backup.main()
-    except Exception as e:  # noqa: BLE001 - sitemap already done
-        print("archive sync failed (will retry next run):", e)
+    if fallback:
+        # Archive sync reads Supabase; while restricted it can only
+        # fail after long retries. The fallback files stay as they
+        # are and sync back on the first healthy run.
+        print("fallback mode: archive sync skipped until Supabase returns")
+    else:
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import archive_backup
+            archive_backup.main()
+        except Exception as e:  # noqa: BLE001 - sitemap already done
+            print("archive sync failed (will retry next run):", e)
     # Version 31: archive sync writes archive/*.json, but the workflow
     # commit step only git-adds sitemap/feed/community/share/assets.
     # If ONLY archive changed, git status was non-empty yet nothing was
