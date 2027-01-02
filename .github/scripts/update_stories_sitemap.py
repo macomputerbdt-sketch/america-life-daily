@@ -53,19 +53,35 @@ def backend_slugs():
              "-H", "Content-Type: application/json", "-d", "{}"],
             timeout=30)
         rows = json.loads(out) or []
+    if not isinstance(rows, list):  # e.g. 402 restricted error dict
+        raise RuntimeError("backend restricted/unavailable: %s" % str(rows)[:120])
     rows.sort(key=lambda r: r.get("reviewed_at") or "", reverse=True)
     return [r["slug"] for r in rows if r.get("slug")]
 
 
+def fallback_slugs():
+    """GitHub fallback stories (Supabase restricted until 2027-01-06)."""
+    fp = ROOT / "stories" / "fallback-stories.json"
+    try:
+        data = json.loads(fp.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    items = data if isinstance(data, list) else data.get("stories", [])
+    return [x["slug"] for x in items if isinstance(x, dict) and x.get("slug")]
+
+
 def main():
+    slugs = []
     try:
         slugs = backend_slugs()
     except Exception as e:
-        print("Stories sitemap fetch failed, writing nothing:", e)
-        return 1
+        print("Backend unavailable (restricted?), using GitHub fallback:", e)
+    for s in fallback_slugs():
+        if s not in slugs:
+            slugs.append(s)
     if not slugs:
-        print("No approved Stories returned; writing nothing.")
-        return 1
+        print("No Stories from backend or fallback; nothing to add.")
+        return 0  # never fail the workflow / email Tanvir for this
     cur = SM_PATH.read_text(encoding="utf-8", errors="ignore")
     if "</urlset>" not in cur:
         print("sitemap.xml malformed; writing nothing.")
